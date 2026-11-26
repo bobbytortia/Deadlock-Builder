@@ -1,0 +1,238 @@
+/** The ingest pipeline: fetch → validate → normalise → images → cross-check → validate → write. */
+import path from 'node:path';
+import { Dataset, type DatasetMeta } from '@dbm/schema';
+import { fetchApiAssets, indexApiItems, runCrosscheck, type ApiAssets, type CrosscheckReport } from './crosscheck.ts';
+import { registry as defaultRegistry } from './curation/index.ts';
+import type { CurationRegistry } from './curation/types.ts';
+import { IngestError, newReportSink } from './errors.ts';
+import { HttpClient } from './http.ts';
+import {
+  applyImages,
+  availableFromManifest,
+  collectImageRequests,
+  readManifest,
+  resolveImages,
+  type ImageReport,
+  type Manifest,
+} from './images.ts';
+import {
+  citedTitles,
+  DATA_PAGES,
+  gameUpdateIso,
+  isMixedBuilds,
+  mechanicsDrift,
+  toWikiPageRevs,
+} from './meta.ts';
+import { normaliseAbilities } from './normalise/abilities.ts';
+import { normaliseHeroes } from './normalise/heroes.ts';
+import { normaliseInvestment } from './normalise/investment.ts';
+import { buildLang, emptyLang } from './normalise/lang.ts';
+import { normaliseItems } from './normalise/items.ts';
+import { fixUnits } from './normalise/unit-fix.ts';
+import { normaliseLevels } from './normalise/levels.ts';
+import { parseJsonPage } from './raw/index.ts';
+import { datasetsEqualIgnoringPulledAt, readJsonIfExists, toJson, writeAll, type OutFile } from './write.ts';
+import { getRawPage, getRevisions } from './wiki.ts';
+
+const LANG_PAGE = 'Data:Lang en.json';
+
+export interface Options {
+  offline: boolean;
+  crosscheck: boolean;
+  images: boolean;
+  force: boolean;
+}
+
+export interface Paths {
+  root: string;
+  cacheDir: string;
+  dataDir: string;
+  webPublic: string;
+  mechanicsMd: string;
+}
+
+export const defaultPaths = (root: string): Paths => ({
+  root,
+  cacheDir: path.join(root, 'packages/ingest/.cache'),
+  dataDir: path.join(root, 'data'),
+  webPublic: path.join(root, 'apps/web/public'),
+  mechanicsMd: path.join(root, 'docs/mechanics.md'),
+});
+
+export interface PipelineResult {
+  summary: string;
+  unchanged: boolean;
+  report: Record<string, unknown>;
+  networkRequests: string[];
+}
+
+export async function runPipeline(
+  opts: Options,
+  paths: Paths,
+  deps: { http?: HttpClient; registry?: CurationRegistry; log?: (m: string) => void } = {},
+): Promise<PipelineResult> {
+  const log = deps.log ?? (() => {});
+  const reg = deps.registry ?? defaultRegistry;
+  const http =
+    deps.http ?? new HttpClient({ cacheDir: paths.cacheDir, offline: opts.offline, force: opts.force, log });
+  const sink = newReportSink();
+
+  // 1. Revisions of every page (one call per ≤50 titles).
+  const curatedPages = [...Object.values(reg.abilities), ...Object.values(reg.items)].map((c) => c.source.page);
+  const titles = [...new Set([...DATA_PAGES, ...citedTitles(), ...curatedPages])];
+  const revs = await getRevisions(http, titles, new Set([LANG_PAGE]));
+  log(`revisions for ${revs.size} pages`);
+
+  // 2. Data pages, only when the revid is new (the http cache is keyed by title+revid).
+  const raw: Record<string, unknown> = {};
+  for (const t of DATA_PAGES) {
+    const rev = revs.get(t);
+    if (!rev && t === LANG_PAGE) continue; // optional: descriptions stay null, a warning is reported
+    if (!rev) throw new IngestError(`no revision for ${t}`);
+    raw[t] = parseJsonPage(t, await getRawPage(http, t, rev.revid));
+  }
+
+  // 3. Normalise.
+  const lang = raw[LANG_PAGE] === undefined ? emptyLang : buildLang(raw[LANG_PAGE]);
+  if (lang.size === 0) sink.warnings.push('Data:Lang en.json is unavailable: all descriptions are null (no revision recorded for it)');
+  else if (lang.size < 100) sink.warnings.push(`Data:Lang en.json has only ${lang.size} strings: most descriptions will be unresolved`);
+  const { heroes } = normaliseHeroes(raw['Data:HeroData.json'], raw['Data:HeroReleases.json'], sink);
+  const { abilities } = normaliseAbilities(
+    raw['Data:AbilityData.json'],
+    raw['Data:AbilityCards.json'],
+    heroes,
+    lang,
+    reg.abilities,
+    sink,
+  );
+  const { items } = normaliseItems(raw['Data:ItemData.json'], raw['Data:ItemCards.json'], lang, reg.items, sink);
+  const levels = normaliseLevels(raw['Data:SoulUnlockData.json']);
+  const investment = normaliseInvestment(raw['Data:ItemInvestmentData.json']);
+
+  // 3b. API assets (cross-check input; also used to detect props the wiki left in game units).
+  const assets: ApiAssets | null = opts.crosscheck ? await fetchApiAssets(http) : null;
+  fixUnits([...abilities, ...items], assets ? indexApiItems(assets.apiItems) : null, sink);
+  if (!assets) sink.warnings.push('--no-crosscheck: game-unit props could not be detected/converted (only unitSuspect is listed)');
+
+  // 4. Images.
+  const manifestPath = path.join(paths.dataDir, 'images.json');
+  let manifest: Manifest = await readManifest(manifestPath);
+  let imageReport: ImageReport = { missing: [], collisions: [], downloaded: 0, unchanged: 0 };
+  let available: Set<string>;
+  if (opts.images && !opts.offline) {
+    const r = await resolveImages(http, collectImageRequests({ heroes, abilities, items }), manifest, paths.webPublic);
+    manifest = r.manifest;
+    available = r.available;
+    imageReport = r.report;
+  } else {
+    available = availableFromManifest(manifest, paths.webPublic);
+    if (opts.images && opts.offline) sink.warnings.push('--offline: images were not resolved; existing manifest kept');
+  }
+  applyImages({ heroes, abilities, items }, available);
+
+  // 5. Warnings: mixed builds, mechanics drift.
+  const { mixed, builds } = isMixedBuilds(revs);
+  if (mixed) sink.warnings.push(`mixed Deadbot builds: ${JSON.stringify(builds)}`);
+  sink.warnings.push(...(await mechanicsDrift(paths.mechanicsMd, revs)));
+
+  // 6. Cross-check.
+  let cc: CrosscheckReport;
+  if (assets) {
+    cc = runCrosscheck(assets, { heroes, abilities, items });
+    if (cc.damageMismatches.length) {
+      const lines = cc.damageMismatches.slice(0, 40).map((m) => `  ${m.owner} ${m.field}: wiki ${m.wiki} vs api ${m.api}`);
+      throw new IngestError(`cross-check found ${cc.damageMismatches.length} damage-field mismatch(es):\n${lines.join('\n')}`);
+    }
+  } else {
+    cc = {
+      ran: false,
+      apiClientVersion: null,
+      compared: { heroes: 0, weapons: 0, items: 0, abilities: 0, values: 0 },
+      unitConversions: 0,
+      damageMismatches: [],
+      otherMismatches: [],
+      notes: ['skipped (--no-crosscheck)'],
+    };
+  }
+
+  // 7. Assemble + validate.
+  const meta: DatasetMeta = {
+    schemaVersion: 1,
+    source: 'https://deadlock.wiki',
+    licence: 'CC BY-NC-SA 4.0',
+    gameUpdate: gameUpdateIso(raw['Data:LatestUpdate.json']),
+    pulledAt: new Date().toISOString(),
+    wikiPages: toWikiPageRevs(revs),
+    mixedBuilds: mixed,
+    crosscheck: {
+      ran: cc.ran,
+      apiClientVersion: cc.apiClientVersion,
+      damageMismatches: cc.damageMismatches.length,
+      otherMismatches: cc.otherMismatches.length,
+    },
+  };
+  const parsed = Dataset.safeParse({ meta, heroes, abilities, items, levels, investment, globalConditions: reg.global });
+  if (!parsed.success) {
+    const lines = parsed.error.issues.slice(0, 40).map((i) => `  ${i.path.join('.')}: ${i.message}`);
+    throw new IngestError(`Dataset.parse failed (${parsed.error.issues.length} issues):\n${lines.join('\n')}`);
+  }
+  const dataset = parsed.data;
+
+  // 8. Reports.
+  const statusCounts: Record<string, number> = { curated: 0, auto: 0, unmodelled: 0, no_damage: 0 };
+  const unmodelled: string[] = [];
+  for (const o of [...dataset.abilities, ...dataset.items]) {
+    statusCounts[o.modelStatus] = (statusCounts[o.modelStatus] ?? 0) + 1;
+    if (o.modelStatus === 'unmodelled') unmodelled.push(o.key);
+  }
+  const curatedA = dataset.abilities.filter((a) => a.modelStatus === 'curated').length;
+  const curatedI = dataset.items.filter((i) => i.modelStatus === 'curated').length;
+  const counts = { heroes: dataset.heroes.length, abilities: dataset.abilities.length, items: dataset.items.length, levels: dataset.levels.length };
+  const report = {
+    counts,
+    excludedItems: Object.fromEntries(Object.entries(sink.excludedItems).map(([k, v]) => [k, v.sort()])),
+    unknownUnits: sink.unknownUnits,
+    nullTypeSections: sink.nullTypeSections,
+    altFireFallbacks: sink.altFireFallbacks,
+    unresolvedDescriptions: { count: sink.unresolvedDescriptions.length, entries: sink.unresolvedDescriptions },
+    images: {
+      missing: imageReport.missing,
+      collisions: imageReport.collisions,
+      downloaded: imageReport.downloaded,
+      unchanged: imageReport.unchanged,
+      resolvedThisRun: opts.images && !opts.offline,
+    },
+    modelStatus: { counts: statusCounts, unmodelled: unmodelled.sort() },
+    heroStartingResists: sink.heroStartingResists,
+    formDifferences: sink.formDifferences,
+    emptyStringProps: sink.skippedEmptyStrings,
+    nullValueProps: sink.nullValueProps,
+    sentinelsDropped: {
+      total: sink.sentinelsDropped.length,
+      byKey: sink.sentinelsDropped.reduce<Record<string, number>>((m, s) => ((m[s.key] = (m[s.key] ?? 0) + 1), m), {}),
+    },
+    unitConverted: sink.unitConverted,
+    unitSuspect: sink.unitSuspect,
+    innateStatsIgnored: sink.ignoredInnate,
+    innateStatsMissingProp: sink.missingInnateProps,
+    warnings: sink.warnings,
+  };
+
+  // 9. Write (all or nothing).
+  const datasetPath = path.join(paths.dataDir, 'dataset.json');
+  const old = await readJsonIfExists(datasetPath);
+  const unchanged = old !== null && datasetsEqualIgnoringPulledAt(old, dataset);
+  const files: OutFile[] = [
+    { path: path.join(paths.dataDir, 'ingest-report.json'), content: toJson(report) },
+    { path: path.join(paths.dataDir, 'crosscheck-report.json'), content: toJson(cc) },
+  ];
+  if (!unchanged) files.push({ path: datasetPath, content: toJson(dataset) });
+  if (opts.images && !opts.offline) files.push({ path: manifestPath, content: toJson(manifest) });
+  await writeAll(files);
+
+  const summary =
+    `heroes ${counts.heroes} · abilities ${counts.abilities} · items ${counts.items} · ` +
+    `curated ${curatedA}/${curatedI} · auto ${statusCounts.auto} · unmodelled ${statusCounts.unmodelled} · ` +
+    `warnings ${sink.warnings.length}`;
+  return { summary, unchanged, report, networkRequests: http.networkLog };
+}

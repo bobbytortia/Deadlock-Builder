@@ -1,0 +1,175 @@
+# Progress
+
+Resume here. Most recent at the top.
+
+## Status
+
+| Step | Owner | State |
+|---|---|---|
+| 1. Discovery → `docs/discovery.md` | architect (Opus) | Done. Approved 2026-11-26 |
+| 2. Schemas and interfaces (zod, engine API types) | architect | Done. Approved 2026-11-27 |
+| 3. Ingestion → QA → fixes | scraper (sonnet), data-qa (haiku) | **In progress: scraper building `packages/ingest`** |
+| 4. Engine plus tests | engine (sonnet) | Phase A **approved 2026-11-27**. Phase B (curated heroes) needs the live ingest |
+| 5. UI | ui (sonnet) | Phase A and Phase B done, verified in the browser. Images and descriptions wait for the live ingest |
+| 6. Share URLs, polish, Netlify | deploy (haiku) | Done. `pnpm release` passes; `_redirects` in place |
+| 7. Final review and README | architect | Done for the offline data. A live ingest, curation and engine Phase B follow when the network allows |
+
+## Log
+
+### 2026-11-26: Step 1 discovery
+- Found the wiki is MediaWiki 1.46 with JSON data pages (`Data:HeroData.json`, `Data:AbilityData.json`, `Data:ItemData.json`, `Data:AbilityCards.json`, `Data:ItemCards.json`, `Data:ItemInvestmentData.json`, `Data:SoulUnlockData.json`, `Data:LatestUpdate.json`), written by the Deadbot datamining bot. Ingestion fetches these with `action=raw`; no HTML scraping.
+- Licence: CC BY-NC-SA 4.0. robots: allow, `ai-train=no`. Cloudflare challenged one large API query, so the fetcher must detect challenges and fail loudly.
+- The community API moved from `assets.deadlock-api.com` (no longer resolves) to `api.deadlock-api.com/v1/assets/*`. Spot checks agree with the wiki.
+- Main risk: ability and proc-item damage semantics need a hand-curated profile layer (about 80 abilities and 40 items).
+- Proposed adding `packages/schema` (shared zod + types).
+- Environment: Node 25.9, npm 11.12. **pnpm not installed. Not a git repo.**
+
+### 2026-11-26: Discovery revised with user decisions
+- Roster = heroes with a release date in `Data:HeroReleases.json` (44, including Baba and Violet). HeroData's `InDevelopment` flag is stale, so it's ignored.
+- Freshness verified: the latest patch (Nov 24) made no balance changes. Cross-check against deadlock-api build 6868 found 0 real mismatches across 44 heroes, 161 items and 176 abilities (2,865 values); the only differences were unit conversions.
+- Wiki image naming verified. Images are downloaded at ingest time into `apps/web/public/img/`.
+
+### 2026-11-26: Step 2 schemas and interfaces
+- Installed pnpm 12.23 globally; `git init -b main` (nothing committed yet). Workspace: `packages/*`, `apps/*`. Strict TS via `tsconfig.base.json`. Packages are source-first (`exports: ./src/index.ts`), so there's no build step.
+- **`packages/schema`** (zod 4.6):
+  - `common.ts`: ScaledValue, Scale (raw scale types kept verbatim), Unit, Prop, ValueRef, ModelStatus
+  - `hero.ts`, `ability.ts`, `item.ts`
+  - `effects.ts`: StatKey, Modifier, ConditionDef, and DamageProfile (instant / dot / pulse / percent_health / on_hit_proc / build_up)
+  - `dataset.ts`: Dataset with referential-integrity checks, so a patch that renames a key fails loudly
+  - `engine-api.ts`: BuildInput, BuildReport, trace types, sweeps, EngineApi
+  - `share.ts`: URL hash format
+  - `citations.ts`
+- `packages/engine`: stub exporting `computeBuild` / `sweep` with the locked signatures.
+- 15 schema tests pass (realistic Haze / Tesla / Opening Rounds fixture plus loud-failure cases). Typecheck is clean.
+- Verified from wiki Lua: boons are linear (`Module:LevelTables`: base + level × count). Investment bonuses are cumulative, with units weapon % / flat SP / health % (`Module:ItemInvestmentTable`).
+- Found that ItemCards splits props into Innate / Passive / Active sections and flags `ConditionallyApplied`. Innate stats get mapped automatically; conditional ones go to curation.
+- Docs: `docs/mechanics.md` (M1–M13 with pinned revids), `docs/assumptions.md` (A1–A13), `data/LICENSE` (CC BY-NC-SA), `LICENSE` (MIT, code only).
+- Subagents defined in `.claude/agents/`: scraper, engine and ui (sonnet); data-qa and deploy (haiku).
+
+### 2026-11-27: Step 3 started
+- Step 2 approved.
+- Schema change: image fields are now site-relative `/img/{heroes,abilities,items,ui}/...` paths, since images are downloaded at ingest time. Source URLs and sha1s live in `data/images.json`.
+- Wrote `docs/specs/ingest.md` and `docs/specs/data-qa.md`.
+- Delegated ingestion to a scraper subagent (sonnet, general-purpose type following `.claude/agents/scraper.md`; the custom agent types only load in a new session).
+
+### 2026-11-27: Parallel work, network blocker
+- **Network:** this network's Sophos firewall intercepts HTTPS (deadlock.wiki is re-signed by "Sophos SSL CA"). Node and curl reject it, which is correct. We won't disable verification. Live ingest needs either another network or the Sophos root CA via `NODE_EXTRA_CA_CERTS` (the user's or IT's call). The scraper works offline from the discovery cache for now. Images, Lang en descriptions, curation and fresh revisions all wait for a live run.
+- Earlier a scraper `find /` (names only) triggered macOS folder prompts. A "stay inside the repo" rule is now in every agent role file.
+- Corrected the expected item count: **156** (discovery's 161 was a miscount).
+- Added assumptions A14–A17 (scale-type semantics, boon scaling, unapplied weapon/melee scalings, melee %).
+- Wrote `docs/specs/engine.md` (Phase A: mechanics plus 10 hand-checked real-data cases R1–R10) and `docs/specs/ui.md` (Phase A: all screens; results tested against a sample report until the engine lands).
+- Installed web deps myself (react 19, vite, recharts, vitest, testing-library) so parallel agents don't race on the lockfile.
+- Running in parallel: scraper (offline ingest), engine (Phase A), ui (Phase A).
+
+### 2026-11-27: Scraper offline report reviewed
+- Verified: 87/87 ingest tests, clean typecheck, `pnpm ingest --offline` makes 0 network requests and writes a valid `data/dataset.json` (2 MB). Summary: 44 heroes, 176 abilities, 156 items. Cross-check: 0 mismatches, 27 unit conversions. `mixedBuilds: true` (6851/6861/6866).
+- modelStatus counts. Abilities: auto 65, unmodelled 75, no_damage 36. Items: unmodelled 78, no_damage 78. Curated: 0 (deferred until the live run).
+- Fixes sent back:
+  - remove the fake Lang `revid 1` metadata;
+  - add an explicit key→unit table (fire rate, resists and shred came out `unknown`);
+  - correct the bulletSpeed note (it is m/s).
+- Engine spec R10 corrected: Lightning Ball is `unmodelled` (DPS with no duration prop), so it's expected in `report.unmodelled` as 136.525.
+- Still waiting on the network fix: images, Lang descriptions, curation for Haze/Seven/Infernus and the 9 items, fresh revisions.
+
+### 2026-11-27: Phase A reports reviewed
+- **UI Phase A accepted:** 46/46 tests, build OK (app 112 KB gzip, dataset chunk 87 KB gzip). Visually checked in the browser pane: hero picker, builder, item add with investment, hash sync, no console errors. Fix sent: broken shop-tab icon fallback. `ENGINE_LIVE = false` until the engine is approved.
+- **Engine Phase A:** 69 passed plus 3 expected-fail. R1–R10 all match the hand-checked values. 0.06 ms per build. 41/44 heroes match the oracle.
+  - Root causes of the 3 misses:
+    - McGinnis and Victor are spin-up weapons (raw `RoundsPerSecondAtMaxSpin` was dropped). I added `Weapon.spin` to the schema.
+    - Warden's spirit scaling lists the same fire-rate effect twice. A8 now says to apply only `roundsPerSecond`.
+  - Rulings written into the docs:
+    - shred = `|value|` (M8);
+    - falloff exceptions by hero key (M6);
+    - only assumptions affecting perHit/perUse set `approximate` (engine spec §3.11);
+    - reload and hit-once formulas recorded as oracle-verified (M4).
+- **data-qa: VERDICT PASS** (offline data). Follow-ups sent to the scraper: unconverted game-unit distances and speeds (detect via the deadlock-api comparison), `AbilityCharges` unit, sentinel values (−1 / 9999), map `spin`.
+- Fix rounds are running for the scraper, engine and UI.
+
+### 2026-11-27: Fix rounds landed; engine Phase A ready for approval
+- Workspace: typecheck clean, **231 tests pass** (schema 15, engine 76, ingest 94, web 46).
+- Engine oracle **44/44**: spin-up weapons and the Warden dedupe fixed. Warden at 35 boons is compared against the exact product, since the linear projection drifts by the cross term.
+- Ingest round 2:
+  - `Weapon.spin` mapped;
+  - 77 game-unit props converted, detected via the API (key-filtered by `isLengthKey`);
+  - 577 sentinel props dropped;
+  - `AbilityCharges` is now count.
+- Demo build verified by hand (Infernus 10 boons, Extended Magazine + Extra Spirit, vs 30/20 resist): weapon 49.8 DPS / 30.9 sustained; Napalm 45.4; Flame Dash 119.0; Concussive Combustion 121.8; melee 50.0 / 115.9.
+- Small follow-ups running:
+  - engine: owner-name source labels; no citation on base-value trace steps;
+  - ingest: convert upgrade deltas for converted keys; `*Angle` keys no longer labelled metres.
+
+### 2026-11-27: Step 4 Phase A approved by the user
+- Ingest follow-ups done: 96/96 tests. Upgrade deltas are converted along with their base (one real case: Rat King `RatSwarmWidth` T2). Angle keys are no longer labelled metres.
+- UI Phase B started.
+
+### 2026-11-27: UI Phase B reviewed in the browser
+- 243 workspace tests pass (schema 15, engine 77, ingest 96, web 55). Typecheck clean.
+- Verified in the browser pane via a share link (R3 build): every table and summary number matches the hand-checked values. Engine labels are fixed ("Napalm", "Flame Dash — Damage Per Second").
+- Fix round sent to the UI agent:
+  - **chart bug**: the sweep is fed an empty/stale build (the engine sweep itself is verified correct);
+  - page horizontal overflow from hidden tooltips;
+  - breakdown table moved to full width;
+  - stray approximate card;
+  - tier descriptions show raw keys;
+  - y-axis label truncated.
+
+### 2026-11-27: UI Phase B verified; step 6 started
+- UI fixes verified in the browser:
+  - **chart data now correct** (full combo 357.9 at 10 boons and 370.0 at 13). The root cause was dotted recharts dataKeys.
+  - full-width breakdown table;
+  - approximate badge in the Results heading;
+  - readable tier text;
+  - y-axis label.
+- I fixed one CSS bug myself: the screen-reader chart table lacked `display:block` in `.srOnly`, which caused 436 px of horizontal overflow. Overflow is now 0. Web tests 58/58.
+- Wrote `docs/specs/deploy.md`. The deploy agent (haiku) is doing `_redirects`, the `check`/`release` scripts and the README.
+
+### 2026-11-27: Step 6 done; step 7 final review
+- Deploy agent: `apps/web/public/_redirects`, root `check` and `release` scripts, README, deploy.md updated. `pnpm release` passes: typecheck plus 246 tests (schema 15, engine 77, ingest 96, web 58), then the build.
+- Production build checked in the browser (`pnpm preview`, :4173):
+  - share link gives the correct numbers;
+  - footer has the wiki credit, CC licence link, Valve disclaimer and game update date;
+  - 0 overflow on desktop and at 375 px mobile;
+  - no broken images;
+  - a deep path loads the app;
+  - a corrupted link shows a friendly toast.
+- README reviewed. Fixed one overstatement (images aren't covered by the CC licence; the wiki states none).
+- Secret scan of the 145 commit candidates: clean. `.cache`, `dist` and `node_modules` are ignored.
+- **Known gaps (all waiting on the live ingest, which is blocked by the Sophos HTTPS interception on the user's network):**
+  - no images (text fallbacks work);
+  - no ability descriptions;
+  - no curated profiles, so every damage number shows "approximate";
+  - engine Phase B cases not yet written.
+- Polish idea: on mobile, results sit below abilities, items and the shop. A "jump to results" link, or showing results first, would help people opening shared links.
+
+## Next action
+- First git commit (waiting on user OK).
+- When the network allows:
+  1. `pnpm ingest` live;
+  2. data-qa;
+  3. scraper curation for Haze, Seven, Infernus and the 9 items;
+  4. engine Phase B cases;
+  5. re-release and deploy.
+- Older item: review the deploy agent's output, then step 7 (done).
+- Offer the first git commit (nothing committed yet).
+- Previous item: re-verify UI Phase B fixes in the browser pane (done). Then run deploy (step 6) and the final review (step 7).
+- Still pending on the network fix: the live ingest (images, descriptions, curation), then engine Phase B cases.
+
+Previous plan, for reference. After the engine approval:
+- the live ingest once the network is fixed (images, descriptions, curation);
+- Phase B engine cases for the curated heroes;
+- UI Phase B (`ENGINE_LIVE = true`, charts, compare numbers).
+
+Review each agent's report as it arrives:
+- **scraper:** check against ingest spec §11, then run data-qa.
+- **engine:** check against engine spec §5, then **user approval gate**.
+- **ui:** check against ui spec §7.
+
+After that: get the live run working once the network is fixed (images, descriptions, curation), add Phase B engine cases, then do UI Phase B.
+
+## Decisions
+- 2026-11-26: Baba and Violet are in the game. Roster comes from `Data:HeroReleases.json`.
+- 2026-11-26: Standard mode only. No Street Brawl, Enhanced or Corrupted data anywhere in the normalised output.
+- 2026-11-26: Wiki images are acceptable. Download them at ingest time, credit the wiki and Valve, and fall back to text labels.
+- 2026-11-26: Defaults accepted: mixed bot builds → warn and continue; test heroes Haze (gun), Seven (spirit), Infernus (hybrid); MIT for code; pnpm installed; git initialised.
+- 2026-11-26: Deploy with **Netlify Drop**: build locally, then drag `apps/web/dist` onto Netlify. No git connection or CLI. Share links use the URL hash. Ship `public/_redirects` as a fallback. Steps are in `docs/deploy.md`.
+- 2026-11-26: The wiki must be current. The deadlock-api cross-check runs by default and fails on damage-field mismatches.

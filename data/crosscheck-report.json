@@ -1,0 +1,15 @@
+{
+  "ran": true,
+  "apiClientVersion": 6868,
+  "compared": {
+    "heroes": 44,
+    "weapons": 44,
+    "items": 156,
+    "abilities": 176,
+    "values": 4494
+  },
+  "unitConversions": 104,
+  "damageMismatches": [],
+  "otherMismatches": [],
+  "notes": []
+}

@@ -1,0 +1,116 @@
+import type { AssumptionId, Scale, ScaledValue, ValueRef } from '@dbm/schema';
+import { Trace, uniq } from '../trace.ts';
+import type { Owner, Resolved, ResolveCtx } from '../types.ts';
+
+/** Scale types that A16 says are not applied yet. */
+const A16_TYPES = new Set([
+  'weapon_damage',
+  'weapon_damage_increase',
+  'weapon_power',
+  'melee',
+  'heavy_melee',
+  'healing',
+  'damage',
+  'parry_cd',
+]);
+
+/** A6: upgrade deltas of tiers 1..state applied in order on top of the base prop. */
+export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgraded: boolean } {
+  let upgraded = false;
+  const baseProp = owner.props[key];
+  let value = baseProp ? baseProp.value.base : 0;
+  let scales: Scale[] = baseProp ? baseProp.value.scales.map((s) => ({ ...s })) : [];
+  for (let t = 0; t < owner.state && t < owner.upgrades.length; t++) {
+    const d = owner.upgrades[t]?.deltas[key];
+    if (!d) continue;
+    upgraded = true;
+    if (d.op === 'add') {
+      // ASSUMPTION(A6): numbers add; {Value, Scale} adds Value and appends scales.
+      value += d.value;
+      scales = scales.concat(d.scales.map((s) => ({ ...s })));
+    } else {
+      // ASSUMPTION(A6): Multiply multiplies the value and every scale coefficient.
+      value *= d.value;
+      scales = scales.map((s) => ({ ...s, coef: s.coef * d.value }));
+    }
+  }
+  return { base: value, scales, upgraded };
+}
+
+/**
+ * Resolve a ValueRef against an owner at its current upgrade state, then apply scaling.
+ * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), A16 (not applied).
+ */
+export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Resolved {
+  if ('const' in ref) {
+    return {
+      value: ref.const,
+      approximate: false,
+      assumptions: [],
+      trace: new Trace(`Constant ${ref.const}`, ref.const, { sourceKey: owner.key }).steps,
+      notes: [],
+    };
+  }
+  const key = ref.prop;
+  const sv = applyUpgrades(owner, key);
+  const t = new Trace(`${owner.key}.${key} (tier ${owner.state})`, sv.base, { sourceKey: owner.key }); // data value, not a formula: no citation
+  const assumptions: AssumptionId[] = [];
+  const notes: string[] = [];
+  let approximate = false;
+  if (sv.upgraded) assumptions.push('A6');
+
+  // Additive scales first (they build the pre-multiplier value).
+  for (const s of sv.scales) {
+    if (s.type === 'spirit') {
+      // M1: spirit_power § Spirit scaling: value = base + SP × coef
+      t.add(`Spirit scaling: ${s.coef} × ${round(ctx.sp)} SP`, s.coef * ctx.sp, { sourceKey: owner.key, citation: 'spirit_power' });
+    } else if (s.type === 'power_increase') {
+      // ASSUMPTION(A15): boon scaling adds coef × boons.
+      const add = s.coef * ctx.boons;
+      if (add !== 0) {
+        t.add(`Boon scaling: ${s.coef} × ${ctx.boons} boons`, add, { sourceKey: owner.key, assumption: 'A15' });
+        assumptions.push('A15');
+        approximate = true;
+      }
+    } else if (s.type === 'max_charges') {
+      // ASSUMPTION(A14): max_charges adds ability_charges.
+      const add = s.coef * ctx.charges;
+      if (add !== 0) {
+        t.add(`Bonus charges: ${s.coef} × ${ctx.charges}`, add, { sourceKey: owner.key, assumption: 'A14' });
+        assumptions.push('A14');
+        approximate = true;
+      }
+    }
+  }
+  // Multiplicative scales.
+  for (const s of sv.scales) {
+    if (s.type === 'duration' || s.type === 'range' || s.type === 'radius') {
+      // ASSUMPTION(A14): × (1 + stat%/100), stat = ability_duration_pct / ability_range_pct.
+      const pct = s.type === 'duration' ? ctx.durationPct : ctx.rangePct;
+      if (pct !== 0) {
+        t.mul(`${s.type} stat ${pct}%`, 1 + (s.coef * pct) / 100, { sourceKey: owner.key, assumption: 'A14' });
+        assumptions.push('A14');
+        approximate = true;
+      }
+    } else if (s.type === 'cooldown' || s.type === 'charge_cooldown') {
+      // ASSUMPTION(A14): × (1 − ability_cooldown_pct/100).
+      if (ctx.cooldownPct !== 0) {
+        t.mul(`Cooldown reduction ${ctx.cooldownPct}%`, 1 - (s.coef * ctx.cooldownPct) / 100, { sourceKey: owner.key, assumption: 'A14' });
+        assumptions.push('A14');
+        approximate = true;
+      }
+    } else if (A16_TYPES.has(s.type)) {
+      // ASSUMPTION(A16): not applied; base value used and the result is approximate.
+      t.note(`Scale type "${s.type}" not applied`, { sourceKey: owner.key, assumption: 'A16' });
+      notes.push(`Scale type "${s.type}" is not applied (A16)`);
+      assumptions.push('A16');
+      approximate = true;
+    }
+  }
+  return { value: t.value, approximate, assumptions: uniq(assumptions), trace: t.steps, notes };
+}
+
+export function round(n: number, dp = 4): number {
+  const f = 10 ** dp;
+  return Math.round(n * f) / f;
+}

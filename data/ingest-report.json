@@ -1,0 +1,6390 @@
+{
+  "counts": {
+    "heroes": 44,
+    "abilities": 176,
+    "items": 156,
+    "levels": 36
+  },
+  "excludedItems": {
+    "unnamed": [
+      "ability_item_pickup_effects",
+      "armor_upgrade_base",
+      "armor_upgrade_t1",
+      "armor_upgrade_t2",
+      "armor_upgrade_t3",
+      "armor_upgrade_t4",
+      "armor_upgrade_t5",
+      "cosmetic_ability_emote",
+      "cosmetic_ability_voting_poster",
+      "item_projectile_test_01",
+      "item_projectile_test_02",
+      "item_projectile_test_03",
+      "item_projectile_test_04",
+      "item_projectile_test_05",
+      "item_projectile_test_06",
+      "tech_upgrade_base",
+      "tech_upgrade_t1",
+      "tech_upgrade_t2",
+      "tech_upgrade_t3",
+      "tech_upgrade_t4",
+      "tech_upgrade_t5",
+      "upgrade_active_bullet_shield",
+      "upgrade_aerial_assault",
+      "upgrade_aoe_silence",
+      "upgrade_aoe_smoke_bomb",
+      "upgrade_aoe_tech_shield",
+      "upgrade_arcane_eater",
+      "upgrade_arcane_medallion",
+      "upgrade_attack_speed_1",
+      "upgrade_attack_speed_2",
+      "upgrade_base",
+      "upgrade_belt_fed_magazine",
+      "upgrade_bonus_ability_charge_3",
+      "upgrade_bullet_damage_reduction_aura",
+      "upgrade_burst_fire_actuator",
+      "upgrade_camouflage",
+      "upgrade_charge_mastery",
+      "upgrade_charmed_wraps",
+      "upgrade_clip_size_2",
+      "upgrade_clip_size_3",
+      "upgrade_clip_size_fixed",
+      "upgrade_clip_size_fixed_t3",
+      "upgrade_cloaking_device",
+      "upgrade_disarm",
+      "upgrade_double_jump",
+      "upgrade_drum_magazine",
+      "upgrade_duration_extender",
+      "upgrade_fire_rate_aura",
+      "upgrade_frenzy",
+      "upgrade_full_spectrum",
+      "upgrade_galvanic_storm",
+      "upgrade_health_regen_1",
+      "upgrade_health_regen_aura",
+      "upgrade_high_impact_armor",
+      "upgrade_imbued_ability",
+      "upgrade_long_range_slowing_tech",
+      "upgrade_magic_clarity",
+      "upgrade_mod_disruptor",
+      "upgrade_nearby_enemy_boost",
+      "upgrade_predator_precision",
+      "upgrade_proc_disarm",
+      "upgrade_proc_tech_damage",
+      "upgrade_quarantine",
+      "upgrade_regenerative_armor",
+      "upgrade_reload_speed",
+      "upgrade_slow_immunity",
+      "upgrade_slowing_tech",
+      "upgrade_small_attack_speed",
+      "upgrade_stabilizer",
+      "upgrade_stasis_bomb",
+      "upgrade_tech_cleave",
+      "upgrade_toughness_3",
+      "upgrade_weapon_detention_ammo",
+      "upgrade_weapon_eater",
+      "upgrade_weapon_instant_reload",
+      "upgrade_weapon_overdrive_clip",
+      "upgrade_weapon_power_and_health_drain",
+      "weapon_upgrade_base",
+      "weapon_upgrade_t1",
+      "weapon_upgrade_t2",
+      "weapon_upgrade_t3",
+      "weapon_upgrade_t4",
+      "weapon_upgrade_t5"
+    ],
+    "tier_null": [
+      "cosmetic_ability_snowball",
+      "seasonal_ability_eat_halloween_candy"
+    ],
+    "disabled": [
+      "upgrade_aerial_supremacy",
+      "upgrade_ammo_scavenger",
+      "upgrade_ancient_shield",
+      "upgrade_apex_combat",
+      "upgrade_bullet_armor",
+      "upgrade_corpse_explosion",
+      "upgrade_glass_cannon2",
+      "upgrade_haunting_scream",
+      "upgrade_heal_on_level",
+      "upgrade_health_2",
+      "upgrade_infinitemagazine",
+      "upgrade_magic_missile",
+      "upgrade_personal_rejuvenator",
+      "upgrade_rebirth",
+      "upgrade_resilience",
+      "upgrade_rocket_boots",
+      "upgrade_shadow_step",
+      "upgrade_silencer",
+      "upgrade_spellshield",
+      "upgrade_superacolytes_glove",
+      "upgrade_tech_armor",
+      "upgrade_timeless_emblem"
+    ],
+    "street_brawl": [
+      "upgrade_celestial_guidance",
+      "upgrade_cloak_of_opportunity",
+      "upgrade_eldritch_shot",
+      "upgrade_electric_slippers",
+      "upgrade_eternal_gift",
+      "upgrade_icarus_wings",
+      "upgrade_infinite_rounds",
+      "upgrade_mystical_piano",
+      "upgrade_nullification_aura",
+      "upgrade_omnicharge_pendant",
+      "upgrade_patrons_blessing",
+      "upgrade_prism_blast",
+      "upgrade_runed_gauntlets",
+      "upgrade_shadow_strike",
+      "upgrade_shivas_bracelet",
+      "upgrade_shrink_ray",
+      "upgrade_unstable_concoction"
+    ]
+  },
+  "unknownUnits": [
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "ChargeDragVerticalOffset"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "ChargeSpeedMax"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "SpeedInitial"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "TossUpMagnitude"
+    },
+    {
+      "owner": "citadel_ability_bull_charge",
+      "key": "TurnRateMax"
+    },
+    {
+      "owner": "ability_fencer_throwblade",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_fencer_throwblade",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_fencer_throwblade",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_fencer_throwblade",
+      "key": "JumpVelocityHidden"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "DamageThreshold"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "DampingFactor"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "DashGraceWindow"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "MeleeResistReduction"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "MoveSpeedMax"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "ParryWindow"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "SlashConeAngle"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "TurnRateMax"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "DashAngleThreshold"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "HoldDurationMax"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "HoldDurationMin"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "MaxStabs"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "ParryCooldownReduction"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "PctTravelDistanceToDamageIn"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "PerfectHoldTimeStart"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "DashAngleThreshold"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "GapDistanceToWall"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "TimeScaleDebuff"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "TravelDistPctBeforeWallGapCheck"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "TurnRateMaxDuringCast"
+    },
+    {
+      "owner": "ability_baba_bubbling_brew",
+      "key": "ProjectileTurnMaxDegrees"
+    },
+    {
+      "owner": "ability_baba_bubbling_brew",
+      "key": "ProjectileTurnRate"
+    },
+    {
+      "owner": "ability_baba_bubbling_brew",
+      "key": "StolenSpiritEffectiveness"
+    },
+    {
+      "owner": "ability_baba_bubbling_brew",
+      "key": "TechPowerGain"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "ChargedJumpForwardForce"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "CrouchMoveSpeedBonus"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "JumpSoundLayerVolumeMax"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "JumpSoundLayerVolumeMin"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "BarrageStartDelayMax"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "BarrageStartDelayMin"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "LockonConeAngle"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "MaxSlow"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "TickDamageIncreasePerHit"
+    },
+    {
+      "owner": "ability_baba_ultimate_2",
+      "key": "TimeToLoseLockonStack"
+    },
+    {
+      "owner": "citadel_ability_uppercut",
+      "key": "EnemyHeroTossVelocity"
+    },
+    {
+      "owner": "citadel_ability_uppercut",
+      "key": "ForceReductionOnAngleDown"
+    },
+    {
+      "owner": "citadel_ability_uppercut",
+      "key": "MeleeHalfAngle"
+    },
+    {
+      "owner": "citadel_ability_uppercut",
+      "key": "TossDurationFriendly"
+    },
+    {
+      "owner": "citadel_ability_uppercut",
+      "key": "TossVelocity"
+    },
+    {
+      "owner": "citadel_ability_sticky_bomb",
+      "key": "BonusDamagePctPerPlayerHit"
+    },
+    {
+      "owner": "citadel_ability_sticky_bomb",
+      "key": "BonusDamagePctPerPlayerKilled"
+    },
+    {
+      "owner": "citadel_ability_sticky_bomb",
+      "key": "OnHitDiminish"
+    },
+    {
+      "owner": "citadel_ability_sticky_bomb",
+      "key": "OnKillDiminish"
+    },
+    {
+      "owner": "citadel_ability_hook",
+      "key": "HookingSlowSpeedLimit"
+    },
+    {
+      "owner": "citadel_ability_bebop_laser_beam",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "citadel_ability_bebop_laser_beam",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "citadel_ability_bebop_laser_beam",
+      "key": "ZoomBias"
+    },
+    {
+      "owner": "ability_punkgoat_ult",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_punkgoat_ult",
+      "key": "CountsAsLightMelee"
+    },
+    {
+      "owner": "ability_punkgoat_ult",
+      "key": "TossForce"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "AllowRamMultiple"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "HoverGravityScale"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "TimeBeforeGoUpForLagComp"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "TimeGoingUpEnemy"
+    },
+    {
+      "owner": "ability_punkgoat_tether",
+      "key": "PullForceMax"
+    },
+    {
+      "owner": "ability_nano_clustergrenade",
+      "key": "GrenadeAngleVariance"
+    },
+    {
+      "owner": "ability_nano_clustergrenade",
+      "key": "TimeBetweenGrenades"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "DashAngleThreshold"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "PostDashMaintainedVelocityRatio"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "SlashForwardOffset"
+    },
+    {
+      "owner": "ability_nano_catform",
+      "key": "CatFormDamageDealtReduction"
+    },
+    {
+      "owner": "ability_nano_catform",
+      "key": "EnemyDamageSpeedPenalty"
+    },
+    {
+      "owner": "ability_nano_shadow_pulse",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_nano_shadow_pulse",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_nano_shadow_pulse",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_nano_shadow_pulse",
+      "key": "ZAcceleration"
+    },
+    {
+      "owner": "ability_unicorn_radiantblast",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_unicorn_luminousstrike",
+      "key": "MagicIncreasePerStack"
+    },
+    {
+      "owner": "ability_unicorn_dazzlingorb",
+      "key": "BounceGrace"
+    },
+    {
+      "owner": "ability_unicorn_dazzlingorb",
+      "key": "MaxBounces"
+    },
+    {
+      "owner": "ability_deadpack_chargeblast",
+      "key": "MarksTotal"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "Heat"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "HeatDrainRate"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "HeatGainAirDash"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "HeatGainLaunch"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "HeatGainRate"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "HeatGainRateVTOL"
+    },
+    {
+      "owner": "ability_deadpack_rocketeer",
+      "key": "OverheatStunDurationSelf"
+    },
+    {
+      "owner": "ability_deadpack_flamethrower",
+      "key": "BackblastConeAngle"
+    },
+    {
+      "owner": "ability_deadpack_flamethrower",
+      "key": "HeatGainRate"
+    },
+    {
+      "owner": "ability_deadpack_flamethrower",
+      "key": "HeatGainRateHittingEnemy"
+    },
+    {
+      "owner": "drifter_blood_blast",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "drifter_blood_blast",
+      "key": "ExtraSweepConeAngle"
+    },
+    {
+      "owner": "drifter_blood_blast",
+      "key": "ExtraSweepOffsetBehindCaster"
+    },
+    {
+      "owner": "drifter_blood_blast",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "drifter_blood_blast",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "drifter_shadow_mark",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "drifter_shadow_mark",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "drifter_shadow_mark",
+      "key": "TeleportBackOffsetFromTarget"
+    },
+    {
+      "owner": "drifter_shadow_mark",
+      "key": "VerticalDrag"
+    },
+    {
+      "owner": "ability_drifter_hunger",
+      "key": "DelayBeforeInvisStarts"
+    },
+    {
+      "owner": "drifter_darkness",
+      "key": "BonusSprintAcceleration"
+    },
+    {
+      "owner": "drifter_darkness",
+      "key": "DarkFactor"
+    },
+    {
+      "owner": "citadel_ability_stomp",
+      "key": "DistanceAboveGround"
+    },
+    {
+      "owner": "citadel_ability_stomp",
+      "key": "DropDownRate"
+    },
+    {
+      "owner": "citadel_ability_void_sphere",
+      "key": "StaminaRestore"
+    },
+    {
+      "owner": "citadel_ability_self_vacuum",
+      "key": "TossAngle"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "DelayBeforeRespawning"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "MaxHits"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "PickupsPerBossDeath"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "PickupsPerDeath"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "PickupsPerHeroDeath"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "PickupsPerNeutralTrooperDeath"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "ResourcePerPickup"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "SkullKillGold"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "TargetSearchDelayMax"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "TargetSearchDelayMin"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "TargetSearchInitialDelayMax"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "TargetSearchInitialDelayMin"
+    },
+    {
+      "owner": "ability_necro_hauntingskull",
+      "key": "TargetSearchInitialStagger"
+    },
+    {
+      "owner": "ability_necro_zombiewall",
+      "key": "GroundAuraSpacing"
+    },
+    {
+      "owner": "ability_necro_fear",
+      "key": "DelayBeforeLoss"
+    },
+    {
+      "owner": "ability_necro_fear",
+      "key": "MaxStolenSpiritResist"
+    },
+    {
+      "owner": "ability_necro_fear",
+      "key": "MeleeBuildUp"
+    },
+    {
+      "owner": "ability_necro_fear",
+      "key": "ProgressLossMultiplier"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "BlockerScaleFactor"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "KnockupSideRatio"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "MaxGravestones"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "PushForce"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "ReplicateZombieCast"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "SummonBurstFrequency"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "TechArmorDamageReductionPerStack"
+    },
+    {
+      "owner": "ability_charged_shot",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_charged_shot",
+      "key": "CameraHeightOffset"
+    },
+    {
+      "owner": "ability_charged_shot",
+      "key": "CameraHorizontalOffset"
+    },
+    {
+      "owner": "ability_charged_shot",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_power_jump",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_power_jump",
+      "key": "BulletSplitShot"
+    },
+    {
+      "owner": "ability_power_jump",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_power_jump",
+      "key": "JumpPitch"
+    },
+    {
+      "owner": "ability_immobilize_trap",
+      "key": "SkipFrames"
+    },
+    {
+      "owner": "ability_immobilize_trap",
+      "key": "TripGravity"
+    },
+    {
+      "owner": "ability_sleep_dagger",
+      "key": "DoesNotBreakInvis"
+    },
+    {
+      "owner": "ability_smoke_bomb",
+      "key": "InvisAlertWhenFading"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelHeavyMeleeForceForward"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelHeavyMeleeForceUp"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelLightMeleeForceForward"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelLightMeleeForceUp"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelPitchMax"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelPitchMin"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelRollSpeedMoveAir"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelRollSpeedMoveMin"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "BarrelScale"
+    },
+    {
+      "owner": "ability_explosive_barrel",
+      "key": "MinTimeBeforeDestroy"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "BarrelBounceVelocity"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "BarrelUpFactor"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "BounceVelocity"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "Scale"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "UpFactor"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "VerticalDifferenceTolerance"
+    },
+    {
+      "owner": "ability_crackshot",
+      "key": "CrackshotNPCCDReduction"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "CameraPreviewOffset"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "ExtraTargetConeAngle"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "ExtraTargetHorizontalOffset"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "GrabExtraTargetsRadiusMult"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "LiftHorizontal"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "LiftInitialVelocityStart"
+    },
+    {
+      "owner": "ability_incendiary_projectile",
+      "key": "GrowthPerMeter"
+    },
+    {
+      "owner": "ability_incendiary_projectile",
+      "key": "HeightOffGround"
+    },
+    {
+      "owner": "ability_incendiary_projectile",
+      "key": "ParticleRadiusMultiplier"
+    },
+    {
+      "owner": "ability_flame_dash",
+      "key": "FlameDashJumpBonus"
+    },
+    {
+      "owner": "ability_flame_dash",
+      "key": "GroundAuraSpacing"
+    },
+    {
+      "owner": "ability_flame_dash",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "ability_flame_dash",
+      "key": "SlowResistance"
+    },
+    {
+      "owner": "citadel_ability_tangotether",
+      "key": "HealingPerGlub"
+    },
+    {
+      "owner": "citadel_ability_tengu_stone_form",
+      "key": "DampingFactor"
+    },
+    {
+      "owner": "citadel_ability_tengu_stone_form",
+      "key": "MoveSpeedMax"
+    },
+    {
+      "owner": "citadel_ability_tengu_airlift",
+      "key": "CooldownReductionPctOnOthers"
+    },
+    {
+      "owner": "citadel_ability_tengu_airlift",
+      "key": "OnLandDamageRadiusStart"
+    },
+    {
+      "owner": "ability_ice_grenade",
+      "key": "AuraHPS"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "IcePathPullInStrength"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "MoveSpeedBonus"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "PopupForce"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "SprintSpeedBonus"
+    },
+    {
+      "owner": "ability_ice_dome",
+      "key": "BlockerScaleFactor"
+    },
+    {
+      "owner": "ability_blood_bomb",
+      "key": "BeepSoundIntervalBias"
+    },
+    {
+      "owner": "ability_blood_bomb",
+      "key": "BeepSoundMaxFrequency"
+    },
+    {
+      "owner": "ability_life_drain",
+      "key": "MoveSpeedReduction"
+    },
+    {
+      "owner": "ability_blood_shards",
+      "key": "MoveSpeedPenaltyPerStack"
+    },
+    {
+      "owner": "ability_blood_shards",
+      "key": "NumBloodShards"
+    },
+    {
+      "owner": "ability_blood_shards",
+      "key": "SpreadAngleDegrees"
+    },
+    {
+      "owner": "ability_blood_shards",
+      "key": "VulnerabilityPerStack"
+    },
+    {
+      "owner": "ability_health_swap",
+      "key": "MinDiffToCast"
+    },
+    {
+      "owner": "citadel_ability_lash_down_strike",
+      "key": "MinAimAngle"
+    },
+    {
+      "owner": "citadel_ability_lash_down_strike",
+      "key": "StompVerticalThreshold"
+    },
+    {
+      "owner": "citadel_ability_lash_down_strike",
+      "key": "StrikeVelocity"
+    },
+    {
+      "owner": "citadel_ability_lash",
+      "key": "JumpSlowResistance"
+    },
+    {
+      "owner": "citadel_ability_lash",
+      "key": "JumpVelocity"
+    },
+    {
+      "owner": "citadel_ability_lash",
+      "key": "LashFriendlies"
+    },
+    {
+      "owner": "ability_lash_flog",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "citadel_ability_lash_ultimate",
+      "key": "LockonConeAngle"
+    },
+    {
+      "owner": "citadel_ability_lash_ultimate",
+      "key": "NotInConeLosesLock"
+    },
+    {
+      "owner": "citadel_ability_lash_ultimate",
+      "key": "TimeToLoseLockonStack"
+    },
+    {
+      "owner": "citadel_ability_shieldedsentry",
+      "key": "AttackConeAngle"
+    },
+    {
+      "owner": "citadel_ability_shieldedsentry",
+      "key": "AttackSpeedMult"
+    },
+    {
+      "owner": "citadel_ability_shieldedsentry",
+      "key": "ModelScale"
+    },
+    {
+      "owner": "citadel_ability_fissure_wall",
+      "key": "NumWallSegments"
+    },
+    {
+      "owner": "citadel_ability_fissure_wall",
+      "key": "PushForce"
+    },
+    {
+      "owner": "citadel_ability_fissure_wall",
+      "key": "TimeBetweenSegments"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "DetonateTimer"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "ExplosionFalloffDisabled"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "IntervalRampUpStart"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "MaxSpread"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "TrackSpeedFar"
+    },
+    {
+      "owner": "citadel_ability_rocket_barrage",
+      "key": "TrackSpeedNear"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "FallingDrag"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "MiniJumpVelocity"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "TimeBetweenAttacks"
+    },
+    {
+      "owner": "ability_vampirebat_steallife",
+      "key": "TrooperExecuteThreshold"
+    },
+    {
+      "owner": "ability_vampirebat_batblink",
+      "key": "EndJumpVelocity"
+    },
+    {
+      "owner": "ability_vampirebat_batblink",
+      "key": "ExitVelocity"
+    },
+    {
+      "owner": "ability_vampirebat_lovebites",
+      "key": "BuildUpHeadshotBonus"
+    },
+    {
+      "owner": "ability_vampirebat_lovebites",
+      "key": "BuildUpPerBat"
+    },
+    {
+      "owner": "ability_vampirebat_lovebites",
+      "key": "BuildUpPerDagger"
+    },
+    {
+      "owner": "ability_vampirebat_lovebites",
+      "key": "EffectivenessVolumeScaleMax"
+    },
+    {
+      "owner": "ability_vampirebat_lovebites",
+      "key": "EffectivenessVolumeScaleMin"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "BatCountPerWave"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "BatEffectiveness"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "BatSpawnRandomAngle"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "BatSpawnRandomVelocity"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "CurrentHealthDamageCapToBosses"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "GroundFrictioNpercentage"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "JumpPitch"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "LockonConeAngle"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "NotInConeLosesLock"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "StacksCanDecay"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "TimeToLoseLockonStack"
+    },
+    {
+      "owner": "ability_vampirebat_batswarm",
+      "key": "VerticalDrag"
+    },
+    {
+      "owner": "mirage_fire_beetles",
+      "key": "NumBeetles"
+    },
+    {
+      "owner": "mirage_fire_beetles",
+      "key": "SpreadAngleDegrees"
+    },
+    {
+      "owner": "mirage_tornado",
+      "key": "DampingFactor"
+    },
+    {
+      "owner": "mirage_tornado",
+      "key": "DistanceAboveGround"
+    },
+    {
+      "owner": "mirage_tornado",
+      "key": "DropDownRate"
+    },
+    {
+      "owner": "mirage_tornado",
+      "key": "MaxDeltaMovementControl"
+    },
+    {
+      "owner": "mirage_sand_phantom",
+      "key": "DMarkMultiplierPerStack"
+    },
+    {
+      "owner": "ability_burrow",
+      "key": "EnemyDamageSpeedPenalty"
+    },
+    {
+      "owner": "ability_burrow",
+      "key": "UpForce"
+    },
+    {
+      "owner": "ability_throw_sand",
+      "key": "GrowthPerMeter"
+    },
+    {
+      "owner": "ability_throw_sand",
+      "key": "HeightOffGround"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "FireRatePerLeechPickup"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "LeechCrawlRadiusExitGap"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "LeechGroundLifetimePerMinute"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "LeechHuntLifetimeVariance"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "LeechHuntMaxDrop"
+    },
+    {
+      "owner": "ability_nurse_leech_therapy",
+      "key": "LeechSpawnAngleJitter"
+    },
+    {
+      "owner": "ability_nurse_healing_needles",
+      "key": "AbilityChargesInitial"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "BuildupLookAngle"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "BuildupLookAngleFull"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "BuildupLookAngleVertical"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "ConeAngle"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "ExtraSweepConeAngle"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "ExtraSweepOffsetBehindCaster"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "PitchScaleMax"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "PitchScaleMin"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "VolScaleMax"
+    },
+    {
+      "owner": "ability_nurse_fear",
+      "key": "VolScaleMin"
+    },
+    {
+      "owner": "ability_bookworm_knightbarrier",
+      "key": "PushForce"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "GravityAcceleration"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightBonusPerWave"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightCountInFirstWave"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightPositionStagger"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightWhiskerSide"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightWhiskerStrength"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "MaxAmp"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "WavePositionStagger"
+    },
+    {
+      "owner": "citadel_ability_chrono_pulse_grenade",
+      "key": "DamageAmplificationPerStack"
+    },
+    {
+      "owner": "citadel_ability_chrono_time_wall",
+      "key": "TimeWallDepth"
+    },
+    {
+      "owner": "citadel_ability_chrono_time_wall",
+      "key": "TimeWallDepthVisualScale"
+    },
+    {
+      "owner": "citadel_ability_chrono_time_wall",
+      "key": "TimeWallTimeScale"
+    },
+    {
+      "owner": "citadel_ability_chrono_time_wall",
+      "key": "TimeWallTimeScaleFriendly"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "BulletRadiusOverride"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "BulletTimeScale"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "MoveSpeedWhileShootingPenaltyReduction"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "ProjectileTimeScale"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "SpeedChange"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "TimeScaleDebuff"
+    },
+    {
+      "owner": "synth_barrage",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "synth_barrage",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "synth_barrage",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "synth_pulse",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "synth_affliction",
+      "key": "CanBePurged"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "AdditionalBounceDetonateTimer"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "ArmorReductionPerStackNonHero"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "Detonations"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "FinalBounceDetonateTimer"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "FirstBounceDetonateTimer"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "MeleeImpulseHeavy"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "MeleeImpulseLight"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "MeleeImpulseUpScale"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "ArmorReductionPerBite"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "MaxRats"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "RatSwarmCols"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "RatSwarmRowSpeedStep"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "RatSwarmRows"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "RatsAttached"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "ThrowAngle"
+    },
+    {
+      "owner": "ability_ratking_standard_bearer",
+      "key": "AllyDamageReduction"
+    },
+    {
+      "owner": "ability_familiar_ability02",
+      "key": "CDReduceOnPillowHit"
+    },
+    {
+      "owner": "ability_familiar_ability02",
+      "key": "OrbsToFire"
+    },
+    {
+      "owner": "ability_familiar_ability02",
+      "key": "TossForce"
+    },
+    {
+      "owner": "ability_familiar_helpinghands",
+      "key": "HelpersPerPatrol"
+    },
+    {
+      "owner": "ability_familiar_helpinghands",
+      "key": "TechArmorGain"
+    },
+    {
+      "owner": "ability_familiar_ability01",
+      "key": "DamageResistPctWhileChanneling"
+    },
+    {
+      "owner": "ability_familiar_ability01",
+      "key": "SleepDamageThreshold"
+    },
+    {
+      "owner": "ability_power_surge",
+      "key": "BonusPerChain"
+    },
+    {
+      "owner": "citadel_ability_storm_cloud",
+      "key": "FlightControlEnabled"
+    },
+    {
+      "owner": "citadel_ability_storm_cloud",
+      "key": "LightningStrikeKnockBackForce"
+    },
+    {
+      "owner": "citadel_ability_storm_cloud",
+      "key": "LightningStrikes"
+    },
+    {
+      "owner": "citadel_ability_shiv_dagger",
+      "key": "MovementSlow"
+    },
+    {
+      "owner": "citadel_ability_shiv_dash",
+      "key": "DashAngleThreshold"
+    },
+    {
+      "owner": "citadel_ability_shiv_dash",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "citadel_ability_shiv_defer_damage",
+      "key": "DamagePctDeferred"
+    },
+    {
+      "owner": "citadel_ability_shiv_defer_damage",
+      "key": "DamagePctDeferredMaxRage"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "BonusAbilityResource"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "FailedExecuteCooldownPenalty"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "MinTimeToTarget"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "MoveSpeedToTarget"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "RagePerHeavyMelee"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "RagePerLightMelee"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "BulletEffectiveness"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "BulletRadiusOverride"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "BulletSpread"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "RecoilDelayFactor"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "RecoilStrength"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "SpreadPenaltyPerShot"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "EnemyPushForceAway"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "EnemyPushForceUp"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "LeapForwardOffset"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "SelfPushForceCameraAway"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "SelfPushForceUp"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "SuccessInputWindow"
+    },
+    {
+      "owner": "ability_werewolf_kickflip",
+      "key": "TimeScaleDebuff"
+    },
+    {
+      "owner": "ability_werewolf_netshot",
+      "key": "GravityScale"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "AutoActivateHealthThreshold"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "BonusDurationOnBullet"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "BonusDurationOnHeavyMelee"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "BonusDurationOnLightMelee"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "HeadshotResist"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "LowHealthFraction"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "LowHealthRageBonus"
+    },
+    {
+      "owner": "ability_werewolf_transformation",
+      "key": "MaxRage"
+    },
+    {
+      "owner": "ability_magician_magicbolt",
+      "key": "InitialProjectileVelocity"
+    },
+    {
+      "owner": "ability_magician_magicbolt",
+      "key": "RedirectVelocity"
+    },
+    {
+      "owner": "ability_magician_cloneturret",
+      "key": "TotalSwaps"
+    },
+    {
+      "owner": "ability_magician_cloneturret",
+      "key": "TurretBulletTargetAngle"
+    },
+    {
+      "owner": "ability_magician_cloneturret",
+      "key": "TurretBulletVerticalOffset"
+    },
+    {
+      "owner": "ability_magician_animalhexarea",
+      "key": "HexMoveSpeedLimit"
+    },
+    {
+      "owner": "ability_magician_animalhexarea",
+      "key": "SelfBumpImpulse"
+    },
+    {
+      "owner": "ability_chessmaster_throwbishop",
+      "key": "MaxPieces"
+    },
+    {
+      "owner": "ability_chessmaster_throwbishop",
+      "key": "TileSteps"
+    },
+    {
+      "owner": "ability_chessmaster_knightbuff",
+      "key": "MaxPieces"
+    },
+    {
+      "owner": "ability_chessmaster_knightbuff",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "AirDrag"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "AirSpeedMax"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "MaxTriggers"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "ability_chessmaster_queen",
+      "key": "MaxPieces"
+    },
+    {
+      "owner": "ability_chessmaster_queen",
+      "key": "QueenBonusMoves"
+    },
+    {
+      "owner": "ability_chessmaster_queen",
+      "key": "TileSteps"
+    },
+    {
+      "owner": "ability_doorman_bomb",
+      "key": "AccuracyDebuffFalloffBias"
+    },
+    {
+      "owner": "ability_doorman_bomb",
+      "key": "DebuffAccuracy"
+    },
+    {
+      "owner": "ability_doorman_bomb",
+      "key": "EnableAura"
+    },
+    {
+      "owner": "ability_doorman_bomb",
+      "key": "ProjectileDrag"
+    },
+    {
+      "owner": "ability_priest_flashbang",
+      "key": "CameraTurnRateMax"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "MaxPushForceHorizontal"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "MaxPushForceVertical"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "PushForce"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "SelfPushForce"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_priest_weaponswap",
+      "key": "BonusAmpToVampire"
+    },
+    {
+      "owner": "ability_priest_weaponswap",
+      "key": "ExecuteThreshold"
+    },
+    {
+      "owner": "ability_priest_weaponswap",
+      "key": "PushForce"
+    },
+    {
+      "owner": "ability_frank_shocktarget2",
+      "key": "SpreadAngle"
+    },
+    {
+      "owner": "ability_frank_shocktarget2",
+      "key": "SpreadRandomness"
+    },
+    {
+      "owner": "citadel_ability_hornet_leap",
+      "key": "JumpVelocity"
+    },
+    {
+      "owner": "citadel_ability_hornet_leap",
+      "key": "MinVelocityZ"
+    },
+    {
+      "owner": "citadel_ability_hornet_leap",
+      "key": "WeaponRecoilReduction"
+    },
+    {
+      "owner": "citadel_ability_hornet_snipe",
+      "key": "BonusGoldOnKill"
+    },
+    {
+      "owner": "citadel_ability_hornet_snipe",
+      "key": "ViewPunch"
+    },
+    {
+      "owner": "ability_artist_rollingprojectile",
+      "key": "ExplosionCone"
+    },
+    {
+      "owner": "ability_artist_rollingprojectile",
+      "key": "GroundAuraSpacing"
+    },
+    {
+      "owner": "ability_artist_rollingprojectile",
+      "key": "SideMoveSpeedReduction"
+    },
+    {
+      "owner": "ability_artist_rollingprojectile",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "ability_artist_rollingprojectile",
+      "key": "SlideTurnScale"
+    },
+    {
+      "owner": "ability_artist_tether",
+      "key": "BuildUpPerAbility"
+    },
+    {
+      "owner": "ability_artist_tether",
+      "key": "EffectivenessPerHit"
+    },
+    {
+      "owner": "ability_artist_tether",
+      "key": "HealthRegen"
+    },
+    {
+      "owner": "ability_artist_tether",
+      "key": "SpiritPerPickup"
+    },
+    {
+      "owner": "ability_artist_tether",
+      "key": "TargetingConeAngle"
+    },
+    {
+      "owner": "ability_artist_bamboogrove",
+      "key": "AttackFrequency"
+    },
+    {
+      "owner": "ability_artist_bamboogrove",
+      "key": "GroundAuraSpacing"
+    },
+    {
+      "owner": "viscous_goo_grenade",
+      "key": "MaxBounces"
+    },
+    {
+      "owner": "viscous_goo_grenade",
+      "key": "PuddleSlideBuff"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "BulletForce"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "CubeScale"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "Friction"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "HeavyMeleeForce"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "LightMeleeForce"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "PushBackForce"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "SlideForce"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "PunchFriendlyAirControl"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "PunchRollSlow"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "TossGroundSideRatio"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "TossSpeedUpWall"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "TossSpeedWall"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "AirJumpForce"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "BallOffset"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "CastWhileRolling"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "JumpForce"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "KnockForce"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "MoveSpeedMax"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "ParticleRadiusMultiplier"
+    },
+    {
+      "owner": "ability_viper_venom",
+      "key": "VenomBuildupPerShot"
+    },
+    {
+      "owner": "ability_viper_snakedash",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "ability_warden_crowd_control",
+      "key": "ForwardVelocity"
+    },
+    {
+      "owner": "ability_warden_riot_protocol",
+      "key": "ConeAngle"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "BonusAbilityResource"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "CardResourcePerBulletCrit"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "CardResourcePerBulletHit"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "CardResourcePerHeavyMelee"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "CardResourcePerLightMelee"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "CooldownBetweenCards"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "DiamondResistShred"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "HeartHealNonHeroRatio"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "NonPlayerCardResourceScale"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "ProjectileOriginHeightOffset"
+    },
+    {
+      "owner": "citadel_ability_card_toss",
+      "key": "ResourcePerCard"
+    },
+    {
+      "owner": "citadel_ability_psychic_lift",
+      "key": "DampingFactor"
+    },
+    {
+      "owner": "citadel_ability_psychic_lift",
+      "key": "TossUpStrength"
+    },
+    {
+      "owner": "citadel_ability_power_slash",
+      "key": "FallSpeedMax"
+    },
+    {
+      "owner": "citadel_ability_power_slash",
+      "key": "PowerUpStages"
+    },
+    {
+      "owner": "upgrade_absorbing_armor",
+      "key": "CooldownReduction"
+    },
+    {
+      "owner": "upgrade_acolytes_glove",
+      "key": "LightMeleeCooldownMult"
+    },
+    {
+      "owner": "upgrade_arcane_surge",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "owner": "upgrade_banshee_slugs",
+      "key": "DiminishingMultiplier"
+    },
+    {
+      "owner": "upgrade_berserker",
+      "key": "DamageToStack"
+    },
+    {
+      "owner": "upgrade_boxing_glove",
+      "key": "LightMeleeCooldownMult"
+    },
+    {
+      "owner": "upgrade_bullet_armor_reduction_aura",
+      "key": "SingleTargetPlayerMultiplier"
+    },
+    {
+      "owner": "upgrade_bulletshredimbue",
+      "key": "WeaponPowerPerStackNonHero"
+    },
+    {
+      "owner": "upgrade_bulletshredimbue",
+      "key": "NonHeroStackLimit"
+    },
+    {
+      "owner": "upgrade_burst_fire",
+      "key": "ActivatedFireRate"
+    },
+    {
+      "owner": "upgrade_burst_fire",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "upgrade_cheat_death",
+      "key": "DeathImmunityDamageReduction"
+    },
+    {
+      "owner": "upgrade_chonky",
+      "key": "HealthThreshold"
+    },
+    {
+      "owner": "upgrade_cloaking_device_active",
+      "key": "InvisAlertWhenFading"
+    },
+    {
+      "owner": "upgrade_cold_front",
+      "key": "MovementSpeedSlow"
+    },
+    {
+      "owner": "upgrade_colossus",
+      "key": "BuffBulletResist"
+    },
+    {
+      "owner": "upgrade_colossus",
+      "key": "BuffTechResist"
+    },
+    {
+      "owner": "upgrade_colossus",
+      "key": "ModelScaleGrowth"
+    },
+    {
+      "owner": "upgrade_colossus",
+      "key": "ModelScaleGrowthTooltip"
+    },
+    {
+      "owner": "upgrade_crushing_fists",
+      "key": "MeleeDistanceScale"
+    },
+    {
+      "owner": "upgrade_crushing_fists",
+      "key": "LightMeleeAmmo"
+    },
+    {
+      "owner": "upgrade_crushing_fists",
+      "key": "HeavyMeleeMultiplier"
+    },
+    {
+      "owner": "upgrade_deflecting_armor",
+      "key": "DeflectionRandomness"
+    },
+    {
+      "owner": "upgrade_divine_barrier",
+      "key": "CooldownReductionPctOnOthers"
+    },
+    {
+      "owner": "upgrade_dps_aura",
+      "key": "NonHeroMult"
+    },
+    {
+      "owner": "upgrade_enchanted_holsters",
+      "key": "ReloadSpeedMultipler"
+    },
+    {
+      "owner": "upgrade_escalating_exposure",
+      "key": "MagicIncreasePerStack"
+    },
+    {
+      "owner": "upgrade_express_shot",
+      "key": "ProcAmmoConsumed"
+    },
+    {
+      "owner": "upgrade_extra_charge",
+      "key": "BonusSpiritForChargedAbilities"
+    },
+    {
+      "owner": "upgrade_fervor",
+      "key": "LowHealthThreshold"
+    },
+    {
+      "owner": "upgrade_fervor",
+      "key": "FervorFireRate"
+    },
+    {
+      "owner": "upgrade_fleetfoot_boots",
+      "key": "SlideScale"
+    },
+    {
+      "owner": "upgrade_focus_lens",
+      "key": "TechPowerReduction"
+    },
+    {
+      "owner": "upgrade_fury_trance",
+      "key": "ActiveBonusFireRate"
+    },
+    {
+      "owner": "upgrade_glass_cannon",
+      "key": "BonusClipPerKill"
+    },
+    {
+      "owner": "upgrade_glass_cannon",
+      "key": "FireRatePerKill"
+    },
+    {
+      "owner": "upgrade_glitch",
+      "key": "SkipFrames"
+    },
+    {
+      "owner": "upgrade_goose_egg",
+      "key": "BonusGoldPerMinute"
+    },
+    {
+      "owner": "upgrade_goose_egg",
+      "key": "ThinkRate"
+    },
+    {
+      "owner": "upgrade_goose_egg",
+      "key": "StartingGold"
+    },
+    {
+      "owner": "upgrade_goose_egg",
+      "key": "BonusBuffsPerGold"
+    },
+    {
+      "owner": "upgrade_guardian_ward",
+      "key": "CooldownReductionPctOnOthers"
+    },
+    {
+      "owner": "upgrade_headshot_booster2",
+      "key": "DiminishingMultiplier"
+    },
+    {
+      "owner": "upgrade_health_stealing_magic",
+      "key": "NonHeroAbilityLifestealTooltipOnly"
+    },
+    {
+      "owner": "upgrade_hollow_point_rounds",
+      "key": "LifeThreshold"
+    },
+    {
+      "owner": "upgrade_improved_bullet_armor",
+      "key": "HealthThreshold"
+    },
+    {
+      "owner": "upgrade_improved_bullet_armor",
+      "key": "BulletResistBelowThreshold"
+    },
+    {
+      "owner": "upgrade_improved_stamina",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "owner": "upgrade_infuser",
+      "key": "NonHeroAbilityLifestealTooltipOnly"
+    },
+    {
+      "owner": "upgrade_intensifying_clip",
+      "key": "ShootDurationForMax"
+    },
+    {
+      "owner": "upgrade_kinetic_sash",
+      "key": "BonusClipSize"
+    },
+    {
+      "owner": "upgrade_kinetic_sash",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "owner": "upgrade_lifestrike_gauntlets",
+      "key": "LightMeleeCooldownMult"
+    },
+    {
+      "owner": "upgrade_magic_carpet",
+      "key": "GravityScale"
+    },
+    {
+      "owner": "upgrade_magic_shield",
+      "key": "LifeThreshold"
+    },
+    {
+      "owner": "upgrade_magic_slow",
+      "key": "MovementSpeedSlow"
+    },
+    {
+      "owner": "upgrade_magic_storm",
+      "key": "FireRateBonus"
+    },
+    {
+      "owner": "upgrade_melee_charge",
+      "key": "MeleeDistanceScale"
+    },
+    {
+      "owner": "upgrade_metal_skin",
+      "key": "GravityScale"
+    },
+    {
+      "owner": "upgrade_mystic_reverb",
+      "key": "MovementSpeedSlow"
+    },
+    {
+      "owner": "upgrade_pristine_emblem",
+      "key": "EnemyLifeThreshold"
+    },
+    {
+      "owner": "upgrade_rapid_recharge",
+      "key": "CooldownReductionOnChargedAbilities"
+    },
+    {
+      "owner": "upgrade_rapid_recharge",
+      "key": "BonusSpiritForChargedAbilities"
+    },
+    {
+      "owner": "upgrade_rechargingbullets",
+      "key": "DamageThreshold"
+    },
+    {
+      "owner": "upgrade_rechargingbullets",
+      "key": "DamageWindow"
+    },
+    {
+      "owner": "upgrade_regenerating_bullet_shield",
+      "key": "LifeThreshold"
+    },
+    {
+      "owner": "upgrade_reinforcing_casings",
+      "key": "BulletResistPerStack"
+    },
+    {
+      "owner": "upgrade_rescue_beam",
+      "key": "SelfModifier"
+    },
+    {
+      "owner": "upgrade_restorative_locket",
+      "key": "MaxStaminaRestore"
+    },
+    {
+      "owner": "upgrade_rocket_booster",
+      "key": "MinAimAngle"
+    },
+    {
+      "owner": "upgrade_self_bubble",
+      "key": "DampingFactor"
+    },
+    {
+      "owner": "upgrade_siphon_bullets",
+      "key": "StealPerHit"
+    },
+    {
+      "owner": "upgrade_siphon_bullets",
+      "key": "StealPerKill"
+    },
+    {
+      "owner": "upgrade_siphon_bullets",
+      "key": "StackLostPerDeath"
+    },
+    {
+      "owner": "upgrade_spellbreaker",
+      "key": "SpiritDamageReductionProc"
+    },
+    {
+      "owner": "upgrade_spirit_bubble",
+      "key": "DamageThreshold"
+    },
+    {
+      "owner": "upgrade_spirit_burn",
+      "key": "DamageThreshold"
+    },
+    {
+      "owner": "upgrade_spirit_burn",
+      "key": "DamagePctVsNonHeroes"
+    },
+    {
+      "owner": "upgrade_spirit_sap",
+      "key": "TechPowerReduction"
+    },
+    {
+      "owner": "upgrade_spirit_snatch",
+      "key": "LightMeleeReduction"
+    },
+    {
+      "owner": "upgrade_spirit_snatch",
+      "key": "TechArmorGain"
+    },
+    {
+      "owner": "upgrade_split_shot",
+      "key": "BulletSplitShot"
+    },
+    {
+      "owner": "upgrade_split_shot",
+      "key": "SpreadAngleDegrees"
+    },
+    {
+      "owner": "upgrade_superior_stamina",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "owner": "upgrade_surging_power",
+      "key": "ActiveBonusFireRate"
+    },
+    {
+      "owner": "upgrade_targeted_silence",
+      "key": "CooldownOnMiss"
+    },
+    {
+      "owner": "upgrade_tech_overflow",
+      "key": "NonHeroAbilityLifestealTooltipOnly"
+    },
+    {
+      "owner": "upgrade_tech_purge",
+      "key": "HealthThreshold"
+    },
+    {
+      "owner": "upgrade_tech_purge",
+      "key": "TechResistBelowThreshold"
+    },
+    {
+      "owner": "upgrade_thermal_detonator",
+      "key": "HeightOffGround"
+    },
+    {
+      "owner": "upgrade_toxic_bullets",
+      "key": "DotMultiplerTroopers"
+    },
+    {
+      "owner": "upgrade_trophy_collector",
+      "key": "StackingGoldPerMinute"
+    },
+    {
+      "owner": "upgrade_trophy_collector",
+      "key": "ThinkRate"
+    },
+    {
+      "owner": "upgrade_ultimate_burst",
+      "key": "MovementSpeedSlow"
+    },
+    {
+      "owner": "upgrade_veil_walker",
+      "key": "InvisAlertWhenFading"
+    },
+    {
+      "owner": "upgrade_weapon_backstabber",
+      "key": "ReduceFootstepSound"
+    },
+    {
+      "owner": "upgrade_weapon_shielding",
+      "key": "DamageThreshold"
+    },
+    {
+      "owner": "upgrade_weighted_shots",
+      "key": "StaminaCooldownReduction"
+    }
+  ],
+  "nullTypeSections": [
+    {
+      "item": "upgrade_absorbing_armor",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_aprounds",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_auto_cleanse",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_berserker",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_burst_fire",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_crackshot",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_critshot",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_healbuff",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_juggernaut",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_medic_bullets",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_rechargingbullets",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_resonant_healing",
+      "section": "Info3"
+    },
+    {
+      "item": "upgrade_ricochet",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_spellslinger_headshots",
+      "section": "Info2"
+    },
+    {
+      "item": "upgrade_toxic_bullets",
+      "section": "Info1"
+    },
+    {
+      "item": "upgrade_weapon_backstabber",
+      "section": "Info2"
+    }
+  ],
+  "altFireFallbacks": [
+    {
+      "hero": "hero_yamato",
+      "field": "WeaponTypes"
+    },
+    {
+      "hero": "hero_viscous",
+      "field": "WeaponTypes"
+    },
+    {
+      "hero": "hero_shiv",
+      "field": "WeaponTypes"
+    }
+  ],
+  "unresolvedDescriptions": {
+    "count": 700,
+    "entries": [
+      {
+        "owner": "citadel_ability_bull_heal T3",
+        "descKey": "citadel_ability_bull_heal_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_heal",
+        "descKey": "citadel_ability_bull_heal_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_charge T1",
+        "descKey": "citadel_ability_bull_charge_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_charge T2",
+        "descKey": "citadel_ability_bull_charge_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_charge T3",
+        "descKey": "citadel_ability_bull_charge_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_charge",
+        "descKey": "citadel_ability_bull_charge_desc"
+      },
+      {
+        "owner": "citadel_ability_passive_beefy T3",
+        "descKey": "citadel_ability_passive_beefy_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_passive_beefy",
+        "descKey": "citadel_ability_passive_beefy_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_leap T3",
+        "descKey": "citadel_ability_bull_leap_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_bull_leap",
+        "descKey": "citadel_ability_bull_leap_desc"
+      },
+      {
+        "owner": "ability_fencer_throwblade T1",
+        "descKey": "ability_fencer_throwblade_t1_desc"
+      },
+      {
+        "owner": "ability_fencer_throwblade T2",
+        "descKey": "ability_fencer_throwblade_t2_desc"
+      },
+      {
+        "owner": "ability_fencer_throwblade T3",
+        "descKey": "ability_fencer_throwblade_t3_desc"
+      },
+      {
+        "owner": "ability_fencer_throwblade",
+        "descKey": "ability_fencer_throwblade_desc"
+      },
+      {
+        "owner": "ability_fencer_riposte T2",
+        "descKey": "ability_fencer_riposte_t2_desc"
+      },
+      {
+        "owner": "ability_fencer_riposte T3",
+        "descKey": "ability_fencer_riposte_t3_desc"
+      },
+      {
+        "owner": "ability_fencer_riposte",
+        "descKey": "ability_fencer_riposte_desc"
+      },
+      {
+        "owner": "ability_fencer_lunge T1",
+        "descKey": "ability_fencer_lunge_t1_desc"
+      },
+      {
+        "owner": "ability_fencer_lunge T2",
+        "descKey": "ability_fencer_lunge_t2_desc"
+      },
+      {
+        "owner": "ability_fencer_lunge T3",
+        "descKey": "ability_fencer_lunge_t3_desc"
+      },
+      {
+        "owner": "ability_fencer_lunge",
+        "descKey": "ability_fencer_lunge_desc"
+      },
+      {
+        "owner": "ability_fencer_ultimate T3",
+        "descKey": "ability_fencer_ultimate_t3_desc"
+      },
+      {
+        "owner": "ability_fencer_ultimate",
+        "descKey": "ability_fencer_ultimate_desc"
+      },
+      {
+        "owner": "ability_baba_bubbling_brew T2",
+        "descKey": "ability_baba_bubbling_brew_t2_desc"
+      },
+      {
+        "owner": "ability_baba_bubbling_brew T3",
+        "descKey": "ability_baba_bubbling_brew_t3_desc"
+      },
+      {
+        "owner": "ability_baba_bubbling_brew",
+        "descKey": "ability_baba_bubbling_brew_desc"
+      },
+      {
+        "owner": "ability_baba_bench_run T1",
+        "descKey": "ability_baba_bench_run_t1_desc"
+      },
+      {
+        "owner": "ability_baba_bench_run T2",
+        "descKey": "ability_baba_bench_run_t2_desc"
+      },
+      {
+        "owner": "ability_baba_bench_run T3",
+        "descKey": "ability_baba_bench_run_t3_desc"
+      },
+      {
+        "owner": "ability_baba_bench_run",
+        "descKey": "ability_baba_bench_run_desc"
+      },
+      {
+        "owner": "ability_baba_hexing_brew T3",
+        "descKey": "ability_baba_hexing_brew_t3_desc"
+      },
+      {
+        "owner": "ability_baba_hexing_brew",
+        "descKey": "ability_baba_hexing_brew_desc"
+      },
+      {
+        "owner": "ability_baba_ultimate_2 T1",
+        "descKey": "ability_baba_ultimate_2_t1_desc"
+      },
+      {
+        "owner": "ability_baba_ultimate_2 T3",
+        "descKey": "ability_baba_ultimate_2_t3_desc"
+      },
+      {
+        "owner": "ability_baba_ultimate_2",
+        "descKey": "ability_baba_ultimate_2_desc"
+      },
+      {
+        "owner": "citadel_ability_uppercut T2",
+        "descKey": "citadel_ability_uppercut_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_uppercut T3",
+        "descKey": "citadel_ability_uppercut_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_uppercut",
+        "descKey": "citadel_ability_uppercut_desc"
+      },
+      {
+        "owner": "citadel_ability_sticky_bomb T3",
+        "descKey": "citadel_ability_sticky_bomb_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_sticky_bomb",
+        "descKey": "citadel_ability_sticky_bomb_desc"
+      },
+      {
+        "owner": "citadel_ability_hook T1",
+        "descKey": "citadel_ability_hook_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_hook",
+        "descKey": "citadel_ability_hook_desc"
+      },
+      {
+        "owner": "citadel_ability_bebop_laser_beam T3",
+        "descKey": "citadel_ability_bebop_laser_beam_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_bebop_laser_beam",
+        "descKey": "citadel_ability_bebop_laser_beam_desc"
+      },
+      {
+        "owner": "ability_punkgoat_ult T1",
+        "descKey": "ability_punkgoat_ult_t1_desc"
+      },
+      {
+        "owner": "ability_punkgoat_ult T2",
+        "descKey": "ability_punkgoat_ult_t2_desc"
+      },
+      {
+        "owner": "ability_punkgoat_ult T3",
+        "descKey": "ability_punkgoat_ult_t3_desc"
+      },
+      {
+        "owner": "ability_punkgoat_ult",
+        "descKey": "ability_punkgoat_ult_desc"
+      },
+      {
+        "owner": "ability_punkgoat_goatflip T1",
+        "descKey": "ability_punkgoat_goatflip_t1_desc"
+      },
+      {
+        "owner": "ability_punkgoat_goatflip T2",
+        "descKey": "ability_punkgoat_goatflip_t2_desc"
+      },
+      {
+        "owner": "ability_punkgoat_goatflip",
+        "descKey": "ability_punkgoat_goatflip_desc"
+      },
+      {
+        "owner": "ability_punkgoat_blasted T1",
+        "descKey": "ability_punkgoat_blasted_t1_desc"
+      },
+      {
+        "owner": "ability_punkgoat_blasted T2",
+        "descKey": "ability_punkgoat_blasted_t2_desc"
+      },
+      {
+        "owner": "ability_punkgoat_blasted T3",
+        "descKey": "ability_punkgoat_blasted_t3_desc"
+      },
+      {
+        "owner": "ability_punkgoat_blasted",
+        "descKey": "ability_punkgoat_blasted_desc"
+      },
+      {
+        "owner": "ability_punkgoat_tether T1",
+        "descKey": "ability_punkgoat_tether_t1_desc"
+      },
+      {
+        "owner": "ability_punkgoat_tether T3",
+        "descKey": "ability_punkgoat_tether_t3_desc"
+      },
+      {
+        "owner": "ability_punkgoat_tether",
+        "descKey": "ability_punkgoat_tether_desc"
+      },
+      {
+        "owner": "ability_nano_clustergrenade T2",
+        "descKey": "ability_nano_clustergrenade_t2_desc"
+      },
+      {
+        "owner": "ability_nano_clustergrenade",
+        "descKey": "ability_nano_clustergrenade_desc"
+      },
+      {
+        "owner": "ability_nano_dash T2",
+        "descKey": "ability_nano_dash_t2_desc"
+      },
+      {
+        "owner": "ability_nano_dash T3",
+        "descKey": "ability_nano_dash_t3_desc"
+      },
+      {
+        "owner": "ability_nano_dash",
+        "descKey": "ability_nano_dash_desc"
+      },
+      {
+        "owner": "ability_nano_catform T2",
+        "descKey": "ability_nano_catform_t2_desc"
+      },
+      {
+        "owner": "ability_nano_catform T3",
+        "descKey": "ability_nano_catform_t3_desc"
+      },
+      {
+        "owner": "ability_nano_catform",
+        "descKey": "ability_nano_catform_desc"
+      },
+      {
+        "owner": "ability_nano_shadow_pulse T2",
+        "descKey": "ability_nano_shadow_pulse_t2_desc"
+      },
+      {
+        "owner": "ability_nano_shadow_pulse T3",
+        "descKey": "ability_nano_shadow_pulse_t3_desc"
+      },
+      {
+        "owner": "ability_nano_shadow_pulse",
+        "descKey": "ability_nano_shadow_pulse_desc"
+      },
+      {
+        "owner": "ability_unicorn_radiantblast T2",
+        "descKey": "ability_unicorn_radiantblast_t2_desc"
+      },
+      {
+        "owner": "ability_unicorn_radiantblast T3",
+        "descKey": "ability_unicorn_radiantblast_t3_desc"
+      },
+      {
+        "owner": "ability_unicorn_radiantblast",
+        "descKey": "ability_unicorn_radiantblast_desc"
+      },
+      {
+        "owner": "ability_unicorn_prismaticguard T2",
+        "descKey": "ability_unicorn_prismaticguard_t2_desc"
+      },
+      {
+        "owner": "ability_unicorn_prismaticguard T3",
+        "descKey": "ability_unicorn_prismaticguard_t3_desc"
+      },
+      {
+        "owner": "ability_unicorn_prismaticguard",
+        "descKey": "ability_unicorn_prismaticguard_desc"
+      },
+      {
+        "owner": "ability_unicorn_luminousstrike T2",
+        "descKey": "ability_unicorn_luminousstrike_t2_desc"
+      },
+      {
+        "owner": "ability_unicorn_luminousstrike",
+        "descKey": "ability_unicorn_luminousstrike_desc"
+      },
+      {
+        "owner": "ability_unicorn_dazzlingorb T1",
+        "descKey": "ability_unicorn_dazzlingorb_t1_desc"
+      },
+      {
+        "owner": "ability_unicorn_dazzlingorb T2",
+        "descKey": "ability_unicorn_dazzlingorb_t2_desc"
+      },
+      {
+        "owner": "ability_unicorn_dazzlingorb T3",
+        "descKey": "ability_unicorn_dazzlingorb_t3_desc"
+      },
+      {
+        "owner": "ability_unicorn_dazzlingorb",
+        "descKey": "ability_unicorn_dazzlingorb_desc"
+      },
+      {
+        "owner": "ability_deadpack_chargeblast T1",
+        "descKey": "ability_deadpack_chargeblast_t1_desc"
+      },
+      {
+        "owner": "ability_deadpack_chargeblast T2",
+        "descKey": "ability_deadpack_chargeblast_t2_desc"
+      },
+      {
+        "owner": "ability_deadpack_chargeblast T3",
+        "descKey": "ability_deadpack_chargeblast_t3_desc"
+      },
+      {
+        "owner": "ability_deadpack_chargeblast",
+        "descKey": "ability_deadpack_chargeblast_desc"
+      },
+      {
+        "owner": "ability_deadpack_rocketeer T1",
+        "descKey": "ability_deadpack_rocketeer_t1_desc"
+      },
+      {
+        "owner": "ability_deadpack_rocketeer T2",
+        "descKey": "ability_deadpack_rocketeer_t2_desc"
+      },
+      {
+        "owner": "ability_deadpack_rocketeer T3",
+        "descKey": "ability_deadpack_rocketeer_t3_desc"
+      },
+      {
+        "owner": "ability_deadpack_rocketeer",
+        "descKey": "ability_deadpack_rocketeer_desc"
+      },
+      {
+        "owner": "ability_deadpack_flamethrower T2",
+        "descKey": "ability_deadpack_flamethrower_t2_desc"
+      },
+      {
+        "owner": "ability_deadpack_flamethrower T3",
+        "descKey": "ability_deadpack_flamethrower_t3_desc"
+      },
+      {
+        "owner": "ability_deadpack_flamethrower",
+        "descKey": "ability_deadpack_flamethrower_desc"
+      },
+      {
+        "owner": "ability_deadpack_ultimate T3",
+        "descKey": "ability_deadpack_ultimate_t3_desc"
+      },
+      {
+        "owner": "ability_deadpack_ultimate",
+        "descKey": "ability_deadpack_ultimate_desc"
+      },
+      {
+        "owner": "drifter_blood_blast T2",
+        "descKey": "drifter_blood_blast_t2_desc"
+      },
+      {
+        "owner": "drifter_blood_blast T3",
+        "descKey": "drifter_blood_blast_t3_desc"
+      },
+      {
+        "owner": "drifter_blood_blast",
+        "descKey": "drifter_blood_blast_desc"
+      },
+      {
+        "owner": "drifter_shadow_mark T1",
+        "descKey": "drifter_shadow_mark_t1_desc"
+      },
+      {
+        "owner": "drifter_shadow_mark T2",
+        "descKey": "drifter_shadow_mark_t2_desc"
+      },
+      {
+        "owner": "drifter_shadow_mark T3",
+        "descKey": "drifter_shadow_mark_t3_desc"
+      },
+      {
+        "owner": "drifter_shadow_mark",
+        "descKey": "drifter_shadow_mark_desc"
+      },
+      {
+        "owner": "ability_drifter_hunger T1",
+        "descKey": "ability_drifter_hunger_t1_desc"
+      },
+      {
+        "owner": "ability_drifter_hunger T2",
+        "descKey": "ability_drifter_hunger_t2_desc"
+      },
+      {
+        "owner": "ability_drifter_hunger",
+        "descKey": "ability_drifter_hunger_desc"
+      },
+      {
+        "owner": "drifter_darkness T3",
+        "descKey": "drifter_darkness_t3_desc"
+      },
+      {
+        "owner": "drifter_darkness",
+        "descKey": "drifter_darkness_desc"
+      },
+      {
+        "owner": "citadel_ability_stomp T1",
+        "descKey": "citadel_ability_stomp_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_stomp T2",
+        "descKey": "citadel_ability_stomp_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_stomp T3",
+        "descKey": "citadel_ability_stomp_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_stomp",
+        "descKey": "citadel_ability_stomp_desc"
+      },
+      {
+        "owner": "citadel_ability_void_sphere T3",
+        "descKey": "citadel_ability_void_sphere_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_void_sphere",
+        "descKey": "citadel_ability_void_sphere_desc"
+      },
+      {
+        "owner": "citadel_ability_nikuman T1",
+        "descKey": "citadel_ability_nikuman_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_nikuman T2",
+        "descKey": "citadel_ability_nikuman_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_nikuman T3",
+        "descKey": "citadel_ability_nikuman_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_nikuman",
+        "descKey": "citadel_ability_nikuman_desc"
+      },
+      {
+        "owner": "citadel_ability_self_vacuum",
+        "descKey": "citadel_ability_self_vacuum_desc"
+      },
+      {
+        "owner": "ability_necro_hauntingskull T1",
+        "descKey": "ability_necro_hauntingskull_t1_desc"
+      },
+      {
+        "owner": "ability_necro_hauntingskull T2",
+        "descKey": "ability_necro_hauntingskull_t2_desc"
+      },
+      {
+        "owner": "ability_necro_hauntingskull T3",
+        "descKey": "ability_necro_hauntingskull_t3_desc"
+      },
+      {
+        "owner": "ability_necro_hauntingskull",
+        "descKey": "ability_necro_hauntingskull_desc"
+      },
+      {
+        "owner": "ability_necro_zombiewall T2",
+        "descKey": "ability_necro_zombiewall_t2_desc"
+      },
+      {
+        "owner": "ability_necro_zombiewall T3",
+        "descKey": "ability_necro_zombiewall_t3_desc"
+      },
+      {
+        "owner": "ability_necro_zombiewall",
+        "descKey": "ability_necro_zombiewall_desc"
+      },
+      {
+        "owner": "ability_necro_fear T3",
+        "descKey": "ability_necro_fear_t3_desc"
+      },
+      {
+        "owner": "ability_necro_fear",
+        "descKey": "ability_necro_fear_desc"
+      },
+      {
+        "owner": "ability_necro_gravestone T1",
+        "descKey": "ability_necro_gravestone_t1_desc"
+      },
+      {
+        "owner": "ability_necro_gravestone T2",
+        "descKey": "ability_necro_gravestone_t2_desc"
+      },
+      {
+        "owner": "ability_necro_gravestone T3",
+        "descKey": "ability_necro_gravestone_t3_desc"
+      },
+      {
+        "owner": "ability_necro_gravestone",
+        "descKey": "ability_necro_gravestone_desc_1"
+      },
+      {
+        "owner": "ability_charged_shot T2",
+        "descKey": "ability_charged_shot_t2_desc"
+      },
+      {
+        "owner": "ability_charged_shot T3",
+        "descKey": "ability_charged_shot_t3_desc"
+      },
+      {
+        "owner": "ability_charged_shot",
+        "descKey": "ability_charged_shot_desc"
+      },
+      {
+        "owner": "ability_power_jump T1",
+        "descKey": "ability_power_jump_t1_desc"
+      },
+      {
+        "owner": "ability_power_jump T3",
+        "descKey": "ability_power_jump_t3_desc"
+      },
+      {
+        "owner": "ability_power_jump",
+        "descKey": "ability_power_jump_desc"
+      },
+      {
+        "owner": "ability_immobilize_trap T2",
+        "descKey": "ability_immobilize_trap_t2_desc"
+      },
+      {
+        "owner": "ability_immobilize_trap T3",
+        "descKey": "ability_immobilize_trap_t3_desc"
+      },
+      {
+        "owner": "ability_immobilize_trap",
+        "descKey": "ability_immobilize_trap_desc"
+      },
+      {
+        "owner": "ability_guided_arrow T3",
+        "descKey": "ability_guided_arrow_t3_desc"
+      },
+      {
+        "owner": "ability_guided_arrow",
+        "descKey": "ability_guided_arrow_desc"
+      },
+      {
+        "owner": "ability_sleep_dagger T1",
+        "descKey": "ability_sleep_dagger_t1_desc"
+      },
+      {
+        "owner": "ability_sleep_dagger T2",
+        "descKey": "ability_sleep_dagger_t2_desc"
+      },
+      {
+        "owner": "ability_sleep_dagger T3",
+        "descKey": "ability_sleep_dagger_t3_desc"
+      },
+      {
+        "owner": "ability_sleep_dagger",
+        "descKey": "ability_sleep_dagger_desc"
+      },
+      {
+        "owner": "ability_smoke_bomb T2",
+        "descKey": "ability_smoke_bomb_t2_desc"
+      },
+      {
+        "owner": "ability_smoke_bomb T3",
+        "descKey": "ability_smoke_bomb_t3_desc"
+      },
+      {
+        "owner": "ability_smoke_bomb",
+        "descKey": "ability_smoke_bomb_desc"
+      },
+      {
+        "owner": "ability_stacking_damage T1",
+        "descKey": "ability_stacking_damage_t1_desc"
+      },
+      {
+        "owner": "ability_stacking_damage T2",
+        "descKey": "ability_stacking_damage_t2_desc"
+      },
+      {
+        "owner": "ability_stacking_damage T3",
+        "descKey": "ability_stacking_damage_t3_desc"
+      },
+      {
+        "owner": "ability_stacking_damage",
+        "descKey": "ability_stacking_damage_desc"
+      },
+      {
+        "owner": "ability_bullet_flurry T2",
+        "descKey": "ability_bullet_flurry_t2_desc"
+      },
+      {
+        "owner": "ability_bullet_flurry T3",
+        "descKey": "ability_bullet_flurry_t3_desc"
+      },
+      {
+        "owner": "ability_bullet_flurry",
+        "descKey": "ability_bullet_flurry_desc"
+      },
+      {
+        "owner": "ability_explosive_barrel T3",
+        "descKey": "ability_explosive_barrel_t3_desc"
+      },
+      {
+        "owner": "ability_explosive_barrel",
+        "descKey": "ability_explosive_barrel_desc"
+      },
+      {
+        "owner": "ability_bounce_pad T1",
+        "descKey": "ability_bounce_pad_t1_desc"
+      },
+      {
+        "owner": "ability_bounce_pad T2",
+        "descKey": "ability_bounce_pad_t2_desc"
+      },
+      {
+        "owner": "ability_bounce_pad T3",
+        "descKey": "ability_bounce_pad_t3_desc"
+      },
+      {
+        "owner": "ability_bounce_pad",
+        "descKey": "ability_bounce_pad_desc"
+      },
+      {
+        "owner": "ability_crackshot T1",
+        "descKey": "ability_crackshot_t1_desc"
+      },
+      {
+        "owner": "ability_crackshot T2",
+        "descKey": "ability_crackshot_t2_desc"
+      },
+      {
+        "owner": "ability_crackshot T3",
+        "descKey": "ability_crackshot_t3_desc"
+      },
+      {
+        "owner": "ability_crackshot",
+        "descKey": "ability_crackshot_desc"
+      },
+      {
+        "owner": "ability_gravity_lasso",
+        "descKey": "ability_gravity_lasso_desc"
+      },
+      {
+        "owner": "ability_incendiary_projectile T2",
+        "descKey": "ability_incendiary_projectile_t2_desc"
+      },
+      {
+        "owner": "ability_incendiary_projectile T3",
+        "descKey": "ability_incendiary_projectile_t3_desc"
+      },
+      {
+        "owner": "ability_incendiary_projectile",
+        "descKey": "ability_incendiary_projectile_desc"
+      },
+      {
+        "owner": "ability_flame_dash T2",
+        "descKey": "ability_flame_dash_t2_desc"
+      },
+      {
+        "owner": "ability_flame_dash T3",
+        "descKey": "ability_flame_dash_t3_desc"
+      },
+      {
+        "owner": "ability_flame_dash",
+        "descKey": "ability_flame_dash_desc"
+      },
+      {
+        "owner": "ability_afterburn T2",
+        "descKey": "ability_afterburn_t2_desc"
+      },
+      {
+        "owner": "ability_afterburn T3",
+        "descKey": "ability_afterburn_t3_desc"
+      },
+      {
+        "owner": "ability_afterburn",
+        "descKey": "ability_afterburn_desc"
+      },
+      {
+        "owner": "ability_fire_bomb T2",
+        "descKey": "ability_fire_bomb_t2_desc"
+      },
+      {
+        "owner": "ability_fire_bomb T3",
+        "descKey": "ability_fire_bomb_t3_desc"
+      },
+      {
+        "owner": "ability_fire_bomb",
+        "descKey": "ability_fire_bomb_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_urn T2",
+        "descKey": "citadel_ability_tengu_urn_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_urn T3",
+        "descKey": "citadel_ability_tengu_urn_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_urn",
+        "descKey": "citadel_ability_tengu_urn_desc"
+      },
+      {
+        "owner": "citadel_ability_tangotether T2",
+        "descKey": "citadel_ability_tangotether_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_tangotether T3",
+        "descKey": "citadel_ability_tangotether_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_tangotether",
+        "descKey": "citadel_ability_tangotether_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_stone_form T3",
+        "descKey": "citadel_ability_tengu_stone_form_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_stone_form",
+        "descKey": "citadel_ability_tengu_stone_form_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_airlift T1",
+        "descKey": "citadel_ability_tengu_airlift_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_airlift T2",
+        "descKey": "citadel_ability_tengu_airlift_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_airlift T3",
+        "descKey": "citadel_ability_tengu_airlift_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_tengu_airlift",
+        "descKey": "citadel_ability_tengu_airlift_desc"
+      },
+      {
+        "owner": "ability_ice_grenade T1",
+        "descKey": "ability_ice_grenade_t1_desc"
+      },
+      {
+        "owner": "ability_ice_grenade T2",
+        "descKey": "ability_ice_grenade_t2_desc"
+      },
+      {
+        "owner": "ability_ice_grenade T3",
+        "descKey": "ability_ice_grenade_t3_desc"
+      },
+      {
+        "owner": "ability_ice_grenade",
+        "descKey": "ability_ice_grenade_desc"
+      },
+      {
+        "owner": "ability_icepath T1",
+        "descKey": "ability_icepath_t1_desc"
+      },
+      {
+        "owner": "ability_icepath T3",
+        "descKey": "ability_icepath_t3_desc"
+      },
+      {
+        "owner": "ability_icepath",
+        "descKey": "ability_icepath_desc"
+      },
+      {
+        "owner": "ability_icebeam T1",
+        "descKey": "ability_icebeam_t1_desc"
+      },
+      {
+        "owner": "ability_icebeam T2",
+        "descKey": "ability_icebeam_t2_desc"
+      },
+      {
+        "owner": "ability_icebeam T3",
+        "descKey": "ability_icebeam_t3_desc"
+      },
+      {
+        "owner": "ability_icebeam",
+        "descKey": "ability_icebeam_desc"
+      },
+      {
+        "owner": "ability_ice_dome T2",
+        "descKey": "ability_ice_dome_t2_desc"
+      },
+      {
+        "owner": "ability_ice_dome T3",
+        "descKey": "ability_ice_dome_t3_desc"
+      },
+      {
+        "owner": "ability_ice_dome",
+        "descKey": "ability_ice_dome_desc"
+      },
+      {
+        "owner": "ability_blood_bomb T2",
+        "descKey": "ability_blood_bomb_t2_desc"
+      },
+      {
+        "owner": "ability_blood_bomb T3",
+        "descKey": "ability_blood_bomb_t3_desc"
+      },
+      {
+        "owner": "ability_blood_bomb",
+        "descKey": "ability_blood_bomb_desc"
+      },
+      {
+        "owner": "ability_life_drain T3",
+        "descKey": "ability_life_drain_t3_desc"
+      },
+      {
+        "owner": "ability_life_drain",
+        "descKey": "ability_life_drain_desc"
+      },
+      {
+        "owner": "ability_blood_shards T2",
+        "descKey": "ability_blood_shards_t2_desc"
+      },
+      {
+        "owner": "ability_blood_shards T3",
+        "descKey": "ability_blood_shards_t3_desc"
+      },
+      {
+        "owner": "ability_blood_shards",
+        "descKey": "ability_blood_shards_desc"
+      },
+      {
+        "owner": "ability_health_swap T2",
+        "descKey": "ability_health_swap_t2_desc"
+      },
+      {
+        "owner": "ability_health_swap T3",
+        "descKey": "ability_health_swap_t3_desc"
+      },
+      {
+        "owner": "ability_health_swap",
+        "descKey": "ability_health_swap_desc"
+      },
+      {
+        "owner": "citadel_ability_lash_down_strike T2",
+        "descKey": "citadel_ability_lash_down_strike_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_lash_down_strike T3",
+        "descKey": "citadel_ability_lash_down_strike_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_lash_down_strike",
+        "descKey": "citadel_ability_lash_down_strike_desc"
+      },
+      {
+        "owner": "citadel_ability_lash T2",
+        "descKey": "citadel_ability_lash_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_lash T3",
+        "descKey": "citadel_ability_lash_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_lash",
+        "descKey": "citadel_ability_lash_desc"
+      },
+      {
+        "owner": "ability_lash_flog T1",
+        "descKey": "ability_lash_flog_t1_desc"
+      },
+      {
+        "owner": "ability_lash_flog T2",
+        "descKey": "ability_lash_flog_t2_desc"
+      },
+      {
+        "owner": "ability_lash_flog T3",
+        "descKey": "ability_lash_flog_t3_desc"
+      },
+      {
+        "owner": "ability_lash_flog",
+        "descKey": "ability_lash_flog_desc"
+      },
+      {
+        "owner": "citadel_ability_lash_ultimate T3",
+        "descKey": "citadel_ability_lash_ultimate_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_lash_ultimate",
+        "descKey": "citadel_ability_lash_ultimate_desc"
+      },
+      {
+        "owner": "citadel_ability_shieldedsentry T1",
+        "descKey": "citadel_ability_shieldedsentry_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_shieldedsentry T3",
+        "descKey": "citadel_ability_shieldedsentry_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_shieldedsentry",
+        "descKey": "citadel_ability_shieldedsentry_desc"
+      },
+      {
+        "owner": "citadel_ability_mobile_resupply T1",
+        "descKey": "citadel_ability_mobile_resupply_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_mobile_resupply T2",
+        "descKey": "citadel_ability_mobile_resupply_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_mobile_resupply T3",
+        "descKey": "citadel_ability_mobile_resupply_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_mobile_resupply",
+        "descKey": "citadel_ability_mobile_resupply_desc"
+      },
+      {
+        "owner": "citadel_ability_fissure_wall T1",
+        "descKey": "citadel_ability_fissure_wall_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_fissure_wall T2",
+        "descKey": "citadel_ability_fissure_wall_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_fissure_wall T3",
+        "descKey": "citadel_ability_fissure_wall_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_fissure_wall",
+        "descKey": "citadel_ability_fissure_wall_desc"
+      },
+      {
+        "owner": "citadel_ability_rocket_barrage T1",
+        "descKey": "citadel_ability_rocket_barrage_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_rocket_barrage T2",
+        "descKey": "citadel_ability_rocket_barrage_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_rocket_barrage T3",
+        "descKey": "citadel_ability_rocket_barrage_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_rocket_barrage",
+        "descKey": "citadel_ability_rocket_barrage_desc"
+      },
+      {
+        "owner": "ability_vampirebat_steallife T2",
+        "descKey": "ability_vampirebat_steallife_t2_desc"
+      },
+      {
+        "owner": "ability_vampirebat_steallife T3",
+        "descKey": "ability_vampirebat_steallife_t3_desc"
+      },
+      {
+        "owner": "ability_vampirebat_steallife",
+        "descKey": "ability_vampirebat_steallife_desc"
+      },
+      {
+        "owner": "ability_vampirebat_batblink T1",
+        "descKey": "ability_vampirebat_batblink_t1_desc"
+      },
+      {
+        "owner": "ability_vampirebat_batblink T3",
+        "descKey": "ability_vampirebat_batblink_t3_desc"
+      },
+      {
+        "owner": "ability_vampirebat_batblink",
+        "descKey": "ability_vampirebat_batblink_desc"
+      },
+      {
+        "owner": "ability_vampirebat_lovebites T1",
+        "descKey": "ability_vampirebat_lovebites_t1_desc"
+      },
+      {
+        "owner": "ability_vampirebat_lovebites T2",
+        "descKey": "ability_vampirebat_lovebites_t2_desc"
+      },
+      {
+        "owner": "ability_vampirebat_lovebites T3",
+        "descKey": "ability_vampirebat_lovebites_t3_desc"
+      },
+      {
+        "owner": "ability_vampirebat_lovebites",
+        "descKey": "ability_vampirebat_lovebites_desc"
+      },
+      {
+        "owner": "ability_vampirebat_batswarm T3",
+        "descKey": "ability_vampirebat_batswarm_t3_desc"
+      },
+      {
+        "owner": "ability_vampirebat_batswarm",
+        "descKey": "ability_vampirebat_batswarm_desc"
+      },
+      {
+        "owner": "mirage_fire_beetles T2",
+        "descKey": "mirage_fire_beetles_t2_desc"
+      },
+      {
+        "owner": "mirage_fire_beetles T3",
+        "descKey": "mirage_fire_beetles_t3_desc"
+      },
+      {
+        "owner": "mirage_fire_beetles",
+        "descKey": "mirage_fire_beetles_desc"
+      },
+      {
+        "owner": "mirage_tornado T1",
+        "descKey": "mirage_tornado_t1_desc"
+      },
+      {
+        "owner": "mirage_tornado T2",
+        "descKey": "mirage_tornado_t2_desc"
+      },
+      {
+        "owner": "mirage_tornado T3",
+        "descKey": "mirage_tornado_t3_desc"
+      },
+      {
+        "owner": "mirage_tornado",
+        "descKey": "mirage_tornado_desc"
+      },
+      {
+        "owner": "mirage_sand_phantom T1",
+        "descKey": "mirage_sand_phantom_t1_desc"
+      },
+      {
+        "owner": "mirage_sand_phantom T2",
+        "descKey": "mirage_sand_phantom_t2_desc"
+      },
+      {
+        "owner": "mirage_sand_phantom T3",
+        "descKey": "mirage_sand_phantom_t3_desc"
+      },
+      {
+        "owner": "mirage_sand_phantom",
+        "descKey": "mirage_sand_phantom_desc"
+      },
+      {
+        "owner": "mirage_teleport T1",
+        "descKey": "mirage_teleport_t1_desc"
+      },
+      {
+        "owner": "mirage_teleport T3",
+        "descKey": "mirage_teleport_t3_desc"
+      },
+      {
+        "owner": "mirage_teleport",
+        "descKey": "mirage_teleport_desc"
+      },
+      {
+        "owner": "ability_intimidate T2",
+        "descKey": "ability_intimidate_t2_desc"
+      },
+      {
+        "owner": "ability_intimidate T3",
+        "descKey": "ability_intimidate_t3_desc"
+      },
+      {
+        "owner": "ability_intimidate",
+        "descKey": "ability_intimidate_desc"
+      },
+      {
+        "owner": "ability_burrow T1",
+        "descKey": "ability_burrow_t1_desc"
+      },
+      {
+        "owner": "ability_burrow T2",
+        "descKey": "ability_burrow_t2_desc"
+      },
+      {
+        "owner": "ability_burrow T3",
+        "descKey": "ability_burrow_t3_desc"
+      },
+      {
+        "owner": "ability_burrow",
+        "descKey": "ability_burrow_desc"
+      },
+      {
+        "owner": "ability_throw_sand T1",
+        "descKey": "ability_throw_sand_t1_desc"
+      },
+      {
+        "owner": "ability_throw_sand T2",
+        "descKey": "ability_throw_sand_t2_desc"
+      },
+      {
+        "owner": "ability_throw_sand T3",
+        "descKey": "ability_throw_sand_t3_desc"
+      },
+      {
+        "owner": "ability_throw_sand",
+        "descKey": "ability_throw_sand_desc"
+      },
+      {
+        "owner": "ability_ult_combo T1",
+        "descKey": "ability_ult_combo_t1_desc"
+      },
+      {
+        "owner": "ability_ult_combo T2",
+        "descKey": "ability_ult_combo_t2_desc"
+      },
+      {
+        "owner": "ability_ult_combo T3",
+        "descKey": "ability_ult_combo_t3_desc"
+      },
+      {
+        "owner": "ability_ult_combo",
+        "descKey": "ability_ult_combo_desc"
+      },
+      {
+        "owner": "ability_nurse_leech_therapy T1",
+        "descKey": "ability_nurse_leech_therapy_t1_desc"
+      },
+      {
+        "owner": "ability_nurse_leech_therapy T2",
+        "descKey": "ability_nurse_leech_therapy_t2_desc"
+      },
+      {
+        "owner": "ability_nurse_leech_therapy T3",
+        "descKey": "ability_nurse_leech_therapy_t3_desc"
+      },
+      {
+        "owner": "ability_nurse_leech_therapy",
+        "descKey": "ability_nurse_leech_therapy_desc"
+      },
+      {
+        "owner": "ability_nurse_adrenaline_rush T1",
+        "descKey": "ability_nurse_adrenaline_rush_t1_desc"
+      },
+      {
+        "owner": "ability_nurse_adrenaline_rush T2",
+        "descKey": "ability_nurse_adrenaline_rush_t2_desc"
+      },
+      {
+        "owner": "ability_nurse_adrenaline_rush T3",
+        "descKey": "ability_nurse_adrenaline_rush_t3_desc"
+      },
+      {
+        "owner": "ability_nurse_adrenaline_rush",
+        "descKey": "ability_nurse_adrenaline_rush_desc"
+      },
+      {
+        "owner": "ability_nurse_healing_needles T1",
+        "descKey": "ability_nurse_healing_needles_t1_desc"
+      },
+      {
+        "owner": "ability_nurse_healing_needles T2",
+        "descKey": "ability_nurse_healing_needles_t2_desc"
+      },
+      {
+        "owner": "ability_nurse_healing_needles T3",
+        "descKey": "ability_nurse_healing_needles_t3_desc"
+      },
+      {
+        "owner": "ability_nurse_healing_needles",
+        "descKey": "ability_nurse_healing_needles_desc"
+      },
+      {
+        "owner": "ability_nurse_fear T2",
+        "descKey": "ability_nurse_fear_t2_desc"
+      },
+      {
+        "owner": "ability_nurse_fear T3",
+        "descKey": "ability_nurse_fear_t3_desc"
+      },
+      {
+        "owner": "ability_nurse_fear",
+        "descKey": "ability_nurse_fear_desc"
+      },
+      {
+        "owner": "ability_bookworm_dragonfire T1",
+        "descKey": "ability_bookworm_dragonfire_t1_desc"
+      },
+      {
+        "owner": "ability_bookworm_dragonfire T2",
+        "descKey": "ability_bookworm_dragonfire_t2_desc"
+      },
+      {
+        "owner": "ability_bookworm_dragonfire T3",
+        "descKey": "ability_bookworm_dragonfire_t3_desc"
+      },
+      {
+        "owner": "ability_bookworm_dragonfire",
+        "descKey": "ability_bookworm_dragonfire_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightbarrier T1",
+        "descKey": "ability_bookworm_knightbarrier_t1_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightbarrier T2",
+        "descKey": "ability_bookworm_knightbarrier_t2_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightbarrier T3",
+        "descKey": "ability_bookworm_knightbarrier_t3_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightbarrier",
+        "descKey": "ability_bookworm_knightbarrier_desc"
+      },
+      {
+        "owner": "ability_bookworm_aoemagic T3",
+        "descKey": "ability_bookworm_aoemagic_t3_desc"
+      },
+      {
+        "owner": "ability_bookworm_aoemagic",
+        "descKey": "ability_bookworm_aoemagic_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightcharge T2",
+        "descKey": "ability_bookworm_knightcharge_t2_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightcharge T3",
+        "descKey": "ability_bookworm_knightcharge_t3_desc"
+      },
+      {
+        "owner": "ability_bookworm_knightcharge",
+        "descKey": "ability_bookworm_knightcharge_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_pulse_grenade T2",
+        "descKey": "citadel_ability_chrono_pulse_grenade_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_pulse_grenade T3",
+        "descKey": "citadel_ability_chrono_pulse_grenade_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_pulse_grenade",
+        "descKey": "citadel_ability_chrono_pulse_grenade_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_time_wall T1",
+        "descKey": "citadel_ability_chrono_time_wall_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_time_wall T2",
+        "descKey": "citadel_ability_chrono_time_wall_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_time_wall T3",
+        "descKey": "citadel_ability_chrono_time_wall_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_time_wall",
+        "descKey": "citadel_ability_chrono_time_wall_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_kinetic_carbine T2",
+        "descKey": "citadel_ability_chrono_kinetic_carbine_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_kinetic_carbine T3",
+        "descKey": "citadel_ability_chrono_kinetic_carbine_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_kinetic_carbine",
+        "descKey": "citadel_ability_chrono_kinetic_carbine_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_swap T1",
+        "descKey": "citadel_ability_chrono_swap_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_swap T2",
+        "descKey": "citadel_ability_chrono_swap_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_swap T3",
+        "descKey": "citadel_ability_chrono_swap_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_chrono_swap",
+        "descKey": "citadel_ability_chrono_swap_desc"
+      },
+      {
+        "owner": "synth_barrage T3",
+        "descKey": "synth_barrage_t3_desc"
+      },
+      {
+        "owner": "synth_barrage",
+        "descKey": "synth_barrage_desc"
+      },
+      {
+        "owner": "synth_plasma_flux T2",
+        "descKey": "synth_plasma_flux_t2_desc"
+      },
+      {
+        "owner": "synth_plasma_flux T3",
+        "descKey": "synth_plasma_flux_t3_desc"
+      },
+      {
+        "owner": "synth_plasma_flux",
+        "descKey": "synth_plasma_flux_desc"
+      },
+      {
+        "owner": "synth_pulse T3",
+        "descKey": "synth_pulse_t3_desc"
+      },
+      {
+        "owner": "synth_pulse",
+        "descKey": "synth_pulse_desc"
+      },
+      {
+        "owner": "synth_affliction T2",
+        "descKey": "synth_affliction_t2_desc"
+      },
+      {
+        "owner": "synth_affliction T3",
+        "descKey": "synth_affliction_t3_desc"
+      },
+      {
+        "owner": "synth_affliction",
+        "descKey": "synth_affliction_desc"
+      },
+      {
+        "owner": "ability_ratking_scrap_grenade T3",
+        "descKey": "ability_ratking_scrap_grenade_t3_desc"
+      },
+      {
+        "owner": "ability_ratking_scrap_grenade",
+        "descKey": "ability_ratking_scrap_grenade_desc"
+      },
+      {
+        "owner": "ability_ratking_ratnibble T2",
+        "descKey": "ability_ratking_ratnibble_t2_desc"
+      },
+      {
+        "owner": "ability_ratking_ratnibble T3",
+        "descKey": "ability_ratking_ratnibble_t3_desc"
+      },
+      {
+        "owner": "ability_ratking_ratnibble",
+        "descKey": "ability_ratking_ratnibble_desc"
+      },
+      {
+        "owner": "ability_ratking_ratarmor T1",
+        "descKey": "ability_ratking_ratarmor_t1_desc"
+      },
+      {
+        "owner": "ability_ratking_ratarmor T2",
+        "descKey": "ability_ratking_ratarmor_t2_desc"
+      },
+      {
+        "owner": "ability_ratking_ratarmor T3",
+        "descKey": "ability_ratking_ratarmor_t3_desc"
+      },
+      {
+        "owner": "ability_ratking_ratarmor",
+        "descKey": "ability_ratking_ratarmor_desc"
+      },
+      {
+        "owner": "ability_ratking_standard_bearer T1",
+        "descKey": "ability_ratking_standard_bearer_t1_desc"
+      },
+      {
+        "owner": "ability_ratking_standard_bearer T2",
+        "descKey": "ability_ratking_standard_bearer_t2_desc"
+      },
+      {
+        "owner": "ability_ratking_standard_bearer T3",
+        "descKey": "ability_ratking_standard_bearer_t3_desc"
+      },
+      {
+        "owner": "ability_ratking_standard_bearer",
+        "descKey": "ability_ratking_standard_bearer_desc"
+      },
+      {
+        "owner": "ability_familiar_ability02 T2",
+        "descKey": "ability_familiar_ability02_t2_desc"
+      },
+      {
+        "owner": "ability_familiar_ability02 T3",
+        "descKey": "ability_familiar_ability02_t3_desc"
+      },
+      {
+        "owner": "ability_familiar_ability02",
+        "descKey": "ability_familiar_ability02_desc"
+      },
+      {
+        "owner": "ability_familiar_attach T2",
+        "descKey": "ability_familiar_attach_t2_desc"
+      },
+      {
+        "owner": "ability_familiar_attach T3",
+        "descKey": "ability_familiar_attach_t3_desc"
+      },
+      {
+        "owner": "ability_familiar_attach",
+        "descKey": "ability_familiar_attach_desc"
+      },
+      {
+        "owner": "ability_familiar_helpinghands T1",
+        "descKey": "ability_familiar_helpinghands_t1_desc"
+      },
+      {
+        "owner": "ability_familiar_helpinghands T2",
+        "descKey": "ability_familiar_helpinghands_t2_desc"
+      },
+      {
+        "owner": "ability_familiar_helpinghands T3",
+        "descKey": "ability_familiar_helpinghands_t3_desc"
+      },
+      {
+        "owner": "ability_familiar_helpinghands",
+        "descKey": "ability_familiar_helpinghands_desc"
+      },
+      {
+        "owner": "ability_familiar_ability01 T1",
+        "descKey": "ability_familiar_ability01_t1_desc"
+      },
+      {
+        "owner": "ability_familiar_ability01 T2",
+        "descKey": "ability_familiar_ability01_t2_desc"
+      },
+      {
+        "owner": "ability_familiar_ability01 T3",
+        "descKey": "ability_familiar_ability01_t3_desc"
+      },
+      {
+        "owner": "ability_familiar_ability01",
+        "descKey": "ability_familiar_ability01_desc"
+      },
+      {
+        "owner": "citadel_ability_lightning_ball T2",
+        "descKey": "citadel_ability_lightning_ball_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_lightning_ball T3",
+        "descKey": "citadel_ability_lightning_ball_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_lightning_ball",
+        "descKey": "citadel_ability_lightning_ball_desc"
+      },
+      {
+        "owner": "citadel_ability_static_charge T2",
+        "descKey": "citadel_ability_static_charge_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_static_charge T3",
+        "descKey": "citadel_ability_static_charge_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_static_charge",
+        "descKey": "citadel_ability_static_charge_desc"
+      },
+      {
+        "owner": "ability_power_surge T2",
+        "descKey": "ability_power_surge_t2_desc"
+      },
+      {
+        "owner": "ability_power_surge T3",
+        "descKey": "ability_power_surge_t3_desc"
+      },
+      {
+        "owner": "ability_power_surge",
+        "descKey": "ability_power_surge_desc"
+      },
+      {
+        "owner": "citadel_ability_storm_cloud T1",
+        "descKey": "citadel_ability_storm_cloud_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_storm_cloud T2",
+        "descKey": "citadel_ability_storm_cloud_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_storm_cloud T3",
+        "descKey": "citadel_ability_storm_cloud_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_storm_cloud",
+        "descKey": "citadel_ability_storm_cloud_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dagger T2",
+        "descKey": "citadel_ability_shiv_dagger_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dagger T3",
+        "descKey": "citadel_ability_shiv_dagger_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dagger",
+        "descKey": "citadel_ability_shiv_dagger_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dash T2",
+        "descKey": "citadel_ability_shiv_dash_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dash T3",
+        "descKey": "citadel_ability_shiv_dash_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_dash",
+        "descKey": "citadel_ability_shiv_dash_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_defer_damage",
+        "descKey": "citadel_ability_shiv_defer_damage_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_killing_blow T1",
+        "descKey": "citadel_ability_shiv_killing_blow_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_killing_blow T2",
+        "descKey": "citadel_ability_shiv_killing_blow_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_killing_blow T3",
+        "descKey": "citadel_ability_shiv_killing_blow_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_shiv_killing_blow",
+        "descKey": "citadel_ability_shiv_killing_blow_active_desc"
+      },
+      {
+        "owner": "ability_werewolf_unloadgun T3",
+        "descKey": "ability_werewolf_unloadgun_t3_desc"
+      },
+      {
+        "owner": "ability_werewolf_unloadgun",
+        "descKey": "ability_werewolf_unloadgun_desc"
+      },
+      {
+        "owner": "ability_werewolf_kickflip T2",
+        "descKey": "ability_werewolf_kickflip_t2_desc"
+      },
+      {
+        "owner": "ability_werewolf_kickflip T3",
+        "descKey": "ability_werewolf_kickflip_t3_desc"
+      },
+      {
+        "owner": "ability_werewolf_kickflip",
+        "descKey": "ability_werewolf_kickflip_desc_1"
+      },
+      {
+        "owner": "ability_werewolf_netshot T3",
+        "descKey": "ability_werewolf_netshot_t3_desc"
+      },
+      {
+        "owner": "ability_werewolf_netshot",
+        "descKey": "ability_werewolf_netshot_desc"
+      },
+      {
+        "owner": "ability_werewolf_transformation T1",
+        "descKey": "ability_werewolf_transformation_t1_desc"
+      },
+      {
+        "owner": "ability_werewolf_transformation T2",
+        "descKey": "ability_werewolf_transformation_t2_desc"
+      },
+      {
+        "owner": "ability_werewolf_transformation T3",
+        "descKey": "ability_werewolf_transformation_t3_desc"
+      },
+      {
+        "owner": "ability_werewolf_transformation",
+        "descKey": "ability_werewolf_transformation_desc"
+      },
+      {
+        "owner": "ability_magician_magicbolt T1",
+        "descKey": "ability_magician_magicbolt_t1_desc"
+      },
+      {
+        "owner": "ability_magician_magicbolt T3",
+        "descKey": "ability_magician_magicbolt_t3_desc"
+      },
+      {
+        "owner": "ability_magician_magicbolt",
+        "descKey": "ability_magician_magicbolt_desc"
+      },
+      {
+        "owner": "ability_magician_cloneturret T2",
+        "descKey": "ability_magician_cloneturret_t2_desc"
+      },
+      {
+        "owner": "ability_magician_cloneturret T3",
+        "descKey": "ability_magician_cloneturret_t3_desc"
+      },
+      {
+        "owner": "ability_magician_cloneturret",
+        "descKey": "ability_magician_cloneturret_desc"
+      },
+      {
+        "owner": "ability_magician_animalhexarea T3",
+        "descKey": "ability_magician_animalhexarea_t3_desc"
+      },
+      {
+        "owner": "ability_magician_animalhexarea",
+        "descKey": "ability_magician_animalhexarea_desc"
+      },
+      {
+        "owner": "ability_magician_copyult T1",
+        "descKey": "ability_magician_copyult_t1_desc"
+      },
+      {
+        "owner": "ability_magician_copyult T2",
+        "descKey": "ability_magician_copyult_t2_desc"
+      },
+      {
+        "owner": "ability_magician_copyult T3",
+        "descKey": "ability_magician_copyult_t3_desc"
+      },
+      {
+        "owner": "ability_magician_copyult",
+        "descKey": "ability_magician_copyult_desc"
+      },
+      {
+        "owner": "ability_chessmaster_throwbishop T1",
+        "descKey": "ability_chessmaster_throwbishop_t1_desc"
+      },
+      {
+        "owner": "ability_chessmaster_throwbishop T2",
+        "descKey": "ability_chessmaster_throwbishop_t2_desc"
+      },
+      {
+        "owner": "ability_chessmaster_throwbishop T3",
+        "descKey": "ability_chessmaster_throwbishop_t3_desc"
+      },
+      {
+        "owner": "ability_chessmaster_throwbishop",
+        "descKey": "ability_chessmaster_throwbishop_desc"
+      },
+      {
+        "owner": "ability_chessmaster_knightbuff T2",
+        "descKey": "ability_chessmaster_knightbuff_t2_desc"
+      },
+      {
+        "owner": "ability_chessmaster_knightbuff T3",
+        "descKey": "ability_chessmaster_knightbuff_t3_desc"
+      },
+      {
+        "owner": "ability_chessmaster_knightbuff",
+        "descKey": "ability_chessmaster_knightbuff_desc"
+      },
+      {
+        "owner": "ability_chessmaster_forkpiece T1",
+        "descKey": "ability_chessmaster_forkpiece_t1_desc"
+      },
+      {
+        "owner": "ability_chessmaster_forkpiece T2",
+        "descKey": "ability_chessmaster_forkpiece_t2_desc"
+      },
+      {
+        "owner": "ability_chessmaster_forkpiece T3",
+        "descKey": "ability_chessmaster_forkpiece_t3_desc"
+      },
+      {
+        "owner": "ability_chessmaster_forkpiece",
+        "descKey": "ability_chessmaster_forkpiece_desc"
+      },
+      {
+        "owner": "ability_chessmaster_queen T2",
+        "descKey": "ability_chessmaster_queen_t2_desc"
+      },
+      {
+        "owner": "ability_chessmaster_queen T3",
+        "descKey": "ability_chessmaster_queen_t3_desc"
+      },
+      {
+        "owner": "ability_chessmaster_queen",
+        "descKey": "ability_chessmaster_queen_desc_active"
+      },
+      {
+        "owner": "ability_doorman_bomb T1",
+        "descKey": "ability_doorman_bomb_t1_desc"
+      },
+      {
+        "owner": "ability_doorman_bomb T2",
+        "descKey": "ability_doorman_bomb_t2_desc"
+      },
+      {
+        "owner": "ability_doorman_bomb T3",
+        "descKey": "ability_doorman_bomb_t3_desc"
+      },
+      {
+        "owner": "ability_doorman_bomb",
+        "descKey": "ability_doorman_bomb_desc"
+      },
+      {
+        "owner": "ability_doorman_doorway T2",
+        "descKey": "ability_doorman_doorway_t2_desc"
+      },
+      {
+        "owner": "ability_doorman_doorway T3",
+        "descKey": "ability_doorman_doorway_t3_desc"
+      },
+      {
+        "owner": "ability_doorman_doorway",
+        "descKey": "ability_doorman_doorway_desc"
+      },
+      {
+        "owner": "ability_doorman_luggage_cart T2",
+        "descKey": "ability_doorman_luggage_cart_t2_desc"
+      },
+      {
+        "owner": "ability_doorman_luggage_cart T3",
+        "descKey": "ability_doorman_luggage_cart_t3_desc"
+      },
+      {
+        "owner": "ability_doorman_luggage_cart",
+        "descKey": "ability_doorman_luggage_cart_desc"
+      },
+      {
+        "owner": "ability_doorman_hotel T1",
+        "descKey": "ability_doorman_hotel_t1_desc"
+      },
+      {
+        "owner": "ability_doorman_hotel T2",
+        "descKey": "ability_doorman_hotel_t2_desc"
+      },
+      {
+        "owner": "ability_doorman_hotel T3",
+        "descKey": "ability_doorman_hotel_t3_desc"
+      },
+      {
+        "owner": "ability_doorman_hotel",
+        "descKey": "ability_doorman_hotel_desc"
+      },
+      {
+        "owner": "ability_priest_flashbang T2",
+        "descKey": "ability_priest_flashbang_t2_desc"
+      },
+      {
+        "owner": "ability_priest_flashbang T3",
+        "descKey": "ability_priest_flashbang_t3_desc"
+      },
+      {
+        "owner": "ability_priest_flashbang",
+        "descKey": "ability_priest_flashbang_desc"
+      },
+      {
+        "owner": "ability_priest_knockback T2",
+        "descKey": "ability_priest_knockback_t2_desc"
+      },
+      {
+        "owner": "ability_priest_knockback T3",
+        "descKey": "ability_priest_knockback_t3_desc"
+      },
+      {
+        "owner": "ability_priest_knockback",
+        "descKey": "ability_priest_knockback_desc"
+      },
+      {
+        "owner": "ability_priest_beartrap T3",
+        "descKey": "ability_priest_beartrap_t3_desc"
+      },
+      {
+        "owner": "ability_priest_beartrap",
+        "descKey": "ability_priest_beartrap_desc"
+      },
+      {
+        "owner": "ability_priest_weaponswap T1",
+        "descKey": "ability_priest_weaponswap_t1_desc"
+      },
+      {
+        "owner": "ability_priest_weaponswap T2",
+        "descKey": "ability_priest_weaponswap_t2_desc"
+      },
+      {
+        "owner": "ability_priest_weaponswap T3",
+        "descKey": "ability_priest_weaponswap_t3_desc"
+      },
+      {
+        "owner": "ability_priest_weaponswap",
+        "descKey": "ability_priest_weaponswap_desc"
+      },
+      {
+        "owner": "ability_frank_shocktarget2 T1",
+        "descKey": "ability_frank_shocktarget2_t1_desc"
+      },
+      {
+        "owner": "ability_frank_shocktarget2 T3",
+        "descKey": "ability_frank_shocktarget2_t3_desc"
+      },
+      {
+        "owner": "ability_frank_shocktarget2",
+        "descKey": "ability_frank_shocktarget2_desc"
+      },
+      {
+        "owner": "ability_frank_selfzap T2",
+        "descKey": "ability_frank_selfzap_t2_desc"
+      },
+      {
+        "owner": "ability_frank_selfzap T3",
+        "descKey": "ability_frank_selfzap_t3_desc"
+      },
+      {
+        "owner": "ability_frank_selfzap",
+        "descKey": "ability_frank_selfzap_desc"
+      },
+      {
+        "owner": "ability_frank_painaura T1",
+        "descKey": "ability_frank_painaura_t1_desc"
+      },
+      {
+        "owner": "ability_frank_painaura T2",
+        "descKey": "ability_frank_painaura_t2_desc"
+      },
+      {
+        "owner": "ability_frank_painaura T3",
+        "descKey": "ability_frank_painaura_t3_desc"
+      },
+      {
+        "owner": "ability_frank_painaura",
+        "descKey": "ability_frank_painaura_desc"
+      },
+      {
+        "owner": "ability_frank_revive T1",
+        "descKey": "ability_frank_revive_t1_desc"
+      },
+      {
+        "owner": "ability_frank_revive T3",
+        "descKey": "ability_frank_revive_t3_desc"
+      },
+      {
+        "owner": "ability_frank_revive",
+        "descKey": "ability_frank_revive_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_chain T3",
+        "descKey": "citadel_ability_hornet_chain_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_chain",
+        "descKey": "citadel_ability_hornet_chain_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_leap T1",
+        "descKey": "citadel_ability_hornet_leap_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_leap T3",
+        "descKey": "citadel_ability_hornet_leap_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_leap",
+        "descKey": "citadel_ability_hornet_leap_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_sting T1",
+        "descKey": "citadel_ability_hornet_sting_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_sting T2",
+        "descKey": "citadel_ability_hornet_sting_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_sting T3",
+        "descKey": "citadel_ability_hornet_sting_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_sting",
+        "descKey": "citadel_ability_hornet_sting_desc"
+      },
+      {
+        "owner": "citadel_ability_hornet_snipe",
+        "descKey": "citadel_ability_hornet_snipe_desc"
+      },
+      {
+        "owner": "ability_artist_homingbrush T1",
+        "descKey": "ability_artist_homingbrush_t1_desc"
+      },
+      {
+        "owner": "ability_artist_homingbrush T2",
+        "descKey": "ability_artist_homingbrush_t2_desc"
+      },
+      {
+        "owner": "ability_artist_homingbrush T3",
+        "descKey": "ability_artist_homingbrush_t3_desc"
+      },
+      {
+        "owner": "ability_artist_homingbrush",
+        "descKey": "ability_artist_homingbrush_desc_active"
+      },
+      {
+        "owner": "ability_artist_rollingprojectile T1",
+        "descKey": "ability_artist_rollingprojectile_t1_desc"
+      },
+      {
+        "owner": "ability_artist_rollingprojectile T2",
+        "descKey": "ability_artist_rollingprojectile_t2_desc"
+      },
+      {
+        "owner": "ability_artist_rollingprojectile T3",
+        "descKey": "ability_artist_rollingprojectile_t3_desc"
+      },
+      {
+        "owner": "ability_artist_rollingprojectile",
+        "descKey": "ability_artist_rollingprojectile_desc"
+      },
+      {
+        "owner": "ability_artist_tether T1",
+        "descKey": "ability_artist_tether_t1_desc"
+      },
+      {
+        "owner": "ability_artist_tether T2",
+        "descKey": "ability_artist_tether_t2_desc"
+      },
+      {
+        "owner": "ability_artist_tether T3",
+        "descKey": "ability_artist_tether_t3_desc"
+      },
+      {
+        "owner": "ability_artist_tether",
+        "descKey": "ability_artist_tether_desc"
+      },
+      {
+        "owner": "ability_artist_bamboogrove T2",
+        "descKey": "ability_artist_bamboogrove_t2_desc"
+      },
+      {
+        "owner": "ability_artist_bamboogrove T3",
+        "descKey": "ability_artist_bamboogrove_t3_desc"
+      },
+      {
+        "owner": "ability_artist_bamboogrove",
+        "descKey": "ability_artist_bamboogrove_desc"
+      },
+      {
+        "owner": "viscous_goo_grenade T1",
+        "descKey": "viscous_goo_grenade_t1_desc"
+      },
+      {
+        "owner": "viscous_goo_grenade T3",
+        "descKey": "viscous_goo_grenade_t3_desc"
+      },
+      {
+        "owner": "viscous_goo_grenade",
+        "descKey": "viscous_goo_grenade_desc"
+      },
+      {
+        "owner": "viscous_restorative_goo T1",
+        "descKey": "viscous_restorative_goo_t1_desc"
+      },
+      {
+        "owner": "viscous_restorative_goo T2",
+        "descKey": "viscous_restorative_goo_t2_desc"
+      },
+      {
+        "owner": "viscous_restorative_goo T3",
+        "descKey": "viscous_restorative_goo_t3_desc"
+      },
+      {
+        "owner": "viscous_restorative_goo",
+        "descKey": "viscous_restorative_goo_desc"
+      },
+      {
+        "owner": "viscous_telepunch T1",
+        "descKey": "viscous_telepunch_t1_desc"
+      },
+      {
+        "owner": "viscous_telepunch T2",
+        "descKey": "viscous_telepunch_t2_desc"
+      },
+      {
+        "owner": "viscous_telepunch T3",
+        "descKey": "viscous_telepunch_t3_desc"
+      },
+      {
+        "owner": "viscous_telepunch",
+        "descKey": "viscous_telepunch_desc"
+      },
+      {
+        "owner": "viscous_goo_bowling_ball T2",
+        "descKey": "viscous_goo_bowling_ball_t2_desc"
+      },
+      {
+        "owner": "viscous_goo_bowling_ball T3",
+        "descKey": "viscous_goo_bowling_ball_t3_desc"
+      },
+      {
+        "owner": "viscous_goo_bowling_ball",
+        "descKey": "viscous_goo_bowling_ball_desc"
+      },
+      {
+        "owner": "ability_viper_debuffdagger T2",
+        "descKey": "ability_viper_debuffdagger_t2_desc"
+      },
+      {
+        "owner": "ability_viper_debuffdagger T3",
+        "descKey": "ability_viper_debuffdagger_t3_desc"
+      },
+      {
+        "owner": "ability_viper_debuffdagger",
+        "descKey": "ability_viper_debuffdagger_desc"
+      },
+      {
+        "owner": "ability_viper_venom T2",
+        "descKey": "ability_viper_venom_t2_desc"
+      },
+      {
+        "owner": "ability_viper_venom T3",
+        "descKey": "ability_viper_venom_t3_desc"
+      },
+      {
+        "owner": "ability_viper_venom",
+        "descKey": "ability_viper_venom_desc"
+      },
+      {
+        "owner": "ability_viper_snakedash T3",
+        "descKey": "ability_viper_snakedash_t3_desc"
+      },
+      {
+        "owner": "ability_viper_snakedash",
+        "descKey": "ability_viper_snakedash_desc"
+      },
+      {
+        "owner": "ability_viper_petrifybola T3",
+        "descKey": "ability_viper_petrifybola_t3_desc"
+      },
+      {
+        "owner": "ability_viper_petrifybola",
+        "descKey": "ability_viper_petrifybola_desc"
+      },
+      {
+        "owner": "ability_warden_crowd_control T1",
+        "descKey": "ability_warden_crowd_control_t1_desc"
+      },
+      {
+        "owner": "ability_warden_crowd_control T2",
+        "descKey": "ability_warden_crowd_control_t2_desc"
+      },
+      {
+        "owner": "ability_warden_crowd_control T3",
+        "descKey": "ability_warden_crowd_control_t3_desc"
+      },
+      {
+        "owner": "ability_warden_crowd_control",
+        "descKey": "ability_warden_crowd_control_desc"
+      },
+      {
+        "owner": "ability_warden_high_alert T2",
+        "descKey": "ability_warden_high_alert_t2_desc"
+      },
+      {
+        "owner": "ability_warden_high_alert T3",
+        "descKey": "ability_warden_high_alert_t3_desc"
+      },
+      {
+        "owner": "ability_warden_high_alert",
+        "descKey": "ability_warden_high_alert_desc"
+      },
+      {
+        "owner": "ability_warden_lock_down T1",
+        "descKey": "ability_warden_lock_down_t1_desc"
+      },
+      {
+        "owner": "ability_warden_lock_down T2",
+        "descKey": "ability_warden_lock_down_t2_desc"
+      },
+      {
+        "owner": "ability_warden_lock_down T3",
+        "descKey": "ability_warden_lock_down_t3_desc"
+      },
+      {
+        "owner": "ability_warden_lock_down",
+        "descKey": "ability_warden_lock_down_desc"
+      },
+      {
+        "owner": "ability_warden_riot_protocol T2",
+        "descKey": "ability_warden_riot_protocol_t2_desc"
+      },
+      {
+        "owner": "ability_warden_riot_protocol T3",
+        "descKey": "ability_warden_riot_protocol_t3_desc"
+      },
+      {
+        "owner": "ability_warden_riot_protocol",
+        "descKey": "ability_warden_riot_protocol_desc"
+      },
+      {
+        "owner": "citadel_ability_card_toss T2",
+        "descKey": "citadel_ability_card_toss_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_card_toss T3",
+        "descKey": "citadel_ability_card_toss_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_card_toss",
+        "descKey": "citadel_ability_card_toss_desc"
+      },
+      {
+        "owner": "citadel_ability_projectmind T2",
+        "descKey": "citadel_ability_projectmind_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_projectmind",
+        "descKey": "citadel_ability_projectmind_desc"
+      },
+      {
+        "owner": "citadel_ability_wraith_rapidfire T2",
+        "descKey": "citadel_ability_wraith_rapidfire_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_wraith_rapidfire T3",
+        "descKey": "citadel_ability_wraith_rapidfire_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_wraith_rapidfire",
+        "descKey": "citadel_ability_wraith_rapidfire_desc"
+      },
+      {
+        "owner": "citadel_ability_psychic_lift T3",
+        "descKey": "citadel_ability_psychic_lift_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_psychic_lift",
+        "descKey": "citadel_ability_psychic_lift_desc"
+      },
+      {
+        "owner": "citadel_ability_power_slash T1",
+        "descKey": "citadel_ability_power_slash_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_power_slash T2",
+        "descKey": "citadel_ability_power_slash_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_power_slash T3",
+        "descKey": "citadel_ability_power_slash_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_power_slash",
+        "descKey": "citadel_ability_power_slash_desc"
+      },
+      {
+        "owner": "citadel_ability_flying_strike T2",
+        "descKey": "citadel_ability_flying_strike_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_flying_strike T3",
+        "descKey": "citadel_ability_flying_strike_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_flying_strike",
+        "descKey": "citadel_ability_flying_strike_desc"
+      },
+      {
+        "owner": "citadel_ability_healing_slash T1",
+        "descKey": "citadel_ability_healing_slash_t1_desc"
+      },
+      {
+        "owner": "citadel_ability_healing_slash T2",
+        "descKey": "citadel_ability_healing_slash_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_healing_slash T3",
+        "descKey": "citadel_ability_healing_slash_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_healing_slash",
+        "descKey": "citadel_ability_healing_slash_desc"
+      },
+      {
+        "owner": "citadel_ability_infinity_slash T2",
+        "descKey": "citadel_ability_infinity_slash_t2_desc"
+      },
+      {
+        "owner": "citadel_ability_infinity_slash T3",
+        "descKey": "citadel_ability_infinity_slash_t3_desc"
+      },
+      {
+        "owner": "citadel_ability_infinity_slash",
+        "descKey": "citadel_ability_infinity_slash_desc"
+      },
+      {
+        "owner": "upgrade_ability_power_shard.Info2",
+        "descKey": "#upgrade_ability_power_shard_active"
+      },
+      {
+        "owner": "upgrade_ability_refresher.Info1",
+        "descKey": "#upgrade_ability_refresher_desc"
+      },
+      {
+        "owner": "upgrade_absorbing_armor.Info2",
+        "descKey": "#upgrade_absorbing_armor_desc"
+      },
+      {
+        "owner": "upgrade_acolytes_glove.Info1",
+        "descKey": "#upgrade_acolytes_glove_desc"
+      },
+      {
+        "owner": "upgrade_active_reload.Info2",
+        "descKey": "#upgrade_active_reload_desc"
+      },
+      {
+        "owner": "upgrade_aoe_root.Info2",
+        "descKey": "#upgrade_aoe_root_active"
+      },
+      {
+        "owner": "upgrade_aprounds.Info2",
+        "descKey": "#upgrade_aprounds_desc"
+      },
+      {
+        "owner": "upgrade_arcane_extension.Info1",
+        "descKey": "#upgrade_arcane_extension_desc"
+      },
+      {
+        "owner": "upgrade_arcane_surge.Info2",
+        "descKey": "#upgrade_arcane_surge_desc"
+      },
+      {
+        "owner": "upgrade_arctic_blast.Info2",
+        "descKey": "#upgrade_arctic_blast_desc"
+      },
+      {
+        "owner": "upgrade_auto_cleanse.Info2",
+        "descKey": "#upgrade_upgrade_auto_cleanse_desc"
+      },
+      {
+        "owner": "upgrade_banshee_slugs.Info2",
+        "descKey": "#upgrade_banshee_slugs_headshots_desc"
+      },
+      {
+        "owner": "upgrade_berserker.Info2",
+        "descKey": "#upgrade_berserker_desc"
+      },
+      {
+        "owner": "upgrade_blood_tribute.Info2",
+        "descKey": "#upgrade_blood_tribute_desc"
+      },
+      {
+        "owner": "upgrade_boxing_glove.Info2",
+        "descKey": "#upgrade_boxing_glove_desc"
+      },
+      {
+        "owner": "upgrade_bullet_armor_reduction_aura.Info2",
+        "descKey": "#upgrade_bullet_armor_reduction_aura_desc"
+      },
+      {
+        "owner": "upgrade_bullet_resist_shredder.Info2",
+        "descKey": "#upgrade_bullet_resist_shredder_desc"
+      },
+      {
+        "owner": "upgrade_bulletshredimbue.Info1",
+        "descKey": "#upgrade_bulletshredimbue_desc"
+      },
+      {
+        "owner": "upgrade_burst_fire.Info2",
+        "descKey": "#upgrade_burst_fire_desc"
+      },
+      {
+        "owner": "upgrade_capacitor.Info2",
+        "descKey": "#upgrade_chain_lightning_desc"
+      },
+      {
+        "owner": "upgrade_capacitor.Info3",
+        "descKey": "#upgrade_capacitor_desc"
+      },
+      {
+        "owner": "upgrade_cardio_calibrator.Info2",
+        "descKey": "#upgrade_cardio_calibrator_desc"
+      },
+      {
+        "owner": "upgrade_chain_lightning.Info1",
+        "descKey": "#upgrade_chain_lightning_desc"
+      },
+      {
+        "owner": "upgrade_cheat_death.Info2",
+        "descKey": "#upgrade_cheat_death_unkillable_passive"
+      },
+      {
+        "owner": "upgrade_chonky.Info2",
+        "descKey": "#upgrade_chonky_desc"
+      },
+      {
+        "owner": "upgrade_chonky.Info3",
+        "descKey": "#upgrade_chonky_high_health_passive_desc"
+      },
+      {
+        "owner": "upgrade_cloaking_device_active.Info2",
+        "descKey": "#upgrade_cloaking_device_active_desc"
+      },
+      {
+        "owner": "upgrade_cloaking_device_active.Info3",
+        "descKey": "#upgrade_cloaking_device_active_ambush_desc"
+      },
+      {
+        "owner": "upgrade_close_quarter_combat.Info2",
+        "descKey": "#upgrade_close_quarter_combat_desc"
+      },
+      {
+        "owner": "upgrade_close_range.Info2",
+        "descKey": "#upgrade_close_range_desc"
+      },
+      {
+        "owner": "upgrade_cold_front.Info2",
+        "descKey": "#upgrade_cold_front_desc"
+      },
+      {
+        "owner": "upgrade_colossus.Info2",
+        "descKey": "#upgrade_colossus_desc"
+      },
+      {
+        "owner": "upgrade_containment.Info2",
+        "descKey": "#upgrade_containment_desc"
+      },
+      {
+        "owner": "upgrade_cooldown_reduction.Info2",
+        "descKey": "#upgrade_cooldown_reduction_desc"
+      },
+      {
+        "owner": "upgrade_counterspell.Info2",
+        "descKey": "#upgrade_counterspell_desc"
+      },
+      {
+        "owner": "upgrade_crackshot.Info2",
+        "descKey": "#upgrade_crackshot_desc"
+      },
+      {
+        "owner": "upgrade_critshot.Info2",
+        "descKey": "#upgrade_critshot_desc"
+      },
+      {
+        "owner": "upgrade_crushing_fists.Info2",
+        "descKey": "#upgrade_melee_charge_desc"
+      },
+      {
+        "owner": "upgrade_crushing_fists.Info3",
+        "descKey": "#upgrade_crushing_fists_desc"
+      },
+      {
+        "owner": "upgrade_debuff_reducer.Info2",
+        "descKey": "#upgrade_debuff_reducer_desc"
+      },
+      {
+        "owner": "upgrade_deflecting_armor.Info2",
+        "descKey": "#upgrade_deflecting_armor_desc"
+      },
+      {
+        "owner": "upgrade_discord.Info2",
+        "descKey": "#upgrade_discord_desc"
+      },
+      {
+        "owner": "upgrade_divine_barrier.Info2",
+        "descKey": "#upgrade_divine_barrier_desc"
+      },
+      {
+        "owner": "upgrade_diviners_kevlar.Info2",
+        "descKey": "#upgrade_diviners_kevlar_desc"
+      },
+      {
+        "owner": "upgrade_dps_aura.Info2",
+        "descKey": "#upgrade_dps_aura_desc"
+      },
+      {
+        "owner": "upgrade_dps_aura.Info3",
+        "descKey": "#upgrade_dps_aura_active_desc"
+      },
+      {
+        "owner": "upgrade_enchanted_holsters.Info2",
+        "descKey": "#upgrade_enchanted_holsters_desc"
+      },
+      {
+        "owner": "upgrade_escalating_exposure.Info2",
+        "descKey": "#upgrade_escalating_exposure_desc"
+      },
+      {
+        "owner": "upgrade_ethereal_bullets.Info2",
+        "descKey": "#upgrade_ethereal_bullets_desc"
+      },
+      {
+        "owner": "upgrade_express_shot.Info2",
+        "descKey": "#upgrade_express_shot_desc"
+      },
+      {
+        "owner": "upgrade_extra_charge.Info1",
+        "descKey": "#upgrade_extra_charge_desc"
+      },
+      {
+        "owner": "upgrade_fervor.Info2",
+        "descKey": "#upgrade_fervor_passive"
+      },
+      {
+        "owner": "upgrade_fleetfoot_boots.Info2",
+        "descKey": "#upgrade_fleetfoot_boots_passive_desc"
+      },
+      {
+        "owner": "upgrade_fleetfoot_boots.Info3",
+        "descKey": "#upgrade_fleetfoot_boots_active_desc"
+      },
+      {
+        "owner": "upgrade_focus_lens.Info2",
+        "descKey": "#upgrade_focus_lens_desc"
+      },
+      {
+        "owner": "upgrade_fury_trance.Info2",
+        "descKey": "#upgrade_fury_trance_active"
+      },
+      {
+        "owner": "upgrade_glass_cannon.Info2",
+        "descKey": "#upgrade_glass_cannon_desc"
+      },
+      {
+        "owner": "upgrade_glitch.Info1",
+        "descKey": "#upgrade_glitch_desc"
+      },
+      {
+        "owner": "upgrade_goose_egg.Info2",
+        "descKey": "#upgrade_goose_egg_active_desc"
+      },
+      {
+        "owner": "upgrade_greater_withering_whip.Info2",
+        "descKey": "#upgrade_greater_withering_whip_desc"
+      },
+      {
+        "owner": "upgrade_grit.Info2",
+        "descKey": "#upgrade_grit_desc"
+      },
+      {
+        "owner": "upgrade_guardian_ward.Info2",
+        "descKey": "#upgrade_guardian_ward_desc"
+      },
+      {
+        "owner": "upgrade_headhunter.Info2",
+        "descKey": "#upgrade_headhunter_desc"
+      },
+      {
+        "owner": "upgrade_headshot_booster.Info2",
+        "descKey": "#upgrade_headshot_booster_desc"
+      },
+      {
+        "owner": "upgrade_headshot_booster2.Info2",
+        "descKey": "#upgrade_headshot_booster2_desc"
+      },
+      {
+        "owner": "upgrade_healbane.Info2",
+        "descKey": "#upgrade_healbane_desc"
+      },
+      {
+        "owner": "upgrade_healbuff.Info2",
+        "descKey": "#upgrade_healbuff_desc"
+      },
+      {
+        "owner": "upgrade_healing_booster.Info2",
+        "descKey": "#upgrade_healing_booster_desc"
+      },
+      {
+        "owner": "upgrade_health_nova.Info2",
+        "descKey": "#upgrade_health_nova_desc"
+      },
+      {
+        "owner": "upgrade_health_stimpak.Info1",
+        "descKey": "#upgrade_health_stimpak_desc"
+      },
+      {
+        "owner": "upgrade_hollow_point_rounds.Info2",
+        "descKey": "#upgrade_hollow_point_rounds_desc"
+      },
+      {
+        "owner": "upgrade_imbued_duration_extender.Info2",
+        "descKey": "#upgrade_imbued_duration_extender_desc"
+      },
+      {
+        "owner": "upgrade_improved_bullet_armor.Info2",
+        "descKey": "#upgrade_improved_bullet_armor_desc"
+      },
+      {
+        "owner": "upgrade_infuser.Info2",
+        "descKey": "#upgrade_infuser_desc"
+      },
+      {
+        "owner": "upgrade_inhibitor.Info2",
+        "descKey": "#upgrade_inhibitor_desc"
+      },
+      {
+        "owner": "upgrade_intensifying_clip.Info2",
+        "descKey": "#upgrade_intensifying_clip_desc"
+      },
+      {
+        "owner": "upgrade_juggernaut.Info2",
+        "descKey": "#upgrade_juggernaut_slow_desc"
+      },
+      {
+        "owner": "upgrade_kinetic_sash.Info2",
+        "descKey": "#upgrade_kinetic_sash_desc"
+      },
+      {
+        "owner": "upgrade_lifestrike_gauntlets.Info2",
+        "descKey": "#upgrade_lifestrike_gauntlets_desc"
+      },
+      {
+        "owner": "upgrade_long_range.Info2",
+        "descKey": "#upgrade_long_range_desc"
+      },
+      {
+        "owner": "upgrade_magic_burst.Info1",
+        "descKey": "#upgrade_magic_burst_desc"
+      },
+      {
+        "owner": "upgrade_magic_carpet.Info2",
+        "descKey": "#upgrade_magic_carpet_desc"
+      },
+      {
+        "owner": "upgrade_magic_reach.Info1",
+        "descKey": "#upgrade_magic_reach_desc"
+      },
+      {
+        "owner": "upgrade_magic_shield.Info2",
+        "descKey": "#upgrade_magic_shield_desc"
+      },
+      {
+        "owner": "upgrade_magic_shock.Info2",
+        "descKey": "#upgrade_magic_shock_desc"
+      },
+      {
+        "owner": "upgrade_magic_slow.Info2",
+        "descKey": "#upgrade_magic_slow_desc"
+      },
+      {
+        "owner": "upgrade_magic_storm.Info1",
+        "descKey": "#upgrade_magic_storm_desc"
+      },
+      {
+        "owner": "upgrade_magic_tempo.Info1",
+        "descKey": "#upgrade_magic_tempo_desc"
+      },
+      {
+        "owner": "upgrade_magic_vulnerability.Info2",
+        "descKey": "#upgrade_magic_vulnerability_desc"
+      },
+      {
+        "owner": "upgrade_medic_bullets.Info2",
+        "descKey": "#upgrade_medic_bullets_desc"
+      },
+      {
+        "owner": "upgrade_melee_charge.Info2",
+        "descKey": "#upgrade_melee_charge_desc"
+      },
+      {
+        "owner": "upgrade_melee_rebuttal.Info2",
+        "descKey": "#upgrade_melee_rebuttal_desc"
+      },
+      {
+        "owner": "upgrade_metal_skin.Info2",
+        "descKey": "#upgrade_metal_skin_desc"
+      },
+      {
+        "owner": "upgrade_mystic_regeneration.Info2",
+        "descKey": "#upgrade_mystic_regeneration_desc"
+      },
+      {
+        "owner": "upgrade_mystic_reverb.Info2",
+        "descKey": "#upgrade_tech_bleed_desc"
+      },
+      {
+        "owner": "upgrade_non_player_bonus_sacrifice.Info2",
+        "descKey": "#upgrade_non_player_bonus_sacrifice_desc"
+      },
+      {
+        "owner": "upgrade_phantom_strike.Info2",
+        "descKey": "#upgrade_phantom_strike_desc"
+      },
+      {
+        "owner": "upgrade_pristine_emblem.Info2",
+        "descKey": "#upgrade_pristine_emblem_desc"
+      },
+      {
+        "owner": "upgrade_proc_silence.Info2",
+        "descKey": "#upgrade_proc_silence_debuff_desc"
+      },
+      {
+        "owner": "upgrade_proc_silence.Info3",
+        "descKey": "#upgrade_proc_silence_desc"
+      },
+      {
+        "owner": "upgrade_quick_silver.Info1",
+        "descKey": "#upgrade_quick_silver_desc"
+      },
+      {
+        "owner": "upgrade_rechargingbullets.Info2",
+        "descKey": "#upgrade_rechargingbullets_desc"
+      },
+      {
+        "owner": "upgrade_reduce_debuff_duration.Info2",
+        "descKey": "#upgrade_reduce_debuff_duration_active_desc"
+      },
+      {
+        "owner": "upgrade_regenerating_bullet_shield.Info2",
+        "descKey": "#upgrade_regenerating_bullet_shield_desc"
+      },
+      {
+        "owner": "upgrade_reinforcing_casings.Info2",
+        "descKey": "#upgrade_reinforcing_casings_desc"
+      },
+      {
+        "owner": "upgrade_rescue_beam.Info2",
+        "descKey": "#upgrade_rescue_beam_desc"
+      },
+      {
+        "owner": "upgrade_resonant_healing.Info2",
+        "descKey": "#upgrade_mystic_regeneration_desc"
+      },
+      {
+        "owner": "upgrade_resonant_healing.Info3",
+        "descKey": "#upgrade_resonant_healing_desc"
+      },
+      {
+        "owner": "upgrade_restorative_locket.Info2",
+        "descKey": "#upgrade_restorative_locket_active_desc"
+      },
+      {
+        "owner": "upgrade_return_fire.Info2",
+        "descKey": "#upgrade_return_fire_desc"
+      },
+      {
+        "owner": "upgrade_ricochet.Info2",
+        "descKey": "#upgrade_ricochet_desc"
+      },
+      {
+        "owner": "upgrade_rocket_booster.Info1",
+        "descKey": "#upgrade_rocket_booster_desc"
+      },
+      {
+        "owner": "upgrade_rupture.Info2",
+        "descKey": "#upgrade_rupture_desc"
+      },
+      {
+        "owner": "upgrade_self_bubble.Info1",
+        "descKey": "#upgrade_self_bubble_desc"
+      },
+      {
+        "owner": "upgrade_self_bubble.Info2",
+        "descKey": "#upgrade_self_bubble_desc2"
+      },
+      {
+        "owner": "upgrade_sharpshooter.Info2",
+        "descKey": "#upgrade_sharpshooter_desc"
+      },
+      {
+        "owner": "upgrade_siphon_bullets.Info2",
+        "descKey": "#upgrade_siphon_bullets_desc_passive2"
+      },
+      {
+        "owner": "upgrade_slowing_bullets.Info1",
+        "descKey": "#upgrade_slowing_bullets_desc"
+      },
+      {
+        "owner": "upgrade_spellbreaker.Info2",
+        "descKey": "#upgrade_spellbreaker_desc"
+      },
+      {
+        "owner": "upgrade_spellslinger_headshots.Info2",
+        "descKey": "#upgrade_spellslinger_headshots_part1_desc"
+      },
+      {
+        "owner": "upgrade_spellslinger_headshots.Info3",
+        "descKey": "#upgrade_spellslinger_headshots_part2_desc"
+      },
+      {
+        "owner": "upgrade_spirit_bubble.Info2",
+        "descKey": "#upgrade_spirit_bubble_desc"
+      },
+      {
+        "owner": "upgrade_spirit_burn.Info2",
+        "descKey": "#upgrade_spirit_burn_desc"
+      },
+      {
+        "owner": "upgrade_spirit_sap.Info2",
+        "descKey": "#upgrade_spirit_sap_desc"
+      },
+      {
+        "owner": "upgrade_spirit_snatch.Info2",
+        "descKey": "#upgrade_spirit_snatch_desc"
+      },
+      {
+        "owner": "upgrade_split_shot.Info1",
+        "descKey": "#upgrade_split_shot_desc"
+      },
+      {
+        "owner": "upgrade_superior_stamina.Info2",
+        "descKey": "#upgrade_superior_stamina_passive"
+      },
+      {
+        "owner": "upgrade_suppressor.Info2",
+        "descKey": "#upgrade_suppressor_desc"
+      },
+      {
+        "owner": "upgrade_surging_power.Info2",
+        "descKey": "#upgrade_surging_power_active"
+      },
+      {
+        "owner": "upgrade_target_stun.Info2",
+        "descKey": "#upgrade_target_stun_desc"
+      },
+      {
+        "owner": "upgrade_targeted_silence.Info2",
+        "descKey": "#upgrade_targeted_silence_desc"
+      },
+      {
+        "owner": "upgrade_tech_damage_pulse.Info2",
+        "descKey": "#upgrade_tech_damage_pulse_desc"
+      },
+      {
+        "owner": "upgrade_tech_defense_shredders.Info1",
+        "descKey": "#upgrade_tech_defense_shredders_desc"
+      },
+      {
+        "owner": "upgrade_tech_overflow.Info2",
+        "descKey": "#upgrade_tech_overflow_desc"
+      },
+      {
+        "owner": "upgrade_tech_purge.Info2",
+        "descKey": "#upgrade_tech_purge_desc"
+      },
+      {
+        "owner": "upgrade_tech_range.Info2",
+        "descKey": "#upgrade_tech_range_desc"
+      },
+      {
+        "owner": "upgrade_thermal_detonator.Info2",
+        "descKey": "#upgrade_thermal_detonator_desc"
+      },
+      {
+        "owner": "upgrade_toxic_bullets.Info1",
+        "descKey": "#upgrade_toxic_bullets_desc"
+      },
+      {
+        "owner": "upgrade_transcendent_cooldown.Info2",
+        "descKey": "#upgrade_transcendent_cooldown_desc"
+      },
+      {
+        "owner": "upgrade_trophy_collector.Info2",
+        "descKey": "#upgrade_trophy_collector_desc"
+      },
+      {
+        "owner": "upgrade_ultimate_burst.Info2",
+        "descKey": "#upgrade_ultimate_burst_desc"
+      },
+      {
+        "owner": "upgrade_ultimate_burst.Info3",
+        "descKey": "#upgrade_ultimate_burst_hint"
+      },
+      {
+        "owner": "upgrade_ultimate_burst.Info4",
+        "descKey": "#upgrade_ultimate_burst_upgrade"
+      },
+      {
+        "owner": "upgrade_unstoppable.Info2",
+        "descKey": "#upgrade_unstoppable_desc"
+      },
+      {
+        "owner": "upgrade_veil_walker.Info2",
+        "descKey": "#upgrade_veil_walker_desc"
+      },
+      {
+        "owner": "upgrade_vex_barrier.Info2",
+        "descKey": "#upgrade_vex_barrier_desc"
+      },
+      {
+        "owner": "upgrade_warp_stone.Info1",
+        "descKey": "#upgrade_warp_stone_desc"
+      },
+      {
+        "owner": "upgrade_weapon_backstabber.Info2",
+        "descKey": "#upgrade_weapon_backstabber_desc"
+      },
+      {
+        "owner": "upgrade_weapon_shielding.Info2",
+        "descKey": "#upgrade_weapon_shielding_desc"
+      },
+      {
+        "owner": "upgrade_weighted_shots.Info2",
+        "descKey": "#upgrade_weighted_shots_desc"
+      },
+      {
+        "owner": "upgrade_withering_whip.Info2",
+        "descKey": "#upgrade_withering_whip_desc"
+      }
+    ]
+  },
+  "images": {
+    "missing": [],
+    "collisions": [],
+    "downloaded": 0,
+    "unchanged": 0,
+    "resolvedThisRun": false
+  },
+  "modelStatus": {
+    "counts": {
+      "curated": 0,
+      "auto": 67,
+      "unmodelled": 151,
+      "no_damage": 114
+    },
+    "unmodelled": [
+      "ability_artist_homingbrush",
+      "ability_artist_rollingprojectile",
+      "ability_artist_tether",
+      "ability_baba_bench_run",
+      "ability_baba_bubbling_brew",
+      "ability_baba_ultimate_2",
+      "ability_blood_shards",
+      "ability_bullet_flurry",
+      "ability_burrow",
+      "ability_deadpack_chargeblast",
+      "ability_deadpack_flamethrower",
+      "ability_deadpack_rocketeer",
+      "ability_deadpack_ultimate",
+      "ability_doorman_hotel",
+      "ability_doorman_luggage_cart",
+      "ability_drifter_hunger",
+      "ability_familiar_ability01",
+      "ability_familiar_attach",
+      "ability_familiar_helpinghands",
+      "ability_fencer_lunge",
+      "ability_fencer_ultimate",
+      "ability_frank_painaura",
+      "ability_frank_revive",
+      "ability_guided_arrow",
+      "ability_life_drain",
+      "ability_magician_magicbolt",
+      "ability_necro_fear",
+      "ability_necro_gravestone",
+      "ability_nurse_leech_therapy",
+      "ability_power_jump",
+      "ability_power_surge",
+      "ability_priest_knockback",
+      "ability_priest_weaponswap",
+      "ability_punkgoat_blasted",
+      "ability_punkgoat_ult",
+      "ability_ratking_ratnibble",
+      "ability_ratking_scrap_grenade",
+      "ability_stacking_damage",
+      "ability_ult_combo",
+      "ability_unicorn_radiantblast",
+      "ability_vampirebat_lovebites",
+      "ability_viper_debuffdagger",
+      "ability_viper_petrifybola",
+      "ability_viper_venom",
+      "ability_warden_crowd_control",
+      "ability_warden_riot_protocol",
+      "ability_werewolf_kickflip",
+      "ability_werewolf_unloadgun",
+      "citadel_ability_bebop_laser_beam",
+      "citadel_ability_bull_charge",
+      "citadel_ability_card_toss",
+      "citadel_ability_chrono_kinetic_carbine",
+      "citadel_ability_chrono_swap",
+      "citadel_ability_chrono_time_wall",
+      "citadel_ability_flying_strike",
+      "citadel_ability_hornet_leap",
+      "citadel_ability_hornet_snipe",
+      "citadel_ability_lash",
+      "citadel_ability_lash_down_strike",
+      "citadel_ability_lightning_ball",
+      "citadel_ability_power_slash",
+      "citadel_ability_rocket_barrage",
+      "citadel_ability_self_vacuum",
+      "citadel_ability_shieldedsentry",
+      "citadel_ability_shiv_dagger",
+      "citadel_ability_storm_cloud",
+      "citadel_ability_tengu_airlift",
+      "citadel_ability_uppercut",
+      "citadel_ability_wraith_rapidfire",
+      "drifter_blood_blast",
+      "mirage_sand_phantom",
+      "synth_affliction",
+      "upgrade_ability_refresher",
+      "upgrade_absorbing_armor",
+      "upgrade_acolytes_glove",
+      "upgrade_active_reload",
+      "upgrade_arcane_extension",
+      "upgrade_arcane_surge",
+      "upgrade_arctic_blast",
+      "upgrade_berserker",
+      "upgrade_blood_tribute",
+      "upgrade_bulletshredimbue",
+      "upgrade_capacitor",
+      "upgrade_chain_lightning",
+      "upgrade_cloaking_device_active",
+      "upgrade_close_quarter_combat",
+      "upgrade_close_range",
+      "upgrade_cold_front",
+      "upgrade_colossus",
+      "upgrade_cooldown_reduction",
+      "upgrade_counterspell",
+      "upgrade_crackshot",
+      "upgrade_critshot",
+      "upgrade_crushing_fists",
+      "upgrade_discord",
+      "upgrade_diviners_kevlar",
+      "upgrade_dps_aura",
+      "upgrade_enchanted_holsters",
+      "upgrade_ethereal_bullets",
+      "upgrade_express_shot",
+      "upgrade_fury_trance",
+      "upgrade_glitch",
+      "upgrade_headhunter",
+      "upgrade_headshot_booster",
+      "upgrade_healbuff",
+      "upgrade_hollow_point_rounds",
+      "upgrade_imbued_duration_extender",
+      "upgrade_infuser",
+      "upgrade_inhibitor",
+      "upgrade_intensifying_clip",
+      "upgrade_kinetic_sash",
+      "upgrade_long_range",
+      "upgrade_magic_burst",
+      "upgrade_magic_reach",
+      "upgrade_magic_shield",
+      "upgrade_magic_shock",
+      "upgrade_magic_storm",
+      "upgrade_magic_tempo",
+      "upgrade_melee_charge",
+      "upgrade_mystic_reverb",
+      "upgrade_non_player_bonus_sacrifice",
+      "upgrade_phantom_strike",
+      "upgrade_pristine_emblem",
+      "upgrade_proc_silence",
+      "upgrade_quick_silver",
+      "upgrade_regenerating_bullet_shield",
+      "upgrade_return_fire",
+      "upgrade_ricochet",
+      "upgrade_rupture",
+      "upgrade_self_bubble",
+      "upgrade_sharpshooter",
+      "upgrade_soaring_spirit",
+      "upgrade_spellbreaker",
+      "upgrade_spellslinger_headshots",
+      "upgrade_spirit_bubble",
+      "upgrade_spirit_burn",
+      "upgrade_spirit_snatch",
+      "upgrade_split_shot",
+      "upgrade_targeted_silence",
+      "upgrade_tech_damage_pulse",
+      "upgrade_tech_defense_shredders",
+      "upgrade_tech_overflow",
+      "upgrade_tech_range",
+      "upgrade_thermal_detonator",
+      "upgrade_toxic_bullets",
+      "upgrade_transcendent_cooldown",
+      "upgrade_ultimate_burst",
+      "upgrade_warp_stone",
+      "upgrade_weapon_backstabber",
+      "upgrade_weapon_shielding",
+      "viscous_telepunch"
+    ]
+  },
+  "heroStartingResists": [
+    {
+      "hero": "hero_lash",
+      "bulletResist": 0,
+      "spiritResist": 10
+    },
+    {
+      "hero": "hero_synth",
+      "bulletResist": 0,
+      "spiritResist": -15
+    },
+    {
+      "hero": "hero_frank",
+      "bulletResist": 0,
+      "spiritResist": 0
+    },
+    {
+      "hero": "hero_baba",
+      "bulletResist": -7,
+      "spiritResist": 8
+    }
+  ],
+  "formDifferences": [
+    "hero_werewolf_transformed BoundAbilities differ from hero_werewolf: ability_werewolf_frenzy, ability_werewolf_maulingleap, ability_werewolf_cripplingslash, ability_werewolf_transformation vs ability_werewolf_unloadgun, ability_werewolf_kickflip, ability_werewolf_netshot, ability_werewolf_transformation (forms add no abilities)",
+    "hero_werewolf_transformed Weapon has no NameKey: nameKey set to \"\" (not invented)"
+  ],
+  "emptyStringProps": [
+    {
+      "owner": "upgrade_intensifying_clip",
+      "key": "BaseAttackDamagePercent"
+    }
+  ],
+  "nullValueProps": [
+    {
+      "owner": "ability_chessmaster_knightbuff",
+      "key": "TechResist"
+    }
+  ],
+  "sentinelsDropped": {
+    "total": 577,
+    "byKey": {
+      "AbilityCooldownBetweenCharge": 294,
+      "ChannelMoveSpeed": 282,
+      "AbilityChannelTime": 1
+    }
+  },
+  "unitConverted": [
+    {
+      "owner": "ability_artist_tether",
+      "key": "PullDistance",
+      "from": 800,
+      "to": 20.32,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_bounce_pad",
+      "key": "PlaceDistance",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "CameraPreviewDistance",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "CameraPreviewSpeed",
+      "from": 0.6,
+      "to": 0.01524,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "FollowDistance",
+      "from": 60,
+      "to": 1.524,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "LiftHeight",
+      "from": 7,
+      "to": 0.1778,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_gravity_lasso",
+      "key": "LiftInitialRisingSpeed",
+      "from": 100,
+      "to": 2.54,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_bull_leap",
+      "key": "TossSpeed",
+      "from": 450,
+      "to": 11.43,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_baba_bubbling_brew",
+      "key": "ProjectileSpeed",
+      "from": 2600,
+      "to": 66.04,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "MaxJumpHeight",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_baba_bench_run",
+      "key": "MinJumpHeight",
+      "from": 75,
+      "to": 1.905,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_bebop_laser_beam",
+      "key": "TrackingSpeed",
+      "from": 55,
+      "to": 1.397,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_bookworm_dragonfire",
+      "key": "DragonUpwardSpeed",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightJumpSpeed",
+      "from": 900,
+      "to": 22.86,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "KnightWhiskerLength",
+      "from": 300,
+      "to": 7.62,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "TossBackSpeed",
+      "from": 100,
+      "to": 2.54,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_bookworm_knightcharge",
+      "key": "TossUpSpeed",
+      "from": 600,
+      "to": 15.24,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "TossBackSpeed",
+      "from": 300,
+      "to": 7.62,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_chessmaster_forkpiece",
+      "key": "TossUpSpeed",
+      "from": 220,
+      "to": 5.588,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_chessmaster_queen",
+      "key": "TossUpSpeed",
+      "from": 600,
+      "to": 15.24,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_chrono_kinetic_carbine",
+      "key": "BonusBulletSpeed",
+      "from": 100,
+      "to": 2.54,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_chrono_swap",
+      "key": "InitialHeight",
+      "from": 350,
+      "to": 8.89,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_deadpack_ultimate",
+      "key": "MaxHeight",
+      "from": 1700,
+      "to": 43.18,
+      "unit": "meters"
+    },
+    {
+      "owner": "drifter_darkness",
+      "key": "MaxProjectileSpeed",
+      "from": 3000,
+      "to": 76.2,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "drifter_darkness",
+      "key": "MinProjectileSpeed",
+      "from": 3000,
+      "to": 76.2,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_stomp",
+      "key": "TossSpeed",
+      "from": 450,
+      "to": 11.43,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_self_vacuum",
+      "key": "CameraDistance",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_fencer_throwblade",
+      "key": "TraceToGroundDistance",
+      "from": 1000,
+      "to": 25.4,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "LiftHeight",
+      "from": 240,
+      "to": 6.096,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_fencer_riposte",
+      "key": "SideMoveSpeed",
+      "from": -100,
+      "to": -2.54,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_fencer_lunge",
+      "key": "SlashCollisionRadius",
+      "from": 4.05,
+      "to": 0.10287,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "CameraDistance",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_fencer_ultimate",
+      "key": "MoveSpeedPenaltyMaxSpeed",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_shieldedsentry",
+      "key": "TrackingSpeed",
+      "from": 430,
+      "to": 10.922,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_health_swap",
+      "key": "InitialUpSpeed",
+      "from": 150,
+      "to": 3.81,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_storm_cloud",
+      "key": "CameraDistance",
+      "from": 600,
+      "to": 15.24,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_storm_cloud",
+      "key": "CloudHeight",
+      "from": 120,
+      "to": 3.048,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_bullet_flurry",
+      "key": "OverrideBulletRadius",
+      "from": 10,
+      "to": 0.254,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_hornet_leap",
+      "key": "FlyingItemCastRange",
+      "from": 50,
+      "to": 1.27,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_hornet_leap",
+      "key": "MaxFlyHeight",
+      "from": 1720,
+      "to": 43.688,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_hornet_snipe",
+      "key": "MaxSoundDistance",
+      "from": 2000,
+      "to": 50.8,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_hornet_snipe",
+      "key": "ShotRadius",
+      "from": 4,
+      "to": 0.1016,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "CameraDistance",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_icepath",
+      "key": "MinHeight",
+      "from": 20,
+      "to": 0.508,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_icebeam",
+      "key": "CameraDistance",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_lash_ultimate",
+      "key": "SlamSpeed",
+      "from": 1600,
+      "to": 40.64,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_lash_ultimate",
+      "key": "UpBoostSpeed",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_nano_clustergrenade",
+      "key": "TossSpeed",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "CameraDistance",
+      "from": 550,
+      "to": 13.97,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_nano_dash",
+      "key": "MoveSpeedPenaltyMaxSpeed",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_necro_gravestone",
+      "key": "KnockupSpeed",
+      "from": 240,
+      "to": 6.096,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_priest_flashbang",
+      "key": "BounceGrenadeSpeed",
+      "from": 1100,
+      "to": 27.94,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_priest_knockback",
+      "key": "KnockbackSpeed",
+      "from": 1200,
+      "to": 30.48,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "ChargeSpeed",
+      "from": 1200,
+      "to": 30.48,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "ChargeStrikeDistance",
+      "from": 165,
+      "to": 4.191,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "GoingBackAwaySpeed",
+      "from": -100,
+      "to": -2.54,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "GoingUpSpeed",
+      "from": 430,
+      "to": 10.922,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "KnockAwaySpeed",
+      "from": 170,
+      "to": 4.318,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_punkgoat_goatflip",
+      "key": "WorldImpactRadius",
+      "from": 25,
+      "to": 0.635,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_ratking_scrap_grenade",
+      "key": "BounceGrenadeSpeed",
+      "from": 1200,
+      "to": 30.48,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_ratking_ratnibble",
+      "key": "RatSwarmWidth",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_shiv_dash",
+      "key": "CameraDistance",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_shiv_dash",
+      "key": "MoveSpeedPenaltyMaxSpeed",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "CameraDistance",
+      "from": 400,
+      "to": 10.16,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_shiv_killing_blow",
+      "key": "SlashRange",
+      "from": 90,
+      "to": 2.286,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_tengu_stone_form",
+      "key": "LiftHeight",
+      "from": 180,
+      "to": 4.572,
+      "unit": "meters"
+    },
+    {
+      "owner": "viscous_restorative_goo",
+      "key": "PushBackRadius",
+      "from": 50,
+      "to": 1.27,
+      "unit": "meters"
+    },
+    {
+      "owner": "viscous_telepunch",
+      "key": "TossSpeed",
+      "from": 625,
+      "to": 15.875,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "viscous_goo_bowling_ball",
+      "key": "BreakablePropDamageRadius",
+      "from": 75,
+      "to": 1.905,
+      "unit": "meters"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "RecoilRecoverySpeed",
+      "from": 0.1,
+      "to": 0.00254,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "ability_werewolf_unloadgun",
+      "key": "RecoilSpeed",
+      "from": 12,
+      "to": 0.3048,
+      "unit": "meters_per_second"
+    },
+    {
+      "owner": "citadel_ability_projectmind",
+      "key": "CameraDistance",
+      "from": 250,
+      "to": 6.35,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_psychic_lift",
+      "key": "LiftHeight",
+      "from": 80,
+      "to": 2.032,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_power_slash",
+      "key": "SlashCollisionRadius",
+      "from": 4,
+      "to": 0.1016,
+      "unit": "meters"
+    },
+    {
+      "owner": "citadel_ability_power_slash",
+      "key": "SlashRadius",
+      "from": 41,
+      "to": 1.0414,
+      "unit": "meters"
+    },
+    {
+      "owner": "upgrade_self_bubble",
+      "key": "LiftHeight",
+      "from": 200,
+      "to": 5.08,
+      "unit": "meters"
+    },
+    {
+      "owner": "upgrade_rocket_booster",
+      "key": "TossSpeed",
+      "from": 500,
+      "to": 12.7,
+      "unit": "meters_per_second"
+    }
+  ],
+  "unitSuspect": [],
+  "innateStatsIgnored": [
+    {
+      "item": "upgrade_aoe_root",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_arcane_surge",
+      "key": "Stamina"
+    },
+    {
+      "item": "upgrade_arcane_surge",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "item": "upgrade_auto_cleanse",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_blitz_bullets",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_blood_tribute",
+      "key": "InnateStatusResistancePercent"
+    },
+    {
+      "item": "upgrade_blood_tribute",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_boundless_spirit",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_bullet_armor_reduction_aura",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_burst_fire",
+      "key": "SlideScale"
+    },
+    {
+      "item": "upgrade_cardio_calibrator",
+      "key": "BonusMoveSpeed"
+    },
+    {
+      "item": "upgrade_cardio_calibrator",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_cloaking_device_active",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_cloaking_device_active",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_containment",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_cooldown_reduction",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_crushing_fists",
+      "key": "MeleeDistanceScale"
+    },
+    {
+      "item": "upgrade_divine_barrier",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_diviners_kevlar",
+      "key": "UltimateCooldownReduction"
+    },
+    {
+      "item": "upgrade_dps_aura",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_endurance",
+      "key": "BonusHealthRegen"
+    },
+    {
+      "item": "upgrade_endurance",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_extra_charge",
+      "key": "BonusSpiritForChargedAbilities"
+    },
+    {
+      "item": "upgrade_fleetfoot_boots",
+      "key": "SlideScale"
+    },
+    {
+      "item": "upgrade_glass_cannon",
+      "key": "MaxHealthLossPercent"
+    },
+    {
+      "item": "upgrade_goose_egg",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_goose_egg",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_greater_withering_whip",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_grit",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_guardian_ward",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_healbuff",
+      "key": "HealAmpCastPercent"
+    },
+    {
+      "item": "upgrade_healbuff",
+      "key": "BonusHealthRegen"
+    },
+    {
+      "item": "upgrade_healbuff",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_healing_booster",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_hollow_point_rounds",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_improved_bullet_armor",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_improved_stamina",
+      "key": "Stamina"
+    },
+    {
+      "item": "upgrade_improved_stamina",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "item": "upgrade_juggernaut",
+      "key": "SlowResistancePercent"
+    },
+    {
+      "item": "upgrade_juggernaut",
+      "key": "BonusMoveSpeed"
+    },
+    {
+      "item": "upgrade_juggernaut",
+      "key": "BonusHealthRegen"
+    },
+    {
+      "item": "upgrade_kinetic_sash",
+      "key": "Stamina"
+    },
+    {
+      "item": "upgrade_kinetic_sash",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "item": "upgrade_long_range",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_magic_carpet",
+      "key": "GravityScale"
+    },
+    {
+      "item": "upgrade_magic_carpet",
+      "key": "AirControlPercent"
+    },
+    {
+      "item": "upgrade_magic_shield",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_magic_slow",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_melee_charge",
+      "key": "MeleeDistanceScale"
+    },
+    {
+      "item": "upgrade_melee_rebuttal",
+      "key": "ParryCooldownReduction"
+    },
+    {
+      "item": "upgrade_non_player_bonus",
+      "key": "NonPlayerBonusWeaponPower"
+    },
+    {
+      "item": "upgrade_non_player_bonus",
+      "key": "NonPlayerBulletResist"
+    },
+    {
+      "item": "upgrade_non_player_bonus",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_non_player_bonus_sacrifice",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_non_player_bonus_sacrifice",
+      "key": "NonPlayerBonusWeaponPower"
+    },
+    {
+      "item": "upgrade_non_player_bonus_sacrifice",
+      "key": "NonPlayerBulletResist"
+    },
+    {
+      "item": "upgrade_rapid_recharge",
+      "key": "CooldownBetweenChargeReduction"
+    },
+    {
+      "item": "upgrade_rapid_recharge",
+      "key": "CooldownReductionOnChargedAbilities"
+    },
+    {
+      "item": "upgrade_rapid_recharge",
+      "key": "BonusSpiritForChargedAbilities"
+    },
+    {
+      "item": "upgrade_regenerating_bullet_shield",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_rescue_beam",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_sharpshooter",
+      "key": "BonusZoomPercent"
+    },
+    {
+      "item": "upgrade_sharpshooter",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_sharpshooter",
+      "key": "BonusMoveSpeed"
+    },
+    {
+      "item": "upgrade_soaring_spirit",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_spellbreaker",
+      "key": "StatusResistancePercent"
+    },
+    {
+      "item": "upgrade_spirit_bubble",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_sprint_booster",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_sprint_booster",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_superior_stamina",
+      "key": "Stamina"
+    },
+    {
+      "item": "upgrade_superior_stamina",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "item": "upgrade_superior_stamina",
+      "key": "AirMoveIncreasePercent"
+    },
+    {
+      "item": "upgrade_tech_purge",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_transcendent_cooldown",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_trophy_collector",
+      "key": "NonPlayerBonusWeaponPower"
+    },
+    {
+      "item": "upgrade_trophy_collector",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_trophy_collector",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_ultimate_burst",
+      "key": "BonusSprintSpeed"
+    },
+    {
+      "item": "upgrade_unstoppable",
+      "key": "StatusResistancePercent"
+    },
+    {
+      "item": "upgrade_vex_barrier",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_weapon_backstabber",
+      "key": "ReduceFootstepSound"
+    },
+    {
+      "item": "upgrade_weapon_shielding",
+      "key": "OutOfCombatHealthRegen"
+    },
+    {
+      "item": "upgrade_weighted_shots",
+      "key": "StatusResistancePercent"
+    },
+    {
+      "item": "upgrade_weighted_shots",
+      "key": "StaminaCooldownReduction"
+    },
+    {
+      "item": "upgrade_weighted_shots",
+      "key": "BonusMoveSpeed"
+    },
+    {
+      "item": "upgrade_withering_whip",
+      "key": "BonusSprintSpeed"
+    }
+  ],
+  "innateStatsMissingProp": [
+    {
+      "item": "upgrade_intensifying_clip",
+      "key": "BaseAttackDamagePercent"
+    }
+  ],
+  "warnings": [
+    "Data:Lang en.json is unavailable: all descriptions are null (no revision recorded for it)",
+    "--offline: images were not resolved; existing manifest kept",
+    "mixed Deadbot builds: {\"Data:HeroData.json\":6851,\"Data:AbilityData.json\":6851,\"Data:AbilityCards.json\":6851,\"Data:ItemData.json\":6866,\"Data:ItemCards.json\":6861}"
+  ]
+}

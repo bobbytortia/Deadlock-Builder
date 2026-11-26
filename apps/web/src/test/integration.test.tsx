@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { Dataset } from '@dbm/schema';
+import { AppShell } from '../App';
+import { indexDataset } from '../data/dataset';
+import { emptyBuild } from '../state/build';
+import { encodeHash } from '../state/share';
+
+const dataPath = resolve(process.cwd(), '../../data/dataset.json');
+
+describe.skipIf(!existsSync(dataPath))('engine integration (real dataset, case R3)', () => {
+  it('shows weapon DPS 71.1 and Napalm per-hit 56.8 for Infernus, 10 boons, Extended Magazine + Extra Spirit', async () => {
+    const dataset = Dataset.parse(JSON.parse(readFileSync(dataPath, 'utf8')));
+    const idx = indexDataset(dataset);
+    const left = {
+      ...emptyBuild(),
+      heroKey: 'hero_inferno',
+      boons: 10,
+      abilities: [0, 0, 'locked', 0] as const,
+      items: ['upgrade_clip_size', 'upgrade_improved_spirit'],
+    };
+    history.replaceState(null, '', encodeHash(idx, { mode: 'build', left: { ...left, abilities: [0, 0, 'locked', 0] }, right: emptyBuild() }));
+    render(<AppShell load={{ status: 'ready', dataset }} />);
+    const card = (await screen.findByText('Weapon DPS')).parentElement!;
+    await waitFor(() => expect(card).toHaveTextContent('71.1'));
+    const napalm = screen.getAllByTestId(/^row-ability_incendiary_projectile/)[0]!;
+    // per-hit cell is the third column
+    expect(within(napalm).getAllByRole('cell')[2]).toHaveTextContent(/56\.8/);
+  });
+
+  it('feeds the decoded shared build (not an empty one) to the charts', async () => {
+    const dataset = Dataset.parse(JSON.parse(readFileSync(dataPath, 'utf8')));
+    history.replaceState(null, '', '#b=eyJ2IjoxLCJoIjoxLCJiIjoxMCwiYSI6WzAsMCwtMSwwXSwiaSI6WzE1NDgwNjY4ODUsOTY4MDk5NDgxXX0');
+    render(<AppShell load={{ status: 'ready', dataset }} />);
+    const table = await screen.findByRole('table', { name: 'Chart data' });
+    await waitFor(() => {
+      const row = table.querySelector('tr[data-x="13"]') as HTMLElement;
+      const cells = within(row).getAllByRole('cell');
+      expect(Number(cells[2]!.textContent)).toBeCloseTo(370.0256, 3); // full combo at 13 boons
+      expect(Number(cells[1]!.textContent)).toBeCloseTo(45.919, 2);
+    });
+  });
+});

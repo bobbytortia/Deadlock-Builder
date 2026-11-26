@@ -1,0 +1,17 @@
+{
+  "name": "deadlock-build-maker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "ingest": "pnpm --filter @dbm/ingest run ingest",
+    "dev": "pnpm --filter @dbm/web run dev",
+    "build": "pnpm --filter @dbm/web run build",
+    "preview": "pnpm --filter @dbm/web run preview",
+    "test": "pnpm -r --if-present run test",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "check": "pnpm -r typecheck && pnpm -r test",
+    "release": "pnpm check && pnpm build"
+  }
+}

@@ -1,0 +1,17 @@
+Data licence
+============
+
+The JSON files in this directory are derived from The Deadlock Wiki (https://deadlock.wiki),
+whose content is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes made: values were extracted from the wiki's Data: pages, filtered to the standard game
+mode, normalised (units, field names, structure) and combined with hand-written damage
+profiles. Each file records the wiki page revisions it was built from (`meta.wikiPages`).
+
+These derived files are distributed under the same licence, CC BY-NC-SA 4.0. They may not be
+used for commercial purposes.
+
+Images (apps/web/public/img/) are downloaded from the wiki and depict Deadlock game assets,
+which are the property of Valve Corporation. This project is unofficial and is not affiliated
+with or endorsed by Valve.

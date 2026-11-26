@@ -1,0 +1,91 @@
+import type {
+  Ability,
+  AssumptionId,
+  BuildInput,
+  ConditionDef,
+  Dataset,
+  DamageScope,
+  Hero,
+  Item,
+  ModelStatus,
+  PropMap,
+  ResolvedStats,
+  StatKey,
+  TracedNumber,
+  TraceStep,
+} from '@dbm/schema';
+import type { MitEnv } from './mitigation.ts';
+
+/** Something that owns props, upgrades, modifiers and damage profiles: an ability or an item. */
+export interface Owner {
+  kind: 'ability' | 'item';
+  key: string;
+  name: string;
+  props: PropMap;
+  /** Empty for items. */
+  upgrades: Ability['upgrades'] | [];
+  /** Upgrade tier bought (0 = base). Items are always 0. */
+  state: number;
+  slot: 1 | 2 | 3 | 4 | null;
+  modelStatus: ModelStatus;
+  modelNotes: string | null;
+  conditions: ConditionDef[];
+  damage: Ability['damage'];
+  modifiers: Ability['modifiers'];
+}
+
+export interface ResolveCtx {
+  sp: number;
+  boons: number;
+  durationPct: number;
+  rangePct: number;
+  cooldownPct: number;
+  charges: number;
+}
+
+export interface Resolved {
+  value: number;
+  approximate: boolean;
+  assumptions: AssumptionId[];
+  trace: TraceStep[];
+  notes: string[];
+}
+
+export interface ActiveMod {
+  mod: Ability['modifiers'][number];
+  owner: Owner;
+  /** Stack count for `stacks` conditions, otherwise 1. */
+  mult: number;
+}
+
+export interface EnemyMod {
+  stat: StatKey;
+  scope: DamageScope;
+  value: number;
+  ownerKey: string;
+  citation: Ability['modifiers'][number]['citation'];
+}
+
+export interface StatsMeta {
+  /** Assumptions that touch the weapon numbers (A1, A8, A10). */
+  weaponAssumptions: AssumptionId[];
+  notAppliedNotes: string[];
+}
+
+export type { BuildInput, Dataset, Hero, Item, TracedNumber };
+
+/** Everything a source builder needs. */
+export interface Env {
+  input: BuildInput;
+  hero: Hero;
+  stats: ResolvedStats;
+  ctx: ResolveCtx;
+  mit: MitEnv;
+  /** Assumptions behind the weapon stats (A1, A8, A10). */
+  weaponAssumptions: AssumptionId[];
+  notApplied: string[];
+  /** Hits per second of the primary weapon (bullets × pellets / s). */
+  weaponHps: number;
+  /** M6: hero may deal no damage beyond its falloff end range (Apollo, Graves, Bebop, Drifter). */
+  rangeLimited: boolean;
+}

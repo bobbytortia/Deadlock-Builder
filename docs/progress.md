@@ -141,8 +141,14 @@ Resume here. Most recent at the top.
   - engine Phase B cases not yet written.
 - Polish idea: on mobile, results sit below abilities, items and the shop. A "jump to results" link, or showing results first, would help people opening shared links.
 
+### 2026-11-27: Git and Netlify
+- Initial commit `e23f7fc`. The user pushed it to GitHub (`bobbytortia/Deadlock-Builder`) and connected Netlify for git-based deploys, because Netlify Drop didn't accept the drag.
+- The first Netlify deploy failed at Initializing (no `netlify.toml`). Added `netlify.toml` (Node 24, `pnpm build`, publish `apps/web/dist`, SPA redirect) in commit `2fbec64` and pushed. **Result of the Netlify retry not yet confirmed.**
+- To do: update README and docs/deploy.md for git deploys (push to main → auto-deploy). Proposed an ingest freshness gate after a big game patch (2026-11-27); awaiting the user's go-ahead.
+
 ## Next action
-- First git commit (waiting on user OK).
+- Confirm the Netlify deploy succeeds. If not, get the Initializing log lines.
+- Earlier item: first git commit (done).
 - When the network allows:
   1. `pnpm ingest` live;
   2. data-qa;

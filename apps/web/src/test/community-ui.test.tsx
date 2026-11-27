@@ -94,6 +94,20 @@ describe('community builds UI', () => {
     expect(screen.getByText(/Started from community build|Based on community build/)).toBeInTheDocument();
   }, 40000);
 
+  it('clicking the build card header toggles its stages', async () => {
+    mockLive();
+    await openCommunity();
+    const row = await screen.findByTestId('build-row-256053', {}, { timeout: 15000 });
+    const toggle = within(row).getByRole('button', { name: /stages/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(within(row).getByText('SN|P3R : Molten Fury'));
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await within(row).findByTestId('stage-late-dps', {}, { timeout: 15000 });
+    // Buttons inside the header keep their own behaviour and don't toggle twice.
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  }, 40000);
+
   it('cb round-trips and an edit shows Started from community build', async () => {
     const left = { ...inferno(), boons: 10, origin: { id: 256053, v: 309, s: 'late' as const, name: null, edited: false } };
     const sb = encodeBuild(idx, left)!;

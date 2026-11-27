@@ -21,9 +21,15 @@ const shortDate = (iso: string): string =>
 export function BuildCard({ build, expanded, late, onToggle, onCompare, children }: Props) {
   const st = build.stats;
   const winPct = st && st.matches > 0 ? `${((st.wins / st.matches) * 100).toFixed(1)}%` : null;
+  // The whole header expands or collapses the stages. Its buttons, links and badge keep their own behaviour.
+  // The stages button stays as the keyboard-accessible control.
+  const onHeadClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, a, [role="tooltip"], [data-no-toggle]')) return;
+    onToggle();
+  };
   return (
     <li className={s.buildRow} data-testid={`build-row-${build.id}`}>
-      <div className={s.buildHead}>
+      <div className={`${s.buildHead} ${s.buildHeadClickable}`} onClick={onHeadClick}>
         <div className={s.buildTitle}>
           <strong className={s.buildName}>{buildName(build)}</strong>
           <span className={s.chip} title="Language">{languageLabel(build.language)}</span>
@@ -38,7 +44,7 @@ export function BuildCard({ build, expanded, late, onToggle, onCompare, children
             Late:{' '}
             {late === undefined ? '…' : late === null ? '—' : <>{fmt(late.summary.weaponDps, 0)} DPS &middot; {fmt(late.summary.fullComboDamage, 0)} combo</>}
           </span>
-          {late?.approximate ? <ApproximateBadge assumptions={late.assumptions} /> : null}
+          {late?.approximate ? <span data-no-toggle><ApproximateBadge assumptions={late.assumptions} /></span> : null}
           <span className={s.grow} />
           <button className={s.btn} aria-expanded={expanded} onClick={onToggle}>
             {expanded ? '▾' : '▸'} stages

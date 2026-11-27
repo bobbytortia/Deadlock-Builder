@@ -34,6 +34,7 @@ export function Img({ src, name, width = 40, height = width, className }: Props)
       style={style}
       src={src}
       alt={name}
+      title={name}
       loading="lazy"
       onError={() => setFailed(true)}
     />

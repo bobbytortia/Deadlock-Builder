@@ -165,14 +165,20 @@ Resume here. Most recent at the top.
 - **Today's patch confirmed:** the live deadlock-api differs from our 2026-11-26 wiki data on 38 damage fields (24 heroes' per-boon bullet damage, Holliday and Mo & Krill clip sizes, Capacitor 43→37, Blood Bomb 90→85…). The site shows pre-patch numbers until a full wiki ingest runs from a normal connection (hotspot/home) after the wiki catches up. The cross-check will refuse mixed data until then.
 - The scraper saved the live-API cache at scratchpad `cache-with-live-api`, and re-seeded `.cache` with the consistent 2026-11-26 files.
 
-- Committed and pushed the images; deleted `.github/workflows/ingest.yml` (user OK). Pushing to `main` redeploys Netlify.
+- Committed and pushed the images; deleted `.github/workflows/ingest.yml` (user OK). Pushing to `main` redeploys Netlify. **User confirmed the deploy is live with images.**
+
+### 2026-11-27: Community builds (branch `community-builds`)
+- The user asked for other players' builds, as on Statlocker or Tracklock. Design: docs/specs/community-builds.md. Plan: docs/plans/2026-11-27-community-builds.md. Run subagent-driven: 9 tasks, each with an independent review.
+- New package `packages/builds` (normaliser, stage walker, fetching). Ability ids come from deadlock-api in the ingest. `pnpm ingest --builds-only` writes `data/builds.json` (428 builds, 1.9 MB, 183 KB gzipped). The web app has a Community builds tab that is live first, falls back to the snapshot, shows 5 stages by souls, and supports open, compare and share.
+- Assumptions A18–A21 added. 335 tests pass. Browser-verified on desktop and at 375 px, including the snapshot fallback.
+- Not merged or pushed yet; that waits for the user's OK.
 
 ## Next action
-1. Confirm the Netlify deploy succeeds with the images.
-2. When the wiki has caught up with the 2026-11-27 patch, run a live full `pnpm ingest` from a normal connection (hotspot or home), then data-qa.
-3. Scraper curation for Haze, Seven, Infernus and the 9 items (Tesla Bullets, Toxic Bullets, Mystic Shot, Headshot Booster, Opening Rounds, Spirit Strike, Mystic Burst, Intensifying Magazine, Escalating Exposure).
-4. Engine Phase B cases for the curated heroes; Lang descriptions.
-5. `pnpm release`, push to redeploy.
+- Community builds: final whole-branch review, then merge `community-builds` into main and push, with the user's OK.
+1. When the wiki has caught up with the 2026-11-27 patch, run a live full `pnpm ingest` from a normal connection (hotspot or home), then data-qa.
+2. Scraper curation for Haze, Seven, Infernus and the 9 items (Tesla Bullets, Toxic Bullets, Mystic Shot, Headshot Booster, Opening Rounds, Spirit Strike, Mystic Burst, Intensifying Magazine, Escalating Exposure).
+3. Engine Phase B cases for the curated heroes; Lang descriptions.
+4. `pnpm release`, push to redeploy.
 - Proposed, not approved: the ingest freshness gate, a mobile "jump to results" button.
 
 ## Decisions

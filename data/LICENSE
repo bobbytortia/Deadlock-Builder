@@ -17,3 +17,7 @@ Images (apps/web/public/img/) are downloaded from the community API's asset buck
 They depict Deadlock game assets, which are the property of Valve Corporation. No licence is stated
 for them, so they are not covered by CC BY-NC-SA or by the code's MIT licence. This project is
 unofficial and is not affiliated with or endorsed by Valve.
+
+builds.json is not derived from the wiki. It is a snapshot of community builds and win rates from
+deadlock-api.com (collected from Deadlock's in-game build browser and match data). No licence is stated
+for it, so it is not covered by CC BY-NC-SA above. Author account ids are removed before it is written.

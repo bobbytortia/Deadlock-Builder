@@ -29,6 +29,8 @@ export const AbilityUpgradeTier = z.object({
 export type AbilityUpgradeTier = z.infer<typeof AbilityUpgradeTier>;
 
 export const Ability = z.object({
+  /** Numeric ability id used by community builds. Null until the ingest fills it in. */
+  id: z.number().int().positive().nullable().default(null),
   key: InternalKey, // ability_sleep_dagger
   name: z.string().min(1),
   heroKey: InternalKey,

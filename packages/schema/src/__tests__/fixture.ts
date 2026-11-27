@@ -15,6 +15,7 @@ const tier = (t: 1 | 2 | 3, deltas: Record<string, number>) => ({
   description: null,
 });
 const noAbility = (key: string, slot: 2 | 3 | 4) => ({
+  id: null,
   key,
   name: key,
   heroKey: 'hero_haze',
@@ -81,6 +82,7 @@ export function makeFixture(): Dataset {
     ],
     abilities: [
       {
+        id: null,
         key: 'ability_sleep_dagger',
         name: 'Sleep Dagger',
         heroKey: 'hero_haze',

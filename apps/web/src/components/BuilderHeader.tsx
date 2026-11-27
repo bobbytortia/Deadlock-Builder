@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { BuildReport } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt, fmtInt } from '../format';
+import { STAGES } from '@dbm/builds';
+import { useOriginName } from '../community/useOriginName';
 import { levelInfo, MAX_BOONS } from '../state/build';
 import type { BuildAction, BuildState } from '../state/build';
 import { Img } from './Img';
@@ -16,6 +18,18 @@ interface Props {
   extra?: ReactNode;
   /** Engine report; the spirit power shown is the engine's value. */
   report?: BuildReport | null;
+}
+
+function OriginLabel({ origin }: { origin: NonNullable<BuildState['origin']> }) {
+  const name = useOriginName(origin);
+  const stage = STAGES.find((x) => x.id === origin.s)?.label ?? origin.s;
+  return (
+    <div className={`${s.originLabel} ${s.muted}`} data-testid="origin-label">
+      {origin.edited ? 'Started from' : 'Based on'} community build
+      {': '}
+      <strong>{name !== null ? `${name} · ${stage}` : stage}</strong>
+    </div>
+  );
 }
 
 /** Hero identity and the boon slider. Shared by the builder and each compare column. */
@@ -57,6 +71,7 @@ export function BuilderHeader({ build, dispatch, onChangeHero, extra, report }: 
         />
       </div>
       {extra}
+      {build.origin ? <OriginLabel origin={build.origin} /> : null}
     </header>
   );
 }

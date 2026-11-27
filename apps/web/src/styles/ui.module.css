@@ -163,3 +163,33 @@
 .legendNote { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
 .fullWidth { margin-top: 14px; }
+
+/* community builds */
+.mainTabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.mainTab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font-weight: 600; color: var(--muted); }
+.mainTab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
+.originLabel { flex-basis: 100%; font-size: 13px; }
+.buildList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.buildRow { background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.buildHead { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.buildTitle { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.buildName { overflow-wrap: anywhere; }
+.buildDesc { margin: 0; font-size: 12px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; white-space: pre-line; }
+.skeleton { min-height: 74px; opacity: 0.5; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+.stageWrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stageGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.stageCard { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stageCard h4 { margin: 0; font-size: 13px; color: var(--accent); }
+.stageItems { display: flex; flex-wrap: wrap; gap: 4px; min-height: 32px; align-items: center; }
+.stageStats { display: grid; grid-template-columns: auto auto; gap: 2px 8px; margin: 0; font-size: 12px; }
+.stageStats dt { color: var(--muted); }
+.stageStats dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stageChart { margin: 0; }
+.stageChartBox { width: 100%; height: 200px; }
+.skipChip { margin-right: 8px; white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .stageGrid { grid-template-columns: minmax(0, 1fr); }
+  .stageItems { min-height: 0; }
+}

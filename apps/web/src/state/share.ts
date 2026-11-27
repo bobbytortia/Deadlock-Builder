@@ -45,6 +45,7 @@ export function encodeBuild(idx: DatasetIndex, s: BuildState): ShareableBuild | 
   const c: Record<string, number> = {};
   for (const [id, v] of Object.entries(s.conditions)) c[id] = typeof v === 'boolean' ? (v ? 1 : 0) : v;
   if (Object.keys(c).length) out.c = c;
+  if (s.origin) out.cb = { id: s.origin.id, v: s.origin.v, s: s.origin.s };
   if (s.combat.distanceMeters !== 0) out.d = s.combat.distanceMeters;
   if (s.combat.headshotRate !== 0) out.hs = s.combat.headshotRate;
   const t = targetArray(s.target);
@@ -74,6 +75,7 @@ export function decodeBuild(idx: DatasetIndex, sb: ShareableBuild): DecodeResult
     else if (!items.includes(it.key) && items.length < MAX_ITEMS) items.push(it.key);
   }
   state.items = items;
+  if (sb.cb) state.origin = { id: sb.cb.id, v: sb.cb.v, s: sb.cb.s, name: null, edited: false };
   if (sb.c) {
     const defs = collectConditionDefs(idx);
     for (const [id, v] of Object.entries(sb.c)) {

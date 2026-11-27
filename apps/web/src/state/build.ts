@@ -1,4 +1,4 @@
-import type { AbilityState, BuildInputDraft, Dataset, TargetInput } from '@dbm/schema';
+import type { AbilityState, BuildInputDraft, Dataset, StageId, TargetInput } from '@dbm/schema';
 
 export const MAX_ITEMS = 12;
 export const BASE_SLOTS = 9;
@@ -11,6 +11,15 @@ export interface Combat {
   headshotRate: number;
 }
 
+/** Where a build came from: a community build at a stage. `edited` flips once the user changes anything. */
+export interface BuildOrigin {
+  id: number;
+  v: number;
+  s: StageId;
+  name: string | null;
+  edited: boolean;
+}
+
 export interface BuildState {
   heroKey: string | null;
   boons: number;
@@ -19,6 +28,7 @@ export interface BuildState {
   conditions: Record<string, boolean | number>;
   combat: Combat;
   target: Required<TargetInput>;
+  origin?: BuildOrigin;
 }
 
 export const DEFAULT_TARGET: Required<TargetInput> = {
@@ -71,11 +81,14 @@ export function canAdd(state: BuildState, key: string): AddCheck {
   return 'ok';
 }
 
-export function buildReducer(state: BuildState, action: BuildAction): BuildState {
+function reduceBuild(state: BuildState, action: BuildAction): BuildState {
   switch (action.type) {
     case 'selectHero':
       if (action.heroKey === state.heroKey) return state;
-      return { ...state, heroKey: action.heroKey, items: [], abilities: ['locked', 'locked', 'locked', 'locked'], conditions: {} };
+      {
+      const { origin: _origin, ...rest } = state;
+      return { ...rest, heroKey: action.heroKey, items: [], abilities: ['locked', 'locked', 'locked', 'locked'], conditions: {} };
+    }
     case 'setBoons':
       return { ...state, boons: Math.round(clamp(action.boons, 0, MAX_BOONS)) };
     case 'setAbility': {
@@ -115,6 +128,12 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
     case 'load':
       return action.state;
   }
+}
+
+export function buildReducer(state: BuildState, action: BuildAction): BuildState {
+  const next = reduceBuild(state, action);
+  if (action.type === 'load' || next === state || !next.origin || next.origin.edited) return next;
+  return { ...next, origin: { ...next.origin, edited: true } };
 }
 
 /** The engine input for a build. Hero must be set. */

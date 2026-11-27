@@ -129,6 +129,7 @@ export function normaliseAbilities(
       const cur = curation[key];
       const auto = cur ? null : autoClassify(props, deltaTiers, meta);
       abilities.push({
+        id: null, // set by applyApiAbilityIds (api-ids.ts)
         key,
         name: entry.Name,
         heroKey: hero.key,

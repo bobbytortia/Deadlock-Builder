@@ -4,6 +4,7 @@
  * The UI owns encode/decode; this schema validates the decoded JSON, since links are untrusted input.
  */
 import { z } from 'zod';
+import { STAGE_IDS } from './community.ts';
 
 export const SHARE_VERSION = 1 as const;
 
@@ -21,6 +22,8 @@ export const ShareableBuild = z.object({
   hs: z.number().min(0).max(1).optional(), // headshot rate
   /** Target: [maxHealth, currentHealthPct, bulletResistPct, spiritResistPct, meleeResistPct, critReductionPct]. */
   t: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]).optional(),
+  /** Community build reference: build id, version, stage the build was viewed at. */
+  cb: z.object({ id: z.number().int().positive(), v: z.number().int().positive(), s: z.enum(STAGE_IDS) }).optional(),
 });
 export type ShareableBuild = z.infer<typeof ShareableBuild>;
 

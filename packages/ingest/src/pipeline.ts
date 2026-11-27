@@ -1,11 +1,13 @@
 /** The ingest pipeline: fetch → validate → normalise → images → cross-check → validate → write. */
 import path from 'node:path';
 import { Dataset, type DatasetMeta } from '@dbm/schema';
+import { applyApiAbilityIds, assertAbilityIds, carryOverAbilityIds } from './api-ids.ts';
 import { applyApiImages, resolveApiImages, type ApiImageReport, type ApiManifest } from './images-api.ts';
 import { fetchApiAssets, indexApiItems, runCrosscheck, type ApiAssets, type CrosscheckReport } from './crosscheck.ts';
 import { registry as defaultRegistry } from './curation/index.ts';
 import type { CurationRegistry } from './curation/types.ts';
 import { IngestError, newReportSink } from './errors.ts';
+import { runBuildsOnly } from './builds.ts';
 import { HttpClient } from './http.ts';
 import {
   applyImages,
@@ -42,6 +44,8 @@ export interface Options {
   crosscheck: boolean;
   images: boolean;
   force: boolean;
+  /** Also snapshot community builds after the dataset is written (default false here; the CLI enables it). */
+  builds?: boolean;
   /** Image source (spec §7b). Default 'api'; 'wiki' keeps the §7 code path. */
   imagesSource?: 'api' | 'wiki';
 }
@@ -67,6 +71,35 @@ export interface PipelineResult {
   unchanged: boolean;
   report: Record<string, unknown>;
   networkRequests: string[];
+}
+
+/**
+ * The optional community-builds step of a full ingest. It runs after dataset.json is written, so it must never fail the
+ * run: offline runs skip it, and a failure only adds a warning (the previous data/builds.json is left untouched).
+ */
+export async function runBuildsStep(
+  opts: Pick<Options, 'builds' | 'offline' | 'force'>,
+  paths: Paths,
+  log: (m: string) => void,
+  http: HttpClient,
+  warnings: string[],
+  report?: unknown,
+): Promise<string> {
+  if (opts.builds !== true) return '';
+  if (opts.offline) {
+    log('community builds skipped (offline run)');
+    return ' · community builds skipped (offline)';
+  }
+  try {
+    const b = await runBuildsOnly(paths, log, { http, force: opts.force, offline: opts.offline });
+    return ` · community builds ${b.builds} (${b.heroes} heroes, ${b.failed.length} failed ids)`;
+  } catch (e) {
+    const msg = `community builds step failed, previous data/builds.json kept: ${(e as Error).message}`;
+    warnings.push(msg);
+    log(msg);
+    if (report !== undefined) await writeAll([{ path: path.join(paths.dataDir, 'ingest-report.json'), content: toJson(report) }]);
+    return ' · community builds FAILED (kept previous)';
+  }
 }
 
 export async function runPipeline(
@@ -116,6 +149,12 @@ export async function runPipeline(
   const imagesSource = opts.imagesSource ?? 'api';
   const wantApiImages = opts.images && !opts.offline && imagesSource === 'api';
   const assets: ApiAssets | null = opts.crosscheck || wantApiImages ? await fetchApiAssets(http) : null;
+  if (assets) applyApiAbilityIds({ abilities }, assets.apiItems);
+  else {
+    carryOverAbilityIds({ abilities }, await readJsonIfExists(path.join(paths.dataDir, 'dataset.json')));
+    sink.warnings.push('ability ids carried over from the previous dataset.json (API assets not fetched)');
+  }
+  assertAbilityIds({ abilities });
   fixUnits([...abilities, ...items], assets ? indexApiItems(assets.apiItems) : null, sink);
   if (!opts.crosscheck) sink.warnings.push('--no-crosscheck: game-unit props could not be detected/converted (only unitSuspect is listed)');
 
@@ -243,10 +282,12 @@ export async function runPipeline(
   if (opts.images && !opts.offline) files.push({ path: manifestPath, content: toJson(manifest) });
   await writeAll(files);
 
+  const buildsSummary = await runBuildsStep(opts, paths, log, http, sink.warnings, report);
+
   const summary =
     `heroes ${counts.heroes} · abilities ${counts.abilities} · items ${counts.items} · ` +
     `curated ${curatedA}/${curatedI} · auto ${statusCounts.auto} · unmodelled ${statusCounts.unmodelled} · ` +
-    `warnings ${sink.warnings.length}`;
+    `warnings ${sink.warnings.length}` + buildsSummary;
   return { summary, unchanged, report, networkRequests: http.networkLog };
 }
 
@@ -275,6 +316,7 @@ export async function runImagesOnly(
   const oldManifest = (await readManifest(manifestPath)) as unknown as ApiManifest;
   const r = await resolveApiImages(http, dataset, assets, oldManifest, paths.webPublic, opts.force);
   applyApiImages(dataset, r.paths);
+  applyApiAbilityIds(dataset, assets.apiItems);
   const parsed = Dataset.safeParse(dataset);
   if (!parsed.success) {
     const lines = parsed.error.issues.slice(0, 40).map((i) => `  ${i.path.join('.')}: ${i.message}`);

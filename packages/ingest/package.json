@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dbm/builds": "workspace:*",
     "@dbm/schema": "workspace:*",
     "zod": "^4.6.7"
   },

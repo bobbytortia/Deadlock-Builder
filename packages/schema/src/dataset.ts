@@ -91,6 +91,7 @@ export const Dataset = z
     unique('item id', d.items.map((i) => i.id));
     unique('item key', d.items.map((i) => i.key));
     unique('ability key', d.abilities.map((a) => a.key));
+    unique('ability id', d.abilities.flatMap((a) => (a.id === null ? [] : [a.id])));
     for (const h of d.heroes) {
       for (const k of h.abilityKeys) {
         if (!abilityKeys.has(k)) ctx.addIssue({ code: 'custom', message: `hero ${h.key} → missing ability ${k}` });

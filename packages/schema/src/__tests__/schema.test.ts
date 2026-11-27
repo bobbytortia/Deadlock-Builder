@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BuildInput, Dataset, Item, ScaleType, ShareableBuild } from '../index.ts';
+import { readFileSync } from 'node:fs';
+import { BuildInput, CommunityBuild, CommunityBuildsFile, Dataset, Item, ScaleType, ShareableBuild, STAGE_IDS } from '../index.ts';
 import { makeFixture } from './fixture.ts';
 
 const issues = (d: unknown) => {
@@ -104,5 +105,65 @@ describe('ShareableBuild', () => {
   });
   it('rejects a link from a future share version', () => {
     expect(ShareableBuild.safeParse({ v: 2, h: 13, b: 0, a: [0, 0, 0, 0], i: [] }).success).toBe(false);
+  });
+});
+
+const minimalBuild = (id = 1, heroId = 1) => ({
+  id, version: 1, heroId, name: 'B', description: null, language: 0, updatedAt: '2026-11-01T00:00:00Z', favorites: 0,
+  stats: null,
+  categories: [{ name: 'Early', optional: false, items: [{ itemId: 5, imbueAbilityId: null, annotation: null }] }],
+  abilityOrder: [{ abilityId: 7, kind: 'unlock' as const }],
+});
+
+describe('CommunityBuild', () => {
+  it('community build round-trips', () => {
+    expect(CommunityBuild.parse(minimalBuild())).toEqual(minimalBuild());
+  });
+  it('rejects author fields', () => {
+    expect(CommunityBuild.safeParse({ ...minimalBuild(), authorAccountId: 1 }).success).toBe(false);
+  });
+  it('rejects a non-positive id or version (no valid share link)', () => {
+    for (const bad of [0, -1]) {
+      expect(CommunityBuild.safeParse({ ...minimalBuild(), id: bad }).success).toBe(false);
+      expect(CommunityBuild.safeParse({ ...minimalBuild(), version: bad }).success).toBe(false);
+    }
+  });
+  it('CommunityBuildsFile rejects 11 builds for one hero', () => {
+    const meta = { fetchedAt: '2026-11-27T00:00:00Z', windowDays: 14 as const, source: 'deadlock-api' as const };
+    const ok = Array.from({ length: 10 }, (_, i) => minimalBuild(i + 1));
+    expect(CommunityBuildsFile.safeParse({ meta, builds: ok }).success).toBe(true);
+    expect(CommunityBuildsFile.safeParse({ meta, builds: [...ok, minimalBuild(11)] }).success).toBe(false);
+    expect(CommunityBuildsFile.safeParse({ meta, builds: [minimalBuild(1), minimalBuild(1, 2)] }).success).toBe(false);
+  });
+  it('rejects over-long name', () => {
+    expect(CommunityBuild.safeParse({ ...minimalBuild(), name: 'x'.repeat(81) }).success).toBe(false);
+  });
+  it('exports stage ids', () => {
+    expect(STAGE_IDS).toEqual(['lane', 'early', 'mid', 'late', 'full']);
+  });
+});
+
+describe('Ability.id', () => {
+  it('ability id defaults to null', () => {
+    const raw = JSON.parse(readFileSync(new URL('../../../../testdata/dataset-2026-11-26.json', import.meta.url), 'utf8'));
+    const d = Dataset.parse(raw);
+    expect(d.abilities[0]!.id).toBeNull();
+  });
+  it('rejects duplicate non-null ability ids', () => {
+    const d = makeFixture();
+    d.abilities[0]!.id = 9;
+    d.abilities[1]!.id = 9;
+    expect(issues(d)).toContainEqual(expect.stringContaining('duplicate ability id'));
+  });
+});
+
+describe('ShareableBuild cb', () => {
+  const base = { v: 1, h: 13, b: 0, a: [0, 0, 0, 0], i: [] };
+  it('share cb is optional', () => {
+    expect(ShareableBuild.safeParse(base).success).toBe(true);
+  });
+  it('share cb validates stage', () => {
+    expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'late' } }).success).toBe(true);
+    expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'endgame' } }).success).toBe(false);
   });
 });

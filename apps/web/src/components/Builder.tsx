@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { lazyWithRetry } from './LazyBoundary';
+import { useData } from '../data/dataset';
 import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction } from '../state/build';
 import { useReport } from '../hooks';
@@ -13,10 +15,18 @@ import { TargetPanel } from './TargetPanel';
 import s from '../styles/ui.module.css';
 
 // Charts (recharts) load as their own chunk.
+// The community panel (and the builds snapshot it falls back to) load only when the tab is opened.
+const CommunityPanel = lazyWithRetry(() => import('../community/CommunityPanel'), {
+  message: "Couldn't load community builds.",
+  loading: 'Loading community builds\u2026',
+});
 const Charts = lazy(() => import('./Charts').then((m) => ({ default: m.Charts })));
 
 export function Builder({ app, dispatch }: { app: AppState; dispatch: (a: AppAction) => void }) {
   const build = app.left;
+  const { heroByKey } = useData();
+  const [tab, setTab] = useState<'mine' | 'community'>('mine');
+  const heroId = build.heroKey ? heroByKey.get(build.heroKey)?.id : undefined;
   const d = (action: BuildAction) => dispatch({ type: 'build', side: 'left', action });
   const draft = toDraft(build);
   const report = useReport(draft);
@@ -36,6 +46,14 @@ export function Builder({ app, dispatch }: { app: AppState; dispatch: (a: AppAct
           </div>
         }
       />
+      <div className={s.mainTabs} role="tablist" aria-label="Builder view">
+        <button role="tab" aria-selected={tab === 'mine'} className={s.mainTab} onClick={() => setTab('mine')}>My build</button>
+        <button role="tab" aria-selected={tab === 'community'} className={s.mainTab} onClick={() => setTab('community')}>Community builds</button>
+      </div>
+      {tab === 'community' && heroId !== undefined ? (
+        <CommunityPanel heroId={heroId} left={build} dispatch={dispatch} onOpened={() => setTab('mine')} />
+      ) : null}
+      <div hidden={tab !== 'mine'}>
       <div className={s.layout}>
         <div className={s.stack}>
           <AbilitiesPanel build={build} dispatch={d} warnings={ok?.warnings} />
@@ -67,6 +85,7 @@ export function Builder({ app, dispatch }: { app: AppState; dispatch: (a: AppAct
           </ResultsBoundary>
         </div>
       ) : null}
+      </div>
     </>
   );
 }

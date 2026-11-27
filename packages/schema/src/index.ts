@@ -7,3 +7,4 @@ export * from './item.ts';
 export * from './dataset.ts';
 export * from './engine-api.ts';
 export * from './share.ts';
+export * from './community.ts';

@@ -23,6 +23,10 @@ export const ASSUMPTIONS: AssumptionInfo[] = [
   { id: 'A15', title: 'Boon scaling', text: 'Boon-scaling values add coefficient × boons.' },
   { id: 'A16', title: 'Unapplied scale types', text: 'Weapon, melee, healing and a few other scale types are not applied yet; the base value is used.' },
   { id: 'A17', title: 'Melee damage', text: 'Melee = base × (1 + 0.5 × weapon damage %) × (1 + melee damage %).' },
+  { id: 'A18', title: 'Buy in author order', text: 'Items are bought in the build’s own order as souls come in, stopping at the first item that isn’t affordable yet.' },
+  { id: 'A19', title: 'Optional sections skipped', text: 'Sections whose names suggest options or alternatives are skipped unless you include them.' },
+  { id: 'A20', title: 'Selling when full', text: 'With 12 items, the lowest-tier item is sold for half its cost (not yet confirmed on the wiki).' },
+  { id: 'A21', title: 'Ability order encoding', text: 'The community API’s ability order is read as unlocks and point spends, inferred from real builds.' },
 ];
 
 const BY_ID = new Map(ASSUMPTIONS.map((a) => [a.id, a]));

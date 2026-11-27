@@ -24,8 +24,10 @@ Open http://localhost:5173.
 - `packages/schema`: shared zod schemas and TypeScript types for the dataset, builds, reports and share URLs.
 - `packages/ingest`: fetches the wiki's data pages and writes `data/dataset.json`, the images and the reports.
 - `packages/engine`: the damage calculator. It is pure TypeScript with no UI code.
+- `packages/builds`: community builds. It reads deadlock-api builds and turns each one into five soul stages.
 - `apps/web`: the React and Vite site. `pnpm build` writes the static site to `apps/web/dist/`.
-- `data/`: generated game data (`dataset.json`, `images.json`, ingest and cross-check reports) and its licence.
+- `data/`: generated game data (`dataset.json`, `images.json`, ingest and cross-check reports), the community builds
+  snapshot (`builds.json`) and its licence.
 - `docs/`: mechanics with wiki citations, assumptions, the Netlify deploy guide and the specs for each package.
 
 ## Updating after a game patch
@@ -53,14 +55,35 @@ cloud servers such as GitHub Actions (HTTP 403), and the ingest deliberately won
 - It warns when the data mixes builds, and when a wiki page that the mechanics docs cite has changed since it was last read.
 
 Nothing is half-written. The output is written to temporary files, validated, and only then renamed into place. A failed run
-exits with code 1 and leaves the previous data untouched. The full rules are in [docs/specs/ingest.md](docs/specs/ingest.md).
+exits with code 1 and leaves the previous data untouched (a failure in the optional builds step only warns). The full rules are in [docs/specs/ingest.md](docs/specs/ingest.md).
 
 Flags, all optional:
 
-- `--offline`: use only the local cache, with no network requests. The run fails if a page is not cached.
+- `--offline`: use only the local cache, with no network requests. The run fails if a page is not cached. It also skips the
+  community builds step.
 - `--no-crosscheck`: skip the deadlock-api comparison. The report records that it was skipped.
 - `--no-images`: keep the existing images and image manifest, and resolve nothing new.
 - `--force`: ignore the cache and re-download everything (still rate-limited).
+- `--no-builds`: skip the community builds snapshot. A full ingest adds about 10 minutes for it because requests are
+  rate-limited, so use this flag for a quick wiki-only refresh. If the builds step fails, the run only warns and keeps the
+  previous `data/builds.json`; the wiki data was already written by then.
+- `--builds-only`: refresh only `data/builds.json` from deadlock-api, leaving the wiki data untouched. It works even when
+  the wiki is unreachable. A cold run takes about 10 minutes because requests are rate-limited.
+
+## Community builds
+
+The **Community builds** tab lists a hero's 10 most-played builds over the last 14 days (or since the last patch), with
+matches and win rates. Each build shows its numbers at five stages by souls: Lane 3k, Early 9k, Mid 18k, Late 32k and
+Full 48.6k. **Open** loads a stage into the calculator, where it shows the same numbers.
+
+- **Source:** builds and win rates come live from [deadlock-api.com](https://deadlock-api.com), which collects the
+  in-game build browser and match data. If the API is unreachable, the site uses `data/builds.json`, a snapshot made
+  by `pnpm ingest --builds-only` and shipped with each release.
+- **Stages are estimates of when items are bought,** not of damage (assumptions A18–A21). The damage numbers at each
+  stage come from the same engine as the calculator.
+- **Privacy:** authors' account ids are dropped on arrival and never stored or shown. Player-written names and
+  descriptions are shown as plain text.
+
 
 ## Corporate networks
 
@@ -123,6 +146,9 @@ Click "approximate numbers explained" in the footer to see which assumptions app
 - **Data:** the files in `data/` are derived from [The Deadlock Wiki](https://deadlock.wiki) and are licensed under
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [data/LICENSE](data/LICENSE). You must credit
   the wiki, share any adaptations under the same licence, and use the data for non-commercial purposes only.
+- **Community builds** (`data/builds.json` and the live panel) come from deadlock-api.com, which collects them from the
+  in-game build browser. No licence is stated for them. They're credited and shown in a non-commercial fan project, and
+  `data/builds.json` is not covered by the data licence above.
 - **Images:** downloaded from the community API's asset bucket ([deadlock-api.com](https://deadlock-api.com)). They
   depict Deadlock game assets, © Valve Corporation. No licence is stated for them, so they are not covered by the MIT or
   CC licences above. They're shown here, credited, in a non-commercial fan project. Refresh them with

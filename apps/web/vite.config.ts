@@ -13,7 +13,11 @@ export default defineConfig({
       '@fixture': here('../../packages/schema/src/__tests__/fixture.ts'),
     },
   },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  build: {
+    target: 'es2022',
+    // The only chunk above 1200 kB is the lazily loaded community snapshot (data/builds.json, ~1.7 MB).
+    chunkSizeWarningLimit: 2000,
+  },
   test: {
     environment: 'jsdom',
     testTimeout: 20000,

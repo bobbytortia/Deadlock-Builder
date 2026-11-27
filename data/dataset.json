@@ -4274,6 +4274,7 @@
   ],
   "abilities": [
     {
+      "id": 836615329,
       "key": "ability_artist_homingbrush",
       "name": "Living Ink",
       "heroKey": "hero_artist",
@@ -4599,6 +4600,7 @@
       "modelNotes": "Not modelled: BulletDamageMultiplier"
     },
     {
+      "id": 3389503777,
       "key": "ability_artist_rollingprojectile",
       "name": "Flow State",
       "heroKey": "hero_artist",
@@ -4940,6 +4942,7 @@
       "modelNotes": "Not modelled: MaxDamage, MinDamage"
     },
     {
+      "id": 3612874202,
       "key": "ability_artist_tether",
       "name": "Still Life",
       "heroKey": "hero_artist",
@@ -5322,6 +5325,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 2516700978,
       "key": "ability_artist_bamboogrove",
       "name": "Abstract Landscape",
       "heroKey": "hero_artist",
@@ -5614,6 +5618,7 @@
       "modelNotes": null
     },
     {
+      "id": 1235098866,
       "key": "ability_explosive_barrel",
       "name": "Powder Keg",
       "heroKey": "hero_astro",
@@ -6042,6 +6047,7 @@
       "modelNotes": null
     },
     {
+      "id": 2240607294,
       "key": "ability_bounce_pad",
       "name": "Bounce Pad",
       "heroKey": "hero_astro",
@@ -6368,6 +6374,7 @@
       "modelNotes": null
     },
     {
+      "id": 4179229681,
       "key": "ability_crackshot",
       "name": "Crackshot",
       "heroKey": "hero_astro",
@@ -6571,6 +6578,7 @@
       "modelNotes": null
     },
     {
+      "id": 3190606822,
       "key": "ability_gravity_lasso",
       "name": "Spirit Lasso",
       "heroKey": "hero_astro",
@@ -6880,6 +6888,7 @@
       "modelNotes": null
     },
     {
+      "id": 4072270083,
       "key": "citadel_ability_bull_heal",
       "name": "Siphon Life",
       "heroKey": "hero_atlas",
@@ -7094,6 +7103,7 @@
       "modelNotes": null
     },
     {
+      "id": 2824119765,
       "key": "citadel_ability_bull_charge",
       "name": "Shoulder Charge",
       "heroKey": "hero_atlas",
@@ -7363,6 +7373,7 @@
       "modelNotes": "Not modelled: WeaponDamageBonus"
     },
     {
+      "id": 715762406,
       "key": "citadel_ability_passive_beefy",
       "name": "Infernal Resilience",
       "heroKey": "hero_atlas",
@@ -7494,6 +7505,7 @@
       "modelNotes": null
     },
     {
+      "id": 509856396,
       "key": "citadel_ability_bull_leap",
       "name": "Seismic Impact",
       "heroKey": "hero_atlas",
@@ -7682,6 +7694,7 @@
       "modelNotes": null
     },
     {
+      "id": 1282689113,
       "key": "ability_baba_bubbling_brew",
       "name": "Threadsap",
       "heroKey": "hero_baba",
@@ -8031,6 +8044,7 @@
       "modelNotes": "Not modelled: MagicDamagePerBullet"
     },
     {
+      "id": 3122124161,
       "key": "ability_baba_bench_run",
       "name": "Granny Long Legs",
       "heroKey": "hero_baba",
@@ -8500,6 +8514,7 @@
       "modelNotes": "Not modelled: HeavyMeleeSpiritDamage, MeleeSpiritDamage"
     },
     {
+      "id": 2003165630,
       "key": "ability_baba_hexing_brew",
       "name": "Baba's Brew",
       "heroKey": "hero_baba",
@@ -8828,6 +8843,7 @@
       "modelNotes": null
     },
     {
+      "id": 299875845,
       "key": "ability_baba_ultimate_2",
       "name": "Feed The Birds",
       "heroKey": "hero_baba",
@@ -9159,6 +9175,7 @@
       "modelNotes": "Not modelled: BarrageMaxDamage"
     },
     {
+      "id": 3089858203,
       "key": "citadel_ability_uppercut",
       "name": "Exploding Uppercut",
       "heroKey": "hero_bebop",
@@ -9435,6 +9452,7 @@
       "modelNotes": "Not modelled: LandingDamage, UppercutDamage"
     },
     {
+      "id": 2521902222,
       "key": "citadel_ability_sticky_bomb",
       "name": "Sticky Bomb",
       "heroKey": "hero_bebop",
@@ -9706,6 +9724,7 @@
       "modelNotes": null
     },
     {
+      "id": 1928108461,
       "key": "citadel_ability_hook",
       "name": "Grapple Arm",
       "heroKey": "hero_bebop",
@@ -9937,6 +9956,7 @@
       "modelNotes": null
     },
     {
+      "id": 3832675871,
       "key": "citadel_ability_bebop_laser_beam",
       "name": "Hyper Beam",
       "heroKey": "hero_bebop",
@@ -10263,6 +10283,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 604448162,
       "key": "ability_bookworm_dragonfire",
       "name": "Bookwyrm",
       "heroKey": "hero_bookworm",
@@ -10674,6 +10695,7 @@
       "modelNotes": null
     },
     {
+      "id": 3553292912,
       "key": "ability_bookworm_knightbarrier",
       "name": "Plot Armor",
       "heroKey": "hero_bookworm",
@@ -10934,6 +10956,7 @@
       "modelNotes": null
     },
     {
+      "id": 3054993162,
       "key": "ability_bookworm_aoemagic",
       "name": "Captivating Read",
       "heroKey": "hero_bookworm",
@@ -11177,6 +11200,7 @@
       "modelNotes": null
     },
     {
+      "id": 1841901343,
       "key": "ability_bookworm_knightcharge",
       "name": "Rallying Charge",
       "heroKey": "hero_bookworm",
@@ -11755,6 +11779,7 @@
       "modelNotes": null
     },
     {
+      "id": 4011110259,
       "key": "ability_chessmaster_throwbishop",
       "name": "Setup Bishop",
       "heroKey": "hero_chessmaster",
@@ -12218,6 +12243,7 @@
       "modelNotes": null
     },
     {
+      "id": 4180486641,
       "key": "ability_chessmaster_knightbuff",
       "name": "Kingside Knight",
       "heroKey": "hero_chessmaster",
@@ -12465,6 +12491,7 @@
       "modelNotes": null
     },
     {
+      "id": 2424652896,
       "key": "ability_chessmaster_forkpiece",
       "name": "Rook Battery",
       "heroKey": "hero_chessmaster",
@@ -12834,6 +12861,7 @@
       "modelNotes": null
     },
     {
+      "id": 1389230689,
       "key": "ability_chessmaster_queen",
       "name": "Develop Queen",
       "heroKey": "hero_chessmaster",
@@ -13221,6 +13249,7 @@
       "modelNotes": null
     },
     {
+      "id": 58655583,
       "key": "citadel_ability_chrono_pulse_grenade",
       "name": "Pulse Grenade",
       "heroKey": "hero_chrono",
@@ -13493,6 +13522,7 @@
       "modelNotes": null
     },
     {
+      "id": 1366719170,
       "key": "citadel_ability_chrono_time_wall",
       "name": "Time Wall",
       "heroKey": "hero_chrono",
@@ -13790,6 +13820,7 @@
       "modelNotes": "Not modelled: FriendlyBulletDamageBonus"
     },
     {
+      "id": 1128670012,
       "key": "citadel_ability_chrono_kinetic_carbine",
       "name": "Kinetic Carbine",
       "heroKey": "hero_chrono",
@@ -14117,6 +14148,7 @@
       "modelNotes": "Not modelled: HeadshotBonus, MaxBonusBulletDamage, MinBonusBulletDamage"
     },
     {
+      "id": 2917891787,
       "key": "citadel_ability_chrono_swap",
       "name": "Paradoxical Swap",
       "heroKey": "hero_chrono",
@@ -14359,6 +14391,7 @@
       "modelNotes": "Not modelled: SwapDamage, MaxHealthDamage"
     },
     {
+      "id": 2603013853,
       "key": "ability_deadpack_chargeblast",
       "name": "Strix Salvo",
       "heroKey": "hero_deadpack",
@@ -14664,6 +14697,7 @@
       "modelNotes": "Not modelled: CoatedDamage"
     },
     {
+      "id": 1904698842,
       "key": "ability_deadpack_rocketeer",
       "name": "Chimera Mk1",
       "heroKey": "hero_deadpack",
@@ -15000,6 +15034,7 @@
       "modelNotes": "Not modelled: ExplosionBulletDamage"
     },
     {
+      "id": 374042410,
       "key": "ability_deadpack_flamethrower",
       "name": "Jettison Fuel",
       "heroKey": "hero_deadpack",
@@ -15273,6 +15308,7 @@
       "modelNotes": "Not modelled: ScorchDamage"
     },
     {
+      "id": 1026127931,
       "key": "ability_deadpack_ultimate",
       "name": "Close The Deal",
       "heroKey": "hero_deadpack",
@@ -15527,6 +15563,7 @@
       "modelNotes": "Not modelled: DamagePerMeter"
     },
     {
+      "id": 103496908,
       "key": "ability_doorman_bomb",
       "name": "Call Bell",
       "heroKey": "hero_doorman",
@@ -15869,6 +15906,7 @@
       "modelNotes": null
     },
     {
+      "id": 109766091,
       "key": "ability_doorman_doorway",
       "name": "Doorway",
       "heroKey": "hero_doorman",
@@ -16057,6 +16095,7 @@
       "modelNotes": null
     },
     {
+      "id": 1719512318,
       "key": "ability_doorman_luggage_cart",
       "name": "Luggage Cart",
       "heroKey": "hero_doorman",
@@ -16234,6 +16273,7 @@
       "modelNotes": "Not modelled: CartDamage, WallImpactDamage"
     },
     {
+      "id": 1703045691,
       "key": "ability_doorman_hotel",
       "name": "Hotel Guest",
       "heroKey": "hero_doorman",
@@ -16470,6 +16510,7 @@
       "modelNotes": "Not modelled: LateCheckoutDamage"
     },
     {
+      "id": 3120550633,
       "key": "drifter_blood_blast",
       "name": "Rend",
       "heroKey": "hero_drifter",
@@ -16785,6 +16826,7 @@
       "modelNotes": "Not modelled: BonusDamage, DamageHeavyMelee"
     },
     {
+      "id": 1264175662,
       "key": "drifter_shadow_mark",
       "name": "Stalker's Mark",
       "heroKey": "hero_drifter",
@@ -16982,6 +17024,7 @@
       "modelNotes": null
     },
     {
+      "id": 1033019133,
       "key": "ability_drifter_hunger",
       "name": "Bloodscent",
       "heroKey": "hero_drifter",
@@ -17274,6 +17317,7 @@
       "modelNotes": "Not modelled: WeaponDmgPerIsolationKill"
     },
     {
+      "id": 1168182161,
       "key": "drifter_darkness",
       "name": "Eternal Night",
       "heroKey": "hero_drifter",
@@ -17583,6 +17627,7 @@
       "modelNotes": null
     },
     {
+      "id": 3760705623,
       "key": "citadel_ability_stomp",
       "name": "Kinetic Pulse",
       "heroKey": "hero_dynamo",
@@ -17880,6 +17925,7 @@
       "modelNotes": null
     },
     {
+      "id": 2031714424,
       "key": "citadel_ability_void_sphere",
       "name": "Quantum Entanglement",
       "heroKey": "hero_dynamo",
@@ -18034,6 +18080,7 @@
       "modelNotes": null
     },
     {
+      "id": 492030745,
       "key": "citadel_ability_nikuman",
       "name": "Rejuvenating Aurora",
       "heroKey": "hero_dynamo",
@@ -18193,6 +18240,7 @@
       "modelNotes": null
     },
     {
+      "id": 249410288,
       "key": "citadel_ability_self_vacuum",
       "name": "Singularity",
       "heroKey": "hero_dynamo",
@@ -18392,6 +18440,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 3692321247,
       "key": "ability_familiar_ability02",
       "name": "Pillow Toss",
       "heroKey": "hero_familiar",
@@ -18685,6 +18734,7 @@
       "modelNotes": null
     },
     {
+      "id": 1568845221,
       "key": "ability_familiar_attach",
       "name": "Tag Along",
       "heroKey": "hero_familiar",
@@ -18938,6 +18988,7 @@
       "modelNotes": "Not modelled: BonusSpiritPower"
     },
     {
+      "id": 536278136,
       "key": "ability_familiar_helpinghands",
       "name": "Lil Helpers",
       "heroKey": "hero_familiar",
@@ -19324,6 +19375,7 @@
       "modelNotes": "Not modelled: DPSPerSprite"
     },
     {
+      "id": 2396527575,
       "key": "ability_familiar_ability01",
       "name": "Naptime",
       "heroKey": "hero_familiar",
@@ -19594,6 +19646,7 @@
       "modelNotes": "Not modelled: AwakeDamage"
     },
     {
+      "id": 725153709,
       "key": "ability_fencer_throwblade",
       "name": "Disengaging Sigil",
       "heroKey": "hero_fencer",
@@ -19852,6 +19905,7 @@
       "modelNotes": null
     },
     {
+      "id": 2006773718,
       "key": "ability_fencer_riposte",
       "name": "Riposte",
       "heroKey": "hero_fencer",
@@ -20228,6 +20282,7 @@
       "modelNotes": null
     },
     {
+      "id": 147493976,
       "key": "ability_fencer_lunge",
       "name": "Flawless Advance",
       "heroKey": "hero_fencer",
@@ -20720,6 +20775,7 @@
       "modelNotes": "Not modelled: MaxDamageBeforePerfect, PerfectDamage"
     },
     {
+      "id": 494112189,
       "key": "ability_fencer_ultimate",
       "name": "Itani Lo Sahn",
       "heroKey": "hero_fencer",
@@ -21145,6 +21201,7 @@
       "modelNotes": "Not modelled: DelayedDamage"
     },
     {
+      "id": 3133377790,
       "key": "citadel_ability_shieldedsentry",
       "name": "Mini Turret",
       "heroKey": "hero_forge",
@@ -21533,6 +21590,7 @@
       "modelNotes": "Not modelled: TurretDPS"
     },
     {
+      "id": 2142734020,
       "key": "citadel_ability_mobile_resupply",
       "name": "Medicinal Specter",
       "heroKey": "hero_forge",
@@ -21731,6 +21789,7 @@
       "modelNotes": null
     },
     {
+      "id": 1725685134,
       "key": "citadel_ability_fissure_wall",
       "name": "Spectral Wall",
       "heroKey": "hero_forge",
@@ -22011,6 +22070,7 @@
       "modelNotes": null
     },
     {
+      "id": 3503044146,
       "key": "citadel_ability_rocket_barrage",
       "name": "Heavy Barrage",
       "heroKey": "hero_forge",
@@ -22341,6 +22401,7 @@
       "modelNotes": "Not modelled: DamagePerRocket"
     },
     {
+      "id": 2043074967,
       "key": "ability_frank_shocktarget2",
       "name": "Pain Battery",
       "heroKey": "hero_frank",
@@ -22634,6 +22695,7 @@
       "modelNotes": null
     },
     {
+      "id": 3727084744,
       "key": "ability_frank_selfzap",
       "name": "Jumpstart",
       "heroKey": "hero_frank",
@@ -22844,6 +22906,7 @@
       "modelNotes": null
     },
     {
+      "id": 1472593493,
       "key": "ability_frank_painaura",
       "name": "Aura of Suffering",
       "heroKey": "hero_frank",
@@ -23102,6 +23165,7 @@
       "modelNotes": "Not modelled: MaxDPS, MinDPS"
     },
     {
+      "id": 3493884851,
       "key": "ability_frank_revive",
       "name": "Shocking Reanimation",
       "heroKey": "hero_frank",
@@ -23423,6 +23487,7 @@
       "modelNotes": "Not modelled: BonusDamagePerBullet"
     },
     {
+      "id": 715325746,
       "key": "ability_blood_bomb",
       "name": "Essence Bomb",
       "heroKey": "hero_ghost",
@@ -23626,6 +23691,7 @@
       "modelNotes": null
     },
     {
+      "id": 218284420,
       "key": "ability_life_drain",
       "name": "Life Drain",
       "heroKey": "hero_ghost",
@@ -23842,6 +23908,7 @@
       "modelNotes": "Not modelled: LifeDrainPerSecond"
     },
     {
+      "id": 3230530872,
       "key": "ability_blood_shards",
       "name": "Malice",
       "heroKey": "hero_ghost",
@@ -24073,6 +24140,7 @@
       "modelNotes": "Not modelled: HealthToDamage"
     },
     {
+      "id": 1307289689,
       "key": "ability_health_swap",
       "name": "Soul Exchange",
       "heroKey": "hero_ghost",
@@ -24291,6 +24359,7 @@
       "modelNotes": null
     },
     {
+      "id": 1065103387,
       "key": "citadel_ability_lightning_ball",
       "name": "Lightning Ball",
       "heroKey": "hero_gigawatt",
@@ -24512,6 +24581,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 1074714947,
       "key": "citadel_ability_static_charge",
       "name": "Static Charge",
       "heroKey": "hero_gigawatt",
@@ -24727,6 +24797,7 @@
       "modelNotes": null
     },
     {
+      "id": 539192269,
       "key": "ability_power_surge",
       "name": "Power Surge",
       "heroKey": "hero_gigawatt",
@@ -24942,6 +25013,7 @@
       "modelNotes": "Not modelled: DamagePerChain"
     },
     {
+      "id": 2061574352,
       "key": "citadel_ability_storm_cloud",
       "name": "Storm Cloud",
       "heroKey": "hero_gigawatt",
@@ -25251,6 +25323,7 @@
       "modelNotes": "Not modelled: DPS, LightningStrikeDamage"
     },
     {
+      "id": 2948410412,
       "key": "ability_sleep_dagger",
       "name": "Sleep Dagger",
       "heroKey": "hero_haze",
@@ -25491,6 +25564,7 @@
       "modelNotes": null
     },
     {
+      "id": 2414191464,
       "key": "ability_smoke_bomb",
       "name": "Smoke Bomb",
       "heroKey": "hero_haze",
@@ -25676,6 +25750,7 @@
       "modelNotes": null
     },
     {
+      "id": 1080948381,
       "key": "ability_stacking_damage",
       "name": "Fixation",
       "heroKey": "hero_haze",
@@ -25857,6 +25932,7 @@
       "modelNotes": "Not modelled: DamageBonusFixedPerStack, ProcDamage"
     },
     {
+      "id": 731943444,
       "key": "ability_bullet_flurry",
       "name": "Bullet Dance",
       "heroKey": "hero_haze",
@@ -26098,6 +26174,7 @@
       "modelNotes": "Not modelled: WeaponDamageBonus"
     },
     {
+      "id": 537527508,
       "key": "citadel_ability_hornet_chain",
       "name": "Stake",
       "heroKey": "hero_hornet",
@@ -26302,6 +26379,7 @@
       "modelNotes": null
     },
     {
+      "id": 1796564033,
       "key": "citadel_ability_hornet_leap",
       "name": "Flight",
       "heroKey": "hero_hornet",
@@ -26506,6 +26584,7 @@
       "modelNotes": "Not modelled: MagicDamagePerBullet"
     },
     {
+      "id": 2048438176,
       "key": "citadel_ability_hornet_sting",
       "name": "Crow Familiar",
       "heroKey": "hero_hornet",
@@ -26730,6 +26809,7 @@
       "modelNotes": null
     },
     {
+      "id": 775377419,
       "key": "citadel_ability_hornet_snipe",
       "name": "Assassinate",
       "heroKey": "hero_hornet",
@@ -27023,6 +27103,7 @@
       "modelNotes": "Not modelled: HeadshotBonus, LowHealthEnemyDamageBonus, WeaponDamageBonusPerKill"
     },
     {
+      "id": 491391007,
       "key": "ability_incendiary_projectile",
       "name": "Napalm",
       "heroKey": "hero_inferno",
@@ -27338,6 +27419,7 @@
       "modelNotes": null
     },
     {
+      "id": 3516947824,
       "key": "ability_flame_dash",
       "name": "Flame Dash",
       "heroKey": "hero_inferno",
@@ -27655,6 +27737,7 @@
       "modelNotes": null
     },
     {
+      "id": 1593133799,
       "key": "ability_afterburn",
       "name": "Afterburn",
       "heroKey": "hero_inferno",
@@ -27862,6 +27945,7 @@
       "modelNotes": null
     },
     {
+      "id": 1142270357,
       "key": "ability_fire_bomb",
       "name": "Concussive Combustion",
       "heroKey": "hero_inferno",
@@ -28049,6 +28133,7 @@
       "modelNotes": null
     },
     {
+      "id": 18921423,
       "key": "ability_ice_grenade",
       "name": "Frost Grenade",
       "heroKey": "hero_kelvin",
@@ -28337,6 +28422,7 @@
       "modelNotes": null
     },
     {
+      "id": 1963397252,
       "key": "ability_icepath",
       "name": "Ice Path",
       "heroKey": "hero_kelvin",
@@ -28667,6 +28753,7 @@
       "modelNotes": null
     },
     {
+      "id": 2351041382,
       "key": "ability_icebeam",
       "name": "Arctic Beam",
       "heroKey": "hero_kelvin",
@@ -29019,6 +29106,7 @@
       "modelNotes": null
     },
     {
+      "id": 3826390464,
       "key": "ability_ice_dome",
       "name": "Frozen Shelter",
       "heroKey": "hero_kelvin",
@@ -29240,6 +29328,7 @@
       "modelNotes": null
     },
     {
+      "id": 1454278799,
       "key": "ability_intimidate",
       "name": "Scorn",
       "heroKey": "hero_krill",
@@ -29455,6 +29544,7 @@
       "modelNotes": null
     },
     {
+      "id": 2406758797,
       "key": "ability_burrow",
       "name": "Burrow",
       "heroKey": "hero_krill",
@@ -29736,6 +29826,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 1914797280,
       "key": "ability_throw_sand",
       "name": "Sand Blast",
       "heroKey": "hero_krill",
@@ -29955,6 +30046,7 @@
       "modelNotes": null
     },
     {
+      "id": 1917840730,
       "key": "ability_ult_combo",
       "name": "Combo",
       "heroKey": "hero_krill",
@@ -30121,6 +30213,7 @@
       "modelNotes": "Not modelled: DPS"
     },
     {
+      "id": 3561817145,
       "key": "citadel_ability_lash_down_strike",
       "name": "Ground Strike",
       "heroKey": "hero_lash",
@@ -30391,6 +30484,7 @@
       "modelNotes": "Not modelled: StompDamagePerMeterPrimary, StompDamagePerMeterSecondary"
     },
     {
+      "id": 2670099061,
       "key": "citadel_ability_lash",
       "name": "Grapple",
       "heroKey": "hero_lash",
@@ -30582,6 +30676,7 @@
       "modelNotes": "Not modelled: WeaponDamageBonus"
     },
     {
+      "id": 519124136,
       "key": "ability_lash_flog",
       "name": "Flog",
       "heroKey": "hero_lash",
@@ -30801,6 +30896,7 @@
       "modelNotes": null
     },
     {
+      "id": 397010810,
       "key": "citadel_ability_lash_ultimate",
       "name": "Death Slam",
       "heroKey": "hero_lash",
@@ -31171,6 +31267,7 @@
       "modelNotes": null
     },
     {
+      "id": 3156905386,
       "key": "ability_magician_magicbolt",
       "name": "Vexing Bolt",
       "heroKey": "hero_magician",
@@ -31481,6 +31578,7 @@
       "modelNotes": "Not modelled: MaxDamage, MinDamage"
     },
     {
+      "id": 12456023,
       "key": "ability_magician_cloneturret",
       "name": "Spectral Assistant",
       "heroKey": "hero_magician",
@@ -31723,6 +31821,7 @@
       "modelNotes": null
     },
     {
+      "id": 2142213586,
       "key": "ability_magician_animalhexarea",
       "name": "Rabbit Hex",
       "heroKey": "hero_magician",
@@ -31944,6 +32043,7 @@
       "modelNotes": null
     },
     {
+      "id": 191022746,
       "key": "ability_magician_copyult",
       "name": "Audience Participation",
       "heroKey": "hero_magician",
@@ -32075,6 +32175,7 @@
       "modelNotes": null
     },
     {
+      "id": 3733594387,
       "key": "mirage_fire_beetles",
       "name": "Fire Scarabs",
       "heroKey": "hero_mirage",
@@ -32296,6 +32397,7 @@
       "modelNotes": null
     },
     {
+      "id": 1336069669,
       "key": "mirage_tornado",
       "name": "Dust Devil",
       "heroKey": "hero_mirage",
@@ -32672,6 +32774,7 @@
       "modelNotes": null
     },
     {
+      "id": 2221949202,
       "key": "mirage_sand_phantom",
       "name": "Djinn's Mark",
       "heroKey": "hero_mirage",
@@ -32891,6 +32994,7 @@
       "modelNotes": "Not modelled: ProcDamageBase"
     },
     {
+      "id": 2604653402,
       "key": "mirage_teleport",
       "name": "Traveler",
       "heroKey": "hero_mirage",
@@ -33056,6 +33160,7 @@
       "modelNotes": null
     },
     {
+      "id": 4131517918,
       "key": "ability_nano_clustergrenade",
       "name": "Gloom Bombs",
       "heroKey": "hero_nano",
@@ -33276,6 +33381,7 @@
       "modelNotes": null
     },
     {
+      "id": 1426567660,
       "key": "ability_nano_dash",
       "name": "Leaping Slash",
       "heroKey": "hero_nano",
@@ -33568,6 +33674,7 @@
       "modelNotes": null
     },
     {
+      "id": 1009029159,
       "key": "ability_nano_catform",
       "name": "Ava",
       "heroKey": "hero_nano",
@@ -33748,6 +33855,7 @@
       "modelNotes": null
     },
     {
+      "id": 2054144742,
       "key": "ability_nano_shadow_pulse",
       "name": "Return to Shadows",
       "heroKey": "hero_nano",
@@ -33968,6 +34076,7 @@
       "modelNotes": null
     },
     {
+      "id": 3214055642,
       "key": "ability_necro_hauntingskull",
       "name": "Jar of Dead",
       "heroKey": "hero_necro",
@@ -34489,6 +34598,7 @@
       "modelNotes": null
     },
     {
+      "id": 2001589780,
       "key": "ability_necro_zombiewall",
       "name": "Grasping Hands",
       "heroKey": "hero_necro",
@@ -34830,6 +34940,7 @@
       "modelNotes": null
     },
     {
+      "id": 629925354,
       "key": "ability_necro_fear",
       "name": "Essence Theft",
       "heroKey": "hero_necro",
@@ -35032,6 +35143,7 @@
       "modelNotes": "Not modelled: MaxStolenAttackDamage"
     },
     {
+      "id": 4110547059,
       "key": "ability_necro_gravestone",
       "name": "Borrowed Decree",
       "heroKey": "hero_necro",
@@ -35707,6 +35819,7 @@
       "modelNotes": "Not modelled: SummonMeleeDamage, TechPower"
     },
     {
+      "id": 267712790,
       "key": "ability_nurse_leech_therapy",
       "name": "Leech Therapy",
       "heroKey": "hero_nurse",
@@ -36245,6 +36358,7 @@
       "modelNotes": "Not modelled: SpiritPowerPerLeechStack"
     },
     {
+      "id": 3621314027,
       "key": "ability_nurse_adrenaline_rush",
       "name": "Wretched Vapors",
       "heroKey": "hero_nurse",
@@ -36464,6 +36578,7 @@
       "modelNotes": null
     },
     {
+      "id": 683490631,
       "key": "ability_nurse_healing_needles",
       "name": "Healing Needles",
       "heroKey": "hero_nurse",
@@ -36783,6 +36898,7 @@
       "modelNotes": null
     },
     {
+      "id": 3427093887,
       "key": "ability_nurse_fear",
       "name": "Lurking Terrors",
       "heroKey": "hero_nurse",
@@ -37326,6 +37442,7 @@
       "modelNotes": null
     },
     {
+      "id": 548943648,
       "key": "ability_charged_shot",
       "name": "Charged Shot",
       "heroKey": "hero_orion",
@@ -37574,6 +37691,7 @@
       "modelNotes": null
     },
     {
+      "id": 3452399392,
       "key": "ability_power_jump",
       "name": "Rain of Arrows",
       "heroKey": "hero_orion",
@@ -37803,6 +37921,7 @@
       "modelNotes": "Not modelled: WeaponDamageBonus"
     },
     {
+      "id": 512733154,
       "key": "ability_immobilize_trap",
       "name": "Spirit Snare",
       "heroKey": "hero_orion",
@@ -38078,6 +38197,7 @@
       "modelNotes": null
     },
     {
+      "id": 3242902780,
       "key": "ability_guided_arrow",
       "name": "Guided Owl",
       "heroKey": "hero_orion",
@@ -38272,6 +38392,7 @@
       "modelNotes": "Not modelled: BonusTechPowerPerKill"
     },
     {
+      "id": 911307831,
       "key": "ability_priest_flashbang",
       "name": "Consecrating Grenade",
       "heroKey": "hero_priest",
@@ -38601,6 +38722,7 @@
       "modelNotes": null
     },
     {
+      "id": 1764146857,
       "key": "ability_priest_knockback",
       "name": "Gutshot",
       "heroKey": "hero_priest",
@@ -38883,6 +39005,7 @@
       "modelNotes": "Not modelled: BonusDamage"
     },
     {
+      "id": 11154161,
       "key": "ability_priest_beartrap",
       "name": "Hex-Lined Snap Trap",
       "heroKey": "hero_priest",
@@ -39188,6 +39311,7 @@
       "modelNotes": null
     },
     {
+      "id": 2918874166,
       "key": "ability_priest_weaponswap",
       "name": "Ira Domini",
       "heroKey": "hero_priest",
@@ -39430,6 +39554,7 @@
       "modelNotes": "Not modelled: BonusDamage"
     },
     {
+      "id": 1841661392,
       "key": "ability_punkgoat_ult",
       "name": "Bashdown",
       "heroKey": "hero_punkgoat",
@@ -39833,6 +39958,7 @@
       "modelNotes": "Not modelled: HeavyMeleeDamage, MeleeDamage"
     },
     {
+      "id": 1792773251,
       "key": "ability_punkgoat_goatflip",
       "name": "Rising Ram",
       "heroKey": "hero_punkgoat",
@@ -40228,6 +40354,7 @@
       "modelNotes": null
     },
     {
+      "id": 3296031213,
       "key": "ability_punkgoat_blasted",
       "name": "Blasted",
       "heroKey": "hero_punkgoat",
@@ -40505,6 +40632,7 @@
       "modelNotes": "Not modelled: BulletDamageAmp"
     },
     {
+      "id": 3762861984,
       "key": "ability_punkgoat_tether",
       "name": "Chain Gang",
       "heroKey": "hero_punkgoat",
@@ -40837,6 +40965,7 @@
       "modelNotes": null
     },
     {
+      "id": 3002308408,
       "key": "ability_ratking_scrap_grenade",
       "name": "Scrap Grenade",
       "heroKey": "hero_ratking",
@@ -41170,6 +41299,7 @@
       "modelNotes": "Not modelled: BigExplosionDamage, DamagePerShrapnel"
     },
     {
+      "id": 3681399397,
       "key": "ability_ratking_ratnibble",
       "name": "Rat Swarm",
       "heroKey": "hero_ratking",
@@ -41506,6 +41636,7 @@
       "modelNotes": "Not modelled: DamagePerBite"
     },
     {
+      "id": 690412829,
       "key": "ability_ratking_ratarmor",
       "name": "Royal Pestments",
       "heroKey": "hero_ratking",
@@ -41665,6 +41796,7 @@
       "modelNotes": null
     },
     {
+      "id": 1627989937,
       "key": "ability_ratking_standard_bearer",
       "name": "Rule, Ratannia!",
       "heroKey": "hero_ratking",
@@ -41918,6 +42050,7 @@
       "modelNotes": null
     },
     {
+      "id": 2460791803,
       "key": "citadel_ability_shiv_dagger",
       "name": "Serrated Knives",
       "heroKey": "hero_shiv",
@@ -42191,6 +42324,7 @@
       "modelNotes": "Not modelled: BleedDPSPerStack"
     },
     {
+      "id": 1458044103,
       "key": "citadel_ability_shiv_dash",
       "name": "Slice and Dice",
       "heroKey": "hero_shiv",
@@ -42476,6 +42610,7 @@
       "modelNotes": null
     },
     {
+      "id": 1537272748,
       "key": "citadel_ability_shiv_defer_damage",
       "name": "Bloodletting",
       "heroKey": "hero_shiv",
@@ -42619,6 +42754,7 @@
       "modelNotes": null
     },
     {
+      "id": 1835738020,
       "key": "citadel_ability_shiv_killing_blow",
       "name": "Killing Blow",
       "heroKey": "hero_shiv",
@@ -42971,6 +43107,7 @@
       "modelNotes": null
     },
     {
+      "id": 938149308,
       "key": "synth_barrage",
       "name": "Barrage",
       "heroKey": "hero_synth",
@@ -43247,6 +43384,7 @@
       "modelNotes": null
     },
     {
+      "id": 1976701714,
       "key": "synth_plasma_flux",
       "name": "Flying Cloak",
       "heroKey": "hero_synth",
@@ -43434,6 +43572,7 @@
       "modelNotes": null
     },
     {
+      "id": 3747867012,
       "key": "synth_pulse",
       "name": "Enchanter's Satchel",
       "heroKey": "hero_synth",
@@ -43642,6 +43781,7 @@
       "modelNotes": null
     },
     {
+      "id": 2954330093,
       "key": "synth_affliction",
       "name": "Affliction",
       "heroKey": "hero_synth",
@@ -43886,6 +44026,7 @@
       "modelNotes": "Not modelled: CurrentHealthDamage"
     },
     {
+      "id": 4111222521,
       "key": "citadel_ability_tengu_urn",
       "name": "Entangling Thorns",
       "heroKey": "hero_tengu",
@@ -44138,6 +44279,7 @@
       "modelNotes": null
     },
     {
+      "id": 1531378655,
       "key": "citadel_ability_tangotether",
       "name": "Kudzu Connection",
       "heroKey": "hero_tengu",
@@ -44370,6 +44512,7 @@
       "modelNotes": null
     },
     {
+      "id": 3642273386,
       "key": "citadel_ability_tengu_stone_form",
       "name": "Stone Form",
       "heroKey": "hero_tengu",
@@ -44625,6 +44768,7 @@
       "modelNotes": null
     },
     {
+      "id": 1247583368,
       "key": "citadel_ability_tengu_airlift",
       "name": "Air Drop",
       "heroKey": "hero_tengu",
@@ -44941,6 +45085,7 @@
       "modelNotes": "Not modelled: ExplodeDamage"
     },
     {
+      "id": 3443575800,
       "key": "ability_unicorn_radiantblast",
       "name": "Light Eater",
       "heroKey": "hero_unicorn",
@@ -45190,6 +45335,7 @@
       "modelNotes": "Not modelled: FlareDamage"
     },
     {
+      "id": 1950738949,
       "key": "ability_unicorn_prismaticguard",
       "name": "Dazzling Trick",
       "heroKey": "hero_unicorn",
@@ -45373,6 +45519,7 @@
       "modelNotes": null
     },
     {
+      "id": 1011349580,
       "key": "ability_unicorn_luminousstrike",
       "name": "Radiant Daggers",
       "heroKey": "hero_unicorn",
@@ -45693,6 +45840,7 @@
       "modelNotes": null
     },
     {
+      "id": 2590796390,
       "key": "ability_unicorn_dazzlingorb",
       "name": "Shining Wonder",
       "heroKey": "hero_unicorn",
@@ -45958,6 +46106,7 @@
       "modelNotes": null
     },
     {
+      "id": 193508101,
       "key": "ability_vampirebat_steallife",
       "name": "Rake",
       "heroKey": "hero_vampirebat",
@@ -46250,6 +46399,7 @@
       "modelNotes": null
     },
     {
+      "id": 2398133749,
       "key": "ability_vampirebat_batblink",
       "name": "Sanguine Retreat",
       "heroKey": "hero_vampirebat",
@@ -46430,6 +46580,7 @@
       "modelNotes": null
     },
     {
+      "id": 1233782561,
       "key": "ability_vampirebat_lovebites",
       "name": "Love Bites",
       "heroKey": "hero_vampirebat",
@@ -46643,6 +46794,7 @@
       "modelNotes": "Not modelled: BonusDamage, MagicDamagePerBullet"
     },
     {
+      "id": 3379486147,
       "key": "ability_vampirebat_batswarm",
       "name": "Nox Nostra",
       "heroKey": "hero_vampirebat",
@@ -47106,6 +47258,7 @@
       "modelNotes": null
     },
     {
+      "id": 645773760,
       "key": "ability_viper_debuffdagger",
       "name": "Screwjab Dagger",
       "heroKey": "hero_viper",
@@ -47371,6 +47524,7 @@
       "modelNotes": "Not modelled: DamagePerStack"
     },
     {
+      "id": 3428732129,
       "key": "ability_viper_venom",
       "name": "Lethal Venom",
       "heroKey": "hero_viper",
@@ -47574,6 +47728,7 @@
       "modelNotes": "Not modelled: VenomMaxDamage, VenomMinDamage"
     },
     {
+      "id": 1469918191,
       "key": "ability_viper_snakedash",
       "name": "Slither",
       "heroKey": "hero_viper",
@@ -47683,6 +47838,7 @@
       "modelNotes": null
     },
     {
+      "id": 1594727071,
       "key": "ability_viper_petrifybola",
       "name": "Petrifying Bola",
       "heroKey": "hero_viper",
@@ -47905,6 +48061,7 @@
       "modelNotes": "Not modelled: PetrifyDamage"
     },
     {
+      "id": 3247040238,
       "key": "viscous_goo_grenade",
       "name": "Splatter",
       "heroKey": "hero_viscous",
@@ -48175,6 +48332,7 @@
       "modelNotes": null
     },
     {
+      "id": 3788152387,
       "key": "viscous_restorative_goo",
       "name": "The Cube",
       "heroKey": "hero_viscous",
@@ -48455,6 +48613,7 @@
       "modelNotes": null
     },
     {
+      "id": 1020817390,
       "key": "viscous_telepunch",
       "name": "Puddle Punch",
       "heroKey": "hero_viscous",
@@ -48836,6 +48995,7 @@
       "modelNotes": "Not modelled: DamageHeavyMelee"
     },
     {
+      "id": 4206531918,
       "key": "viscous_goo_bowling_ball",
       "name": "Goo Ball",
       "heroKey": "hero_viscous",
@@ -49216,6 +49376,7 @@
       "modelNotes": null
     },
     {
+      "id": 2656490109,
       "key": "ability_warden_crowd_control",
       "name": "Alchemical Flask",
       "heroKey": "hero_warden",
@@ -49458,6 +49619,7 @@
       "modelNotes": "Not modelled: WeaponPowerDebuff"
     },
     {
+      "id": 2751689917,
       "key": "ability_warden_high_alert",
       "name": "Willpower",
       "heroKey": "hero_warden",
@@ -49601,6 +49763,7 @@
       "modelNotes": null
     },
     {
+      "id": 1656913918,
       "key": "ability_warden_lock_down",
       "name": "Binding Word",
       "heroKey": "hero_warden",
@@ -49816,6 +49979,7 @@
       "modelNotes": null
     },
     {
+      "id": 2702908623,
       "key": "ability_warden_riot_protocol",
       "name": "Last Stand",
       "heroKey": "hero_warden",
@@ -50069,6 +50233,7 @@
       "modelNotes": "Not modelled: PulseDPS"
     },
     {
+      "id": 1385849824,
       "key": "ability_werewolf_unloadgun",
       "name": "Slam Fire",
       "heroKey": "hero_werewolf",
@@ -50404,6 +50569,7 @@
       "modelNotes": "Not modelled: NonPlayerBonusWeaponPower"
     },
     {
+      "id": 2717130900,
       "key": "ability_werewolf_kickflip",
       "name": "Boot Kick",
       "heroKey": "hero_werewolf",
@@ -50757,6 +50923,7 @@
       "modelNotes": "Not modelled: BonusDamage"
     },
     {
+      "id": 3983754897,
       "key": "ability_werewolf_netshot",
       "name": "Entangling Bola",
       "heroKey": "hero_werewolf",
@@ -50938,6 +51105,7 @@
       "modelNotes": null
     },
     {
+      "id": 515791019,
       "key": "ability_werewolf_transformation",
       "name": "Lycan Curse",
       "heroKey": "hero_werewolf",
@@ -51380,6 +51548,7 @@
       "modelNotes": null
     },
     {
+      "id": 1999680326,
       "key": "citadel_ability_card_toss",
       "name": "Card Trick",
       "heroKey": "hero_wraith",
@@ -51834,6 +52003,7 @@
       "modelNotes": "Not modelled: SpadeDamageBonus"
     },
     {
+      "id": 4147641675,
       "key": "citadel_ability_projectmind",
       "name": "Project Mind",
       "heroKey": "hero_wraith",
@@ -52005,6 +52175,7 @@
       "modelNotes": null
     },
     {
+      "id": 1842576017,
       "key": "citadel_ability_wraith_rapidfire",
       "name": "Full Auto",
       "heroKey": "hero_wraith",
@@ -52148,6 +52319,7 @@
       "modelNotes": "Not modelled: MagicDamagePerBullet"
     },
     {
+      "id": 2981692841,
       "key": "citadel_ability_psychic_lift",
       "name": "Telekinesis",
       "heroKey": "hero_wraith",
@@ -52424,6 +52596,7 @@
       "modelNotes": null
     },
     {
+      "id": 3255651252,
       "key": "citadel_ability_power_slash",
       "name": "Power Slash",
       "heroKey": "hero_yamato",
@@ -52666,6 +52839,7 @@
       "modelNotes": "Not modelled: FullChargeDamage"
     },
     {
+      "id": 2566573207,
       "key": "citadel_ability_flying_strike",
       "name": "Flying Slash",
       "heroKey": "hero_yamato",
@@ -52863,6 +53037,7 @@
       "modelNotes": "Not modelled: SpiritBonus"
     },
     {
+      "id": 2366960452,
       "key": "citadel_ability_healing_slash",
       "name": "Crimson Slash",
       "heroKey": "hero_yamato",
@@ -53112,6 +53287,7 @@
       "modelNotes": null
     },
     {
+      "id": 3319782965,
       "key": "citadel_ability_infinity_slash",
       "name": "Shadow Transformation",
       "heroKey": "hero_yamato",

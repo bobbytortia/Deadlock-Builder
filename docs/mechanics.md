@@ -109,6 +109,9 @@ damageTaken = 1 − finalResist
 - There are 35 boons (levels 1–35). Each boon adds `perBoon.*` linearly.
 - Ability unlocks come at levels 0, 2, 4 and 7. Every other level gives 1 ability point.
 - Tiers cost 1, 2 and 5 ability points.
+- Community build stages (docs/specs/community-builds.md §6) take boons, ability unlocks and ability points from the
+  last `levels` row whose soul total is at or below the stage's souls. Which items are owned at each stage rests on
+  assumptions A18–A21.
 
 ## M11. Item investment (`items`, `module_item_investment_table`)
 Spending per category is the sum of the costs of the **owned** items in that category ("total value of items

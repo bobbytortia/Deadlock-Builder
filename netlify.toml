@@ -1,0 +1,18 @@
+# Netlify build settings for git-connected deploys.
+# The data (data/dataset.json) and images are committed, so Netlify only builds the site. It never runs `pnpm ingest`.
+
+[build]
+  base = "/"
+  command = "pnpm build"
+  publish = "apps/web/dist"
+
+[build.environment]
+  # package.json requires Node >= 22. Node 24 is LTS and still bundles Corepack (Node 25 dropped it).
+  # Corepack installs the pnpm version pinned in "packageManager".
+  NODE_VERSION = "24"
+
+# Single-page app: every path serves index.html. Same rule as apps/web/public/_redirects, which Netlify Drop uses.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

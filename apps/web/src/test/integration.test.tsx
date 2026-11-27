@@ -8,9 +8,9 @@ import { indexDataset } from '../data/dataset';
 import { emptyBuild } from '../state/build';
 import { encodeHash } from '../state/share';
 
-const dataPath = resolve(process.cwd(), '../../data/dataset.json');
+const dataPath = resolve(process.cwd(), '../../testdata/dataset-2026-11-26.json');
 
-describe.skipIf(!existsSync(dataPath))('engine integration (real dataset, case R3)', () => {
+describe.skipIf(!existsSync(dataPath))('engine integration (frozen snapshot 2026-11-26, case R3)', () => {
   it('shows weapon DPS 71.1 and Napalm per-hit 56.8 for Infernus, 10 boons, Extended Magazine + Extra Spirit', async () => {
     const dataset = Dataset.parse(JSON.parse(readFileSync(dataPath, 'utf8')));
     const idx = indexDataset(dataset);

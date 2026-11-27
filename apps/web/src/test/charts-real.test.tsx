@@ -9,7 +9,7 @@ import { Charts } from '../components/Charts';
 import { indexDataset } from '../data/dataset';
 import { renderWithData } from './utils';
 
-const dataPath = resolve(process.cwd(), '../../data/dataset.json');
+const dataPath = resolve(process.cwd(), '../../testdata/dataset-2026-11-26.json');
 
 describe.skipIf(!existsSync(dataPath))('Charts with the real engine (R3 build)', () => {
   it('plots computeBuild\'s numbers at the current boon count, and uses the build\'s items and abilities', async () => {

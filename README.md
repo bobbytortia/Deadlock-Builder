@@ -30,6 +30,13 @@ Open http://localhost:5173.
 
 ## Updating after a game patch
 
+**Easiest: run it on GitHub.** Go to the repo's **Actions** tab, choose **Ingest wiki data**, then **Run workflow**. GitHub's
+servers run `pnpm ingest`, which downloads fresh data and images. Then they run every check and build the site. Only if all of
+that passes do they commit the new data, which makes Netlify redeploy. A failed run changes nothing; the run's
+"ingest-reports" artifact explains why. A network that blocks the wiki doesn't matter for this route.
+
+**Or locally:**
+
 1. Re-ingest the data:
    ```bash
    pnpm ingest

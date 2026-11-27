@@ -146,8 +146,16 @@ Resume here. Most recent at the top.
 - The first Netlify deploy failed at Initializing (no `netlify.toml`). Added `netlify.toml` (Node 24, `pnpm build`, publish `apps/web/dist`, SPA redirect) in commit `2fbec64` and pushed. **Result of the Netlify retry not yet confirmed.**
 - To do: update README and docs/deploy.md for git deploys (push to main → auto-deploy). Proposed an ingest freshness gate after a big game patch (2026-11-27); awaiting the user's go-ahead.
 
+### 2026-11-27: Netlify fix; images via GitHub Actions
+- The Netlify deploy failed with `ERR_PNPM_IGNORED_BUILDS` (esbuild). Fixed with `allowBuilds: esbuild: true` in pnpm-workspace.yaml (`2969775`, pushed). Netlify result not yet confirmed by the user.
+- The user wants item and hero images. Because the local network blocks the wiki, the ingest moves to GitHub's servers: `.github/workflows/ingest.yml` (manual trigger). It runs ingest, then `pnpm check`, then build, then commits `data/` and `apps/web/public/img/` only on success, and uploads the reports as an artifact.
+- Froze `testdata/dataset-2026-11-26.json`. Hand-checked tests (engine R1–R10, web R3 and charts) read it, so patches can't break them. The oracle and parse tests stay on live data.
+- Fixed a flaky web hash test (fake timers). 246 tests pass.
+
 ## Next action
-- Confirm the Netlify deploy succeeds. If not, get the Initializing log lines.
+- Push the workflow (user OK pending), run it from GitHub Actions, and fix whatever the first live ingest hits (Lang shape, images).
+- Then: curation, engine Phase B, freshness gate.
+- Earlier item: confirm the Netlify deploy succeeds; if not, get the Initializing log lines.
 - Earlier item: first git commit (done).
 - When the network allows:
   1. `pnpm ingest` live;

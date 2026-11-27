@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeBuild } from '../src/index.ts';
-import { build, hasDataset, loadDataset, near } from './helpers.ts';
+import { build, hasSnapshot, loadSnapshot, near } from './helpers.ts';
 
-const ds = hasDataset ? loadDataset() : (undefined as never);
+const ds = hasSnapshot ? loadSnapshot() : (undefined as never);
 const T = 1e-4;
 const eq = (a: number | null | undefined, b: number) => expect(near(a ?? NaN, b, T), `${a} vs ${b}`).toBe(true);
 const by = (r: ReturnType<typeof computeBuild>, key: string) => r.sources.filter((s) => s.origin.key === key);
@@ -16,7 +16,7 @@ const CC = 'ability_fire_bomb';
 const FD = 'ability_flame_dash';
 const ABIL = [0, 0, 0, 0] as [0, 0, 0, 0];
 
-describe.skipIf(!hasDataset)('real data hand-checked cases', () => {
+describe.skipIf(!hasSnapshot)('real data hand-checked cases', () => {
   it('R1 Haze', () => {
     const r = computeBuild(ds, build('hero_haze'));
     eq(r.summary.weaponDps, 50.095);

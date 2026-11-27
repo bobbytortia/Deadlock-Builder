@@ -1,0 +1,10 @@
+# Test snapshots
+
+`dataset-2026-11-26.json` is a frozen copy of `data/dataset.json` (offline ingest of the 2026-11-26 wiki data). The
+architect's hand-checked cases (engine spec §4.3 R1–R10, the web R3 integration test) assert exact numbers, so they read
+this snapshot. That way a game patch, which legitimately changes `data/dataset.json`, can't break them.
+
+Tests that should follow every patch keep reading the live `data/dataset.json`: the Deadbot DPS oracle for all heroes,
+`Dataset.parse`, and the counts.
+
+Licence: same as `data/` (CC BY-NC-SA 4.0, derived from https://deadlock.wiki). See `data/LICENSE`.

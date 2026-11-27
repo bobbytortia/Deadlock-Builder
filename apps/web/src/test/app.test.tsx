@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,16 +11,27 @@ import { toBase64Url } from '../state/share';
 beforeEach(() => {
   history.replaceState(null, '', '/');
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('App', () => {
-  it('shows the hero picker, then the builder, and writes the build to the hash', async () => {
+  it('shows the hero picker, then the builder, and writes the build to the hash', () => {
+    vi.useFakeTimers();
     render(<AppShell load={{ status: 'ready', dataset: makeFixture() }} />);
     fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
     expect(screen.getByRole('region', { name: 'Abilities' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Tesla Bullets/ }));
     expect(within(screen.getByTestId('slot-0')).getByText('Tesla Bullets')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
-    await waitFor(() => expect(location.hash.startsWith('#b=')).toBe(true), { timeout: 1500 });
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
+    expect(location.hash).toBe('');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(location.hash.startsWith('#b=')).toBe(true);
   });
 
   it('restores a build from the hash and shows a notice for removed items', async () => {

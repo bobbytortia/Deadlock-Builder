@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-/** `pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force]` */
+/** `pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only]` */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defaultPaths, runPipeline, type Options } from './pipeline.ts';
+import { defaultPaths, runImagesOnly, runPipeline, type Options } from './pipeline.ts';
 
-const KNOWN = new Set(['--offline', '--no-crosscheck', '--no-images', '--force']);
+const KNOWN = new Set(['--offline', '--no-crosscheck', '--no-images', '--force', '--images-only', '--images=api', '--images=wiki']);
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const bad = args.filter((a) => !KNOWN.has(a));
   if (bad.length) {
-    console.error(`Unknown flag(s): ${bad.join(' ')}\nUsage: pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force]`);
+    console.error(`Unknown flag(s): ${bad.join(' ')}\nUsage: pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only]`);
     return 1;
   }
   const opts: Options = {
@@ -18,9 +18,18 @@ async function main(): Promise<number> {
     crosscheck: !args.includes('--no-crosscheck'),
     images: !args.includes('--no-images'),
     force: args.includes('--force'),
+    imagesSource: args.includes('--images=wiki') ? 'wiki' : 'api',
   };
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   try {
+    if (args.includes('--images-only')) {
+      const r = await runImagesOnly({ force: opts.force, offline: opts.offline }, defaultPaths(root), { log: (m) => console.log(`[ingest] ${m}`) });
+      console.log(r.summary);
+      console.log(`network requests this run: ${r.networkRequests.length}`);
+      const miss = r.report.missing.map((m) => `${m.type}:${m.key} (${m.reason})`);
+      if (miss.length) console.log(`missing:\n  ${miss.join('\n  ')}`);
+      return 0;
+    }
     const r = await runPipeline(opts, defaultPaths(root), { log: (m) => console.log(`[ingest] ${m}`) });
     console.log(r.unchanged ? 'dataset unchanged' : 'dataset written');
     console.log(r.summary);

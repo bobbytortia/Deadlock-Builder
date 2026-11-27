@@ -152,33 +152,28 @@ Resume here. Most recent at the top.
 - Froze `testdata/dataset-2026-11-26.json`. Hand-checked tests (engine R1–R10, web R3 and charts) read it, so patches can't break them. The oracle and parse tests stay on live data.
 - Fixed a flaky web hash test (fake timers). 246 tests pass.
 
+### 2026-11-27: GitHub Actions ingest blocked; images from the community API
+- Pushed the workflow (`4c3e76c`). Its first run failed: **the wiki's Cloudflare returns 403 to GitHub's runners**. The challenge guard stopped correctly. We won't bypass it, so the wiki ingest must run from a normal connection. The workflow is now useless; proposed deleting it, awaiting the user.
+- User decision: **images from the community API** (deadlock-api). It's reachable from this Mac. Coverage: 44/44 heroes, 176/176 abilities, 149/156 items.
+  - Spec §7b added: `--images=api` default and an `--images-only` mode.
+  - Scraper implementing and running it now. UI agent updating the footer credit.
+- Updated `data/LICENSE` and README for the image source, and removed the README's GitHub-Actions update route.
+
+### 2026-11-27: Images landed
+- `pnpm ingest --images-only` (deadlock-api) downloaded **420 images** (44 hero cards, 44 hero icons, 176 abilities, 156 items; all webp; 6.8 MB). The 7 items without a shop image use the mod icon.
+- 255 tests pass (ingest 104). Verified in the browser: hero cards, item and ability icons, no broken images.
+- **Today's patch confirmed:** the live deadlock-api differs from our 2026-11-26 wiki data on 38 damage fields (24 heroes' per-boon bullet damage, Holliday and Mo & Krill clip sizes, Capacitor 43→37, Blood Bomb 90→85…). The site shows pre-patch numbers until a full wiki ingest runs from a normal connection (hotspot/home) after the wiki catches up. The cross-check will refuse mixed data until then.
+- The scraper saved the live-API cache at scratchpad `cache-with-live-api`, and re-seeded `.cache` with the consistent 2026-11-26 files.
+
+- Committed and pushed the images; deleted `.github/workflows/ingest.yml` (user OK). Pushing to `main` redeploys Netlify.
+
 ## Next action
-- Push the workflow (user OK pending), run it from GitHub Actions, and fix whatever the first live ingest hits (Lang shape, images).
-- Then: curation, engine Phase B, freshness gate.
-- Earlier item: confirm the Netlify deploy succeeds; if not, get the Initializing log lines.
-- Earlier item: first git commit (done).
-- When the network allows:
-  1. `pnpm ingest` live;
-  2. data-qa;
-  3. scraper curation for Haze, Seven, Infernus and the 9 items;
-  4. engine Phase B cases;
-  5. re-release and deploy.
-- Older item: review the deploy agent's output, then step 7 (done).
-- Offer the first git commit (nothing committed yet).
-- Previous item: re-verify UI Phase B fixes in the browser pane (done). Then run deploy (step 6) and the final review (step 7).
-- Still pending on the network fix: the live ingest (images, descriptions, curation), then engine Phase B cases.
-
-Previous plan, for reference. After the engine approval:
-- the live ingest once the network is fixed (images, descriptions, curation);
-- Phase B engine cases for the curated heroes;
-- UI Phase B (`ENGINE_LIVE = true`, charts, compare numbers).
-
-Review each agent's report as it arrives:
-- **scraper:** check against ingest spec §11, then run data-qa.
-- **engine:** check against engine spec §5, then **user approval gate**.
-- **ui:** check against ui spec §7.
-
-After that: get the live run working once the network is fixed (images, descriptions, curation), add Phase B engine cases, then do UI Phase B.
+1. Confirm the Netlify deploy succeeds with the images.
+2. When the wiki has caught up with the 2026-11-27 patch, run a live full `pnpm ingest` from a normal connection (hotspot or home), then data-qa.
+3. Scraper curation for Haze, Seven, Infernus and the 9 items (Tesla Bullets, Toxic Bullets, Mystic Shot, Headshot Booster, Opening Rounds, Spirit Strike, Mystic Burst, Intensifying Magazine, Escalating Exposure).
+4. Engine Phase B cases for the curated heroes; Lang descriptions.
+5. `pnpm release`, push to redeploy.
+- Proposed, not approved: the ingest freshness gate, a mobile "jump to results" button.
 
 ## Decisions
 - 2026-11-26: Baba and Violet are in the game. Roster comes from `Data:HeroReleases.json`.

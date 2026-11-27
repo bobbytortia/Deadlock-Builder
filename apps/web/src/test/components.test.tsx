@@ -180,6 +180,8 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'CC BY-NC-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc-sa/4.0/');
     expect(document.body).toHaveTextContent(/Unofficial fan project\s+—\s+not affiliated with Valve/);
     expect(document.body).toHaveTextContent('Game update 2026-11-24');
+    expect(document.body).toHaveTextContent('Images \u00a9 Valve, via deadlock-api.com');
+    expect(screen.getByRole('link', { name: 'deadlock-api.com' })).toHaveAttribute('href', 'https://deadlock-api.com');
   });
 
   it('opens the assumptions modal listing every assumption', () => {
@@ -199,6 +201,13 @@ describe('Img', () => {
   it('renders an <img> with alt text when there is a URL', () => {
     render(<Img src="/img/items/x.png" name="Thing" />);
     expect(screen.getByAltText('Thing')).toHaveAttribute('src', '/img/items/x.png');
+  });
+
+  it('accepts .webp paths and falls back on load error', () => {
+    render(<Img src="/img/items/upgrade_x.webp" name="Webp Thing" />);
+    expect(screen.getByAltText('Webp Thing')).toHaveAttribute('src', '/img/items/upgrade_x.webp');
+    fireEvent.error(screen.getByAltText('Webp Thing'));
+    expect(screen.getByTestId('img-fallback')).toHaveTextContent('Webp Thing');
   });
 
   it('falls back to the name when the image fails to load', () => {

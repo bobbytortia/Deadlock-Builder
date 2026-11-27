@@ -12,6 +12,8 @@ profiles. Each file records the wiki page revisions it was built from (`meta.wik
 These derived files are distributed under the same licence, CC BY-NC-SA 4.0. They may not be
 used for commercial purposes.
 
-Images (apps/web/public/img/) are downloaded from the wiki and depict Deadlock game assets,
-which are the property of Valve Corporation. This project is unofficial and is not affiliated
-with or endorsed by Valve.
+Images (apps/web/public/img/) are downloaded from the community API's asset bucket
+(https://deadlock-api.com, assets-bucket.deadlock-api.com); `images.json` records each source URL.
+They depict Deadlock game assets, which are the property of Valve Corporation. No licence is stated
+for them, so they are not covered by CC BY-NC-SA or by the code's MIT licence. This project is
+unofficial and is not affiliated with or endorsed by Valve.

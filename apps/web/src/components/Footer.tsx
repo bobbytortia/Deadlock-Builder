@@ -38,7 +38,7 @@ export function Footer({ gameUpdate }: { gameUpdate: string | null }) {
     <footer className={s.footer}>
       Data from <a href="https://deadlock.wiki" target="_blank" rel="noreferrer">The Deadlock Wiki</a> under{' '}
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>.
-      {gameUpdate ? <> Game update {gameUpdate}</> : null} &middot; Images &copy; Valve. Unofficial fan project &mdash; not
+      {gameUpdate ? <> Game update {gameUpdate}</> : null} &middot; Images &copy; Valve, via <a href="https://deadlock-api.com" target="_blank" rel="noreferrer">deadlock-api.com</a>. Unofficial fan project &mdash; not
       affiliated with Valve. &middot;{' '}
       <button className={`${s.btn} ${s.btnGhost} ${s.small}`} onClick={() => setOpen(true)}>approximate numbers explained</button>
       {open ? <AssumptionsModal onClose={() => setOpen(false)} /> : null}

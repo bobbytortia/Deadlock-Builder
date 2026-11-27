@@ -118,7 +118,13 @@ export function availableFromManifest(manifest: Manifest, webPublicRoot: string)
 
 /** Null out every image path that has no downloaded file. Mutates. */
 export function applyImages(d: Pick<Dataset, 'heroes' | 'abilities' | 'items'>, available: Set<string>): void {
-  const f = (p: string | null) => (p && available.has(p) ? p : null);
+  // An API-sourced file may be .webp where the normaliser's placeholder says .png.
+  const f = (p: string | null) => {
+    if (!p) return null;
+    if (available.has(p)) return p;
+    const webp = p.replace(/\.png$/, '.webp');
+    return available.has(webp) ? webp : null;
+  };
   for (const h of d.heroes) {
     h.images.card = f(h.images.card);
     h.images.icon = f(h.images.icon);

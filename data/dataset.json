@@ -148,8 +148,8 @@
       "name": "Abrams",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_atlas_card.webp",
+        "icon": "/img/heroes/hero_atlas.webp"
       },
       "base": {
         "maxHealth": 800,
@@ -238,8 +238,8 @@
       "name": "Apollo",
       "releaseDate": "2026-02-12",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_fencer_card.webp",
+        "icon": "/img/heroes/hero_fencer.webp"
       },
       "base": {
         "maxHealth": 770,
@@ -328,8 +328,8 @@
       "name": "Baba",
       "releaseDate": "2026-10-06",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_baba_card.webp",
+        "icon": "/img/heroes/hero_baba.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -418,8 +418,8 @@
       "name": "Bebop",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_bebop_card.webp",
+        "icon": "/img/heroes/hero_bebop.webp"
       },
       "base": {
         "maxHealth": 880,
@@ -508,8 +508,8 @@
       "name": "Billy",
       "releaseDate": "2025-08-20",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_punkgoat_card.webp",
+        "icon": "/img/heroes/hero_punkgoat.webp"
       },
       "base": {
         "maxHealth": 820,
@@ -597,8 +597,8 @@
       "name": "Calico",
       "releaseDate": "2025-01-17",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_nano_card.webp",
+        "icon": "/img/heroes/hero_nano.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -687,8 +687,8 @@
       "name": "Celeste",
       "releaseDate": "2026-02-09",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_unicorn_card.webp",
+        "icon": "/img/heroes/hero_unicorn.webp"
       },
       "base": {
         "maxHealth": 690,
@@ -778,8 +778,8 @@
       "name": "Deadman Danny",
       "releaseDate": "2026-10-13",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_deadpack_card.webp",
+        "icon": "/img/heroes/hero_deadpack.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -868,8 +868,8 @@
       "name": "Drifter",
       "releaseDate": "2025-08-27",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_drifter_card.webp",
+        "icon": "/img/heroes/hero_drifter.webp"
       },
       "base": {
         "maxHealth": 755,
@@ -958,8 +958,8 @@
       "name": "Dynamo",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_dynamo_card.webp",
+        "icon": "/img/heroes/hero_dynamo.webp"
       },
       "base": {
         "maxHealth": 880,
@@ -1049,8 +1049,8 @@
       "name": "Graves",
       "releaseDate": "2026-01-29",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_necro_card.webp",
+        "icon": "/img/heroes/hero_necro.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -1139,8 +1139,8 @@
       "name": "Grey Talon",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_orion_card.webp",
+        "icon": "/img/heroes/hero_orion.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -1230,8 +1230,8 @@
       "name": "Haze",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_haze_card.webp",
+        "icon": "/img/heroes/hero_haze.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -1320,8 +1320,8 @@
       "name": "Holliday",
       "releaseDate": "2025-01-17",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_astro_card.webp",
+        "icon": "/img/heroes/hero_astro.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -1410,8 +1410,8 @@
       "name": "Infernus",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_inferno_card.webp",
+        "icon": "/img/heroes/hero_inferno.webp"
       },
       "base": {
         "maxHealth": 830,
@@ -1500,8 +1500,8 @@
       "name": "Ivy",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_tengu_card.webp",
+        "icon": "/img/heroes/hero_tengu.webp"
       },
       "base": {
         "maxHealth": 755,
@@ -1590,8 +1590,8 @@
       "name": "Kelvin",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_kelvin_card.webp",
+        "icon": "/img/heroes/hero_kelvin.webp"
       },
       "base": {
         "maxHealth": 880,
@@ -1681,8 +1681,8 @@
       "name": "Lady Geist",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_ghost_card.webp",
+        "icon": "/img/heroes/hero_ghost.webp"
       },
       "base": {
         "maxHealth": 880,
@@ -1771,8 +1771,8 @@
       "name": "Lash",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_lash_card.webp",
+        "icon": "/img/heroes/hero_lash.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -1861,8 +1861,8 @@
       "name": "McGinnis",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_forge_card.webp",
+        "icon": "/img/heroes/hero_forge.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -1955,8 +1955,8 @@
       "name": "Mina",
       "releaseDate": "2025-08-18",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_vampirebat_card.webp",
+        "icon": "/img/heroes/hero_vampirebat.webp"
       },
       "base": {
         "maxHealth": 660,
@@ -2045,8 +2045,8 @@
       "name": "Mirage",
       "releaseDate": "2024-09-26",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_mirage_card.webp",
+        "icon": "/img/heroes/hero_mirage.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -2135,8 +2135,8 @@
       "name": "Mo & Krill",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_krill_card.webp",
+        "icon": "/img/heroes/hero_krill.webp"
       },
       "base": {
         "maxHealth": 930,
@@ -2225,8 +2225,8 @@
       "name": "Nurse Harrow",
       "releaseDate": "2026-10-20",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_nurse_card.webp",
+        "icon": "/img/heroes/hero_nurse.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -2315,8 +2315,8 @@
       "name": "Paige",
       "releaseDate": "2025-08-25",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_bookworm_card.webp",
+        "icon": "/img/heroes/hero_bookworm.webp"
       },
       "base": {
         "maxHealth": 680,
@@ -2405,8 +2405,8 @@
       "name": "Paradox",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_chrono_card.webp",
+        "icon": "/img/heroes/hero_chrono.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -2495,8 +2495,8 @@
       "name": "Pocket",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_synth_card.webp",
+        "icon": "/img/heroes/hero_synth.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -2585,8 +2585,8 @@
       "name": "Rat King",
       "releaseDate": "2026-10-02",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_ratking_card.webp",
+        "icon": "/img/heroes/hero_ratking.webp"
       },
       "base": {
         "maxHealth": 800,
@@ -2675,8 +2675,8 @@
       "name": "Rem",
       "releaseDate": "2026-01-26",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_familiar_card.webp",
+        "icon": "/img/heroes/hero_familiar.webp"
       },
       "base": {
         "maxHealth": 680,
@@ -2765,8 +2765,8 @@
       "name": "Seven",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_gigawatt_card.webp",
+        "icon": "/img/heroes/hero_gigawatt.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -2855,8 +2855,8 @@
       "name": "Shiv",
       "releaseDate": "2024-08-15",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_shiv_card.webp",
+        "icon": "/img/heroes/hero_shiv.webp"
       },
       "base": {
         "maxHealth": 830,
@@ -2976,8 +2976,8 @@
       "name": "Silver",
       "releaseDate": "2026-02-02",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_werewolf_card.webp",
+        "icon": "/img/heroes/hero_werewolf.webp"
       },
       "base": {
         "maxHealth": 830,
@@ -3130,8 +3130,8 @@
       "name": "Sinclair",
       "releaseDate": "2025-01-17",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_magician_card.webp",
+        "icon": "/img/heroes/hero_magician.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -3221,8 +3221,8 @@
       "name": "Solomon",
       "releaseDate": "2026-10-09",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_chessmaster_card.webp",
+        "icon": "/img/heroes/hero_chessmaster.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -3311,8 +3311,8 @@
       "name": "The Doorman",
       "releaseDate": "2025-08-22",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_doorman_card.webp",
+        "icon": "/img/heroes/hero_doorman.webp"
       },
       "base": {
         "maxHealth": 755,
@@ -3401,8 +3401,8 @@
       "name": "Venator",
       "releaseDate": "2026-02-05",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_priest_card.webp",
+        "icon": "/img/heroes/hero_priest.webp"
       },
       "base": {
         "maxHealth": 820,
@@ -3491,8 +3491,8 @@
       "name": "Victor",
       "releaseDate": "2025-08-29",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_frank_card.webp",
+        "icon": "/img/heroes/hero_frank.webp"
       },
       "base": {
         "maxHealth": 800,
@@ -3585,8 +3585,8 @@
       "name": "Vindicta",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_hornet_card.webp",
+        "icon": "/img/heroes/hero_hornet.webp"
       },
       "base": {
         "maxHealth": 755,
@@ -3675,8 +3675,8 @@
       "name": "Violet",
       "releaseDate": "2026-10-16",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_artist_card.webp",
+        "icon": "/img/heroes/hero_artist.webp"
       },
       "base": {
         "maxHealth": 710,
@@ -3765,8 +3765,8 @@
       "name": "Viscous",
       "releaseDate": "2024-08-01",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_viscous_card.webp",
+        "icon": "/img/heroes/hero_viscous.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -3886,8 +3886,8 @@
       "name": "Vyper",
       "releaseDate": "2025-01-17",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_viper_card.webp",
+        "icon": "/img/heroes/hero_viper.webp"
       },
       "base": {
         "maxHealth": 780,
@@ -3976,8 +3976,8 @@
       "name": "Warden",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_warden_card.webp",
+        "icon": "/img/heroes/hero_warden.webp"
       },
       "base": {
         "maxHealth": 805,
@@ -4066,8 +4066,8 @@
       "name": "Wraith",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_wraith_card.webp",
+        "icon": "/img/heroes/hero_wraith.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -4156,8 +4156,8 @@
       "name": "Yamato",
       "releaseDate": "2024-04-24",
       "images": {
-        "card": null,
-        "icon": null
+        "card": "/img/heroes/hero_yamato_card.webp",
+        "icon": "/img/heroes/hero_yamato.webp"
       },
       "base": {
         "maxHealth": 730,
@@ -4279,7 +4279,7 @@
       "heroKey": "hero_artist",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_artist_homingbrush.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -4604,7 +4604,7 @@
       "heroKey": "hero_artist",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_artist_rollingprojectile.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -4945,7 +4945,7 @@
       "heroKey": "hero_artist",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_artist_tether.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -5327,7 +5327,7 @@
       "heroKey": "hero_artist",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_artist_bamboogrove.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -5619,7 +5619,7 @@
       "heroKey": "hero_astro",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_explosive_barrel.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -6047,7 +6047,7 @@
       "heroKey": "hero_astro",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_bounce_pad.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -6373,7 +6373,7 @@
       "heroKey": "hero_astro",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_crackshot.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -6576,7 +6576,7 @@
       "heroKey": "hero_astro",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_gravity_lasso.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -6885,7 +6885,7 @@
       "heroKey": "hero_atlas",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_bull_heal.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -7099,7 +7099,7 @@
       "heroKey": "hero_atlas",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_bull_charge.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -7368,7 +7368,7 @@
       "heroKey": "hero_atlas",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_passive_beefy.webp",
       "description": null,
       "props": {
         "AbilityUnitTargetLimit": {
@@ -7499,7 +7499,7 @@
       "heroKey": "hero_atlas",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_bull_leap.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -7687,7 +7687,7 @@
       "heroKey": "hero_baba",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_baba_bubbling_brew.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -8036,7 +8036,7 @@
       "heroKey": "hero_baba",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_baba_bench_run.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -8505,7 +8505,7 @@
       "heroKey": "hero_baba",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_baba_hexing_brew.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -8833,7 +8833,7 @@
       "heroKey": "hero_baba",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_baba_ultimate_2.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -9164,7 +9164,7 @@
       "heroKey": "hero_bebop",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_uppercut.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -9440,7 +9440,7 @@
       "heroKey": "hero_bebop",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_sticky_bomb.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -9711,7 +9711,7 @@
       "heroKey": "hero_bebop",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_hook.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -9942,7 +9942,7 @@
       "heroKey": "hero_bebop",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_bebop_laser_beam.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -10268,7 +10268,7 @@
       "heroKey": "hero_bookworm",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_bookworm_dragonfire.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -10679,7 +10679,7 @@
       "heroKey": "hero_bookworm",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_bookworm_knightbarrier.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -10939,7 +10939,7 @@
       "heroKey": "hero_bookworm",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_bookworm_aoemagic.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -11182,7 +11182,7 @@
       "heroKey": "hero_bookworm",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_bookworm_knightcharge.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -11760,7 +11760,7 @@
       "heroKey": "hero_chessmaster",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_chessmaster_throwbishop.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -12223,7 +12223,7 @@
       "heroKey": "hero_chessmaster",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_chessmaster_knightbuff.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -12470,7 +12470,7 @@
       "heroKey": "hero_chessmaster",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_chessmaster_forkpiece.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -12839,7 +12839,7 @@
       "heroKey": "hero_chessmaster",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_chessmaster_queen.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -13226,7 +13226,7 @@
       "heroKey": "hero_chrono",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_chrono_pulse_grenade.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -13498,7 +13498,7 @@
       "heroKey": "hero_chrono",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_chrono_time_wall.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -13795,7 +13795,7 @@
       "heroKey": "hero_chrono",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_chrono_kinetic_carbine.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -14122,7 +14122,7 @@
       "heroKey": "hero_chrono",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_chrono_swap.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -14364,7 +14364,7 @@
       "heroKey": "hero_deadpack",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_deadpack_chargeblast.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -14669,7 +14669,7 @@
       "heroKey": "hero_deadpack",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_deadpack_rocketeer.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -15005,7 +15005,7 @@
       "heroKey": "hero_deadpack",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_deadpack_flamethrower.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -15278,7 +15278,7 @@
       "heroKey": "hero_deadpack",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_deadpack_ultimate.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -15532,7 +15532,7 @@
       "heroKey": "hero_doorman",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_doorman_bomb.webp",
       "description": null,
       "props": {
         "AbilityCharges": {
@@ -15874,7 +15874,7 @@
       "heroKey": "hero_doorman",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_doorman_doorway.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -16062,7 +16062,7 @@
       "heroKey": "hero_doorman",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_doorman_luggage_cart.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -16239,7 +16239,7 @@
       "heroKey": "hero_doorman",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_doorman_hotel.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -16475,7 +16475,7 @@
       "heroKey": "hero_drifter",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/drifter_blood_blast.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -16790,7 +16790,7 @@
       "heroKey": "hero_drifter",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/drifter_shadow_mark.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -16987,7 +16987,7 @@
       "heroKey": "hero_drifter",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_drifter_hunger.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -17279,7 +17279,7 @@
       "heroKey": "hero_drifter",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/drifter_darkness.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -17588,7 +17588,7 @@
       "heroKey": "hero_dynamo",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_stomp.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -17885,7 +17885,7 @@
       "heroKey": "hero_dynamo",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_void_sphere.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -18039,7 +18039,7 @@
       "heroKey": "hero_dynamo",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_nikuman.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -18198,7 +18198,7 @@
       "heroKey": "hero_dynamo",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_self_vacuum.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -18397,7 +18397,7 @@
       "heroKey": "hero_familiar",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_familiar_ability02.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -18690,7 +18690,7 @@
       "heroKey": "hero_familiar",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_familiar_attach.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -18943,7 +18943,7 @@
       "heroKey": "hero_familiar",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_familiar_helpinghands.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -19329,7 +19329,7 @@
       "heroKey": "hero_familiar",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_familiar_ability01.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -19599,7 +19599,7 @@
       "heroKey": "hero_fencer",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_fencer_throwblade.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -19857,7 +19857,7 @@
       "heroKey": "hero_fencer",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_fencer_riposte.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -20233,7 +20233,7 @@
       "heroKey": "hero_fencer",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_fencer_lunge.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -20725,7 +20725,7 @@
       "heroKey": "hero_fencer",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_fencer_ultimate.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -21150,7 +21150,7 @@
       "heroKey": "hero_forge",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_shieldedsentry.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -21538,7 +21538,7 @@
       "heroKey": "hero_forge",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_mobile_resupply.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -21736,7 +21736,7 @@
       "heroKey": "hero_forge",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_fissure_wall.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -22016,7 +22016,7 @@
       "heroKey": "hero_forge",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_rocket_barrage.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -22346,7 +22346,7 @@
       "heroKey": "hero_frank",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_frank_shocktarget2.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -22639,7 +22639,7 @@
       "heroKey": "hero_frank",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_frank_selfzap.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -22849,7 +22849,7 @@
       "heroKey": "hero_frank",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_frank_painaura.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -23107,7 +23107,7 @@
       "heroKey": "hero_frank",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_frank_revive.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -23428,7 +23428,7 @@
       "heroKey": "hero_ghost",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_blood_bomb.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -23631,7 +23631,7 @@
       "heroKey": "hero_ghost",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_life_drain.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -23847,7 +23847,7 @@
       "heroKey": "hero_ghost",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_blood_shards.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -24078,7 +24078,7 @@
       "heroKey": "hero_ghost",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_health_swap.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -24296,7 +24296,7 @@
       "heroKey": "hero_gigawatt",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_lightning_ball.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -24517,7 +24517,7 @@
       "heroKey": "hero_gigawatt",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_static_charge.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -24732,7 +24732,7 @@
       "heroKey": "hero_gigawatt",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_power_surge.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -24947,7 +24947,7 @@
       "heroKey": "hero_gigawatt",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_storm_cloud.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -25256,7 +25256,7 @@
       "heroKey": "hero_haze",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_sleep_dagger.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -25496,7 +25496,7 @@
       "heroKey": "hero_haze",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_smoke_bomb.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -25681,7 +25681,7 @@
       "heroKey": "hero_haze",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_stacking_damage.webp",
       "description": null,
       "props": {
         "AbilityDuration": {
@@ -25862,7 +25862,7 @@
       "heroKey": "hero_haze",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_bullet_flurry.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -26103,7 +26103,7 @@
       "heroKey": "hero_hornet",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_hornet_chain.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -26307,7 +26307,7 @@
       "heroKey": "hero_hornet",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_hornet_leap.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -26511,7 +26511,7 @@
       "heroKey": "hero_hornet",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_hornet_sting.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -26735,7 +26735,7 @@
       "heroKey": "hero_hornet",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_hornet_snipe.webp",
       "description": null,
       "props": {
         "AbilityCharges": {
@@ -27028,7 +27028,7 @@
       "heroKey": "hero_inferno",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_incendiary_projectile.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -27343,7 +27343,7 @@
       "heroKey": "hero_inferno",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_flame_dash.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -27660,7 +27660,7 @@
       "heroKey": "hero_inferno",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_afterburn.webp",
       "description": null,
       "props": {
         "AbilityUnitTargetLimit": {
@@ -27867,7 +27867,7 @@
       "heroKey": "hero_inferno",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_fire_bomb.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -28054,7 +28054,7 @@
       "heroKey": "hero_kelvin",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_ice_grenade.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -28342,7 +28342,7 @@
       "heroKey": "hero_kelvin",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_icepath.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -28672,7 +28672,7 @@
       "heroKey": "hero_kelvin",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_icebeam.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -29024,7 +29024,7 @@
       "heroKey": "hero_kelvin",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_ice_dome.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -29245,7 +29245,7 @@
       "heroKey": "hero_krill",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_intimidate.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -29460,7 +29460,7 @@
       "heroKey": "hero_krill",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_burrow.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -29741,7 +29741,7 @@
       "heroKey": "hero_krill",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_throw_sand.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -29960,7 +29960,7 @@
       "heroKey": "hero_krill",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_ult_combo.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -30126,7 +30126,7 @@
       "heroKey": "hero_lash",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_lash_down_strike.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -30396,7 +30396,7 @@
       "heroKey": "hero_lash",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_lash.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -30587,7 +30587,7 @@
       "heroKey": "hero_lash",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_lash_flog.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -30806,7 +30806,7 @@
       "heroKey": "hero_lash",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_lash_ultimate.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -31176,7 +31176,7 @@
       "heroKey": "hero_magician",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_magician_magicbolt.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -31486,7 +31486,7 @@
       "heroKey": "hero_magician",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_magician_cloneturret.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -31728,7 +31728,7 @@
       "heroKey": "hero_magician",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_magician_animalhexarea.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -31949,7 +31949,7 @@
       "heroKey": "hero_magician",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_magician_copyult.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -32080,7 +32080,7 @@
       "heroKey": "hero_mirage",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/mirage_fire_beetles.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -32301,7 +32301,7 @@
       "heroKey": "hero_mirage",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/mirage_tornado.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -32677,7 +32677,7 @@
       "heroKey": "hero_mirage",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/mirage_sand_phantom.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -32896,7 +32896,7 @@
       "heroKey": "hero_mirage",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/mirage_teleport.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -33061,7 +33061,7 @@
       "heroKey": "hero_nano",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nano_clustergrenade.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -33281,7 +33281,7 @@
       "heroKey": "hero_nano",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nano_dash.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -33573,7 +33573,7 @@
       "heroKey": "hero_nano",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nano_catform.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -33753,7 +33753,7 @@
       "heroKey": "hero_nano",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_nano_shadow_pulse.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -33973,7 +33973,7 @@
       "heroKey": "hero_necro",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_necro_hauntingskull.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -34494,7 +34494,7 @@
       "heroKey": "hero_necro",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_necro_zombiewall.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -34835,7 +34835,7 @@
       "heroKey": "hero_necro",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_necro_fear.webp",
       "description": null,
       "props": {
         "AbilityDuration": {
@@ -35037,7 +35037,7 @@
       "heroKey": "hero_necro",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_necro_gravestone.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -35712,7 +35712,7 @@
       "heroKey": "hero_nurse",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nurse_leech_therapy.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -36250,7 +36250,7 @@
       "heroKey": "hero_nurse",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nurse_adrenaline_rush.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -36469,7 +36469,7 @@
       "heroKey": "hero_nurse",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_nurse_healing_needles.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -36788,7 +36788,7 @@
       "heroKey": "hero_nurse",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_nurse_fear.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -37331,7 +37331,7 @@
       "heroKey": "hero_orion",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_charged_shot.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -37579,7 +37579,7 @@
       "heroKey": "hero_orion",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_power_jump.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -37808,7 +37808,7 @@
       "heroKey": "hero_orion",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_immobilize_trap.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -38083,7 +38083,7 @@
       "heroKey": "hero_orion",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_guided_arrow.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -38277,7 +38277,7 @@
       "heroKey": "hero_priest",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_priest_flashbang.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -38606,7 +38606,7 @@
       "heroKey": "hero_priest",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_priest_knockback.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -38888,7 +38888,7 @@
       "heroKey": "hero_priest",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_priest_beartrap.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -39193,7 +39193,7 @@
       "heroKey": "hero_priest",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_priest_weaponswap.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -39435,7 +39435,7 @@
       "heroKey": "hero_punkgoat",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_punkgoat_ult.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -39838,7 +39838,7 @@
       "heroKey": "hero_punkgoat",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_punkgoat_goatflip.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -40233,7 +40233,7 @@
       "heroKey": "hero_punkgoat",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_punkgoat_blasted.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -40510,7 +40510,7 @@
       "heroKey": "hero_punkgoat",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_punkgoat_tether.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -40842,7 +40842,7 @@
       "heroKey": "hero_ratking",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_ratking_scrap_grenade.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -41175,7 +41175,7 @@
       "heroKey": "hero_ratking",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_ratking_ratnibble.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -41511,7 +41511,7 @@
       "heroKey": "hero_ratking",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_ratking_ratarmor.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -41670,7 +41670,7 @@
       "heroKey": "hero_ratking",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_ratking_standard_bearer.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -41923,7 +41923,7 @@
       "heroKey": "hero_shiv",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_shiv_dagger.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -42196,7 +42196,7 @@
       "heroKey": "hero_shiv",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_shiv_dash.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -42481,7 +42481,7 @@
       "heroKey": "hero_shiv",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_shiv_defer_damage.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -42624,7 +42624,7 @@
       "heroKey": "hero_shiv",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_shiv_killing_blow.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -42976,7 +42976,7 @@
       "heroKey": "hero_synth",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/synth_barrage.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -43252,7 +43252,7 @@
       "heroKey": "hero_synth",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/synth_plasma_flux.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -43439,7 +43439,7 @@
       "heroKey": "hero_synth",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/synth_pulse.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -43647,7 +43647,7 @@
       "heroKey": "hero_synth",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/synth_affliction.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -43891,7 +43891,7 @@
       "heroKey": "hero_tengu",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_tengu_urn.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -44143,7 +44143,7 @@
       "heroKey": "hero_tengu",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_tangotether.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -44375,7 +44375,7 @@
       "heroKey": "hero_tengu",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_tengu_stone_form.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -44630,7 +44630,7 @@
       "heroKey": "hero_tengu",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_tengu_airlift.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -44946,7 +44946,7 @@
       "heroKey": "hero_unicorn",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_unicorn_radiantblast.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -45195,7 +45195,7 @@
       "heroKey": "hero_unicorn",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_unicorn_prismaticguard.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -45378,7 +45378,7 @@
       "heroKey": "hero_unicorn",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_unicorn_luminousstrike.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -45698,7 +45698,7 @@
       "heroKey": "hero_unicorn",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_unicorn_dazzlingorb.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -45963,7 +45963,7 @@
       "heroKey": "hero_vampirebat",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_vampirebat_steallife.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -46255,7 +46255,7 @@
       "heroKey": "hero_vampirebat",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_vampirebat_batblink.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -46435,7 +46435,7 @@
       "heroKey": "hero_vampirebat",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_vampirebat_lovebites.webp",
       "description": null,
       "props": {
         "AbilityUnitTargetLimit": {
@@ -46648,7 +46648,7 @@
       "heroKey": "hero_vampirebat",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_vampirebat_batswarm.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -47111,7 +47111,7 @@
       "heroKey": "hero_viper",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_viper_debuffdagger.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -47376,7 +47376,7 @@
       "heroKey": "hero_viper",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_viper_venom.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -47579,7 +47579,7 @@
       "heroKey": "hero_viper",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_viper_snakedash.webp",
       "description": null,
       "props": {
         "AbilityUnitTargetLimit": {
@@ -47688,7 +47688,7 @@
       "heroKey": "hero_viper",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_viper_petrifybola.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -47910,7 +47910,7 @@
       "heroKey": "hero_viscous",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/viscous_goo_grenade.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -48180,7 +48180,7 @@
       "heroKey": "hero_viscous",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/viscous_restorative_goo.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -48460,7 +48460,7 @@
       "heroKey": "hero_viscous",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/viscous_telepunch.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -48841,7 +48841,7 @@
       "heroKey": "hero_viscous",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/viscous_goo_bowling_ball.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -49221,7 +49221,7 @@
       "heroKey": "hero_warden",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_warden_crowd_control.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -49463,7 +49463,7 @@
       "heroKey": "hero_warden",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_warden_high_alert.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -49606,7 +49606,7 @@
       "heroKey": "hero_warden",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_warden_lock_down.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -49821,7 +49821,7 @@
       "heroKey": "hero_warden",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_warden_riot_protocol.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -50074,7 +50074,7 @@
       "heroKey": "hero_werewolf",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_werewolf_unloadgun.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -50409,7 +50409,7 @@
       "heroKey": "hero_werewolf",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_werewolf_kickflip.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -50762,7 +50762,7 @@
       "heroKey": "hero_werewolf",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/ability_werewolf_netshot.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -50943,7 +50943,7 @@
       "heroKey": "hero_werewolf",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/ability_werewolf_transformation.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -51385,7 +51385,7 @@
       "heroKey": "hero_wraith",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_card_toss.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -51839,7 +51839,7 @@
       "heroKey": "hero_wraith",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_projectmind.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -52010,7 +52010,7 @@
       "heroKey": "hero_wraith",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_wraith_rapidfire.webp",
       "description": null,
       "props": {
         "AbilityCooldown": {
@@ -52153,7 +52153,7 @@
       "heroKey": "hero_wraith",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_psychic_lift.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -52429,7 +52429,7 @@
       "heroKey": "hero_yamato",
       "slot": 1,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_power_slash.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -52671,7 +52671,7 @@
       "heroKey": "hero_yamato",
       "slot": 2,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_flying_strike.webp",
       "description": null,
       "props": {
         "AbilityCastRange": {
@@ -52868,7 +52868,7 @@
       "heroKey": "hero_yamato",
       "slot": 3,
       "isUltimate": false,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_healing_slash.webp",
       "description": null,
       "props": {
         "AbilityCastDelay": {
@@ -53117,7 +53117,7 @@
       "heroKey": "hero_yamato",
       "slot": 4,
       "isUltimate": true,
-      "image": null,
+      "image": "/img/abilities/citadel_ability_infinity_slash.webp",
       "description": null,
       "props": {
         "AbilityChannelTime": {
@@ -53315,7 +53315,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_close_range.webp",
       "description": "Deal additional Weapon Damage when in close range to your target.",
       "sections": [
         {
@@ -53413,7 +53413,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_clip_size.webp",
       "description": null,
       "sections": [
         {
@@ -53506,7 +53506,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_headshot_booster.webp",
       "description": "Your next headshot against an enemy Hero deals Bonus Weapon Damage.",
       "sections": [
         {
@@ -53614,7 +53614,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_high_velocity_mag.webp",
       "description": null,
       "sections": [
         {
@@ -53707,7 +53707,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_non_player_bonus.webp",
       "description": null,
       "sections": [
         {
@@ -53783,7 +53783,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rapid_rounds.webp",
       "description": null,
       "sections": [
         {
@@ -53850,7 +53850,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_medic_bullets.webp",
       "description": "Your next bullet will heal you based on what target you hit.",
       "sections": [
         {
@@ -53981,7 +53981,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_active_reload.webp",
       "description": "While reloading, pressing during the highlighted portion will instantly finish your reload and grant you Fire Rate, Bullet Lifesteal and Move Speed.",
       "sections": [
         {
@@ -54114,7 +54114,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_fleetfoot_boots.webp",
       "description": null,
       "sections": [
         {
@@ -54301,7 +54301,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_intensifying_clip.webp",
       "description": "Increases Weapon Damage as you continuously fire your weapon.",
       "sections": [
         {
@@ -54402,7 +54402,7 @@
         "upgrade_improved_stamina"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_kinetic_sash.webp",
       "description": "When you Dash-Jump you gain Fire Rate and bonus Ammo until your next reload. Lasts up to 7s.",
       "sections": [
         {
@@ -54509,7 +54509,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_long_range.webp",
       "description": "Deal additional Weapon Damage when beyond a minimum distance from your target.",
       "sections": [
         {
@@ -54619,7 +54619,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_melee_charge.webp",
       "description": "Your next Heavy Melee attack against an enemy deals increased damage.",
       "sections": [
         {
@@ -54754,7 +54754,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_crackshot.webp",
       "description": "Your next bullet deals bonus Spirit Damage.",
       "sections": [
         {
@@ -54894,7 +54894,7 @@
         "upgrade_high_velocity_mag"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_pristine_emblem.webp",
       "description": "Your attacks have additional Weapon Damage against enemies above 50% health.",
       "sections": [
         {
@@ -55043,7 +55043,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rechargingbullets.webp",
       "description": "Dealing significant Weapon Damage replenishes a charge for each of your charged abilities.",
       "sections": [
         {
@@ -55178,7 +55178,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_slowing_bullets.webp",
       "description": "Your bullets build up a Movement Slow on enemies.",
       "sections": [
         {
@@ -55277,7 +55277,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_tech_defense_shredders.webp",
       "description": "Your bullets apply a debuff that reduces the Spirit Resist of the target and grants you and your allies Spirit Lifesteal against them.",
       "sections": [
         {
@@ -55353,7 +55353,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_split_shot.webp",
       "description": "Make your weapon fire multishot. Hitting more than one Hero per attack will grant a stacking weapon damage bonus. Targets can only be hit once per multishot.",
       "sections": [
         {
@@ -55475,7 +55475,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_weapon_backstabber.webp",
       "description": "Dealing Weapon Damage at close range opens a wound and grants you Bonus Move Speed. Wounded enemies take Spirit DPS, have reduced Bullet Resist, and are revealed through walls.",
       "sections": [
         {
@@ -55667,7 +55667,7 @@
         "upgrade_rapid_rounds"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_blitz_bullets.webp",
       "description": null,
       "sections": [
         {
@@ -55748,7 +55748,7 @@
         "upgrade_clip_size"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_titan_round.webp",
       "description": null,
       "sections": [
         {
@@ -55841,7 +55841,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_headshot_booster2.webp",
       "description": "Landing a Headshot reduces their Bullet Resist.",
       "sections": [
         {
@@ -55950,7 +55950,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_thermal_detonator.webp",
       "description": "Throw a flask that explodes on contact, creating an area that does increasing Spirit Damage per second and reduces enemy Bullet Resist. 50% less effective vs non-heroes.",
       "sections": [
         {
@@ -56178,7 +56178,7 @@
         "upgrade_magic_reach"
       ],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_bulletshredimbue.webp",
       "description": "Imbue an ability with increased range. Dealing damage with that ability grants you increased weapon damage per unique hero hit. Has reduced effect on non-heroes.",
       "sections": [
         {
@@ -56289,7 +56289,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_berserker.webp",
       "description": "Your Weapon Damage increases as you take sustained damage.",
       "sections": [
         {
@@ -56411,7 +56411,7 @@
       "activation": "toggle",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_blood_tribute.webp",
       "description": "Toggle: Continually sacrifice Health to improve Fire Rate, Debuff Resistance and Move Speed.",
       "sections": [
         {
@@ -56570,7 +56570,7 @@
         "upgrade_rapid_rounds"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_burst_fire.webp",
       "description": "Briefly gain Fire Rate and Move Speed when one of your bullets hits a hero.",
       "sections": [
         {
@@ -56705,7 +56705,7 @@
         "upgrade_non_player_bonus"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_non_player_bonus_sacrifice.webp",
       "description": "Target an enemy NPC and consume it for 170% Bonus Souls and grants a powerful long lasting buff.",
       "sections": [
         {
@@ -56905,7 +56905,7 @@
         "upgrade_clip_size"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_reinforcing_casings.webp",
       "description": "Grants Bullet Resist when your bullets hit a hero. Each shot can only grant one stack.",
       "sections": [
         {
@@ -57069,7 +57069,7 @@
         "upgrade_high_velocity_mag"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_express_shot.webp",
       "description": "Your next attack will fire twice in quick succession with increased damage and velocity. This attack consumes extra ammo.",
       "sections": [
         {
@@ -57242,7 +57242,7 @@
         "upgrade_headshot_booster"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_headhunter.webp",
       "description": "Your next headshot against an enemy Hero deals Bonus Weapon Damage, Heal you, and briefly grants Bonus Move Speed.",
       "sections": [
         {
@@ -57424,7 +57424,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_dps_aura.webp",
       "description": "Provides Bullet Resist to nearby friendly units.",
       "sections": [
         {
@@ -57584,7 +57584,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_hollow_point_rounds.webp",
       "description": "When you are above 65% health, deal additional Weapon Damage and your bullets reduce enemy Bullet Resist.",
       "sections": [
         {
@@ -57717,7 +57717,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_bullet_armor_reduction_aura.webp",
       "description": "Reduces nearby enemies' Bullet Resist and Fire Rate. If there is only one enemy hero nearby, this effect is doubled.",
       "sections": [
         {
@@ -57852,7 +57852,7 @@
         "upgrade_close_range"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_close_quarter_combat.webp",
       "description": "When in close range to your target, gain Weapon Damage and your bullets apply a Movement Slow.",
       "sections": [
         {
@@ -58002,7 +58002,7 @@
         "upgrade_sprint_booster"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_cloaking_device_active.webp",
       "description": "Become Stealthed. Whenever you take damage while Stealthed you get briefly revealed.",
       "sections": [
         {
@@ -58245,7 +58245,7 @@
         "upgrade_high_velocity_mag"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_sharpshooter.webp",
       "description": "Deal additional Weapon Damage when beyond a minimum distance from your target.",
       "sections": [
         {
@@ -58433,7 +58433,7 @@
         "upgrade_tech_defense_shredders"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spellslinger_headshots.webp",
       "description": null,
       "sections": [
         {
@@ -58585,7 +58585,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_chain_lightning.webp",
       "description": "Your bullets have a chance to shock your target. The shock will jump to a nearby enemy.",
       "sections": [
         {
@@ -58718,7 +58718,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_toxic_bullets.webp",
       "description": "Your bullets build up a Bleed on enemies, causing them to lose a percentage of their Max Health over time. Also reduces Incoming Healing on the bleeding target.",
       "sections": [
         {
@@ -58858,7 +58858,7 @@
         "upgrade_slowing_bullets"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_weighted_shots.webp",
       "description": "Your bullets build up a Movement Slow on enemies.",
       "sections": [
         {
@@ -59029,7 +59029,7 @@
         "upgrade_high_velocity_mag"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_aprounds.webp",
       "description": "Your Bullets have a chance to become unavoidable, piercing through enemies and ignoring their Bullet Resistance.",
       "sections": [
         {
@@ -59143,7 +59143,7 @@
         "upgrade_chain_lightning"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_capacitor.webp",
       "description": "Launch a projectile that deals Spirit Icondamage, applies a strong slow that recovers over time, prevents Stamina usage and Silences their movement-based items and abilities.",
       "sections": [
         {
@@ -59377,7 +59377,7 @@
         "upgrade_headshot_booster2"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_banshee_slugs.webp",
       "description": null,
       "sections": [
         {
@@ -59523,7 +59523,7 @@
         "upgrade_melee_charge"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_crushing_fists.webp",
       "description": "Your Melee Damage will restore ammo and apply a stacking bullet resist debuff on enemies. Heavy melee applies 2 stacks. If the target reaches max stacks, they will be stunned.",
       "sections": [
         {
@@ -59747,7 +59747,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_fervor.webp",
       "description": null,
       "sections": [
         {
@@ -59943,7 +59943,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_glass_cannon.webp",
       "description": "Each hero kill grants permanent Fire Rate (up to a max of 8 times). Death results in the loss of 1 stack.",
       "sections": [
         {
@@ -60107,7 +60107,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_critshot.webp",
       "description": "Your bullets have a chance to be empowered, causing them to deal bonus weapon damage on hit. Bonus damage cannot Crit.",
       "sections": [
         {
@@ -60216,7 +60216,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_ricochet.webp",
       "description": "Your bullets will ricochet on enemies near your target, applying any bullet procs and dealing a percentage of the original damage.",
       "sections": [
         {
@@ -60326,7 +60326,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_proc_silence.webp",
       "description": "Your bullets build up to a Silence. Victims are immune to the build up for 10s after silence expires.",
       "sections": [
         {
@@ -60478,7 +60478,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_enchanted_holsters.webp",
       "description": "While in-combat whenever you cast an ability or item, gain a stacking buff that improves fire rate and reload speed. Each stack refreshes the duration.",
       "sections": [
         {
@@ -60602,7 +60602,7 @@
         "upgrade_health_stealing_magic"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_tech_overflow.webp",
       "description": "Gain bonus Fire Rate, Spirit Power and Spirit Lifesteal by charging up when shooting heroes.",
       "sections": [
         {
@@ -60836,7 +60836,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_extra_charge.webp",
       "description": "Adds one to your ability max charges.",
       "sections": [
         {
@@ -60915,7 +60915,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_improved_spirit.webp",
       "description": null,
       "sections": [
         {
@@ -60982,7 +60982,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_goose_egg.webp",
       "description": "Gain souls over time, as long as you are alive.",
       "sections": [
         {
@@ -61136,7 +61136,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_burst.webp",
       "description": "Charges up over time with Bonus Spirit Damage, causing abilities dealing more than 80 damage to deal additional damage.",
       "sections": [
         {
@@ -61221,7 +61221,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_magic_reach.webp",
       "description": "Imbue an ability to increase its range and effect radius.",
       "sections": [
         {
@@ -61284,7 +61284,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_mystic_regeneration.webp",
       "description": "Dealing Spirit Damage to enemy Heroes grants you Bonus Regen. Stacks when dealing damage to different heroes.",
       "sections": [
         {
@@ -61382,7 +61382,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_withering_whip.webp",
       "description": "Target an enemy to reduce their Fire Rate and Bullet Resistance.",
       "sections": [
         {
@@ -61538,7 +61538,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_acolytes_glove.webp",
       "description": "When you perform a Light or Heavy Melee attack against a hero, deal extra Spirit Damage with the attack and reduce the target's Spirit Resist. Cooldown is 2x longer for Light Melee hits.",
       "sections": [
         {
@@ -61644,7 +61644,7 @@
         "upgrade_improved_stamina"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_arcane_surge.webp",
       "description": "After you Dash-Jump, the next ability you use within 7s will have bonus Range, Duration, and Spirit Power.",
       "sections": [
         {
@@ -61774,7 +61774,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_bullet_resist_shredder.webp",
       "description": "Reduces Bullet Resist on enemies when you deal Spirit Damage.",
       "sections": [
         {
@@ -61898,7 +61898,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_cold_front.webp",
       "description": "Release an expanding ice blast that deals Spirit Damage and Slows targets it hits.",
       "sections": [
         {
@@ -62081,7 +62081,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_magic_tempo.webp",
       "description": "Imbue an ability to reduce its Cooldown.",
       "sections": [
         {
@@ -62133,7 +62133,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_arcane_extension.webp",
       "description": "Imbue an ability to increase its Duration.",
       "sections": [
         {
@@ -62187,7 +62187,7 @@
         "upgrade_improved_spirit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_soaring_spirit.webp",
       "description": null,
       "sections": [
         {
@@ -62288,7 +62288,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_slow.webp",
       "description": "When the target takes Spirit Damage, they have their Move Speed reduced.",
       "sections": [
         {
@@ -62410,7 +62410,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_vulnerability.webp",
       "description": "When an enemy takes Spirit Damage, they have their Spirit Resist reduced.",
       "sections": [
         {
@@ -62508,7 +62508,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_quick_silver.webp",
       "description": "Your imbued ability charges up over time with Bonus Spirit Damage, Bonus Fire Rate, and reloads bullets on use.",
       "sections": [
         {
@@ -62623,7 +62623,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_containment.webp",
       "description": "Slows movement of enemy target. Also Silences their movement-based items and abilities. Increases the target's gravity. Does not affect target's stamina usage.",
       "sections": [
         {
@@ -62752,7 +62752,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spirit_sap.webp",
       "description": "Target an enemy to reduce their Spirit Resist and Spirit Power.",
       "sections": [
         {
@@ -62896,7 +62896,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_suppressor.webp",
       "description": "When you deal Spirit Damage to enemies, you also reduce their Fire Rate.",
       "sections": [
         {
@@ -63020,7 +63020,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rupture.webp",
       "description": "Inflict damage over time to a target, dealing damage based on their current health. Decay's damage is non-lethal and does not apply item procs.",
       "sections": [
         {
@@ -63227,7 +63227,7 @@
         "upgrade_withering_whip"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_greater_withering_whip.webp",
       "description": "Disarms enemy target and reduces their Bullet Resist.",
       "sections": [
         {
@@ -63374,7 +63374,7 @@
         "upgrade_magic_reach"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_tech_range.webp",
       "description": "Increases the range and effect radius of your abilities and items.",
       "sections": [
         {
@@ -63471,7 +63471,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_target_stun.webp",
       "description": "Apply a Stun after 2s. Stun duration is increased against airborne targets. Increases the target's gravity for the duration of the stun.",
       "sections": [
         {
@@ -63674,7 +63674,7 @@
         "upgrade_mystic_regeneration"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_resonant_healing.webp",
       "description": "While in-combat, Heal and gain bonus Movement Speed for a short duration when you cast an ability.",
       "sections": [
         {
@@ -63840,7 +63840,7 @@
         "upgrade_extra_charge"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rapid_recharge.webp",
       "description": null,
       "sections": [
         {
@@ -63943,7 +63943,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_targeted_silence.webp",
       "description": "Launch an expanding projectile which Silences enemies for a short duration and deals impact damage. Silence does not interrupt channeling abilities.",
       "sections": [
         {
@@ -64127,7 +64127,7 @@
         "upgrade_acolytes_glove"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spirit_snatch.webp",
       "description": "When you perform a Light or Heavy Melee attack against a hero, the attack deals extra Spirit Damage and steals Spirit Resist and Spirit Power. Effects are reduced by 30% for Light Melee hits.",
       "sections": [
         {
@@ -64327,7 +64327,7 @@
         "upgrade_magic_tempo"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_cooldown_reduction.webp",
       "description": "Reduces the Cooldown of your abilities.",
       "sections": [
         {
@@ -64400,7 +64400,7 @@
         "upgrade_arcane_extension"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_imbued_duration_extender.webp",
       "description": "Increases the duration of your abilities and items.",
       "sections": [
         {
@@ -64488,7 +64488,7 @@
         "upgrade_improved_spirit"
       ],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_magic_storm.webp",
       "description": "Imbue an ability with permanent Spirit Power. When that ability is used, gain bonus Move Speed and maintain full speed while attacking.",
       "sections": [
         {
@@ -64611,7 +64611,7 @@
         "upgrade_magic_burst"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_shock.webp",
       "description": "Charges up over time with Bonus Spirit Damage, causing abilities dealing more than 165 damage to deal additional damage. Ignores Spirit Resistance.",
       "sections": [
         {
@@ -64764,7 +64764,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_tech_damage_pulse.webp",
       "description": "Periodically deals Spirit Damage to the closest two enemies nearby.",
       "sections": [
         {
@@ -64907,7 +64907,7 @@
         "upgrade_cold_front"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_arctic_blast.webp",
       "description": "Release an expanding ice blast that deals Spirit Damage, Freezing and then Slowing targets it hits. Slowed targets have their stamina regen frozen",
       "sections": [
         {
@@ -65102,7 +65102,7 @@
         "upgrade_soaring_spirit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_boundless_spirit.webp",
       "description": null,
       "sections": [
         {
@@ -65233,7 +65233,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_glitch.webp",
       "description": "Curses an enemy - interrupting, Silencing, Disarming, and preventing item usage. Removes all non-ultimate buffs. Your own Damage Output is reduced for the duration.",
       "sections": [
         {
@@ -65344,7 +65344,7 @@
       "activation": "active",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_ability_power_shard.webp",
       "description": null,
       "sections": [
         {
@@ -65480,7 +65480,7 @@
         "upgrade_magic_vulnerability"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_escalating_exposure.webp",
       "description": "Dealing Spirit Damage applies a stacking Spirit Amp that increases your Spirit Damage to the target.",
       "sections": [
         {
@@ -65613,7 +65613,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_self_bubble.webp",
       "description": "Instantly enter a void state and become Invulnerable for a short duration.",
       "sections": [
         {
@@ -65766,7 +65766,7 @@
         "upgrade_spirit_sap"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_focus_lens.webp",
       "description": "Target an enemy to Silence them. A portion of all damage dealt during the silence gets applied to the target when the silence wears off.",
       "sections": [
         {
@@ -65936,7 +65936,7 @@
         "upgrade_magic_slow"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_ultimate_burst.webp",
       "description": "Damage from your ultimate applies a Stun and deals Bonus Spirit Damage after a short delay.",
       "sections": [
         {
@@ -66121,7 +66121,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_carpet.webp",
       "description": "Summon a Magic Carpet that will fly you away. While flying you are immune to slows and doing any action will dismiss the carpet. Cannot use abilities while the carpet is being summoned.",
       "sections": [
         {
@@ -66331,7 +66331,7 @@
         "upgrade_quick_silver"
       ],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_ethereal_bullets.webp",
       "description": "Your imbued ability charges up over time with Bonus Spirit Damage, Bonus Fire Rate, and reloads bullets on use. Until your next reload, your bullets deal Bonus Spirit Damage based on your Spirit Power.",
       "sections": [
         {
@@ -66524,7 +66524,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": true,
-      "image": null,
+      "image": "/img/items/upgrade_mystic_reverb.webp",
       "description": null,
       "sections": [
         {
@@ -66691,7 +66691,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_ability_refresher.webp",
       "description": "Reset the cooldown of all your abilities and restore all your charges.",
       "sections": [
         {
@@ -66774,7 +66774,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_discord.webp",
       "description": "Apply Spirit Resist, Debuff Resist and an aura on a friendly target that deals Spirit Icondamage to enemies proportional to their max health. Existing debuffs on the target are reduced. Can be self cast.",
       "sections": [
         {
@@ -66959,7 +66959,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spirit_burn.webp",
       "description": "Dealing significant Spirit Damage to an enemy within 5s causes an explosion dealing damage and a burn to that enemy. While burning, enemies take damage over time and receive reduced healing. The cooldown is per enemy, so each target can only be burned once per cooldown. Deals half-damage on non-heroes.",
       "sections": [
         {
@@ -67179,7 +67179,7 @@
         "upgrade_cooldown_reduction"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_transcendent_cooldown.webp",
       "description": "Reduces the Cooldown of your abilities and items.",
       "sections": [
         {
@@ -67264,7 +67264,7 @@
         "upgrade_containment"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_aoe_root.webp",
       "description": null,
       "sections": [
         {
@@ -67466,7 +67466,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_health.webp",
       "description": null,
       "sections": [
         {
@@ -67533,7 +67533,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_endurance.webp",
       "description": null,
       "sections": [
         {
@@ -67597,7 +67597,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_improved_stamina.webp",
       "description": null,
       "sections": [
         {
@@ -67661,7 +67661,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_grit.webp",
       "description": "Gain a Barrier for a short duration.",
       "sections": [
         {
@@ -67755,7 +67755,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_health_stimpak.webp",
       "description": "Grant Regen and Sprint Speed to the target. Gets dispelled if you take damage from enemy players or objectives. Can be self-cast.",
       "sections": [
         {
@@ -67871,7 +67871,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_lifestrike_gauntlets.webp",
       "description": "Your next Melee attack heals you. This heal is 30% effective vs non-heroes. Cooldown is 1.5x as long for Light Melee hits.",
       "sections": [
         {
@@ -67990,7 +67990,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_melee_rebuttal.webp",
       "description": "On a successful Parry against an enemy Hero, Heal yourself for the damage parried and returns that damage to the target, and temporarily gain increased damage.",
       "sections": [
         {
@@ -68138,7 +68138,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_sprint_booster.webp",
       "description": null,
       "sections": [
         {
@@ -68202,7 +68202,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_regenerating_bullet_shield.webp",
       "description": "While you are above 65% health, gain Weapon Damage and Bonus Fire Rate.",
       "sections": [
         {
@@ -68323,7 +68323,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_vampire.webp",
       "description": null,
       "sections": [
         {
@@ -68442,7 +68442,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_debuff_reducer.webp",
       "description": "Reduces the duration of all negative effects applied to you.",
       "sections": [
         {
@@ -68528,7 +68528,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_magic_shield.webp",
       "description": "While you are above 65% health, gain bonus Spirit and Cooldown Reduction.",
       "sections": [
         {
@@ -68651,7 +68651,7 @@
         "upgrade_sprint_booster"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_cardio_calibrator.webp",
       "description": "Reduces the effect of enemy Move Speed penalties.",
       "sections": [
         {
@@ -68736,7 +68736,7 @@
         "upgrade_grit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_guardian_ward.webp",
       "description": "Provide the target with a Barrier and temporary Move Speed. Can be self-cast. Cooldown is reduced by half when cast on someone else.",
       "sections": [
         {
@@ -68914,7 +68914,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_healbane.webp",
       "description": "Your Spirit Damage reduces the enemy's Incoming Healing. If an enemy hero dies under this effect, you receive a large heal.",
       "sections": [
         {
@@ -69052,7 +69052,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_healing_booster.webp",
       "description": "Increases the effectiveness of your healing.",
       "sections": [
         {
@@ -69136,7 +69136,7 @@
         "upgrade_grit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_vex_barrier.webp",
       "description": "Gain a Barrier when you are Stunned, Chained, Immobilized, Slept or Silenced.",
       "sections": [
         {
@@ -69236,7 +69236,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_restorative_locket.webp",
       "description": null,
       "sections": [
         {
@@ -69396,7 +69396,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_return_fire.webp",
       "description": "Automatically fire a bullet towards any attacker who damages you with their abilities or weapon.",
       "sections": [
         {
@@ -69517,7 +69517,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_health_stealing_magic.webp",
       "description": null,
       "sections": [
         {
@@ -69649,7 +69649,7 @@
         "upgrade_grit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spirit_bubble.webp",
       "description": "Gain a Barrier whenever you take significant Spirit Damage from enemy Heroes in a small time frame.",
       "sections": [
         {
@@ -69787,7 +69787,7 @@
         "upgrade_sprint_booster"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_trophy_collector.webp",
       "description": "Whenever you score an assist or kill, gain extra sprint, ability range and passive soul generation. This effect stacks and persists through death.",
       "sections": [
         {
@@ -69942,7 +69942,7 @@
         "upgrade_grit"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_weapon_shielding.webp",
       "description": "Gain a Barrier whenever you take significant Weapon Damage from enemy Heroes in a small time frame.",
       "sections": [
         {
@@ -70078,7 +70078,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_improved_bullet_armor.webp",
       "description": "When below 50% health, gain additional Bullet Resist.",
       "sections": [
         {
@@ -70188,7 +70188,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_counterspell.webp",
       "description": "Your next parry protects you from the damage and effects of enemy abilities and items. On a successful spell parry Heal and gain Move Speed and Spirit.",
       "sections": [
         {
@@ -70361,7 +70361,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_reduce_debuff_duration.webp",
       "description": null,
       "sections": [
         {
@@ -70484,7 +70484,7 @@
         "upgrade_health"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_chonky.webp",
       "description": "After not taking damage for a period, gain health regen.",
       "sections": [
         {
@@ -70614,7 +70614,7 @@
         "upgrade_vampire"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_fury_trance.webp",
       "description": null,
       "sections": [
         {
@@ -70812,7 +70812,7 @@
         "upgrade_health_stimpak"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_health_nova.webp",
       "description": "Heal yourself and nearby allies.",
       "sections": [
         {
@@ -70991,7 +70991,7 @@
         "upgrade_lifestrike_gauntlets"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_boxing_glove.webp",
       "description": "Your Melee Attack applies Movement Slow and heals you for a percentage of the Melee Damage dealt plus a fixed amount. This heal is 40% effective vs non-heroes. Cooldown is 1.5x as long for Light Melee hits.",
       "sections": [
         {
@@ -71184,7 +71184,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rocket_booster.webp",
       "description": "Launch yourself high into the air and grant yourself a Barrier. While in the air, you can use the active again to drop down faster. Cannot be used for 5s if attacked by enemy Hero.",
       "sections": [
         {
@@ -71410,7 +71410,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_metal_skin.webp",
       "description": "Become immune to bullets.",
       "sections": [
         {
@@ -71545,7 +71545,7 @@
         "upgrade_health_stimpak"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_rescue_beam.webp",
       "description": "Heals a target allied hero and yourself for a percentage of Max Health. Once while healing, you can Pull the target towards you. Can be self-cast.",
       "sections": [
         {
@@ -71723,7 +71723,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_tech_purge.webp",
       "description": "When below 50% health, gain additional Spirit Resist.",
       "sections": [
         {
@@ -71835,7 +71835,7 @@
         "upgrade_improved_stamina"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_superior_stamina.webp",
       "description": null,
       "sections": [
         {
@@ -71917,7 +71917,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_veil_walker.webp",
       "description": "Walking through a cosmic veil grants you Stealth, Heal and increased Move Speed.",
       "sections": [
         {
@@ -72150,7 +72150,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_warp_stone.webp",
       "description": "Teleport straight ahead, gaining Bullet Resist.",
       "sections": [
         {
@@ -72237,7 +72237,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_cheat_death.webp",
       "description": null,
       "sections": [
         {
@@ -72408,7 +72408,7 @@
         "upgrade_health"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_colossus.webp",
       "description": "Grow larger in size, gaining Bullet Resist, Spirit Resist, and Melee Damage. Nearby enemies suffer from Slow and have reduced dash speed.",
       "sections": [
         {
@@ -72627,7 +72627,7 @@
         "upgrade_guardian_ward"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_divine_barrier.webp",
       "description": "Remove all non-stun debuffs from the target and provide them with a Barrier and Move Speed. Can be self-cast. Cooldown is reduced by half when cast on someone else.",
       "sections": [
         {
@@ -72805,7 +72805,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_diviners_kevlar.webp",
       "description": "Upon casting an ultimate ability gain a Barrier and temporary Spirit Power.",
       "sections": [
         {
@@ -72940,7 +72940,7 @@
         "upgrade_healing_booster"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_healbuff.webp",
       "description": "Applying Heal to yourself or an ally grants the target Bonus Fire Rate and Bonus Move Speed. Does not apply on innate Regen or passive Bullet/Spirit Lifesteals.",
       "sections": [
         {
@@ -73121,7 +73121,7 @@
         "upgrade_vex_barrier"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_auto_cleanse.webp",
       "description": null,
       "sections": [
         {
@@ -73287,7 +73287,7 @@
         "upgrade_health_stealing_magic"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_infuser.webp",
       "description": "Gain Spirit Lifesteal and Spirit Power.",
       "sections": [
         {
@@ -73497,7 +73497,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_inhibitor.webp",
       "description": "Your bullets build up to reduce the target's outgoing damage and apply healing reduction.",
       "sections": [
         {
@@ -73669,7 +73669,7 @@
         "upgrade_cardio_calibrator"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_juggernaut.webp",
       "description": null,
       "sections": [
         {
@@ -73806,7 +73806,7 @@
         "upgrade_health_stealing_magic"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_damage_recycler.webp",
       "description": "Reduces the effect of enemy applied healing reduction.",
       "sections": [
         {
@@ -73977,7 +73977,7 @@
       "activation": "active",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_phantom_strike.webp",
       "description": "Teleport to an enemy target and pull them to the ground. Dealing damage, Move speed reduction and Disarm.",
       "sections": [
         {
@@ -74165,7 +74165,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_deflecting_armor.webp",
       "description": "Gain a chance to either deflect incoming bullets, preventing all Weapon Damage or prevent all on-hit effects from bullets.",
       "sections": [
         {
@@ -74285,7 +74285,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_siphon_bullets.webp",
       "description": null,
       "sections": [
         {
@@ -74477,7 +74477,7 @@
         "upgrade_debuff_reducer"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_spellbreaker.webp",
       "description": "The next instance of high Spirit Damage you take is significantly reduced.",
       "sections": [
         {
@@ -74626,7 +74626,7 @@
         "upgrade_debuff_reducer"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_unstoppable.webp",
       "description": "Temporarily suppress negative status effects and become immune to Stun, Silence, Sleep, Root, and Disarm. Cannot be used while Stunned or Slept.",
       "sections": [
         {
@@ -74737,7 +74737,7 @@
         "upgrade_vampire"
       ],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_surging_power.webp",
       "description": null,
       "sections": [
         {
@@ -74948,7 +74948,7 @@
       "activation": "passive",
       "components": [],
       "isImbue": false,
-      "image": null,
+      "image": "/img/items/upgrade_absorbing_armor.webp",
       "description": "Taking heavy hits of Spirit Damage from an enemy reduces a random ability cooldown.",
       "sections": [
         {

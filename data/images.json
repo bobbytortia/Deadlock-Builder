@@ -1,0 +1,2942 @@
+{
+  "/img/heroes/hero_atlas_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_card.webp",
+    "sha256": "3599826afe5f1c3d4782e944a8b7141833ad6226ca0c341b991ba27e9d34ce71",
+    "bytes": 48382,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_atlas.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_sm.webp",
+    "sha256": "cb663f62d68ea241ff3a5c6cd38f128b53f1f470db9819d9669b9464b01b07d9",
+    "bytes": 8696,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_fencer_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fencer_card.webp",
+    "sha256": "26b59e289cb03cbc4d38b4d5aeb55ee188571f9aba72bf591168954a42f68445",
+    "bytes": 55734,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_fencer.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fencer_sm.webp",
+    "sha256": "d07bc719cf4b417c4152ad6a887237e3e16ba9a5a8ea15b2aed1cb03a6642b79",
+    "bytes": 8060,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_baba_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/baba_card.webp",
+    "sha256": "b045780a0846acde2819ec76ee4d7c490a71b72f1508248a584c6ad0600b0fa1",
+    "bytes": 62128,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_baba.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/baba_sm.webp",
+    "sha256": "098607d8e259d61e23fc3d3f6c6150b071942dca7d42e977c0c2766ddbae4f6a",
+    "bytes": 10328,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_bebop_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_card.webp",
+    "sha256": "4cdb90463e0d2e621d4f3a86029205415fdfd1784764aacf174423dfe3d167a9",
+    "bytes": 53452,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_bebop.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_sm.webp",
+    "sha256": "1bd23d45b631f8f06ba4f62d0a32bc5b13f15c2d3f73638bfd5e21df231f4d3f",
+    "bytes": 9100,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_punkgoat_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/punkgoat_card.webp",
+    "sha256": "995caff0e95df26a0b45efd8a62ee17abd9982535beadbc5fb3eeb6768d24a9a",
+    "bytes": 48312,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_punkgoat.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/punkgoat_sm.webp",
+    "sha256": "2b01313b328102fbdb2a64738218b4ebd9d0bee488f8218a3c47ae3b3a8a34f1",
+    "bytes": 10154,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_nano_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_card.webp",
+    "sha256": "14c9cb2a4f9a4303e8d9256ab0879bb0b3bbbb3d6744df28698800adb4441ea3",
+    "bytes": 53672,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_nano.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_sm.webp",
+    "sha256": "7c8b3efdd09bb13a931ba40e54bfb889d211fb533f0e8990977dde31dd7794c9",
+    "bytes": 6978,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_unicorn_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/unicorn_card.webp",
+    "sha256": "b01722454722a8cbfceab53cd0fe2afb0d776c06f0b9b769e1e2a19f217fb736",
+    "bytes": 71334,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_unicorn.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/unicorn_sm.webp",
+    "sha256": "9131c3566423d14ca7c5e3b0c130c6de78fe3916f6005d57ab90512db45739ec",
+    "bytes": 10368,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_deadpack_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/deadpack_card.webp",
+    "sha256": "adab8fb8b303bf8848d727b2d948a09cee86d71d0565d8346e957d1cebc2cb6d",
+    "bytes": 60728,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_deadpack.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/deadpack_sm.webp",
+    "sha256": "4494ab34db1077dba3b78dc0e0322ae106a10bc18854fa2d199bc1a9d355b082",
+    "bytes": 9616,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_drifter_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/drifter_card.webp",
+    "sha256": "b4471165bdfd5c652da9660d40a8234fb339d95893accf458fe424d738993650",
+    "bytes": 56660,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_drifter.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/drifter_sm.webp",
+    "sha256": "33b585cfb46e3eae6439816530cf1d17738c0bc07a6eed0b2afed9cdd6aa28b6",
+    "bytes": 7686,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_dynamo_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_card.webp",
+    "sha256": "45ee52514e5b82b9f712da3cd95149dc144ab6ce672bc74e57d852ea5e8a0bed",
+    "bytes": 60902,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_dynamo.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_sm.webp",
+    "sha256": "91323e97094872882927747fb680291b97a68459199fd560f12ae710cdb27937",
+    "bytes": 8648,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_necro_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/necro_card.webp",
+    "sha256": "3b4d657716efd5812dd64ff4d79af1d625dbb2a234388f6fc1fb6833289aa573",
+    "bytes": 39994,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_necro.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/necro_sm.webp",
+    "sha256": "10862a7f1ca15570242714d54ac83550360d70f8d6ff3425216c1a8be0c798c3",
+    "bytes": 9406,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_orion_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_card.webp",
+    "sha256": "1e10cfc3ec4c22249e2986a880b688c558c2972be700f5358181aa0f299ca16a",
+    "bytes": 61608,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_orion.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_sm.webp",
+    "sha256": "63f7a896ba81d0dbf9f18e360d6d908aefd53b561241f96dd13b2abbd6418b03",
+    "bytes": 10024,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_haze_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_card.webp",
+    "sha256": "11d1c48794a8292f017081eb7f956dff981fb78ab92d2dd787e403ec8ff99614",
+    "bytes": 41270,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_haze.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_sm.webp",
+    "sha256": "6e7afc13b2e00426932d26cb47e571e4d161605e5b7c84cb293e9a2a31e5620a",
+    "bytes": 4880,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_astro_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_card.webp",
+    "sha256": "9fc014e82b7fcaf01226d1e4b3d963f8bc9e40d4c0ee7a1e45a465f92bee2a56",
+    "bytes": 51818,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_astro.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_sm.webp",
+    "sha256": "f32df81080128fb7a56cf15ee849157aa9931ef40640c5c7007187a375ddb797",
+    "bytes": 9572,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_inferno_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_card.webp",
+    "sha256": "e8fd9cb1d07deac77694b71581fa3a8b46fbcd8264fc8205b57904074cdf38db",
+    "bytes": 47702,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_inferno.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_sm.webp",
+    "sha256": "65fcf6e5fbeaf665bc75fe48b11bf0bfab2a0664c5acacf9d4036758e08e8350",
+    "bytes": 10142,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_tengu_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_card.webp",
+    "sha256": "e24420f68f99ba9b3e31ad0ec498b64f1eaa6125ffb1c8ee51ba3f6f6ca5f442",
+    "bytes": 56170,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_tengu.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_sm.webp",
+    "sha256": "616d5728696a443f6865f5b61d0a033e342389edc0312a9ce653e12e0f6d3e90",
+    "bytes": 9240,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_kelvin_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_card.webp",
+    "sha256": "cd8209b51084dee898667304c66f11012d14ba856d814e25c873a6112b6b4979",
+    "bytes": 77932,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_kelvin.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_sm.webp",
+    "sha256": "7195900af23aa2fe7abc41f7859cd0391ea6f4548e808f7dfb8943d5dc0505c9",
+    "bytes": 11424,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_ghost_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_card.webp",
+    "sha256": "83f1714269022b35ffc11a8adef4dbc2efd0550193db14cc08bd42bbed0efe0c",
+    "bytes": 62532,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_ghost.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_sm.webp",
+    "sha256": "4b6537f9ece4644fd8a403183b67af76ae9c68aed816ea5b888c6d04cb4af3ce",
+    "bytes": 11030,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_lash_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_card.webp",
+    "sha256": "6766beca8615b5f6e2e19a5fff9a17c3e9d64d92a0685811f77a1a9dbd53b4c7",
+    "bytes": 52192,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_lash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_sm.webp",
+    "sha256": "3fa5ccbd6bfa50c397e6e12c35b66d87063e809e4166ed10ea540a22321c6654",
+    "bytes": 9190,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_forge_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_card.webp",
+    "sha256": "01f0188892f235bffb7eb27b9b98bfa19aad700bab7e7f29e522be1650d9775f",
+    "bytes": 56908,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_forge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_sm.webp",
+    "sha256": "c80b97db3d01396d37eae03f8dae6aa7f655efb9e8659c9121289a883fd833ac",
+    "bytes": 10556,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_vampirebat_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vampirebat_card.webp",
+    "sha256": "9efbf9959dd4a057afeda073b5bd758dec25f96e1ac49d7591ba0cf8677da119",
+    "bytes": 50750,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_vampirebat.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vampirebat_sm.webp",
+    "sha256": "d378a0237752a4afa860bb5f53ced05fb00b7b5cea713a6c1b7c68acb74a1cd0",
+    "bytes": 9364,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_mirage_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_card.webp",
+    "sha256": "8a867eb83695db72d050a346859da33336d59a4d44c02c2939d546e8fc2e5192",
+    "bytes": 48610,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_mirage.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_sm.webp",
+    "sha256": "586e939cf194728c408fd3e5de4ee0a84ceb6aa357cf7859909a78707bbbfef7",
+    "bytes": 9310,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_krill_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_card.webp",
+    "sha256": "face4b03f7ae2be97cd4416af5707bce5cb4bb980367d62e5bfba704222ce21d",
+    "bytes": 61108,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_krill.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_sm.webp",
+    "sha256": "9fe6b1835e6a1d5a03b7c9f18e38702787598c7e5e19ab3393d910e4bba4c37e",
+    "bytes": 10028,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_nurse_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nurse_card.webp",
+    "sha256": "2515a97ed25f45c26d2ac623e190cf124756ef5c2023d60fe04585f5024373c6",
+    "bytes": 54484,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_nurse.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nurse_sm.webp",
+    "sha256": "1a8d8c6c10f13dd2ebeaa2b1d139669d0b5833474b0018b13b770c933c56c9bd",
+    "bytes": 10502,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_bookworm_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bookworm_card.webp",
+    "sha256": "72c6b5c5a504f083b2432fccde6ef46238e9cb1a1faeb1026171eeb4e575caba",
+    "bytes": 58390,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_bookworm.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bookworm_sm.webp",
+    "sha256": "cfe2129ee0f630e6ee0c54bc14b1fbb94dbaeb78180f5eb82618fa48ad9497c2",
+    "bytes": 10226,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_chrono_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_card.webp",
+    "sha256": "bc3633384835e0a15b0f057c07173c9d9d2857d571cfc8d5aa25e13500c36f94",
+    "bytes": 44346,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_chrono.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_sm.webp",
+    "sha256": "a2a563cf8bfcf1f540e5c648370e462ca85730b68e587957c6fa322b0f995225",
+    "bytes": 7676,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_synth_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_card.webp",
+    "sha256": "dca71c112e561af9a43b24401caac9529c7e59ef4fd361ee9933f91280eed1be",
+    "bytes": 49822,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_synth.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_sm.webp",
+    "sha256": "70a6168f422ecb02495ebf5bac77b5ed767c22496dcd5cf6b89cafecb3e72f48",
+    "bytes": 10460,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_ratking_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/ratking_card.webp",
+    "sha256": "a195e788d7868fa109e037064c41fe3652c09d181397dfa414821769f2e202ec",
+    "bytes": 87912,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_ratking.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/ratking_sm.webp",
+    "sha256": "1f262807f9dba02d46cf8d9787ef7237d2ee727687caaa58c8d25c3ae849ca1f",
+    "bytes": 10276,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_familiar_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/familiar_card.webp",
+    "sha256": "4b2497aacaf173f0d122a2279350d1aa3d1c36043d452643d8bddddeb72c705b",
+    "bytes": 50428,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_familiar.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/familiar_sm.webp",
+    "sha256": "4dc7a8e2c4d6e4c0ca0d2d4b6b1551d57dc3d2fa8d962df5784e6b4562dccf3b",
+    "bytes": 9382,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_gigawatt_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_card.webp",
+    "sha256": "d330f006fe3ec641349f00cef96fd209e29cac0e3488dbe093f80607cf7de2e9",
+    "bytes": 57490,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_gigawatt.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_sm.webp",
+    "sha256": "a6a4f6e28d92956e052237938bea2ac9e61fe6e8a87f16ad3e1d1057aa8bae39",
+    "bytes": 8656,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_shiv_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_card.webp",
+    "sha256": "2b5f598f4c072882cc06e2bd5b35f30c275b4061690138beb4713e10fe4fbe26",
+    "bytes": 60228,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_shiv.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_sm.webp",
+    "sha256": "7adc96b7cc1c671302f14a56ea3f604a76e16b8226dbfd3c8c041f78c7c7e59f",
+    "bytes": 9238,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_werewolf_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/werewolf_card.webp",
+    "sha256": "8af596f6a2f5afd08d964266d69ea10231a388ea63d328f6b3c6d56c4f82aadc",
+    "bytes": 50972,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_werewolf.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/werewolf_sm.webp",
+    "sha256": "5ddba58fb6c6202002f286fcba96ddb5d4dea12e344cad5c0d4108aa17abd600",
+    "bytes": 11822,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_magician_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_card.webp",
+    "sha256": "31c3f85b1152fdc0b63913163522c0526894d3f1d21ff9aa4fa64716cd6ede6b",
+    "bytes": 29620,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_magician.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_sm.webp",
+    "sha256": "f9dd69763e2b2623e5eee1fc2b62e43b99f3801ff7b11056db1455b055827e81",
+    "bytes": 7296,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_chessmaster_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chessmaster_card.webp",
+    "sha256": "278fcfa25bfa1b77d248c567b65300c943acbbbbc30a9c64f765d44ebed09785",
+    "bytes": 61408,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_chessmaster.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chessmaster_sm.webp",
+    "sha256": "5f09fea2c7918c36c59ab33cb7ead266ad9ab20116cdf731f3b761964f223942",
+    "bytes": 9220,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_doorman_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/doorman_card.webp",
+    "sha256": "5f4c418d98fded1ee58c08e9fa56eea30f31944c925a36b9d085f26518ba960e",
+    "bytes": 60582,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_doorman.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/doorman_sm.webp",
+    "sha256": "2aec3009dd09f7e98a2d633c58fbc9e7f073e3986a5b39de8d97f74e7cf3a16f",
+    "bytes": 8992,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_priest_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/priest_card.webp",
+    "sha256": "c8a7cdbd9e289d6c528fc340cb8d31ed7666ceac4296697561f92d41a3c38990",
+    "bytes": 47660,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_priest.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/priest_sm.webp",
+    "sha256": "56172604c500224540860befdd42ebd63a9b5c4566f0127b740c2537c7bc513d",
+    "bytes": 9862,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_frank_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/frank_card.webp",
+    "sha256": "efdbbe9bb8acfc267d80501cab21d33c72450f23d1fa8c008ea0f802e2ed9b15",
+    "bytes": 47886,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_frank.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/frank_sm.webp",
+    "sha256": "71f88de251b4b919943593c12a82750786cddbd30147905415d2c6c56c7f92b4",
+    "bytes": 8104,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_hornet_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_card.webp",
+    "sha256": "db51b1ae77c574be77cd386c6c89c3aa9562714d02274c2ad7c47d01bf26a6a5",
+    "bytes": 58508,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_hornet.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_sm.webp",
+    "sha256": "fdc85968391f952f7040a05d7582010c21e4f9c7e8b6fc5248dcfcd570d21df4",
+    "bytes": 22582,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_artist_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/artist_card.webp",
+    "sha256": "b7fa641c3f36e3971ca81a489c9863c31675aa6e8c5cf8695581237c49a7b275",
+    "bytes": 59782,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_artist.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/artist_sm.webp",
+    "sha256": "dd483a92182e6e282dc8879e3ac986ac2590a97f40b40eec2c563bdbdcdb2658",
+    "bytes": 11456,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_viscous_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_card.webp",
+    "sha256": "8fdada367810e388ec5350d3e3ef498e4ef0f47583b8f878b1ab9f8fec3354a8",
+    "bytes": 38472,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_viscous.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_sm.webp",
+    "sha256": "d154687abdd3ebe3bbe1befd2697574bb69cb28a8d632ed93969530187c9ca99",
+    "bytes": 7412,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_viper_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_card.webp",
+    "sha256": "6c8828aebd906fa8f410c1ef4438b3847c947e8ff045f4479d5a9b187f727b37",
+    "bytes": 34998,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_viper.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_sm.webp",
+    "sha256": "fd6061ac4733b0af1ce29fc8fab9a8853517c5747dd9581659d9e7e34b1b68c6",
+    "bytes": 8000,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_warden_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_card.webp",
+    "sha256": "7687faa7b5796623c54a4f2a7ab27f30010033a1d411bdc2050f7be7e44a8ebb",
+    "bytes": 48866,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_warden.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_sm.webp",
+    "sha256": "b42945d9eb7446eade06a611743232f42ee0a787eab3ab991501a9eb884f362f",
+    "bytes": 8572,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_wraith_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_card.webp",
+    "sha256": "ad8f18ac46c0cb4b5a60255f43bf496e21087aebcebbf04a486b99f0beee1336",
+    "bytes": 50732,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_wraith.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_sm.webp",
+    "sha256": "067cbb9fc6bce7fd51ca02ddc049b1f1de6e00917e4595a8fb2ca74d606193ac",
+    "bytes": 9146,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_yamato_card.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_card.webp",
+    "sha256": "53c2866d6c297d71c84b24f103b9cbd756e4672a024fb0a777207e0d308080ec",
+    "bytes": 40178,
+    "contentType": "image/webp"
+  },
+  "/img/heroes/hero_yamato.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_sm.webp",
+    "sha256": "68576bc1a0e782feb50acf30c7b01f87da0461738b8d2396e44b1ba1a00557b3",
+    "bytes": 7224,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_artist_homingbrush.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/artist/artist_livingink.webp",
+    "sha256": "b9b9ed975a391fee8c428e16c8bf53b36b89061e5610e0bdf14dfc401fdd8abc",
+    "bytes": 2154,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_artist_rollingprojectile.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/artist/artist_brush.webp",
+    "sha256": "0701f74b749f354293836dd6a44dc079d0e9b5c09a2979d25746ba27ecc13907",
+    "bytes": 2168,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_artist_tether.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/artist/artist_portrait.webp",
+    "sha256": "40c45846f3dd465c19cffb2fc8667a314392b706dcef31022bb4994b3a36f0ac",
+    "bytes": 2232,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_artist_bamboogrove.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/artist/artist_landscape.webp",
+    "sha256": "0c9289109fbf640f97bb1153ac142cc491d8d0003a60e75d638e4974e0d9b479",
+    "bytes": 1498,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_explosive_barrel.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/astro/holliday_powder_keg.webp",
+    "sha256": "f8f949fe3fd5a123041e6ee2d3cf33f2e826fc014f849aa96cbea4de3cf239f7",
+    "bytes": 2400,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bounce_pad.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/astro/holliday_bounce_pad.webp",
+    "sha256": "6f3619eb9b69fc70ec9d8c49734a264f695ca165b95509888da2bc5fe04066e5",
+    "bytes": 2744,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_crackshot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/astro/holliday_crackshot.webp",
+    "sha256": "246101f305337e373a89d9d58c366f65263a56d9fcee14191a548ce056bb5356",
+    "bytes": 1484,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_gravity_lasso.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/astro/holliday_spirit_lasso.webp",
+    "sha256": "423d95185cc279d9a716108dbe837a1f1aa59698b63bb5847481e664ced0c88f",
+    "bytes": 2828,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_bull_heal.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_drain.webp",
+    "sha256": "8577b7c864658e0d4dc1638c88757480a8b9e8d19b5451c39292212020b1def2",
+    "bytes": 2060,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_bull_charge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_charge.webp",
+    "sha256": "3e121a1d51bbe971df13d01e8177c1bd59f473f00b70090fc9d8ab3eca6690d7",
+    "bytes": 2076,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_passive_beefy.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_beef.webp",
+    "sha256": "2959f245de88b73523deaec6eee78a87a9872f352af789755ea86369e89e5f2f",
+    "bytes": 2548,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_bull_leap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_jump.webp",
+    "sha256": "b15dbcbaa2de7cdcd31df0cf0f864fa1ad5d1edff41bf40d1121b4c6d8d0599d",
+    "bytes": 2536,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_baba_bubbling_brew.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/baba/threadsap.webp",
+    "sha256": "b43741241b7b436e009dc744c94af4ca0bf1fdcef6f5f008661e5d6699c46a26",
+    "bytes": 3720,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_baba_bench_run.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/baba/strafing_run.webp",
+    "sha256": "b6e3818ba1a8b41cabae660f0dd9c0dba29051da2061a486ec809c3b7f0a5c52",
+    "bytes": 4520,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_baba_hexing_brew.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/baba/teapot_brew.webp",
+    "sha256": "c810e00ac02d32c907289cad10733678c381a2c7a7cc9a353d0844ece7734b42",
+    "bytes": 2276,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_baba_ultimate_2.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/baba/pigeon_launcher.webp",
+    "sha256": "6819a1425256905a17452799275b042d7aa26453af987cd7699f51564797107a",
+    "bytes": 3176,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_uppercut.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bebop/bebop_uppercut.webp",
+    "sha256": "656b027f7645eda1d9181b7f25b2ab9df1456e1d91553b044c158581dc0af582",
+    "bytes": 2516,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_sticky_bomb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bebop/bebop_sticky_bomb.webp",
+    "sha256": "abb834207f31e2856c02faf89ac00a6335ac1a849c093aff8c8092e970c8d1cd",
+    "bytes": 4248,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_hook.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bebop/bebop_hook.webp",
+    "sha256": "4c8e89bebb9b1062ac27b7ab28cb717b51ccb6dacfea166e1e7a1bace01574b8",
+    "bytes": 1290,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_bebop_laser_beam.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bebop/bebop_hyper_beam.webp",
+    "sha256": "18c0ebc99b37c4b04f41471cdfaf799d7cff90d9824c1d5016a647b199889fe9",
+    "bytes": 3740,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bookworm_dragonfire.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bookworm/bookworm_dragon.webp",
+    "sha256": "7f41de6c49c784bba9072e58dbd5f4c32175eff9c0423a307432a99415ad9995",
+    "bytes": 2836,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bookworm_knightbarrier.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bookworm/bookworm_defendandfight.webp",
+    "sha256": "53f9f0b742ff7d9dfeaa6ac918bc126f4aec2e0cc5c33552d7a47895d4b4c55d",
+    "bytes": 1302,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bookworm_aoemagic.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bookworm/bookworm_blindinglight.webp",
+    "sha256": "166b35f57b2a99ce4450947f3d4b6170c57d0584ec844b6105622a5f51f51752",
+    "bytes": 2110,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bookworm_knightcharge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bookworm/bookworm_charge.webp",
+    "sha256": "96ba5cdfbb853ba4e666001b04c22f45321899440e9863bbf56646b851de413f",
+    "bytes": 2610,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_chessmaster_throwbishop.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chess/chessmaster_bishop.webp",
+    "sha256": "eece427311ca62d7d604f34d54c1e66a096914f30cdf7506b9923fa560e42bb9",
+    "bytes": 956,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_chessmaster_knightbuff.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chess/chessmaster_knight.webp",
+    "sha256": "46bfcd8a677d97460448db6e8ad9a5346c125e7a2fb20b34cd21101ac6e942df",
+    "bytes": 868,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_chessmaster_forkpiece.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chess/chessmaster_rook.webp",
+    "sha256": "3c023cd9816b24e5bf17d19c8bb32ac0c1223e2e5c93c5dda2dd6e836728f500",
+    "bytes": 4724,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_chessmaster_queen.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chess/chessmaster_queen.webp",
+    "sha256": "2c6b63c86e96a84ba76408d969a6dabbfad21ced786ace45e9aa56a95e6cdc7a",
+    "bytes": 2870,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_chrono_pulse_grenade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chrono/chrono_time_bomb.webp",
+    "sha256": "3dc4317100ce797452e99c150c1032c969766d08234665cf33f2e24d2c350854",
+    "bytes": 1362,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_chrono_time_wall.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chrono/chrono_time_wall.webp",
+    "sha256": "9f4c053269a91ef17f11d2056ab0460a687b8e021ad65da8f24fa041a645e396",
+    "bytes": 2154,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_chrono_kinetic_carbine.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/duo/duo_attack.webp",
+    "sha256": "f5656f4d3740981891eca35d9c8f81200ff8927ec5859fe8bd15e7039f0f68de",
+    "bytes": 2192,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_chrono_swap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/chrono/chrono_swap.webp",
+    "sha256": "2883c5b0cd0063732c934f1c67a06a32dae8cb4b25730cabd73a28480dadf141",
+    "bytes": 2630,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_deadpack_chargeblast.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/deadpack/deadpack_salvo.webp",
+    "sha256": "85280e3df451e79d34b9c8c4d8069f174a7ddf65187f26dc31e53f1fd9409fec",
+    "bytes": 2366,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_deadpack_rocketeer.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/deadpack/deadpack_chimera.webp",
+    "sha256": "8d5add42fb703557f7f905483e959541dbf186765a93bc45cce2da3e4f6700b7",
+    "bytes": 3220,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_deadpack_flamethrower.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/deadpack/deadpack_thermalmass.webp",
+    "sha256": "f6fa74ef88b446669aff2cb3b781fa8324595226ce278f20435923e7fb676e52",
+    "bytes": 3120,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_deadpack_ultimate.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/deadpack/deadpack_flight.webp",
+    "sha256": "645dc0980fc412b2dbe79a2fcb5f29263b66206a67d67c4f72c2dc548058d996",
+    "bytes": 2286,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_doorman_bomb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/doorman/doorman_bell.webp",
+    "sha256": "b87ba9fe173a956b1d581b980dbc0b3af28c5ec695e4a9b4e3ec496b7f178b7c",
+    "bytes": 2086,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_doorman_doorway.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/doorman/doorman_doorway.webp",
+    "sha256": "027d764cb08b8fdc104833a6dd7408febbf83ca5b5303082c263e5ee0e560a51",
+    "bytes": 1160,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_doorman_luggage_cart.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/doorman/doorman_luggagetrolley.webp",
+    "sha256": "c82dc85394306c10fae8c8ca3fe1cd47e94b87dd42b6e99a5a0bc5c3ca046ad9",
+    "bytes": 3324,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_doorman_hotel.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/doorman/doorman_elevator.webp",
+    "sha256": "1b31591325bae911a9f17f11e35845fdf2a8e3b2234dc064bab7e37fa9ef2d6c",
+    "bytes": 2458,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/drifter_blood_blast.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/drifter/drifter_claw.webp",
+    "sha256": "a126e399ce203fb608a73bc58d04fff1852254f344e8495b58b45d18640c26a4",
+    "bytes": 4826,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/drifter_shadow_mark.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/drifter/drifter_stalkersmark.webp",
+    "sha256": "84b483c046ceb56121d7bb880d2622f49176ae48d55a934160574e6f52bdc67a",
+    "bytes": 3056,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_drifter_hunger.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/drifter/drifter_thehunger.webp",
+    "sha256": "c6954d4577ff57316a3106a7b831fe65004aeb8741dcedccfff9d7373ae77194",
+    "bytes": 2324,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/drifter_darkness.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/drifter/darkness.webp",
+    "sha256": "ab592ae3ed10b7a10db1e1995a88607be7b6cffefc47e4f1b4f8df6154891a94",
+    "bytes": 2750,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_stomp.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/sumo/sumo_stomp.webp",
+    "sha256": "c67609415935f929ede72365c8a3dd22fdfc15925989bcaf6a4f9407b3a874a5",
+    "bytes": 3148,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_void_sphere.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/sumo/sumo_quantum.webp",
+    "sha256": "461429b5e84c33af46bb6dd90bdc13251610e44954244cd03143da6778fbf7bf",
+    "bytes": 3138,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_nikuman.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/sumo/sumo_pork_bun.webp",
+    "sha256": "c9f71ba6eee9ac4fa983576ace9faf315bab3cd4aa42bc47b03cc1a6d86a1f14",
+    "bytes": 1362,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_self_vacuum.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/sumo/sumo_vacuum.webp",
+    "sha256": "ef59d6f14ce0ca364683fc1bb3901065404089e30fe55e48264740aa5c2e87f0",
+    "bytes": 4208,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_familiar_ability02.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/familiar/familiar_pillow.webp",
+    "sha256": "f02bb47bf2e437556abe9b3d5109092df008895e0b151d81156e743e4977b803",
+    "bytes": 3844,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_familiar_attach.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/familiar/familiar_tag_along.webp",
+    "sha256": "e31e0a6c6e5e6388ad4ab7e10200d2d97f346bc4679742883c989201ae1cea2d",
+    "bytes": 2122,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_familiar_helpinghands.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/familiar/familiar_helpers.webp",
+    "sha256": "dcea2814fb1974e79d0fd4e1c9514ef90746a54c5508daf307d0ad25506c2be2",
+    "bytes": 2008,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_familiar_ability01.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/familiar/familiar_sleep.webp",
+    "sha256": "7ee21c0ec474c34ee3e631890a1e3816ebf1c4301c5260e2cc05e175d0ab9957",
+    "bytes": 1944,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_fencer_throwblade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/fencer/fencer_sigil.webp",
+    "sha256": "218a1b699ade8b905c857e6bdcc993e2d2d75ca0c7df89194e19649a77c2607f",
+    "bytes": 2324,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_fencer_riposte.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/fencer/fencer_riposte.webp",
+    "sha256": "3c3e8b16f3452ca9a0b1b3dde473f1b47c08f8bad67b8085c32ad7d9b01ac65f",
+    "bytes": 2564,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_fencer_lunge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/fencer/fencer_lungingstab.webp",
+    "sha256": "039961dc6c83f209807504bf153acd39e10a93f88f3ae11e894ea1d33104b9e6",
+    "bytes": 3550,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_fencer_ultimate.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/fencer/fencer_ult.webp",
+    "sha256": "25e712c64d906a78b89da2b0334d51760e6c09f56a9aa410d4aa864d9e9a8e29",
+    "bytes": 1366,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_shieldedsentry.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/engineer_turret.webp",
+    "sha256": "b6ba6253c51d373a580ef876f1b22ab70bad074295e68badae022c791705bd63",
+    "bytes": 2238,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_mobile_resupply.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/engineer_resupply.webp",
+    "sha256": "4216a704bec0a2326e5d817442429387c2e22e8b0b5490f36b08e5ba5963db57",
+    "bytes": 638,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_fissure_wall.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/engineer_fissure_2.webp",
+    "sha256": "286bb73fa392ebd3688b429738edf91239eccb350fc869462270c8c696a0a8b3",
+    "bytes": 2254,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_rocket_barrage.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/engineer_rockets.webp",
+    "sha256": "144dda9dfec8aaf2dc948c0db6bb623da12a0659f77316f61698ad628324bb9c",
+    "bytes": 3706,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_frank_shocktarget2.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/frank/frank_pain_battery.webp",
+    "sha256": "97dd9c599111df4b25af9f1e85883fbf1353b0352f1d4dd02d38e26c9b411282",
+    "bytes": 2486,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_frank_selfzap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/frank/frank_jump_start.webp",
+    "sha256": "36399422e4ed694afb58f459613a3f8826b34816b0c332f0ca7790f9cb2d0b0f",
+    "bytes": 4026,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_frank_painaura.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/frank/frank_aura_of_suffering.webp",
+    "sha256": "b6c4d2c0b8ec73470cc481ccf02150f73db84cbc65d41fd2d2d17ef34f65c20d",
+    "bytes": 7686,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_frank_revive.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/frank/frank_shocking_reanimation.webp",
+    "sha256": "ba4f7e1c409943675c0d3bc4d76cb62583c2f4c131364b7d4c826d10de2c0c2e",
+    "bytes": 3418,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_blood_bomb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/spectre/blood_bomb.webp",
+    "sha256": "ed4e62357aa1204c94ce09cafeed846cf5678b459aa153522009fe8ed5309fe7",
+    "bytes": 2820,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_life_drain.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/spectre/life_drain.webp",
+    "sha256": "0ef8eb05162abf0b3e7b96e40f82a5e47aec430726c73cf96824aaf9fcb27156",
+    "bytes": 1074,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_blood_shards.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/spectre/geist_dagger.webp",
+    "sha256": "a468a98371c3952b54de81405d146f217f30af87009bfab3a6c39784417e8a65",
+    "bytes": 2966,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_health_swap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/spectre/blood_exchange.webp",
+    "sha256": "b1306c81ade125b9588fdbcb06e6a1b8afd977cd63ab8dcf85f252e681f48f15",
+    "bytes": 2626,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_lightning_ball.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_ball.webp",
+    "sha256": "d6c413e75ab4bceb9000d992d020cd9910542175161202af6c4ce61a05537a9b",
+    "bytes": 2912,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_static_charge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_static.webp",
+    "sha256": "325b6fcdbaca91ac3bd4ceb132a7e6dd44e594da60031c866fd4fb66cde3f28c",
+    "bytes": 2410,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_power_surge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_chain.webp",
+    "sha256": "11c9c6c5fcf02d8b4b9e20a3912c82268a705ae5f8b3046884aefa2790c01ffd",
+    "bytes": 1468,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_storm_cloud.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_storm.webp",
+    "sha256": "e7e66efd34e755d35749df28fb2cc1c783748fdfa45dac7f565f75835967222a",
+    "bytes": 1928,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_sleep_dagger.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_sleep_dagger.webp",
+    "sha256": "f7e106ab9dd2f785da111c82f73ba148896d69900f7f52b854675622f4760545",
+    "bytes": 1004,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_smoke_bomb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_smoke_bomb.webp",
+    "sha256": "790cac599649f86f6fbd58cba06ea00697c37c404e8a006873ecd4b128d08e5e",
+    "bytes": 2176,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_stacking_damage.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_fixation.webp",
+    "sha256": "5856b645d41ec4734d620b82709adbc40b667ec3f4eb0310bc440e806a8b9bbc",
+    "bytes": 1016,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_bullet_flurry.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_bullet_flurry.webp",
+    "sha256": "9735b5d3aa1360311e1e04543359345fb188f5f8a0ef3e9ce6449d799a064e93",
+    "bytes": 2964,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_hornet_chain.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/hornet/vindicta_stake.webp",
+    "sha256": "68784331db1887dfdb55fac0f13a7b00b508ca9907fac530b70f8fea43545ccc",
+    "bytes": 2420,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_hornet_leap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/hornet/vindicta_flight.webp",
+    "sha256": "e84f73a69b1d69703acccf827bed081fa3bc042db22ab3d149f2d05482f439f1",
+    "bytes": 2482,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_hornet_sting.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/hornet/hornet_crow.webp",
+    "sha256": "15d22397dfa53933c961063f9b6493e65279724a6f807d9947e25cf63fe5f387",
+    "bytes": 1350,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_hornet_snipe.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/hornet/hornet_assassinate.webp",
+    "sha256": "872a63a0c6563a9a5ac4e3629295e994ef047bf7b79ed7ccf9b0047ceb45f8dc",
+    "bytes": 3114,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_incendiary_projectile.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_molotov.webp",
+    "sha256": "438d9b29f8d19b9d1d6959a7c9a6db1a4a8a9da214486ef2045bfba034c62351",
+    "bytes": 2052,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_flame_dash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_dash.webp",
+    "sha256": "c4510b6ef3409c267c71a6fb6eb5c5544f8b939185c7916166b0d7d63b247b5b",
+    "bytes": 2434,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_afterburn.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_deflect.webp",
+    "sha256": "330c0978d5d4b2879fc574f9768a668d19fce4b30d0877d138af2d286edf1df0",
+    "bytes": 1330,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_fire_bomb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_bomb.webp",
+    "sha256": "c6426b7c9aef2f1421b10674cf20a6b597dce2bb5e33c77d9a354999d9f62f77",
+    "bytes": 2820,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ice_grenade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/kelvin/freezing_grenade.webp",
+    "sha256": "e9e486a8fd66b993efd1ecd24ae17f19ba0dcecc25d06a6b066c9bc3cdb2aa58",
+    "bytes": 2522,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_icepath.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/kelvin/ice_path.webp",
+    "sha256": "06dfc01501fdb0d6bd97130d4c34f3643b25b7dc7ed8675f5e8ce1d6633c40e8",
+    "bytes": 2838,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_icebeam.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/kelvin/ice_beam.webp",
+    "sha256": "1cbf7037890b78edf2a3f5ce6e8ee0149b217634c89d053797f26c495293b8ed",
+    "bytes": 2838,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ice_dome.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/kelvin/frozen_shelter.webp",
+    "sha256": "bb92630f61372e1768c84b4d9a080629cf24e0fcc4d4616868a7346073089e13",
+    "bytes": 6148,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_intimidate.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/grappler/grappler_regen.webp",
+    "sha256": "c2a89cb48bd473f30b9d877c19d1ffd96b0582c536b518752cf8431ca0448362",
+    "bytes": 2182,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_burrow.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/grappler/grappler_spin.webp",
+    "sha256": "513e12ca6633551a204fcc1f53b829f4d87f03e6bfcd72b6045156613df23848",
+    "bytes": 2824,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_throw_sand.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/grappler/grappler_throw_sand.webp",
+    "sha256": "9684b4eac771c10395031e5c83bdf59f05706aab5d970c5e0c8a391aa29d5784",
+    "bytes": 4290,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ult_combo.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/grappler/grappler_combo.webp",
+    "sha256": "026a4e994e1b270beef16f28b138932284ef9fd4a6e2b2b8f9b8dc9e2fe4af48",
+    "bytes": 1160,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_lash_down_strike.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/lash/lash_death_slam.webp",
+    "sha256": "e9eb22fd1c8ff5f007d3558bf486317555038e474a69a32e7c4180bafa21e2b2",
+    "bytes": 4814,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_lash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/lash/lash_lash.webp",
+    "sha256": "fec0808ed6cf5b77535920870c075b589732d960f06ff42da93ce46ae5b469d6",
+    "bytes": 4556,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_lash_flog.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/lash/lash_flog.webp",
+    "sha256": "759f3a4f31e1735b7d0c5b0728e2bb16e82d8ab4dd6b3456334747f8dda8a518",
+    "bytes": 3658,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_lash_ultimate.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/lash/lash_counter_lash.webp",
+    "sha256": "ee8b1607bdbd5d691eb2074455cf5e25a51873d45571e0b85770143566fc5039",
+    "bytes": 4330,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_magician_magicbolt.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_magicbolt.webp",
+    "sha256": "a79ef1c180a4ac2b57e33a8f1b758709999e66ead7e2b0ff4a9441e4a2825439",
+    "bytes": 1452,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_magician_cloneturret.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_cloneturret.webp",
+    "sha256": "ea4c44513d34394f5a118b8573224988b0b1005dc9c5d67f8977e4601a77cee0",
+    "bytes": 2452,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_magician_animalhexarea.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_animalcurse.webp",
+    "sha256": "ab919a827c24734e55012f78dc78a681894a80d7c0f7b65e818fec1fe49c019c",
+    "bytes": 1862,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_magician_copyult.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_copyult.webp",
+    "sha256": "1309c4b30f47161dc2062fb03215529d2e1bffaf8074e2748dddf84b588c9aee",
+    "bytes": 5628,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/mirage_fire_beetles.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/mirage/mirage_fire_beetles.webp",
+    "sha256": "af01d4ce2f7c606dafd472882619e664ea9ee0eec4d15a95e5d9dae178f623f7",
+    "bytes": 2792,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/mirage_tornado.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/mirage/mirage_tornado.webp",
+    "sha256": "9375485b1cfe6edc3b18c73f8a276ce35e6da26199057a300b972193f3353880",
+    "bytes": 2794,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/mirage_sand_phantom.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/mirage/mirage_sand_phantom.webp",
+    "sha256": "d7fb717ffe9aca1e346523dcc90eadc4ed78cab3db773ebb6758d86023a91700",
+    "bytes": 1930,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/mirage_teleport.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/mirage/mirage_teleport.webp",
+    "sha256": "e12746745a277b11fcafbd85cfe5188aad0c58df4daa84c04ccaad08355722cd",
+    "bytes": 2018,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nano_clustergrenade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nano/nano_clustergrenade.webp",
+    "sha256": "e684acc7db566d4747ecef0dd807279eb568d396b414992bfd0c40f76f628e40",
+    "bytes": 3208,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nano_dash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nano/nano_dash.webp",
+    "sha256": "187219d347f8235d92276b7222065c367d3a0abd16c2abb769ea0462d3cd21f6",
+    "bytes": 3804,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nano_catform.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nano/nano_catform.webp",
+    "sha256": "c8159e32d7036d9a09750e3bbe4d5e5fb310bf3ef5b268b1b1035ff93ae38918",
+    "bytes": 3148,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nano_shadow_pulse.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nano/nano_shadow_pulse.webp",
+    "sha256": "683b52eb44c0aa15404e6caf21592135b7869876c15a37ddd2d0a92ba9bed943",
+    "bytes": 5916,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_necro_hauntingskull.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/necro/necro_skull.webp",
+    "sha256": "8d03e6ac2f808f8f39e50469954b3ebddbe82b220edfaec8daaecfe01860ad07",
+    "bytes": 2798,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_necro_zombiewall.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/necro/necro_hands.webp",
+    "sha256": "d53ad60eedfa0a51136dcc6be1939958885a95199568cb37c746730b2d0ff2ab",
+    "bytes": 3910,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_necro_fear.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/necro/necro_siphon.webp",
+    "sha256": "1c23ce44510bd947633f7f8dea4f7a2ad0fbc9f62d59bcd02fb09fbcc9155394",
+    "bytes": 3352,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_necro_gravestone.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/necro/necro_gravestone.webp",
+    "sha256": "4245689e1d212667c8e7729d898c4b614ee6b2834fbe18329d482259fc7cc138",
+    "bytes": 4316,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nurse_leech_therapy.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nurse/leech.webp",
+    "sha256": "5cb192f051f43af3c898fa195ea503c4d98da9abe467a4b7b84bbbfa9906ffbf",
+    "bytes": 3168,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nurse_adrenaline_rush.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nurse/nurse_vapors.webp",
+    "sha256": "0629b18711e0be80de6f135eb79b7e14a0a42f8ac8cea1d7957b0f7f08a691ef",
+    "bytes": 4618,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nurse_healing_needles.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nurse/needle.webp",
+    "sha256": "767aa21cfecdaa4d14e1d7ecc1365ae3a0a3b2228d8fd922817405f3f96539ff",
+    "bytes": 3056,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_nurse_fear.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/nurse/medicine_bag.webp",
+    "sha256": "675d90a4fdced39d09868083678686070d80ea7d57511c3e10adeb414b0163be",
+    "bytes": 5412,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_charged_shot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/archer/archer_charged_shot.webp",
+    "sha256": "c05f2693bba531096dd8577748d6f0036718b80f37ec9ba420ed3d9c1fa62938",
+    "bytes": 2150,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_power_jump.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/archer/archer_power_jump.webp",
+    "sha256": "1ce33dd4bce69305dd5b84928f690b04a500939c46f7c0eae2cd2fcb8315bc74",
+    "bytes": 2842,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_immobilize_trap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/archer/imobolize_trap.webp",
+    "sha256": "0e07732d157d69272578e327db18423f980ab4fe156c8d52fb9d46fa9e9d9a68",
+    "bytes": 1890,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_guided_arrow.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/archer/archer_guided_arrow.webp",
+    "sha256": "c04ad79d4cc43dd7133c9a901350025fefe851758391f5844a2655f0b4039a59",
+    "bytes": 3416,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_priest_flashbang.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/priest/priest_grenade.webp",
+    "sha256": "09b86bb13eeb679941cddd20cfdef0f7736e333f434f40fa349a869159c99a41",
+    "bytes": 2854,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_priest_knockback.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/priest/priest_shotgun.webp",
+    "sha256": "07febb193af5873a24f51c2dcdcd3dac4890c1abf2e2de486d59899104191898",
+    "bytes": 3260,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_priest_beartrap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/priest/priest_trap.webp",
+    "sha256": "9dbf2b6ebe9f5267a47e907b8e7467979a13e916f6f81a861bb693a6f8cf9e48",
+    "bytes": 2420,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_priest_weaponswap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/priest/priest_crossbow.webp",
+    "sha256": "1700026b6fd19d57e47ee8e7504739f99a3249dd24f90afc2e14fa90bf1641c6",
+    "bytes": 1934,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_punkgoat_ult.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/punkgoat/goat_sigilslam.webp",
+    "sha256": "9c58b0816f7b45c6d629830827f28e3d03452022686711af32e1dc913dc5cbf6",
+    "bytes": 1162,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_punkgoat_goatflip.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/punkgoat/goat_risingram.webp",
+    "sha256": "31ba8c348139b84afe82162fa91c2e4c3eb70b82911635d1bc6f1dd6fa5d6454",
+    "bytes": 1982,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_punkgoat_blasted.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/punkgoat/goat_blasted.webp",
+    "sha256": "0f64d7b9d9a3279dac180e07708808645ecb64df51d1ebc510eb01df22926ff1",
+    "bytes": 2238,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_punkgoat_tether.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/punkgoat/goat_chaingang.webp",
+    "sha256": "15c89f8a5e37ccc68fc4604afb37df21ca61eaaa28842384d13ca92d5bf924c1",
+    "bytes": 2636,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ratking_scrap_grenade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/ratking/ratking_grenade.webp",
+    "sha256": "25792443dead29230cf581f13cb1e09758310ec2f3c9bb29dfaa876b2fd19bd9",
+    "bytes": 3164,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ratking_ratnibble.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/ratking/ratking_swarm.webp",
+    "sha256": "3f56811969f047fa47c0aa395f22be63bfe8b783a4a6f3fcf9a7858ed081c64a",
+    "bytes": 2900,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ratking_ratarmor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/ratking/ratking_shield.webp",
+    "sha256": "4382c415a1bc478e0a91d00fb1d63b8c10207065018582e3742472897221d811",
+    "bytes": 4730,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_ratking_standard_bearer.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/ratking/ratking_flag.webp",
+    "sha256": "75bd97912365e6667f471aeaa212b2c72cb7ea9486e9352582093a1262cc42bd",
+    "bytes": 2754,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_shiv_dagger.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/shiv/shiv_toss.webp",
+    "sha256": "7f8080cae17e988086d7c2b2dc770c83b3e0a33cb553b9cb3683b54f58b61b14",
+    "bytes": 2302,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_shiv_dash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/shiv/shiv_flash.webp",
+    "sha256": "94b37396c1f975461f7ca60f947b3bc6be03a05577bfc84adaca7005577cdad7",
+    "bytes": 2538,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_shiv_defer_damage.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/shiv/shiv_bloodletting.webp",
+    "sha256": "a74f5a3aad0f53d19ee19ab083dd34a63bd7783d45e50db4bb3e743e350c599e",
+    "bytes": 976,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_shiv_killing_blow.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/shiv/shiv_killing_blow.webp",
+    "sha256": "688ac3b40bef388bea431aebb7b4068c47dffdf520678008e456b4bb9a7c6d06",
+    "bytes": 1450,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/synth_barrage.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/synth/synth_barrage.webp",
+    "sha256": "c1960c71b3ae97b010d42bd6524b86037a7c57b8493d11833f0b889cbcaa0933",
+    "bytes": 2144,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/synth_plasma_flux.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/synth/synth_plasma_flux.webp",
+    "sha256": "cb07efd344b887c2f0645f816798fc6c1297811a6ddbbae6956a410ec0a3aa84",
+    "bytes": 3112,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/synth_pulse.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/synth/synth_pulse.webp",
+    "sha256": "5f3ebd1684ee3a995ce554fc643135c09a35881fa42c7770e186515f9cb473ca",
+    "bytes": 2316,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/synth_affliction.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/synth/synth_affliction.webp",
+    "sha256": "5cdeadda35736bf36c81e0256579c504c6d51002a7e28f3af27de832ec575b06",
+    "bytes": 3778,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_tengu_urn.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/tengu/tengu_storm_flask.webp",
+    "sha256": "e969f4a93e2d4ea54887072305ac12a96d6987b5c879c6b8080e73525ee77a58",
+    "bytes": 3598,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_tangotether.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/tengu/tengu_tether.webp",
+    "sha256": "e997cb596e1292cbe61335b94ba897660ac2f0b258d011c45a407b555f2e3a8c",
+    "bytes": 2248,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_tengu_stone_form.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/tengu/tengu_stone_form.webp",
+    "sha256": "246ac8079063f0b27650a567058d0d0aca57ae5af45ea73b42b2fe12a1d924cf",
+    "bytes": 2454,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_tengu_airlift.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/tengu/tengu_lightning_crash.webp",
+    "sha256": "77c860e8a774462717a268e8167a966b70c83932c5a9531ba594ccecb7ec0edb",
+    "bytes": 3230,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_unicorn_radiantblast.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/unicorn/unicorn_flare.webp",
+    "sha256": "9f9e56daaf1f205e10b274da001500cfcdb4d33b618c382d3fc7bad0d6bf9895",
+    "bytes": 5270,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_unicorn_prismaticguard.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/unicorn/unicorn_shield.webp",
+    "sha256": "11c22074e59e24d4f6582b3773f5c17d9a0fdd5ffea1ea3e6f5c9e685073cfde",
+    "bytes": 5712,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_unicorn_luminousstrike.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/unicorn/unicorn_luminousflux.webp",
+    "sha256": "fa2a92506e684f9aa330707b89c985a76c9b5c78839fcee52b82650f017c8a55",
+    "bytes": 5242,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_unicorn_dazzlingorb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/unicorn/unicorn_orb.webp",
+    "sha256": "08020d93d74733f4e14444fd58c353da799bb87f136205d09fa7d00fdf3598a6",
+    "bytes": 6996,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_vampirebat_steallife.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/vampirebat/vampirebat_rake.webp",
+    "sha256": "cec6be0bd5892dc11efd172e806fa4fad47dbaac998016f19b3a8d6fd83eeeff",
+    "bytes": 1292,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_vampirebat_batblink.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/vampirebat/vampirebat_sanguine_retreat.webp",
+    "sha256": "38d35603e9092d01c0154a425c0ed6d484d84df9b0309579665023c8ce059a12",
+    "bytes": 1190,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_vampirebat_lovebites.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/vampirebat/vampirebat_love_bites.webp",
+    "sha256": "aace9649cc26a39c36e7e3503241f87ed4bb61a756d014a78e021de00a93734d",
+    "bytes": 2344,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_vampirebat_batswarm.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/vampirebat/vampirebat_nox_nostra.webp",
+    "sha256": "38ce3197e57278c7b4c4771e33e44ac454b3608a3ef87be12fe3b4be6a9ece0f",
+    "bytes": 3578,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_viper_debuffdagger.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viper/viper_debuffdagger.webp",
+    "sha256": "1d2c69616fbc6ca48f429851f20889a560320e08eb84493298d613e34156f4d4",
+    "bytes": 2824,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_viper_venom.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viper/viper_venom.webp",
+    "sha256": "2fee785a616e890b3bdcd391d755b070d5d5dc7be6e3190c7ed4671f81a1b8da",
+    "bytes": 2938,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_viper_snakedash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viper/viper_snakedash.webp",
+    "sha256": "0f333921a7559ae2bf965e9c5d56a25478863b2e4b66449a069fc559fcd7db34",
+    "bytes": 2608,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_viper_petrifybola.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viper/viper_petrifybola.webp",
+    "sha256": "102809ff46914a0f523aeabf1f2307a579981399d25f35adbb9e42d1cf17625f",
+    "bytes": 3674,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/viscous_goo_grenade.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viscous/viscous_goo_ball.webp",
+    "sha256": "abb2c1b93c887c745cd142694d28551a1537c352e34c608ba3aa3f30ab46cfe6",
+    "bytes": 1054,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/viscous_restorative_goo.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viscous/viscous_restorative_goo.webp",
+    "sha256": "765f30c750ce184773a12c7b1e0fb87da9d0868c1b67fc8ea59841a777ece76f",
+    "bytes": 2214,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/viscous_telepunch.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viscous/viscous_goo_punch.webp",
+    "sha256": "72405897b93e3d02feed23e1536c7448dfce34a805d9024e6e364af8f89919c0",
+    "bytes": 1456,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/viscous_goo_bowling_ball.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/viscous/viscous_goo_sphere.webp",
+    "sha256": "1be4b9a21f0e58493348b7bb281320ced471ca5652aded598ed6030ccd1f11c2",
+    "bytes": 4998,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_warden_crowd_control.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/warden/warden_crowd_control.webp",
+    "sha256": "b618d1c19ff3c20ece9756c13c1ef1210d41087fc8e817bbf7085aeebc94c3ed",
+    "bytes": 3414,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_warden_high_alert.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/warden/warden_high_alert.webp",
+    "sha256": "550bb7ad988c2aa8c5a316dcfd6a576b1cad6de4df0265f7d09ef6e40a38b0a2",
+    "bytes": 2572,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_warden_lock_down.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/warden/warden_lock_down.webp",
+    "sha256": "ad429329ceeba970f90261defb573144ab950735db21289e15e8ffb7f4fdda06",
+    "bytes": 2910,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_warden_riot_protocol.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/warden/warden_riot_protocol.webp",
+    "sha256": "8dc2c43702ae1cb8fc7600b6240bafdc16a869c3957a839d1fb7557e08a34e22",
+    "bytes": 4922,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_werewolf_unloadgun.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_slamfire.webp",
+    "sha256": "5ab3d8e4498221127041e6d2a54c4b6d6ac389ccaa4b4316842d8bdcb7fba1af",
+    "bytes": 2766,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_werewolf_kickflip.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_jumpback.webp",
+    "sha256": "48ea65f3f3e925e4cdf515bf39db123db110ab7aa47cca4f1f9def48afbde866",
+    "bytes": 4000,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_werewolf_netshot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_bola.webp",
+    "sha256": "6234cd885b78afaafd005228d47e274bbdf413491816b45fc8899e288d4b4f93",
+    "bytes": 3350,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/ability_werewolf_transformation.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_lycancurse.webp",
+    "sha256": "504c6d115eb7d5bd5847099bf7983ef4ba1ef8aebfa7e2f5a6ce5348c0ba3153",
+    "bytes": 2062,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_card_toss.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/wraith_card_trick.webp",
+    "sha256": "7b55db78a103c1beddc8f4ff252fc05fa9c82bb1ff89c3ac97d1a7874a4613de",
+    "bytes": 3102,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_projectmind.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/wraith_teleport.webp",
+    "sha256": "1855c79d42db45e8bc4af1390d39f69407f3614b05105c569a4f4bb9d26c377b",
+    "bytes": 3598,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_wraith_rapidfire.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/wraith_aura.webp",
+    "sha256": "efa58b3be2d2f99e811cb373e32bfef13ca7937dd88e492edf9760a9ec43fd71",
+    "bytes": 3432,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_psychic_lift.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/wraith_lift.webp",
+    "sha256": "237d7022b49e27e1ad9a7a354a1736b4fb1395c274f6cc37c5d2652472167419",
+    "bytes": 2478,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_power_slash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/yamato/yamato_power_slash.webp",
+    "sha256": "fb865854c2a5a4b116c16ed10d2af051c7c7757b16f80d04fec364e431bdfa61",
+    "bytes": 2170,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_flying_strike.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/yamato/yamato_flying_strike.webp",
+    "sha256": "33ad332f4becc9326b9c7303ebddec06c8a8bacf093118308c57674ec03a16af",
+    "bytes": 2384,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_healing_slash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/yamato/yamato_crimson_slash.webp",
+    "sha256": "dabbdd21355f117a71d19812c599f871d811d6ce637311ed59fd260a119b241f",
+    "bytes": 3714,
+    "contentType": "image/webp"
+  },
+  "/img/abilities/citadel_ability_infinity_slash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/yamato/yamato_blinding_steel.webp",
+    "sha256": "8cdb84be6f15d5fc43b79f3fd2077f7598190384aae695a38f50d165ae5cc740",
+    "bytes": 3558,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_close_range.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/close_quarters.webp",
+    "sha256": "68da36e1dbadbd7ee9f03ac5b278b24b4d06d5bba3ae8f2ba4fe454c6755086b",
+    "bytes": 21638,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_clip_size.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/basic_magazine.webp",
+    "sha256": "dbd7b515dc4f855477fa430744026f9f23980fbb5c667308a21246711a3c8b80",
+    "bytes": 19348,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_headshot_booster.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/headshot_booster.webp",
+    "sha256": "35ecfed4b2346351c43f5389e7f5bf6585a4daafe7d1ff2f0f0945b48cdad89e",
+    "bytes": 18796,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_high_velocity_mag.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/high_velocity_rounds.webp",
+    "sha256": "8b5c39244daf0e6b540b8e4a889e64043955e7582d0abb4c1216aeedfc09cb64",
+    "bytes": 31082,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_non_player_bonus.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/monster_rounds.webp",
+    "sha256": "42a7230f617e9b18e3410d92f285d3c9db3f9ef7b9195d012f7711d145cdc085",
+    "bytes": 30938,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rapid_rounds.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/rapid_rounds.webp",
+    "sha256": "440c7bcd3239b86ba00f337dbb5fcd5a01b629cb060c6c365967bd5c495b4352",
+    "bytes": 33146,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_medic_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/restorative_shot.webp",
+    "sha256": "59f5d11582a6441116ef767db4dcc88bec288b94966121005744fa1f0c9fece9",
+    "bytes": 30616,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_active_reload.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/active_reload.webp",
+    "sha256": "2343918d0252c7138c51e90a2f7b10e711d045d72827c7ed5ae7a0432e34f8f0",
+    "bytes": 10100,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_fleetfoot_boots.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/fleetfoot.webp",
+    "sha256": "9bf4d49a677bb5d86f197320420bbedfdd146d1d25ea20ddac3d33922b340707",
+    "bytes": 24098,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_intensifying_clip.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/intensifying_magazine.webp",
+    "sha256": "4f051f929636a418e6ce25049cb6826f20c2f8c2afedf858858c7917f5028060",
+    "bytes": 13384,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_kinetic_sash.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/kinetic_dash.webp",
+    "sha256": "f2b246107950f854193b04ad3a2a5d80b7030ffb69496311786db6c80bcff3fc",
+    "bytes": 20442,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_long_range.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/long_range.webp",
+    "sha256": "816e6aa77ea425ea37e9711195a0b2d9d9fa73a986c25fa3dfda3ac4fdd146b1",
+    "bytes": 24278,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_melee_charge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/melee_charge.webp",
+    "sha256": "ed0c121683c187f19d646f5a882f1b34ea55754d211e013d001ac8da38ad0a11",
+    "bytes": 21360,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_crackshot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/mystic_shot.webp",
+    "sha256": "b42bf4c3145e708f76c691cb87255bd540e2084b1bd072b5074447e56434dfe0",
+    "bytes": 21858,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_pristine_emblem.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/opening_rounds.webp",
+    "sha256": "8538fa0d85064ee9d062543397f961dc3cf2fe34de33e7376b92d8a653841bad",
+    "bytes": 14714,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rechargingbullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/recharging_rounds.webp",
+    "sha256": "2e19585907244bbbbd658513f16423c92c98bf2a2f2f117b18a37f4913c64af4",
+    "bytes": 16906,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_slowing_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/slowing_bullets.webp",
+    "sha256": "71d8eab43dd0957c8cf6ba7514ed93d88e2649aa148033a17638d968e2d196af",
+    "bytes": 23072,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_tech_defense_shredders.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spirit_shredder_bullets.webp",
+    "sha256": "eb0478ecc5318071593a8fa6482563bf23343a4e86b0e3b59334855ac7fceff0",
+    "bytes": 33272,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_split_shot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/split_shot.webp",
+    "sha256": "31f11d04bc0302ef6d304c762197e082f1503a1373e6b02db9f51c9f2910093a",
+    "bytes": 14036,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_weapon_backstabber.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/backstabber.webp",
+    "sha256": "538b9178ecf43e4c6ecb64c05ba1630511530bc11dab44e535463c9cd6b76416",
+    "bytes": 22070,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_blitz_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/swift_striker.webp",
+    "sha256": "c6d73f4f700e29c1a35b78e996e28c9466dacdb39b2db31e27b760d5836d666f",
+    "bytes": 24206,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_titan_round.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/titanic_magazine.webp",
+    "sha256": "4aef102603415c25b588b48146ad3336e9d629467d9da0be29708de1a0a3f5fa",
+    "bytes": 27630,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_headshot_booster2.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/weakening_headshot.webp",
+    "sha256": "32f717bee0d36a8ebef92e0ebb757ea4bdf589f8211afb823bb25049fd6a98ec",
+    "bytes": 19634,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_thermal_detonator.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/alchemical_fire.webp",
+    "sha256": "fc16a370c6ee30ce6c70c4ecfb32aca9b08541bde890590e15cbfa6cc57070a8",
+    "bytes": 15652,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_bulletshredimbue.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/alchemical_seal.webp",
+    "sha256": "b9debbc44d08bd0aaabf8f871b0a18961bba6931aa6ab6cee14e8a52c2774700",
+    "bytes": 16180,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_berserker.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/berserker.webp",
+    "sha256": "9589a3d9847a159122ea2ae2ed15e5e017de7c439759482349cbd58b08defa69",
+    "bytes": 24572,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_blood_tribute.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/blood_tribute.webp",
+    "sha256": "f4c1fff149d12ad553442c0f51b025962fee8ade745f2be3ee219dd80c9c95d7",
+    "bytes": 7548,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_burst_fire.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/burst_fire.webp",
+    "sha256": "ce2c22431e1c4eae9091b915223c83cb2604ee0cafed65ea4040f108db1da5ab",
+    "bytes": 24554,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_non_player_bonus_sacrifice.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/cultist_sacrifice.webp",
+    "sha256": "c60887bdb712f8df10050f2774aef4d996928181e14a82f75b5729a852dba64d",
+    "bytes": 26176,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_reinforcing_casings.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/escalating_resilience.webp",
+    "sha256": "5e88cfe78a42d13f841e0906629603bc44b498e96a929d0b38d12a5628672853",
+    "bytes": 30104,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_express_shot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/express_shot.webp",
+    "sha256": "8b07cd891c9484eeb1d02d402a781769485eb58205e97bf93087633223300929",
+    "bytes": 34946,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_headhunter.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/headhunter.webp",
+    "sha256": "6963c2aa8f56a13e33cfcf33211725aa287ead6f5f57a27543ce14dc90046f4f",
+    "bytes": 21900,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_dps_aura.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/heroic_aura.webp",
+    "sha256": "5957c744c1c4e2bb46852cf672f705581670e449a070876c333bc40e0312670c",
+    "bytes": 8264,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_hollow_point_rounds.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/hollow_point.webp",
+    "sha256": "c633db29a25fbb92761d27b318bc4a2c316a2cadc4f4809947619a61fc77cbe1",
+    "bytes": 20996,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_bullet_armor_reduction_aura.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/hunters_aura.webp",
+    "sha256": "a480888da3a42ecd9ae74ee3e2fa4e2d3e145c3e1b7ffdbb59d0de78dce1ea9b",
+    "bytes": 29354,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_close_quarter_combat.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/point_blank.webp",
+    "sha256": "99b4849b1445996e2b28a3a569b4c68f4134f8e2a00a5ae310d235e9994f5c1c",
+    "bytes": 11040,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_cloaking_device_active.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/shadow_weave.webp",
+    "sha256": "41e3fdfe04af2a5d3601db86743e1f102aa92912c7e7d0c97826d4796f9555dd",
+    "bytes": 24250,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_sharpshooter.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/sharp_shooter.webp",
+    "sha256": "f6026453e3e9c4de105532f37becab0d126e3e15ad06504cb1c3ddb8c3c2ebd7",
+    "bytes": 32438,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spellslinger_headshots.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spellslinger_headshots.webp",
+    "sha256": "6ac60613bceb680fa9604da66da0313108002418bb91fded5027c8a8a8c93967",
+    "bytes": 30988,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_chain_lightning.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/tesla_bullets.webp",
+    "sha256": "3d41c784f3d2f8106f29d9b83c57c49ed24516865bf053ee8b37a04b89e90b76",
+    "bytes": 26256,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_toxic_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/toxic_bullets.webp",
+    "sha256": "d88dbbc670347109782edff0b02d2ff26c0a9ea718755287caab4c1e837bc073",
+    "bytes": 38056,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_weighted_shots.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/weighted_shots.webp",
+    "sha256": "e223d993149e0df22b763dafa5a031f477f5ad3f4ff851829544c232624529ef",
+    "bytes": 27744,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_aprounds.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/armor_piercing_rounds.webp",
+    "sha256": "64f47a57002faad80b45a5e93407a5700af0b3ed1cee72adf44417d23ae75fbb",
+    "bytes": 17206,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_capacitor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/capacitor.webp",
+    "sha256": "ddfef8459afd702c138d91ac7c2c03f3948b415ae48adc9f740e1bb5bd45ab41",
+    "bytes": 30872,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_banshee_slugs.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/crippling_headshot.webp",
+    "sha256": "4ff651d1b9d40b425d9ddb3c57e00445e1ea74747fde320b41d8caa20739056f",
+    "bytes": 28630,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_crushing_fists.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/crushing_fists.webp",
+    "sha256": "66bc0da55ba170b80b4cf13f6b95b009b5290eaadaacbea6d40ca5dc22ebb606",
+    "bytes": 20540,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_fervor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/frenzy.webp",
+    "sha256": "18424d6de0ded623ce6d73f982b4ddea874a13b1aec7cfdaa6d6b1461e88a064",
+    "bytes": 26408,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_glass_cannon.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/glass_cannon.webp",
+    "sha256": "26449b80481ef320f1c3523ec7980f9a8df813db6973683624d5d8e681904708",
+    "bytes": 34560,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_critshot.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/lucky_shot.webp",
+    "sha256": "12f57f510716f26efcdd5f6a3088e2ebf84925652a51234a1d2f8b2778311d98",
+    "bytes": 28690,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_ricochet.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/ricochet.webp",
+    "sha256": "1a922ef9a4e81a90efa2e4c7f17709c3b4ec72ed38d521548815563d332a5788",
+    "bytes": 26356,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_proc_silence.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/silencer.webp",
+    "sha256": "16327ce52e461b660a12697375f5e221e7cc1cab14d5775efdede2202ae5173a",
+    "bytes": 30454,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_enchanted_holsters.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spell_slinger.webp",
+    "sha256": "4e19d4968ed0c1e67da75344eea83978fb2cd46ad5f5d3670bfd0f2a19de1dc9",
+    "bytes": 27626,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_tech_overflow.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spiritual_overflow.webp",
+    "sha256": "85a951fb85a338eac643b68fd3f64067486defd230a357b8b58c38dcb83d6869",
+    "bytes": 31182,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_extra_charge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/extra_charge.webp",
+    "sha256": "50e263d2028d4c36a1be4ed7fd3bcd5beb483b4a298c1da98946cca481d5dd28",
+    "bytes": 9538,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_improved_spirit.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/extra_spirit.webp",
+    "sha256": "14bc8a472d7afbe0eb1c186b884dbe8b250a4ea776f6b3a9136ace896b3c07ee",
+    "bytes": 22688,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_goose_egg.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/goose_egg.webp",
+    "sha256": "226df07b4752936c907d7b487fe84731e545a1b555d2e2133c4b3d1b68e0a1d7",
+    "bytes": 29298,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_burst.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_burst.webp",
+    "sha256": "6dc1c8706f51b716456924ae422324a27ebaa253cac247043a6dbc4c60eabac3",
+    "bytes": 33950,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_reach.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_reach.webp",
+    "sha256": "fe1432c3ee4a5f37d0765e5ffc926661add69b5717307c214fb3fec39fb9ede8",
+    "bytes": 24442,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_mystic_regeneration.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_regen.webp",
+    "sha256": "1f913a609f2e4dd73767bdb60f4e941c006bcc3f101156be5805c6db42860b4e",
+    "bytes": 16936,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_withering_whip.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/rusted_barrel.webp",
+    "sha256": "166fd401d0cd96843c94b48f80993bfb8c0ac2a9f0254564b51088e12d4c0c4c",
+    "bytes": 19076,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_acolytes_glove.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_strike.webp",
+    "sha256": "4f6259819db1cb8dca346c20d4137fde9e69d8f5d9b32e6e320462a2977e748c",
+    "bytes": 17016,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_arcane_surge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/arcane_surge.webp",
+    "sha256": "4146601d2c0bfbfa22e9b34a5971bca045aac1a008e131081c78be7ceaee3ceb",
+    "bytes": 26712,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_bullet_resist_shredder.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/bullet_resist_shredder.webp",
+    "sha256": "ecaf6e7b0a330e913f88a58b32c7ecdac6c4805e68a6954862a90de4404c6dcd",
+    "bytes": 13482,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_cold_front.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/cold_front.webp",
+    "sha256": "7e6e1d81e5849a35ad87e5ff56c6e96acbc1d3022d88ce26bd081b655adf7a1d",
+    "bytes": 7550,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_tempo.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/improved_cooldown.webp",
+    "sha256": "79ed35b3d64279ba8cb7a13178da3a98ea4921948c0a32a84104e75e782d1ca7",
+    "bytes": 24828,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_arcane_extension.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/duration_extender.webp",
+    "sha256": "ad1eb91f4c63878dba031d418447aae7c5ec341a9e6c1a0f6b71210ce1caf8a0",
+    "bytes": 8900,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_soaring_spirit.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/improved_spirit.webp",
+    "sha256": "d19f188bc2250c1e5e5dc674c977a95f258f03acf530015cd18610111f6b272b",
+    "bytes": 19290,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_slow.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_slow.webp",
+    "sha256": "90ef3c76bb391771df9bde79b6d199e9f2182ec93c0fad9e510462ad3a7bf9df",
+    "bytes": 17892,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_vulnerability.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_vulnerability.webp",
+    "sha256": "98c7962d959d8445d46371103fa04e5fa75899c969068668cf8b14ab08caadae",
+    "bytes": 13514,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_quick_silver.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/quicksilver_reload.webp",
+    "sha256": "a01bb3028669cca80af156c23a7181bcdaae3d12e0a6d4d10ad007d785102f31",
+    "bytes": 12058,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_containment.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/slowing_hex.webp",
+    "sha256": "3bd84d45c1c1be09008e26a12f2461583883ad01b0cf7e2ba4bfb77582ef450c",
+    "bytes": 14264,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spirit_sap.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_sap.webp",
+    "sha256": "395367a6b11afb15217b0638ade2afc09bbdd4861b52b591e2a46ca35bd7886b",
+    "bytes": 9834,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_suppressor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/suppressor.webp",
+    "sha256": "fce86ba8daf71ca74bdce48599561a6aabd1fd7350cb02b21447cfd925099c28",
+    "bytes": 35750,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rupture.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/decay.webp",
+    "sha256": "33ab862001360fa5f352f4e0af3e928bc2c1fc9f20dd342e622df3df3f9540be",
+    "bytes": 27104,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_greater_withering_whip.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/disarming_hex.webp",
+    "sha256": "a3f80cc5a2f358fcd5a6dfbf500bd666d9543cba28a7dcd9f535b7e0274013ad",
+    "bytes": 15196,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_tech_range.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/greater_expansion.webp",
+    "sha256": "3967744b554cb1614475a7091541196906a0255576d48bcb10cc98678c964d7e",
+    "bytes": 27850,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_target_stun.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/knockdown.webp",
+    "sha256": "a9ce1ca470975d0fe1768906ea4381b3514c09b13a8fde1ff1035b36079a21b5",
+    "bytes": 20270,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_resonant_healing.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/radiant_regeneration.webp",
+    "sha256": "4185a5f18f940dbbb04d7d28c148c766aea62decce137442d4d2d8718f887e10",
+    "bytes": 30066,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rapid_recharge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/rapid_recharge.webp",
+    "sha256": "8a1145d8310dd3fdeee4e10b9ced68748cf3551b7f1a423d6eb66bd2432fb2a9",
+    "bytes": 12212,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_targeted_silence.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/silence_glyph.webp",
+    "sha256": "21c9e6ff5ecfe4528e984c431d7b3941e685a5989b2800513ab802850c6205b9",
+    "bytes": 22420,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spirit_snatch.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_snatch.webp",
+    "sha256": "469d4689dbf6ae3b726cd05fba2aa98454cceb839b49d742e4abfca78e868a94",
+    "bytes": 16550,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_cooldown_reduction.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/superior_cooldown.webp",
+    "sha256": "17feba88502e441437f088b9a01ce5da07b2b44425e1de8deb587662d7548cb9",
+    "bytes": 24644,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_imbued_duration_extender.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/superior_duration.webp",
+    "sha256": "6ba2ad76136c7983c7620728f4e9afce85f71ba92d56fe47e8ede4d32a48c2b2",
+    "bytes": 16560,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_storm.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/surge_of_power.webp",
+    "sha256": "c1be7e5b43543acd151181af02e10425d24760cf17a03ab582d27ff37272ea76",
+    "bytes": 26276,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_shock.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/tankbuster.webp",
+    "sha256": "39f741edef9b1389b5ef4c352881193d6c358550a5693473640490c152022c47",
+    "bytes": 15296,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_tech_damage_pulse.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/torment_pulse.webp",
+    "sha256": "c814d642fd4abb4cb25333666cc00a1627da6f69a700c918a7772c17957dfa67",
+    "bytes": 18818,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_arctic_blast.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/arctic_blast.webp",
+    "sha256": "e5327f29c9e4fbf7a8ef7c6b2f087c84c51ca353eb47ade7cefa8d1f7a164a3c",
+    "bytes": 20286,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_boundless_spirit.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/boundless_spirit.webp",
+    "sha256": "89ae7337ba2cfef398d4e7fe39decb4090c46812d169b5c08450cb18fdeceb3b",
+    "bytes": 33188,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_glitch.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/curse.webp",
+    "sha256": "a4b0ebd0a8023f2c2de77beebd7bc23dd5ff5d2276902742949f453e28fd3af7",
+    "bytes": 17528,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_ability_power_shard.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/echo_shard.webp",
+    "sha256": "ebeb8050a72a56ee50b0665dc421c2902d844ad984642ce0e7578e5b93ec887b",
+    "bytes": 23142,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_escalating_exposure.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/escalating_exposure.webp",
+    "sha256": "dcdfdbd4b2fca9915c374a3f3a54384e0ab9a159cb75664a617dc698d87edab7",
+    "bytes": 33654,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_self_bubble.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/ethereal_shift.webp",
+    "sha256": "6b72fcb5fc5f002f68a3d1b776e52396bfcbd6d71b106ce1c34256f706df4c55",
+    "bytes": 14302,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_focus_lens.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/focus_lens.webp",
+    "sha256": "dfc84cd92741d8b285a4150544b898e2e1ad8e4aecc5a99dfb782faba3088f52",
+    "bytes": 31836,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_ultimate_burst.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/lightning_scroll.webp",
+    "sha256": "5d962443398f1e2be0a307f564ee61ce6bcb107c175e252db7a2452e653de4f9",
+    "bytes": 20318,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_carpet.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/magic_carpet.webp",
+    "sha256": "d9cba83cd6e75b45fc672c874175d9f5c04c7ae6ab9abc4b85a0044b6ba85219",
+    "bytes": 30362,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_ethereal_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mercurial_magnum.webp",
+    "sha256": "9abf19ee6ed1f88de6ddfa67b80a531deca996541ef6562d47dbd3910711bbb2",
+    "bytes": 19848,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_mystic_reverb.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_reverb.webp",
+    "sha256": "4067bd7e41aa99ab28a6efb38f245102e4b3ea7cffc0ebe6a7ee0beb043e9e9b",
+    "bytes": 23906,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_ability_refresher.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/refresher.webp",
+    "sha256": "2acd9d9a8ff46666792b542aa819adb29a3edf496e6891ee33f034cb728eb3d5",
+    "bytes": 32242,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_discord.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/scourge.webp",
+    "sha256": "314afacc032f8bf29a056f3d5d60c32e04bc68d69babdc8d9ece6154d8654729",
+    "bytes": 22476,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spirit_burn.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_burn.webp",
+    "sha256": "abee6ff0840018afb8c718a908bcbe93812e0d60f4a2f598a68c8b09d4e7739a",
+    "bytes": 30074,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_transcendent_cooldown.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/transcendent_cooldown.webp",
+    "sha256": "b06226bb750777bcefd025fc7ad79d68c9e8df7ef8f348de11da4f520706d756",
+    "bytes": 34586,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_aoe_root.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/vortex_web.webp",
+    "sha256": "fb1e14932d57ccc68287a77774bed7f525595bd4f2c23fa24533b2b2fe6f6e0e",
+    "bytes": 36024,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_health.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_health.webp",
+    "sha256": "875125f35f518a7230703604e1afe159df58cec9d80e33b43b8c533d0286dc55",
+    "bytes": 7266,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_endurance.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_regen.webp",
+    "sha256": "ead7d899bf4ad7b1b45fe46b03be803513626bc0eaf415317cc595ff99d29daa",
+    "bytes": 9220,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_improved_stamina.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_stamina.webp",
+    "sha256": "d73327fbb63d0542cef32350127722ee1b229091f2700586bb7a056fb0984e05",
+    "bytes": 14718,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_grit.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/grit.webp",
+    "sha256": "e0bb94e851a0ab86bf875cea584100de9d99d8e37938cfb77cc849f222a9b258",
+    "bytes": 6804,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_health_stimpak.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_rite.webp",
+    "sha256": "2355feaf8795582a326dbe328ad651a64b24d3a36fe10588eaa57018b1603432",
+    "bytes": 9336,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_lifestrike_gauntlets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/melee_lifesteal.webp",
+    "sha256": "ffd0a033b74765fbc163688c0f64dedf85a2702e82cffe44cba83df3c4422ff5",
+    "bytes": 17394,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_melee_rebuttal.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/rebuttal.webp",
+    "sha256": "3ca25290905e736555cb2e6fd969e29b1097f593504fc34872982dbea8505987",
+    "bytes": 21144,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_sprint_booster.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/sprint_boots.webp",
+    "sha256": "1bcb1a5b3c1752ed8deaaf78f7aec04c14adac1894abfbf413e3dc79d8d968fa",
+    "bytes": 10594,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_regenerating_bullet_shield.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/battle_vest.webp",
+    "sha256": "e9c90879f532456f8cc73823d4bf042278727410d33feabf33b4b7e3a71f6f8e",
+    "bytes": 23074,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_vampire.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/bullet_lifesteal.webp",
+    "sha256": "b466ecde414d26c2afe64c3c8a938b45390de9215d2dfb3c1d89cee9fc4ed54b",
+    "bytes": 27174,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_debuff_reducer.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/debuff_reducer.webp",
+    "sha256": "de51a19f77aee3ba52c5e5a862f014c649e731b076b39416a4fcd6155b41fc0d",
+    "bytes": 6356,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_magic_shield.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/enchanters_emblem.webp",
+    "sha256": "9c2ee739f5d02380d2c9c087352c1da93024a97753e11e95c1f553e37a57e2b0",
+    "bytes": 30082,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_cardio_calibrator.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/enduring_speed.webp",
+    "sha256": "946482d67e1e7f0bac2c8f20b44226bb1a41240e5ab5baa67ca9b8a863a2d07a",
+    "bytes": 22270,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_guardian_ward.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/guardian_ward.webp",
+    "sha256": "5e7937d09e3a7d69a6b3b96bdafe3b8e56072c61fc6037e6d68b2d1e0771299e",
+    "bytes": 14708,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_healbane.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healbane.webp",
+    "sha256": "9663ce071bdf1384082a9716af9911481a010e59e790d9850fcdc4d366e50ecf",
+    "bytes": 14758,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_healing_booster.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_booster.webp",
+    "sha256": "8517fc463e1ed83ca9c55db94595c407bb9bb376d2c98230369f832198491474",
+    "bytes": 12330,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_vex_barrier.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/reactive_barrier.webp",
+    "sha256": "537270309fc58162ef535a4152b4a394f5309852b7e58b3468aa0dda9ebdca6d",
+    "bytes": 15526,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_restorative_locket.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/restorative_locket.webp",
+    "sha256": "3cd518aa67a90155d8b882936e0d3dc85aef72ca32703097fd283804cbddcf3d",
+    "bytes": 27970,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_return_fire.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/return_fire.webp",
+    "sha256": "431ca769224e3d4fc8a18f1286035fd64ab9a7588a2b71bf99ba77bb70637737",
+    "bytes": 19466,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_health_stealing_magic.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_lifesteal.webp",
+    "sha256": "2230b6ac853117f16310fc546cdc8e61f5495c8daf8329d59a7c6c6409cbe8e8",
+    "bytes": 15520,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spirit_bubble.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_shielding.webp",
+    "sha256": "98924bb63f5fa038cea1f145b18812707043983cc87f9ba01adf351bd057a416",
+    "bytes": 18702,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_trophy_collector.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/trophy_collector.webp",
+    "sha256": "8019df6aa3f50c3cb7da1af42a94e4085eef164ba512095909db7260392adaad",
+    "bytes": 11422,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_weapon_shielding.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/weapon_shielding.webp",
+    "sha256": "c9e78f92ad1bbef48991dae5d20397742944730c4f15f5c7e47d528ea75df80e",
+    "bytes": 12586,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_improved_bullet_armor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/bullet_resilience.webp",
+    "sha256": "1879e7cf3669b4f1da237f5f17e40476da2c0f3ec82e322afd412021d173c71e",
+    "bytes": 29782,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_counterspell.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/counterspell.webp",
+    "sha256": "6e4ade9c6a19fdd35f0af30f1add9528e8243e595b6aff74aee53a780edf8d39",
+    "bytes": 31508,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_reduce_debuff_duration.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/debuff_remover.webp",
+    "sha256": "79611979de3c5f6108e93db02b0e4c51bf00e088edb40c375c0ce4f817b456dd",
+    "bytes": 27728,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_chonky.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/fortitude.webp",
+    "sha256": "1b18ff0e70bf457a14672d0c725ecd83e10ba374534795c6fc2646529cec1b8c",
+    "bytes": 17040,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_fury_trance.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/fury_trance.webp",
+    "sha256": "eac65bea34af896a721fa24e7cd8de94b57fb6ef1497006724e11ad7d7c53b4a",
+    "bytes": 32802,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_health_nova.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_nova.webp",
+    "sha256": "398e4318439726a958475331554f6b9a358893e8c7f80b40a8b8d68b53526e00",
+    "bytes": 18274,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_boxing_glove.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/lifestrike.webp",
+    "sha256": "0f09d71602e563da736690cfffe2dd90d66ae7f32d2fd5d90bc5de5fa2cfc179",
+    "bytes": 28126,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rocket_booster.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/majestic_leap.webp",
+    "sha256": "c6924aeeaf529b83f1827594082b7ac37f8bcbbf2b6a43c8a0c4d0ed5ca098c0",
+    "bytes": 21550,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_metal_skin.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/metal_skin.webp",
+    "sha256": "f2973a269bbe9564a68b819a46606892f79d700002bbeb2d0714bbd04352c9e5",
+    "bytes": 25600,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_rescue_beam.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/rescue_beam.webp",
+    "sha256": "1131817e509c8bf1d42695463dbf24a276d71f8e70d79e0fd566771eb6d48657",
+    "bytes": 24110,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_tech_purge.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_resilience.webp",
+    "sha256": "f4769d38a0d09e7ec4f215d2f31b346b7010993faa6c01ca0f4c2aa8689a1687",
+    "bytes": 30710,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_superior_stamina.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/stamina_mastery.webp",
+    "sha256": "370b80e738823ddb24d3e5cd4e76c5c91761c7cdfb6025a5d26d4cdff283378f",
+    "bytes": 31926,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_veil_walker.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/veil_walker.webp",
+    "sha256": "24e1873ddb8e3dbac1c3e16d9870b29a2701420e11fd627e686287de1f21fcaa",
+    "bytes": 24142,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_warp_stone.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/warp_stone.webp",
+    "sha256": "d5221fc8076c3604eaa276e7ae56b3155941d73229ce7b5e48963d77194cb399",
+    "bytes": 28828,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_cheat_death.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/cheat_death.webp",
+    "sha256": "23df4ab8f4532c860f673d3c83cb95c7e741a1f677da65ed5532cbc428957dcd",
+    "bytes": 24926,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_colossus.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/colossus.webp",
+    "sha256": "67dac18735bc4c4d16091743d10147f7d4cb72517e4cfb95fb92a62ce3eeb049",
+    "bytes": 15956,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_divine_barrier.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/divine_barrier.webp",
+    "sha256": "8cd978e5064c20cc0a97e98749a9e6bfd006073ab0a8f8811b2fdd7e4f55063f",
+    "bytes": 33028,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_diviners_kevlar.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/diviners_kevlar.webp",
+    "sha256": "428884835a5bcd2f8fed5203c9ecd9b93c91dd5e8642199b53fed237613ef1c5",
+    "bytes": 40160,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_healbuff.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_tempo.webp",
+    "sha256": "7ef5b4b05e8d522f66ac696969fe5f5596f58364e8b524403e6adbf951c975a8",
+    "bytes": 32204,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_auto_cleanse.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/indomitable.webp",
+    "sha256": "3058b122e78520d64d01257b3d19f1d35d8b4624ad3529088fcbe0d7f715c42e",
+    "bytes": 29898,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_infuser.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/infuser.webp",
+    "sha256": "8800ce17fa32cc072d0d33dafee3e6c6c0acab311cefb0bdad95b6d6c9119df2",
+    "bytes": 22548,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_inhibitor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/inhibitor.webp",
+    "sha256": "d1afc5e4513baec5773659452f833eed5ba1ca1fdbe711fb917eae420f1c2b2f",
+    "bytes": 19864,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_juggernaut.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/juggernaut.webp",
+    "sha256": "38f528e572667ea777d40f1ecd69e6269f18055aea3b93a3592dd8a6806d8506",
+    "bytes": 20178,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_damage_recycler.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/leech.webp",
+    "sha256": "28d2726326ed0cf2cdf515d199c58b2949c119a0003eb7e7aba6a5397d914c43",
+    "bytes": 24304,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_phantom_strike.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/phantom_strike.webp",
+    "sha256": "e42a1b2500b6e02f3be23595ef611d793756f4527268aca24a1bb98e2f5e345b",
+    "bytes": 37680,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_deflecting_armor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/plated_armor.webp",
+    "sha256": "a21d499c71bd69ff01b0742f3c5dc0b8ec34e8ed294f0a4e7d7350ac3609b125",
+    "bytes": 22738,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_siphon_bullets.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/siphon_bullets.webp",
+    "sha256": "23e9d393f9622d685e02fa3632885eab41f214dc56097aad64d8792674cff1dd",
+    "bytes": 31896,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_spellbreaker.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spellbreaker.webp",
+    "sha256": "19fbe9905cd33b17f0bb43d55a73820f1bfe3a768449fbf2ec54c33b1501373c",
+    "bytes": 8042,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_unstoppable.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/unstoppable.webp",
+    "sha256": "e578ddb538c5b1ab8f9b3aeea1f25732bd33a4afb0e7a75986b241fa37144f2e",
+    "bytes": 34230,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_surging_power.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/vampiric_burst.webp",
+    "sha256": "a7ea661cff0ca17ccf9402f58f8b8eabeab5bc9b07937b6155d358ee72b1fe27",
+    "bytes": 30014,
+    "contentType": "image/webp"
+  },
+  "/img/items/upgrade_absorbing_armor.webp": {
+    "source": "deadlock-api",
+    "url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/witchmail.webp",
+    "sha256": "b7e08dd0801a18e6a3406510ef8dcda34ffb8aa4f2cbaf72ef7595502bb2cdaf",
+    "bytes": 21144,
+    "contentType": "image/webp"
+  }
+}

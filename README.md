@@ -30,12 +30,8 @@ Open http://localhost:5173.
 
 ## Updating after a game patch
 
-**Easiest: run it on GitHub.** Go to the repo's **Actions** tab, choose **Ingest wiki data**, then **Run workflow**. GitHub's
-servers run `pnpm ingest`, which downloads fresh data and images. Then they run every check and build the site. Only if all of
-that passes do they commit the new data, which makes Netlify redeploy. A failed run changes nothing; the run's
-"ingest-reports" artifact explains why. A network that blocks the wiki doesn't matter for this route.
-
-**Or locally:**
+Run the ingest from your own machine, on an ordinary internet connection. The wiki's Cloudflare protection blocks
+cloud servers such as GitHub Actions (HTTP 403), and the ingest deliberately won't try to get around that.
 
 1. Re-ingest the data:
    ```bash
@@ -127,9 +123,10 @@ Click "approximate numbers explained" in the footer to see which assumptions app
 - **Data:** the files in `data/` are derived from [The Deadlock Wiki](https://deadlock.wiki) and are licensed under
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [data/LICENSE](data/LICENSE). You must credit
   the wiki, share any adaptations under the same licence, and use the data for non-commercial purposes only.
-- **Images:** downloaded from the wiki, they depict Deadlock game assets, © Valve Corporation. The wiki's file pages
-  state no separate licence for them, so they are not covered by the MIT or CC licences above. They're shown here,
-  credited, in a non-commercial fan project.
+- **Images:** downloaded from the community API's asset bucket ([deadlock-api.com](https://deadlock-api.com)). They
+  depict Deadlock game assets, © Valve Corporation. No licence is stated for them, so they are not covered by the MIT or
+  CC licences above. They're shown here, credited, in a non-commercial fan project. Refresh them with
+  `pnpm ingest --images-only`, which works even when the wiki is unreachable.
 
 This project is unofficial and is not affiliated with or endorsed by Valve Corporation. Deadlock and all related names,
 images and assets are the property of Valve.

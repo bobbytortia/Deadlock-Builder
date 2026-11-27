@@ -1,6 +1,7 @@
 /** The ingest pipeline: fetch → validate → normalise → images → cross-check → validate → write. */
 import path from 'node:path';
 import { Dataset, type DatasetMeta } from '@dbm/schema';
+import { applyApiImages, resolveApiImages, type ApiImageReport, type ApiManifest } from './images-api.ts';
 import { fetchApiAssets, indexApiItems, runCrosscheck, type ApiAssets, type CrosscheckReport } from './crosscheck.ts';
 import { registry as defaultRegistry } from './curation/index.ts';
 import type { CurationRegistry } from './curation/types.ts';
@@ -41,6 +42,8 @@ export interface Options {
   crosscheck: boolean;
   images: boolean;
   force: boolean;
+  /** Image source (spec §7b). Default 'api'; 'wiki' keeps the §7 code path. */
+  imagesSource?: 'api' | 'wiki';
 }
 
 export interface Paths {
@@ -110,16 +113,25 @@ export async function runPipeline(
   const investment = normaliseInvestment(raw['Data:ItemInvestmentData.json']);
 
   // 3b. API assets (cross-check input; also used to detect props the wiki left in game units).
-  const assets: ApiAssets | null = opts.crosscheck ? await fetchApiAssets(http) : null;
+  const imagesSource = opts.imagesSource ?? 'api';
+  const wantApiImages = opts.images && !opts.offline && imagesSource === 'api';
+  const assets: ApiAssets | null = opts.crosscheck || wantApiImages ? await fetchApiAssets(http) : null;
   fixUnits([...abilities, ...items], assets ? indexApiItems(assets.apiItems) : null, sink);
-  if (!assets) sink.warnings.push('--no-crosscheck: game-unit props could not be detected/converted (only unitSuspect is listed)');
+  if (!opts.crosscheck) sink.warnings.push('--no-crosscheck: game-unit props could not be detected/converted (only unitSuspect is listed)');
 
   // 4. Images.
   const manifestPath = path.join(paths.dataDir, 'images.json');
   let manifest: Manifest = await readManifest(manifestPath);
   let imageReport: ImageReport = { missing: [], collisions: [], downloaded: 0, unchanged: 0 };
   let available: Set<string>;
-  if (opts.images && !opts.offline) {
+  let apiImageReport: ApiImageReport | null = null;
+  if (wantApiImages && assets) {
+    const r = await resolveApiImages(http, { heroes, abilities, items }, assets, manifest as unknown as ApiManifest, paths.webPublic, opts.force);
+    applyApiImages({ heroes, abilities, items }, r.paths);
+    manifest = r.manifest as unknown as Manifest;
+    apiImageReport = r.report;
+    available = new Set(Object.keys(r.manifest));
+  } else if (opts.images && !opts.offline) {
     const r = await resolveImages(http, collectImageRequests({ heroes, abilities, items }), manifest, paths.webPublic);
     manifest = r.manifest;
     available = r.available;
@@ -128,7 +140,7 @@ export async function runPipeline(
     available = availableFromManifest(manifest, paths.webPublic);
     if (opts.images && opts.offline) sink.warnings.push('--offline: images were not resolved; existing manifest kept');
   }
-  applyImages({ heroes, abilities, items }, available);
+  if (!apiImageReport) applyImages({ heroes, abilities, items }, available);
 
   // 5. Warnings: mixed builds, mechanics drift.
   const { mixed, builds } = isMixedBuilds(revs);
@@ -195,12 +207,13 @@ export async function runPipeline(
     nullTypeSections: sink.nullTypeSections,
     altFireFallbacks: sink.altFireFallbacks,
     unresolvedDescriptions: { count: sink.unresolvedDescriptions.length, entries: sink.unresolvedDescriptions },
-    images: {
+    images: apiImageReport ?? {
       missing: imageReport.missing,
       collisions: imageReport.collisions,
       downloaded: imageReport.downloaded,
       unchanged: imageReport.unchanged,
       resolvedThisRun: opts.images && !opts.offline,
+      source: 'wiki',
     },
     modelStatus: { counts: statusCounts, unmodelled: unmodelled.sort() },
     heroStartingResists: sink.heroStartingResists,
@@ -235,4 +248,51 @@ export async function runPipeline(
     `curated ${curatedA}/${curatedI} · auto ${statusCounts.auto} · unmodelled ${statusCounts.unmodelled} · ` +
     `warnings ${sink.warnings.length}`;
   return { summary, unchanged, report, networkRequests: http.networkLog };
+}
+
+export interface ImagesOnlyOptions {
+  force: boolean;
+  offline?: boolean;
+}
+
+/**
+ * `--images-only` (spec §7b): reads the existing data/dataset.json, touches no wiki page, resolves and downloads
+ * images from the community API, and rewrites dataset.json, images.json and the report's `images` section.
+ */
+export async function runImagesOnly(
+  opts: ImagesOnlyOptions,
+  paths: Paths,
+  deps: { http?: HttpClient; log?: (m: string) => void } = {},
+): Promise<{ summary: string; report: ApiImageReport; networkRequests: string[] }> {
+  const log = deps.log ?? (() => {});
+  const http = deps.http ?? new HttpClient({ cacheDir: paths.cacheDir, offline: opts.offline ?? false, force: opts.force, log });
+  const datasetPath = path.join(paths.dataDir, 'dataset.json');
+  const old = await readJsonIfExists(datasetPath);
+  if (old === null) throw new IngestError(`--images-only needs an existing ${datasetPath}; run a full ingest first`);
+  const dataset = Dataset.parse(old);
+  const assets = await fetchApiAssets(http);
+  const manifestPath = path.join(paths.dataDir, 'images.json');
+  const oldManifest = (await readManifest(manifestPath)) as unknown as ApiManifest;
+  const r = await resolveApiImages(http, dataset, assets, oldManifest, paths.webPublic, opts.force);
+  applyApiImages(dataset, r.paths);
+  const parsed = Dataset.safeParse(dataset);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.slice(0, 40).map((i) => `  ${i.path.join('.')}: ${i.message}`);
+    throw new IngestError(`Dataset.parse failed after applying images:\n${lines.join('\n')}`);
+  }
+  const reportPath = path.join(paths.dataDir, 'ingest-report.json');
+  const oldReport = ((await readJsonIfExists(reportPath)) ?? {}) as Record<string, unknown>;
+  await writeAll([
+    { path: datasetPath, content: toJson(parsed.data) },
+    { path: manifestPath, content: toJson(r.manifest) },
+    { path: reportPath, content: toJson({ ...oldReport, images: r.report }) },
+  ]);
+  const t = r.report.byType;
+  const sum = (k: 'downloaded' | 'unchanged' | 'missing') => t.hero_card[k] + t.hero_icon[k] + t.ability[k] + t.item[k];
+  log(`stale files removed: ${r.report.stale.length}`);
+  return {
+    summary: `images (deadlock-api) · downloaded ${sum('downloaded')} · unchanged ${sum('unchanged')} · missing ${sum('missing')} · stale removed ${r.report.stale.length} · bytes ${r.report.bytesDownloaded}`,
+    report: r.report,
+    networkRequests: http.networkLog,
+  };
 }

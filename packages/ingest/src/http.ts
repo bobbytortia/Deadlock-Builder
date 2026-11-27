@@ -14,7 +14,7 @@ import path from 'node:path';
 export const USER_AGENT =
   'DeadlockBuildMaker/0.1 (non-commercial fan build calculator; https://deadlock.wiki credited)';
 
-export const ALLOWED_HOSTS = ['deadlock.wiki', 'cdn.deadlock.wiki', 'api.deadlock-api.com'] as const;
+export const ALLOWED_HOSTS = ['deadlock.wiki', 'cdn.deadlock.wiki', 'api.deadlock-api.com', 'assets-bucket.deadlock-api.com'] as const;
 
 export class ChallengeError extends Error {
   constructor(

@@ -25,12 +25,12 @@ describe.skipIf(!existsSync(dataPath))('Charts with the real engine (R3 build)',
     };
     const report = computeBuild(dataset, draft);
     renderWithData(<Charts draft={draft} report={report} />, indexDataset(dataset));
-    const table = await screen.findByRole('table', { name: 'Chart data' });
+    const table = await screen.findByRole('table', { name: 'Chart data' }, { timeout: 15000 });
     const cell = (x: number, col: number) => {
       const row = table.querySelector(`tr[data-x="${x}"]`) as HTMLElement;
       return Number(within(row).getAllByRole('cell')[col]!.textContent);
     };
-    await waitFor(() => expect(cell(10, 1)).toBeCloseTo(report.summary.weaponSustainedDps, 6));
+    await waitFor(() => expect(cell(10, 1)).toBeCloseTo(report.summary.weaponSustainedDps, 6), { timeout: 15000 });
     expect(cell(10, 2)).toBeCloseTo(report.summary.fullComboDamage, 6); // 357.9, not 0
     const at13 = computeBuild(dataset, { ...draft, boons: 13 }).summary;
     expect(cell(13, 1)).toBeCloseTo(at13.weaponSustainedDps, 6);

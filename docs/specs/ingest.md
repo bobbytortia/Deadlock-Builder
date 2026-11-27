@@ -307,6 +307,28 @@ Modifier and condition conventions:
 - `data/images.json` maps each local path → `{ title, url, sha1, width, height }`.
 - Name collisions (two owners resolving to the same wiki file) go in the report.
 
+## 7b. Images from the community API (user decision 2026-11-27; supersedes §7 as the default)
+The wiki's Cloudflare blocks GitHub's runners, and this network intercepts the wiki, but `api.deadlock-api.com` and
+`assets-bucket.deadlock-api.com` are reachable. So images come from the community API by default.
+
+- **Flag:** `--images=api|wiki`, default `api`. Keep the §7 wiki code path working behind `--images=wiki`.
+- **New mode `--images-only`:** load the existing `data/dataset.json` without fetching any wiki page. Resolve and download images, set the image fields, run `Dataset.parse`, and write the dataset, `data/images.json` and the report. Use it when the wiki is unreachable but the API isn't.
+- **Source mapping** (deadlock-api `/v1/assets/heroes` and `/v1/assets/items`; reuse the cross-check's cached copies where fresh):
+
+  | Owner | Join | Field (first that exists) | Local path |
+  |---|---|---|---|
+  | hero card | by `id` | `images.icon_hero_card_webp`, `images.icon_hero_card` | `/img/heroes/<key>_card.webp\|png` |
+  | hero icon | by `id` | `images.icon_image_small_webp`, `images.icon_image_small` | `/img/heroes/<key>.webp\|png` |
+  | ability | `class_name` = key | `image_webp`, `image` | `/img/abilities/<key>.webp\|png` |
+  | item | `class_name` = key | `shop_image_webp`, `shop_image`, `image_webp`, `image` | `/img/items/<key>.webp\|png` |
+  | ui icons | none | (skip; the UI falls back to text) | – |
+
+- **Hosts:** add `assets-bucket.deadlock-api.com` to the allowed hosts. Keep the 1.2 s per-host limit and the descriptive User-Agent.
+- **Change detection:** `data/images.json` records `{ source: 'deadlock-api', url, sha256, bytes, contentType }` per local path. Re-download only when the source URL changes, or with `--force`. Compute sha256 of the downloaded bytes yourself.
+- **Sanity:** content-type must be `image/webp` or `image/png`, and size must be > 500 bytes. Otherwise treat it as missing, set `image: null` and add a report entry. Missing source fields → null plus a report entry (expected today: 7 items).
+- **Remove stale files:** delete files under `apps/web/public/img/{heroes,abilities,items}` that no dataset owner references any more, and list them in the report.
+- **Tests (mocked HTTP):** the mapping for each owner type, webp-then-png fallback, item `shop_image` preferred over `image`, a missing source field → null, a bad content-type → null, no re-download when the URL is unchanged, and stale-file cleanup.
+
 ## 8. Cross-check (`crosscheck.ts`)
 Against `https://api.deadlock-api.com/v1/assets/heroes` and `/v1/assets/items`:
 

@@ -1,0 +1,473 @@
+{
+  "fetchedAt": "2026-11-30T23:49:40.804Z",
+  "pages": [
+    {
+      "key": "upgrade_close_range",
+      "name": "Close Quarters",
+      "page": "Close_Quarters",
+      "revid": 204425
+    },
+    {
+      "key": "upgrade_headshot_booster",
+      "name": "Headshot Booster",
+      "page": "Headshot_Booster",
+      "revid": 204468
+    },
+    {
+      "key": "upgrade_active_reload",
+      "name": "Active Reload",
+      "page": "Active_Reload",
+      "revid": 204409
+    },
+    {
+      "key": "upgrade_intensifying_clip",
+      "name": "Intensifying Magazine",
+      "page": "Intensifying_Magazine",
+      "revid": 245040
+    },
+    {
+      "key": "upgrade_kinetic_sash",
+      "name": "Kinetic Dash",
+      "page": "Kinetic_Dash",
+      "revid": 204484
+    },
+    {
+      "key": "upgrade_long_range",
+      "name": "Long Range",
+      "page": "Long_Range",
+      "revid": 204490
+    },
+    {
+      "key": "upgrade_melee_charge",
+      "name": "Melee Charge",
+      "page": "Melee_Charge",
+      "revid": 204496
+    },
+    {
+      "key": "upgrade_crackshot",
+      "name": "Mystic Shot",
+      "page": "Mystic_Shot",
+      "revid": 204504
+    },
+    {
+      "key": "upgrade_pristine_emblem",
+      "name": "Opening Rounds",
+      "page": "Opening_Rounds",
+      "revid": 204512
+    },
+    {
+      "key": "upgrade_tech_defense_shredders",
+      "name": "Spirit Shredder",
+      "page": "Spirit_Shredder",
+      "revid": 204553
+    },
+    {
+      "key": "upgrade_split_shot",
+      "name": "Split Shot",
+      "page": "Split_Shot",
+      "revid": 204556
+    },
+    {
+      "key": "upgrade_weapon_backstabber",
+      "name": "Stalker",
+      "page": "Stalker",
+      "revid": 204557
+    },
+    {
+      "key": "upgrade_thermal_detonator",
+      "name": "Alchemical Fire",
+      "page": "Alchemical_Fire",
+      "revid": 221885
+    },
+    {
+      "key": "upgrade_bulletshredimbue",
+      "name": "Ballistic Enchantment",
+      "page": "Ballistic_Enchantment",
+      "revid": 244360
+    },
+    {
+      "key": "upgrade_berserker",
+      "name": "Berserker",
+      "page": "Berserker",
+      "revid": 245437
+    },
+    {
+      "key": "upgrade_blood_tribute",
+      "name": "Blood Tribute",
+      "page": "Blood_Tribute",
+      "revid": 204419
+    },
+    {
+      "key": "upgrade_non_player_bonus_sacrifice",
+      "name": "Cultist Sacrifice",
+      "page": "Cultist_Sacrifice",
+      "revid": 218993
+    },
+    {
+      "key": "upgrade_express_shot",
+      "name": "Express Shot",
+      "page": "Express_Shot",
+      "revid": 204451
+    },
+    {
+      "key": "upgrade_headhunter",
+      "name": "Headhunter",
+      "page": "Headhunter",
+      "revid": 204472
+    },
+    {
+      "key": "upgrade_dps_aura",
+      "name": "Heroic Aura",
+      "page": "Heroic_Aura",
+      "revid": 205023
+    },
+    {
+      "key": "upgrade_hollow_point_rounds",
+      "name": "Hollow Point",
+      "page": "Hollow_Point",
+      "revid": 204474
+    },
+    {
+      "key": "upgrade_close_quarter_combat",
+      "name": "Point Blank",
+      "page": "Point_Blank",
+      "revid": 204517
+    },
+    {
+      "key": "upgrade_cloaking_device_active",
+      "name": "Shadow Weave",
+      "page": "Shadow_Weave",
+      "revid": 222386
+    },
+    {
+      "key": "upgrade_sharpshooter",
+      "name": "Sharpshooter",
+      "page": "Sharpshooter",
+      "revid": 204537
+    },
+    {
+      "key": "upgrade_spellslinger_headshots",
+      "name": "Spirit Rend",
+      "page": "Spirit_Rend",
+      "revid": 204549
+    },
+    {
+      "key": "upgrade_chain_lightning",
+      "name": "Tesla Bullets",
+      "page": "Tesla_Bullets",
+      "revid": 245434
+    },
+    {
+      "key": "upgrade_toxic_bullets",
+      "name": "Toxic Bullets",
+      "page": "Toxic_Bullets",
+      "revid": 218362
+    },
+    {
+      "key": "upgrade_capacitor",
+      "name": "Capacitor",
+      "page": "Capacitor",
+      "revid": 241876
+    },
+    {
+      "key": "upgrade_crushing_fists",
+      "name": "Crushing Fists",
+      "page": "Crushing_Fists",
+      "revid": 204432
+    },
+    {
+      "key": "upgrade_critshot",
+      "name": "Lucky Shot",
+      "page": "Lucky_Shot",
+      "revid": 238850
+    },
+    {
+      "key": "upgrade_ricochet",
+      "name": "Ricochet",
+      "page": "Ricochet",
+      "revid": 241902
+    },
+    {
+      "key": "upgrade_proc_silence",
+      "name": "Silencer",
+      "page": "Silencer",
+      "revid": 204535
+    },
+    {
+      "key": "upgrade_enchanted_holsters",
+      "name": "Spellslinger",
+      "page": "Spellslinger",
+      "revid": 246606
+    },
+    {
+      "key": "upgrade_tech_overflow",
+      "name": "Spiritual Overflow",
+      "page": "Spiritual_Overflow",
+      "revid": 204558
+    },
+    {
+      "key": "upgrade_magic_burst",
+      "name": "Mystic Burst",
+      "page": "Mystic_Burst",
+      "revid": 218807
+    },
+    {
+      "key": "upgrade_magic_reach",
+      "name": "Mystic Expansion",
+      "page": "Mystic_Expansion",
+      "revid": 204502
+    },
+    {
+      "key": "upgrade_acolytes_glove",
+      "name": "Spirit Strike",
+      "page": "Spirit_Strike",
+      "revid": 204555
+    },
+    {
+      "key": "upgrade_arcane_surge",
+      "name": "Arcane Surge",
+      "page": "Arcane_Surge",
+      "revid": 204410
+    },
+    {
+      "key": "upgrade_cold_front",
+      "name": "Cold Front",
+      "page": "Cold_Front",
+      "revid": 228955
+    },
+    {
+      "key": "upgrade_magic_tempo",
+      "name": "Compress Cooldown",
+      "page": "Compress_Cooldown",
+      "revid": 204429
+    },
+    {
+      "key": "upgrade_arcane_extension",
+      "name": "Duration Extender",
+      "page": "Duration_Extender",
+      "revid": 204438
+    },
+    {
+      "key": "upgrade_soaring_spirit",
+      "name": "Improved Spirit",
+      "page": "Improved_Spirit",
+      "revid": 204480
+    },
+    {
+      "key": "upgrade_quick_silver",
+      "name": "Quicksilver Reload",
+      "page": "Quicksilver_Reload",
+      "revid": 204516
+    },
+    {
+      "key": "upgrade_rupture",
+      "name": "Decay",
+      "page": "Decay",
+      "revid": 238812
+    },
+    {
+      "key": "upgrade_tech_range",
+      "name": "Greater Expansion",
+      "page": "Greater_Expansion",
+      "revid": 204463
+    },
+    {
+      "key": "upgrade_targeted_silence",
+      "name": "Silence Wave",
+      "page": "Silence_Wave",
+      "revid": 221881
+    },
+    {
+      "key": "upgrade_spirit_snatch",
+      "name": "Spirit Snatch",
+      "page": "Spirit_Snatch",
+      "revid": 241715
+    },
+    {
+      "key": "upgrade_cooldown_reduction",
+      "name": "Superior Cooldown",
+      "page": "Superior_Cooldown",
+      "revid": 204560
+    },
+    {
+      "key": "upgrade_imbued_duration_extender",
+      "name": "Superior Duration",
+      "page": "Superior_Duration",
+      "revid": 204563
+    },
+    {
+      "key": "upgrade_magic_storm",
+      "name": "Surge of Power",
+      "page": "Surge_of_Power",
+      "revid": 204567
+    },
+    {
+      "key": "upgrade_magic_shock",
+      "name": "Tankbuster",
+      "page": "Tankbuster",
+      "revid": 218884
+    },
+    {
+      "key": "upgrade_tech_damage_pulse",
+      "name": "Torment Pulse",
+      "page": "Torment_Pulse",
+      "revid": 236255
+    },
+    {
+      "key": "upgrade_arctic_blast",
+      "name": "Arctic Blast",
+      "page": "Arctic_Blast",
+      "revid": 228956
+    },
+    {
+      "key": "upgrade_glitch",
+      "name": "Cursed Relic",
+      "page": "Cursed_Relic",
+      "revid": 245121
+    },
+    {
+      "key": "upgrade_self_bubble",
+      "name": "Ethereal Shift",
+      "page": "Ethereal_Shift",
+      "revid": 204450
+    },
+    {
+      "key": "upgrade_ultimate_burst",
+      "name": "Lightning Scroll",
+      "page": "Lightning_Scroll",
+      "revid": 230392
+    },
+    {
+      "key": "upgrade_ethereal_bullets",
+      "name": "Mercurial Magnum",
+      "page": "Mercurial_Magnum",
+      "revid": 204498
+    },
+    {
+      "key": "upgrade_mystic_reverb",
+      "name": "Mystic Reverb",
+      "page": "Mystic_Reverb",
+      "revid": 245086
+    },
+    {
+      "key": "upgrade_ability_refresher",
+      "name": "Refresher",
+      "page": "Refresher",
+      "revid": 204523
+    },
+    {
+      "key": "upgrade_discord",
+      "name": "Scourge",
+      "page": "Scourge",
+      "revid": 221886
+    },
+    {
+      "key": "upgrade_spirit_burn",
+      "name": "Spirit Burn",
+      "page": "Spirit_Burn",
+      "revid": 204546
+    },
+    {
+      "key": "upgrade_transcendent_cooldown",
+      "name": "Transcendent Cooldown",
+      "page": "Transcendent_Cooldown",
+      "revid": 204572
+    },
+    {
+      "key": "upgrade_regenerating_bullet_shield",
+      "name": "Battle Vest",
+      "page": "Battle_Vest",
+      "revid": 204414
+    },
+    {
+      "key": "upgrade_magic_shield",
+      "name": "Enchanter's Emblem",
+      "page": "Enchanter's_Emblem",
+      "revid": 204444
+    },
+    {
+      "key": "upgrade_return_fire",
+      "name": "Return Fire",
+      "page": "Return_Fire",
+      "revid": 215726
+    },
+    {
+      "key": "upgrade_spirit_bubble",
+      "name": "Spirit Shielding",
+      "page": "Spirit_Shielding",
+      "revid": 214709
+    },
+    {
+      "key": "upgrade_weapon_shielding",
+      "name": "Weapon Shielding",
+      "page": "Weapon_Shielding",
+      "revid": 204580
+    },
+    {
+      "key": "upgrade_counterspell",
+      "name": "Counterspell",
+      "page": "Counterspell",
+      "revid": 245415
+    },
+    {
+      "key": "upgrade_fury_trance",
+      "name": "Fury Trance",
+      "page": "Fury_Trance",
+      "revid": 214682
+    },
+    {
+      "key": "upgrade_warp_stone",
+      "name": "Warp Stone",
+      "page": "Warp_Stone",
+      "revid": 214686
+    },
+    {
+      "key": "upgrade_colossus",
+      "name": "Colossus",
+      "page": "Colossus",
+      "revid": 214661
+    },
+    {
+      "key": "upgrade_diviners_kevlar",
+      "name": "Diviner's Kevlar",
+      "page": "Diviner's_Kevlar",
+      "revid": 214655
+    },
+    {
+      "key": "upgrade_healbuff",
+      "name": "Healing Tempo",
+      "page": "Healing_Tempo",
+      "revid": 214649
+    },
+    {
+      "key": "upgrade_infuser",
+      "name": "Infuser",
+      "page": "Infuser",
+      "revid": 214648
+    },
+    {
+      "key": "upgrade_inhibitor",
+      "name": "Inhibitor",
+      "page": "Inhibitor",
+      "revid": 245337
+    },
+    {
+      "key": "upgrade_phantom_strike",
+      "name": "Phantom Strike",
+      "page": "Phantom_Strike",
+      "revid": 214637
+    },
+    {
+      "key": "upgrade_spellbreaker",
+      "name": "Spellbreaker",
+      "page": "Spellbreaker",
+      "revid": 221900
+    },
+    {
+      "key": "upgrade_absorbing_armor",
+      "name": "Witchmail",
+      "page": "Witchmail",
+      "revid": 214635
+    }
+  ]
+}

@@ -1,17 +1,18 @@
 #!/usr/bin/env node
-/** `pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only] [--builds-only] [--no-builds]` */
+/** `pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only] [--builds-only] [--no-builds] [--item-pages]` */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBuildsOnly } from './builds.ts';
+import { runItemPagesOnly } from './item-pages.ts';
 import { defaultPaths, runImagesOnly, runPipeline, type Options } from './pipeline.ts';
 
-const KNOWN = new Set(['--offline', '--no-crosscheck', '--no-images', '--force', '--images-only', '--builds-only', '--no-builds', '--images=api', '--images=wiki']);
+const KNOWN = new Set(['--offline', '--no-crosscheck', '--no-images', '--force', '--images-only', '--builds-only', '--no-builds', '--item-pages', '--images=api', '--images=wiki']);
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const bad = args.filter((a) => !KNOWN.has(a));
   if (bad.length) {
-    console.error(`Unknown flag(s): ${bad.join(' ')}\nUsage: pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only] [--builds-only] [--no-builds]`);
+    console.error(`Unknown flag(s): ${bad.join(' ')}\nUsage: pnpm ingest [--offline] [--no-crosscheck] [--no-images] [--force] [--images=api|wiki] [--images-only] [--builds-only] [--no-builds] [--item-pages]`);
     return 1;
   }
   const opts: Options = {
@@ -24,6 +25,11 @@ async function main(): Promise<number> {
   };
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   try {
+    if (args.includes('--item-pages')) {
+      const r = await runItemPagesOnly(defaultPaths(root), (m) => console.log(`[ingest] ${m}`), { force: opts.force, offline: opts.offline });
+      console.log(`item pages · fetched ${r.fetched} · missing ${r.missing.length ? r.missing.join(', ') : 'none'}`);
+      return 0;
+    }
     if (args.includes('--builds-only')) {
       const r = await runBuildsOnly(defaultPaths(root), (m) => console.log(`[ingest] ${m}`), { force: opts.force, offline: opts.offline });
       console.log(`community builds · heroes ${r.heroes} · builds ${r.builds} · failed ids ${r.failed.length ? r.failed.join(',') : 'none'}`);

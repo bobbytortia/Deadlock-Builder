@@ -99,6 +99,10 @@ damageTaken = 1 − finalResist
   Engine: `rᵢ = |value| / 100`.
 
 ## M9. Damage amplification (`damage_amplification`)
+> **Outdated since the 2026-11-26 game update (page revision 246656, read 2026-12-01).** The wiki now splits amps into
+> outgoing, incoming and instance categories: different categories multiply, most amps in one category add, and
+> non-instance outgoing amps "stack diminishingly with themselves". The page marks its own formula as outdated and does not
+> give the diminishing formula yet, so the engine keeps the rules below as assumption **A22** until it does.
 - **Additive amps** and standard damage *reductions* sum into one pool: `(1 + Σ/100)`.
 - **Multiplicative amps** multiply one by one. **Instance amps** multiply too (and create a new damage instance).
 - **Spirit-specific damage reduction** (Silencer, Afterburn T2) adds with itself, then multiplies against everything else.

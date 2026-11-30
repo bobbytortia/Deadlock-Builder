@@ -6,3 +6,6 @@ dist/
 .env*
 .netlify/
 coverage/
+
+# Local CA certificates for HTTPS-inspecting networks (see README "Corporate networks"). Public certs, but org-specific.
+.certs/

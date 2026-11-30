@@ -72,7 +72,10 @@ At the end, print a summary like: `heroes 44 · abilities 176 · items 156 · cu
 
 ## 4. Pages read
 
-Data pages (`index.php?title=<T>&action=raw`):
+Data pages, fetched at the exact revision through the MediaWiki API
+(`api.php?action=query&prop=revisions&revids=<revid>&rvprop=ids|content&rvslots=main`). Since 2026-12-01 the wiki's
+Cloudflare challenges revision-pinned `index.php?oldid=…&action=raw` requests from tools; the API serves the same content.
+The response's revid and title must match the request, or the run fails:
 `Data:HeroData.json`, `Data:AbilityData.json`, `Data:AbilityCards.json`, `Data:ItemData.json`, `Data:ItemCards.json`,
 `Data:HeroReleases.json`, `Data:SoulUnlockData.json`, `Data:ItemInvestmentData.json`, `Data:LatestUpdate.json`, `Data:Lang en.json`.
 

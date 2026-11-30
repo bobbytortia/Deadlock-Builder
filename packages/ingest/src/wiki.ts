@@ -1,6 +1,6 @@
 /** deadlock.wiki access: revisions, raw Data pages, image info (spec §3, §4, §7). */
 import { z } from 'zod';
-import type { HttpClient } from './http.ts';
+import { OfflineCacheMissError, type HttpClient } from './http.ts';
 
 const BASE = 'https://deadlock.wiki';
 export const MAX_TITLES_PER_CALL = 50;
@@ -75,10 +75,44 @@ export async function getRevisions(
   return out;
 }
 
-/** Raw wikitext / JSON of a page at an exact revision. Cached by (title, revid). */
+const RevisionContentResponse = z.object({
+  query: z.object({
+    pages: z
+      .array(
+        z.object({
+          title: z.string(),
+          revisions: z
+            .array(z.object({ revid: z.number(), slots: z.object({ main: z.object({ content: z.string() }) }) }))
+            .optional(),
+        }),
+      )
+      .optional(),
+  }),
+});
+
+/**
+ * Raw wikitext / JSON of a page at an exact revision, through the MediaWiki API (`prop=revisions&revids=…`).
+ * The wiki's Cloudflare challenges revision-pinned `index.php?oldid=…&action=raw` requests from tools, while the API,
+ * the interface meant for tools, serves the same content. Cached by (title, revid).
+ */
 export async function getRawPage(http: HttpClient, title: string, revid: number): Promise<string> {
-  const url = `${BASE}/index.php?${new URLSearchParams({ title, oldid: String(revid), action: 'raw' }).toString()}`;
-  return http.text(url, { cacheKey: `page:${title}:${revid}` });
+  const url = apiUrl({ action: 'query', prop: 'revisions', revids: String(revid), rvprop: 'ids|content', rvslots: 'main' });
+  let raw: unknown;
+  try {
+    raw = await http.json(url, { cacheKey: `apipage:${title}:${revid}` });
+  } catch (e) {
+    // Offline runs can still use pages cached by older ingest versions, which stored the index.php raw body.
+    if (!(e instanceof OfflineCacheMissError)) throw e;
+    const legacy = `${BASE}/index.php?${new URLSearchParams({ title, oldid: String(revid), action: 'raw' }).toString()}`;
+    return http.text(legacy, { cacheKey: `page:${title}:${revid}` });
+  }
+  const parsed = RevisionContentResponse.safeParse(raw);
+  const page = parsed.success ? parsed.data.query.pages?.[0] : undefined;
+  const rev = page?.revisions?.[0];
+  if (!page || !rev) throw new Error(`Wiki API returned no content for ${title} at revision ${revid}`);
+  if (rev.revid !== revid) throw new Error(`Wiki API returned revision ${rev.revid} for ${title}, expected ${revid}`);
+  if (page.title !== title) throw new Error(`Wiki API returned page ${page.title} for revision ${revid}, expected ${title}`);
+  return rev.slots.main.content;
 }
 
 export interface ImageInfo {

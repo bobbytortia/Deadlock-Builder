@@ -1,15 +1,17 @@
 {
   "ran": true,
-  "apiClientVersion": 6868,
+  "apiClientVersion": null,
   "compared": {
     "heroes": 44,
     "weapons": 44,
     "items": 156,
     "abilities": 176,
-    "values": 4494
+    "values": 4493
   },
   "unitConversions": 104,
   "damageMismatches": [],
   "otherMismatches": [],
-  "notes": []
+  "notes": [
+    "client version unavailable: HTTP 404 for https://api.deadlock-api.com/v1/assets/versions"
+  ]
 }

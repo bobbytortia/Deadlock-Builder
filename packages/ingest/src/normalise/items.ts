@@ -126,7 +126,7 @@ export function normaliseItems(
     let modelStatus: Item['modelStatus'];
     let modelNotes: string | null = null;
     if (cur) {
-      modelStatus = 'curated';
+      modelStatus = cur.modelStatus ?? 'curated';
       modelNotes = cur.modelNotes;
     } else {
       const innateSet = new Set(innateKeys);

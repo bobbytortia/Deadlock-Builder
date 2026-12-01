@@ -285,3 +285,48 @@ Per-item notes and citations added by the batch.
 ## Item curation — batch 8 (ability bonuses, amps, shred, cooldown/duration, rest)
 
 Per-item notes and citations added by the batch.
+
+Page revids are the item pages' revids. Values are the item's own props; every `{ prop }` is checked at ingest. Items marked
+(slot) carry an `ability_slot` condition (default slot 1, PA9) so the effect applies to the imbued slot only (M19).
+
+**Melee and heavy melee.** Melee Charge (rev 204496): `heavy_melee_damage_pct` = `BonusHeavyMeleeDamage`, once per combo (PA6), A23.
+Crushing Fists (rev 204432): the same, plus a bullet-resist shred of `BulletResistReduction` per stack (stacks default to
+`MaxStacks`, A100), scope `weapon` so melee takes it.
+
+**Shred.** Citation `damage_resistance`. Spirit Shredder (rev 204553), Mystic Vulnerability (rev 204508): spirit shred, always on
+(PA3). Spirit Sap (rev 204551): spirit shred behind a toggle, default on. Rusted Barrel (rev 221876), Disarming Hex (rev 221877):
+bullet shred behind a toggle, default on. Bullet Resist Shredder (rev 204422): bullet shred with `requires: spirit_damage` (M20).
+Weakening Headshot (rev 204579): bullet shred with `requires: headshots`; Crippling Headshot (rev 205024): bullet and spirit shred,
+both with `requires: headshots`. Hunter's Aura (rev 205020): bullet shred times a `stacks` strength, default 2 (A106).
+
+**Amps and penalties** (A22, citation `damage_amplification`). Escalating Exposure (rev 204445): `amp_additive` scope spirit, per stack
+`MagicIncreasePerStack`, stacks default to `MaxStacks` (own spirit damage builds them); no ramp is stored because the stack rate
+isn't a prop. Cursed Relic (rev 245121) and Cheat Death (rev 214664): a negative additive amp on your outgoing damage, toggled,
+default off (penalties).
+
+**Cooldown and duration.** Superior Cooldown (rev 204560): `ability_cooldown_pct`. Superior Duration (rev 204563):
+`ability_duration_pct`, which also scales item profile durations (M29). Transcendent Cooldown (rev 204572): ability cooldown
+and `item_cooldown_pct` (M18; charge-up items excluded). Compress Cooldown (rev 204429), Duration Extender (rev 204438), Surge of
+Power (rev 204567): the same stats on the imbued slot (slot), Surge of Power adding `ImbuedTechPower` spirit power and a fire
+rate toggle (default on). Arcane Surge (rev 204410): spirit power and duration on one slot behind a toggle, default on (A107).
+Diviner's Kevlar (rev 214655): ultimate cooldown reduction via `appliesTo: ultimate`, plus a flat spirit power toggle (A104).
+
+**Charged abilities** (M19, E19). Extra Charge (rev 204452): `BonusSpiritForChargedAbilities` as spirit power for `charged`
+abilities. Rapid Recharge (rev 204521): the same, plus `CooldownReductionOnChargedAbilities` as cooldown %;
+`CooldownBetweenChargeReduction` isn't applied.
+
+**Spirit procs.** Quicksilver Reload (rev 204516): an `ability_damage` proc of `Damage` (once per combo, A101) and a fire rate
+toggle. Mercurial Magnum (rev 204498): the same, plus a bullet proc of `BulletsBonusMagicDamage` % of base bullet damage (M22, A30,
+A103). Lightning Scroll (rev 230392): an `ability_damage` proc of `Damage`, once per combo (A102). Mystic Reverb (rev 245086):
+`TechDamagePercent` % of the imbued hit (M22), threshold `MinimumDamage` (M27, A25, A105), cooldown `AbilityCooldown`;
+`MaxHealthDamage` is unused.
+
+**Extra casts** (M31, A26). Refresher (rev 204523), Echo Shard (rev 204443, imbued slot), Recharging Rush (rev 214692, charged
+abilities): a toggle (default off) with `extraCast: true`.
+
+**Witchmail** (rev 214635): curated with no new modifiers; its innate stats stay and the incoming-damage cooldown cut is deferred
+(`CooldownReduction` is not applied: nothing supports it). **Return Fire** (rev 215726) is left uncurated: its damage depends on
+incoming damage.
+
+**no_damage** (`Curation.modelStatus`): Silencer, Mystic Expansion, Improved Spirit, Greater Expansion, Spirit Shielding, Weapon
+Shielding, Warp Stone, Inhibitor, Spellbreaker. The page and tooltip of each were read; none changes your damage.

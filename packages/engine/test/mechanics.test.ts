@@ -181,7 +181,7 @@ describe('M15 summary.procDps', () => {
         procProfile('chain', 'bullet', { extraTargets: { const: 4 }, amount: { const: 1000 }, procChancePct: { const: 1 } }),
         { ...procProfile('active', 'bullet'), kind: 'instant', amount: { const: 500 }, hits: { const: 1 } } as never,
         {
-          kind: 'build_up', id: 'meter', label: 'meter', damageType: 'spirit', perHitPct: { const: 20 }, trigger: 'bullet', onTrigger: 'bullet',
+          kind: 'build_up', id: 'meter', label: 'meter', damageType: 'spirit', perHitPct: { const: 20 }, trigger: 'bullet', onTrigger: 'active',
           condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
         },
       ],
@@ -191,8 +191,37 @@ describe('M15 summary.procDps', () => {
     const bullet = hps * 0.1 * 100; // 95.238
     const head = hps * 0.5 * 0.1 * 100; // 47.619
     const chain = hps * 0.01 * 1000; // main-target part of the chain proc: 95.238
-    expect(r.summary.procDps).toBeCloseTo(bullet + head + chain, 3);
+    const meter = ((25 / (25 / hps + 2.35)) / 5) * 500; // build-up: 20% per hit = 5 shots, triggers the 500 instant
+    expect(r.summary.procDps).toBeCloseTo(bullet + head + chain + meter, 3);
     expect(r.sources.find((x) => x.id === 'upgrade_procs.chain')!.extraTargets).not.toBeNull();
+  });
+  it('counts build-up damage through its onTrigger profile, capped by the effect duration (A24)', () => {
+    const base = {
+      damageType: 'spirit' as const, condition: null, minTier: 0, citation: null, assumptions: [], approximate: false,
+      falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
+    };
+    const mk = (duration: number, pct: number) => withItem('upgrade_bu', {
+      damage: [
+        { ...base, kind: 'build_up', id: 'meter', label: 'meter', perHitPct: { const: 20 }, trigger: 'bullet', onTrigger: 'bleed' },
+        { ...base, kind: 'percent_health', id: 'bleed', label: 'bleed', percentPerSecond: { const: pct }, of: 'max', duration: { const: duration }, tickInterval: null },
+      ] as never,
+    }).ds;
+    const hps = 9.5238;
+    const sustHps = 25 / (25 / 9.5238 + 2.35); // bullets per second over the reload cycle
+    // cap binds: 2%/s of 2500 = 50/s for 4 s = 200 per trigger; 1/4 per second < hps / 5
+    const capped = computeBuild(mk(4, 2), build('hero_haze', { items: ['upgrade_bu'] }));
+    const bu = capped.sources.find((x) => x.id === 'upgrade_bu.meter')!;
+    expect(bu.shotsToTrigger).toBe(5);
+    expect(bu.perSecond).toBeCloseTo(0.25 * 200, 6);
+    expect(bu.sustainedPerSecond).toBeCloseTo(0.25 * 200, 6);
+    expect(bu.assumptions).toContain('A24');
+    expect(capped.summary.procDps).toBeCloseTo(50, 6); // the bleed row isn't added again
+    // cap doesn't bind: 50%/s of 2500 for 0.1 s = 125 per trigger
+    const free = computeBuild(mk(0.1, 50), build('hero_haze', { items: ['upgrade_bu'] }));
+    const bu2 = free.sources.find((x) => x.id === 'upgrade_bu.meter')!;
+    expect(bu2.perSecond).toBeCloseTo((hps / 5) * 125, 3);
+    expect(bu2.sustainedPerSecond).toBeCloseTo((sustHps / 5) * 125, 3);
+    expect(free.summary.procDps).toBeCloseTo((sustHps / 5) * 125, 3);
   });
   it('is the Tesla perSecond on the fixture: min(9.5238 x 0.15, 1/0.2) x 33', () => {
     const r = computeBuild(makeFixture(), build('hero_haze', { items: ['upgrade_chain_lightning'] }));

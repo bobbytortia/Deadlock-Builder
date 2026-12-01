@@ -24,6 +24,7 @@ import { profileSources } from './sources/profiles.ts';
 import { effectivePellets, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates } from './stats.ts';
+import { uniq } from './trace.ts';
 import type { EnemyMod, Env, Owner } from './types.ts';
 import { abilityWarnings } from './validate.ts';
 
@@ -261,15 +262,41 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += s.perHit.final;
   }
 
-  // M15: procDps = sum of sustainedPerSecond (else perSecond) over item bullet/headshot procs and build-ups
+  // M15: procDps = sum of sustainedPerSecond (else perSecond) over item bullet/headshot procs and build-ups.
+  // A build-up's damage is its onTrigger profile: rate = bullets that hit per second / shotsToTrigger, capped at
+  // 1 / duration of the triggered effect. That row is counted through the build-up, never separately.
+  const byId = new Map(sources.map((x) => [x.id, x]));
+  const weapon = sources[0];
+  const hpsFiring = env.weaponHps;
+  // bullets per second over the sustained cycle: the sustained/firing DPS ratio scales the firing rate
+  const hpsSustained = weapon && weapon.perSecond ? hpsFiring * ((weapon.sustainedPerSecond ?? weapon.perSecond) / weapon.perSecond) : hpsFiring;
   const procIds = new Set<string>();
+  const viaBuildUp = new Set<string>();
   for (const o of itemOwners) {
     for (const p of o.damage as DamageProfile[]) {
-      if ((p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot')) || p.kind === 'build_up') procIds.add(`${o.key}.${p.id}`);
+      if (p.kind === 'build_up') {
+        viaBuildUp.add(`${o.key}.${p.onTrigger}`);
+        const bu = byId.get(`${o.key}.${p.id}`);
+        const trig = byId.get(`${o.key}.${p.onTrigger}`);
+        if (!bu || !trig || bu.shotsToTrigger === null || bu.shotsToTrigger <= 0) continue;
+        const rate = (hps: number) => {
+          let r = hps / bu.shotsToTrigger!;
+          // ASSUMPTION(A24): a triggered effect can't re-trigger while it is active: rate <= 1 / duration
+          if (trig.durationSeconds !== null && trig.durationSeconds > 0) r = Math.min(r, 1 / trig.durationSeconds);
+          return r;
+        };
+        bu.perSecond = rate(hpsFiring) * (trig.perUse ?? 0);
+        bu.sustainedPerSecond = rate(hpsSustained) * (trig.perUse ?? 0);
+        bu.assumptions = uniq([...bu.assumptions, 'A24']);
+        bu.approximate = true;
+      }
+      if (p.kind === 'build_up' || (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot'))) procIds.add(`${o.key}.${p.id}`);
     }
   }
   let procDps = 0;
-  for (const s of sources) if (s.origin.kind === 'item' && procIds.has(s.id)) procDps += s.sustainedPerSecond ?? s.perSecond ?? 0;
+  for (const x of sources) {
+    if (x.origin.kind === 'item' && procIds.has(x.id) && !viaBuildUp.has(x.id)) procDps += x.sustainedPerSecond ?? x.perSecond ?? 0;
+  }
 
   const unmodelled: UnmodelledSource[] = [];
   for (const o of owners) {

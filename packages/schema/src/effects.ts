@@ -27,7 +27,7 @@ export const StatKey = z.enum([
   'crit_bonus_scale_pct', //     Crit Bonus Scale (Weapon Damage § Crit Multiplier)
   'melee_damage_pct', //         BonusMeleeDamagePercent
   'heavy_melee_damage_pct', //   heavy melee only; adds to melee_damage_pct (A23)
-  'reload_time_pct', //          negative shortens reload time (M4 reload; Spellslinger)
+  'reload_time_pct', //          positive shortens reload time (M4 reload, M16)
   // spirit
   'spirit_power', //             flat: TechPower / SpiritPower + Spirit investment
   'spirit_power_pct', //         TechPowerPercent; % sources multiply together (Spirit Power § Bonus Spirit Power)

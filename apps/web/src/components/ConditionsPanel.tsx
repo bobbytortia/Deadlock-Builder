@@ -38,7 +38,7 @@ export function applicableConditions(idx: DatasetIndex, build: BuildState): Appl
 
 export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispatch: (a: BuildAction) => void }) {
   const idx = useData();
-  const list = applicableConditions(idx, build);
+  const list = applicableConditions(idx, build).filter(({ def }) => def.kind !== 'context'); // context ones are derived, not shown
   return (
     <section className={s.panel} aria-label="Conditions">
       <h2>Conditions</h2>

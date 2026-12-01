@@ -155,10 +155,15 @@ spirit power and no ability stats, because those depend on which conditions are 
   health above a threshold). The ranged ones (Long Range, Sharpshooter) and radius ones (Stalker, Torment Pulse,
   Scourge) use `gt` / `lte` against the data's range or radius prop.
 
-## M15. `summary.procDps` (`items`)
-`procDps` = sum, over item sources whose profile is an `on_hit_proc` with trigger `bullet` or `headshot`, or a
-`build_up`, of `sustainedPerSecond`, or `perSecond` when sustained is null. Extra-target damage (chains) is reported
-separately and not included. Active items, melee and ability-damage procs and abilities are excluded.
+## M15. `summary.procDps` (`items`, `build_up`)
+`procDps` = sum, over item sources, of `sustainedPerSecond` (or `perSecond` when sustained is null) for:
+- `on_hit_proc` profiles with trigger `bullet` or `headshot`;
+- `build_up` profiles with a bullet trigger. The build-up source reports the damage of its `onTrigger` profile:
+  triggers per second = bullets that hit per second ÷ `shotsToTrigger` (M12; the firing rate for `perSecond`, the
+  rate over the reload cycle for `sustainedPerSecond`), capped at 1 ÷ the triggered effect's duration when it has
+  one (A24), times that profile's `perUse`. The `onTrigger` row is not also summed on its own.
+
+Extra-target damage (chains) is not included. Active items, melee and ability-damage procs and abilities are excluded.
 
 ## M16. `reload_time_pct` (E5) (`weapon_damage`; Spellslinger rev 246606)
 `reload = baseReload × (1 − pct/100)` inside the M4 sustained formula. A **positive** pct shortens the reload, like

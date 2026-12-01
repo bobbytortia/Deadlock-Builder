@@ -76,6 +76,16 @@ describe.skipIf(!hasCache)('integration on cached data', () => {
     expect(existsSync(path.join(paths.dataDir, 'dataset.json'))).toBe(false);
   });
 
+  it('offline run carries the previous report images block forward and marks resolvedThisRun false', async () => {
+    const paths = await tmpPaths();
+    await seedIds(paths);
+    const prev = { source: 'deadlock-api', byType: { item: { downloaded: 3, unchanged: 9, missing: 1 } }, stale: [], bytesDownloaded: 1234 };
+    await writeFile(path.join(paths.dataDir, 'ingest-report.json'), JSON.stringify({ images: prev }));
+    await runPipeline({ offline: true, crosscheck: false, images: true, force: false }, paths);
+    const rep = JSON.parse(await readFile(path.join(paths.dataDir, 'ingest-report.json'), 'utf8'));
+    expect(rep.images).toEqual({ ...prev, resolvedThisRun: false });
+  });
+
   it('runImagesOnly (offline, cached API assets) fills ability ids from the API list', async () => {
     const paths = await tmpPaths();
     await mkdir(paths.dataDir, { recursive: true });

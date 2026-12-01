@@ -2390,12 +2390,33 @@
     "entries": []
   },
   "images": {
+    "source": "deadlock-api",
+    "byType": {
+      "hero_card": {
+        "downloaded": 0,
+        "unchanged": 44,
+        "missing": 0
+      },
+      "hero_icon": {
+        "downloaded": 0,
+        "unchanged": 44,
+        "missing": 0
+      },
+      "ability": {
+        "downloaded": 0,
+        "unchanged": 176,
+        "missing": 0
+      },
+      "item": {
+        "downloaded": 0,
+        "unchanged": 156,
+        "missing": 0
+      }
+    },
     "missing": [],
-    "collisions": [],
-    "downloaded": 0,
-    "unchanged": 0,
-    "resolvedThisRun": false,
-    "source": "wiki"
+    "stale": [],
+    "bytesDownloaded": 0,
+    "resolvedThisRun": false
   },
   "modelStatus": {
     "counts": {

@@ -230,6 +230,11 @@ export async function runPipeline(
   const dataset = parsed.data;
 
   // 8. Reports.
+  // When images were not resolved this run (offline or --no-images), keep the previous report's real counts.
+  const imagesResolved = opts.images && !opts.offline;
+  const prevImages = apiImageReport || imagesResolved
+    ? null
+    : (((await readJsonIfExists(path.join(paths.dataDir, 'ingest-report.json'))) as { images?: Record<string, unknown> } | null)?.images ?? null);
   const statusCounts: Record<string, number> = { curated: 0, auto: 0, unmodelled: 0, no_damage: 0 };
   const unmodelled: string[] = [];
   for (const o of [...dataset.abilities, ...dataset.items]) {
@@ -246,14 +251,14 @@ export async function runPipeline(
     nullTypeSections: sink.nullTypeSections,
     altFireFallbacks: sink.altFireFallbacks,
     unresolvedDescriptions: { count: sink.unresolvedDescriptions.length, entries: sink.unresolvedDescriptions },
-    images: apiImageReport ?? {
+    images: apiImageReport ?? (prevImages ? { ...prevImages, resolvedThisRun: false } : {
       missing: imageReport.missing,
       collisions: imageReport.collisions,
       downloaded: imageReport.downloaded,
       unchanged: imageReport.unchanged,
-      resolvedThisRun: opts.images && !opts.offline,
+      resolvedThisRun: imagesResolved,
       source: 'wiki',
-    },
+    }),
     modelStatus: { counts: statusCounts, unmodelled: unmodelled.sort() },
     heroStartingResists: sink.heroStartingResists,
     formDifferences: sink.formDifferences,

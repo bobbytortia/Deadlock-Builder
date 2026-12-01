@@ -1,0 +1,81 @@
+.wrap { position: relative; display: inline-flex; min-width: 0; }
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone, var(--c-hairline)) 14%, var(--c-raised)), var(--c-raised));
+  border: 1px solid color-mix(in srgb, var(--tone, var(--c-hairline)) 55%, var(--c-hairline));
+  border-top: 2px solid var(--tone, var(--c-hairline));
+  border-radius: var(--radius-sm);
+  color: var(--c-text);
+  text-align: center;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.md { width: 88px; }
+.sm { width: 68px; padding: 4px; }
+button.tile:hover:not(:disabled) {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 1px var(--tone), 0 4px 14px color-mix(in srgb, var(--tone) 25%, transparent);
+  transform: translateY(-1px);
+}
+
+.art { position: relative; display: block; line-height: 0; }
+.tier {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  padding: 0 3px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--tone) 70%, #000);
+  border-radius: 2px;
+}
+.check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-gold-ink);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.name {
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cost { font-size: var(--fs-xs); font-weight: 600; color: var(--tone); font-variant-numeric: tabular-nums; }
+
+/* states */
+.owned { box-shadow: inset 0 0 0 1px var(--c-gold); }
+.owned:disabled { cursor: default; }
+.affordable { box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 60%, transparent); }
+.disabled { opacity: 0.4; filter: grayscale(0.6); }
+.disabled:disabled { cursor: not-allowed; }
+
+/* empty slot */
+.empty {
+  justify-content: center;
+  min-height: 72px;
+  background: transparent;
+  border: 1px dashed var(--c-hairline);
+  border-top: 1px dashed var(--c-hairline);
+}
+.emptyLabel { font-size: var(--fs-xs); color: var(--c-text-muted); }

@@ -1,0 +1,8 @@
+/* Shared tone hooks: set --tone for any component that takes a `tone`. */
+.weapon { --tone: var(--c-weapon); }
+.vitality { --tone: var(--c-vitality); }
+.spirit { --tone: var(--c-spirit); }
+.gold { --tone: var(--c-gold); }
+.neutral { --tone: var(--c-text-muted); }
+.danger { --tone: var(--c-danger); }
+.approx { --tone: var(--c-approx); }

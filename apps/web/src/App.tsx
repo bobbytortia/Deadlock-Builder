@@ -4,12 +4,16 @@ import { Builder } from './components/Builder';
 import { Compare } from './components/Compare';
 import { Footer } from './components/Footer';
 import { HeroPicker } from './components/HeroPicker';
+import { ShareButton } from './components/ShareButton';
 import { ToastProvider, useToast } from './components/toast';
 import { DatasetProvider, indexDataset, loadDataset } from './data/dataset';
 import type { DatasetIndex } from './data/dataset';
 import { appReducer, initialApp } from './state/build';
 import type { AppState } from './state/build';
 import { encodeHash, parseHash } from './state/share';
+import { TopBar } from './shell/TopBar';
+import shell from './shell/Shell.module.css';
+import { Button } from './ui/Button';
 import s from './styles/ui.module.css';
 
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; dataset: Dataset };
@@ -34,21 +38,27 @@ export function AppShell({ load }: { load: Load }) {
   return (
     <ToastProvider>
       <div className={s.app}>
-        <main className={s.main}>
-          {load.status === 'loading' ? <p className={s.muted}>Loading data&hellip;</p> : null}
-          {load.status === 'error' ? (
-            <div className={s.errorScreen} role="alert">
-              <h1>The data could not be loaded</h1>
-              <p className={s.muted}>{load.message}</p>
-              <p>Try reloading the page. If it keeps happening, the data file may be out of date.</p>
-            </div>
-          ) : null}
-          {idx ? (
-            <DatasetProvider value={idx}>
-              <Loaded idx={idx} />
-            </DatasetProvider>
-          ) : null}
-        </main>
+        {idx ? (
+          <DatasetProvider value={idx}>
+            <Loaded idx={idx} />
+          </DatasetProvider>
+        ) : (
+          <>
+            <TopBar />
+            <main className={s.main}>
+              <div className={shell.container}>
+                {load.status === 'loading' ? <p className={s.muted}>Loading data&hellip;</p> : null}
+                {load.status === 'error' ? (
+                  <div className={s.errorScreen} role="alert">
+                    <h1>The data could not be loaded</h1>
+                    <p className={s.muted}>{load.message}</p>
+                    <p>Try reloading the page. If it keeps happening, the data file may be out of date.</p>
+                  </div>
+                ) : null}
+              </div>
+            </main>
+          </>
+        )}
         <Footer gameUpdate={idx ? idx.dataset.meta.gameUpdate : null} />
       </div>
     </ToastProvider>
@@ -97,21 +107,44 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
     return () => clearTimeout(t);
   }, [idx, app]);
 
+  const noticeBar = notice ? (
+    <div className={s.notice} role="status">
+      <span>{notice}</span>
+      <Button size="sm" onClick={() => setNotice(null)}>Dismiss</Button>
+    </div>
+  ) : null;
+  const hero = app.mode === 'build' && app.left.heroKey ? idx.heroByKey.get(app.left.heroKey) : undefined;
+  const selectLeft = (heroKey: string | null) => dispatch({ type: 'build', side: 'left', action: { type: 'selectHero', heroKey } });
+
   return (
     <>
-      {notice ? (
-        <div className={s.notice} role="status">
-          <span>{notice}</span>
-          <button className={s.btn} onClick={() => setNotice(null)}>Dismiss</button>
-        </div>
-      ) : null}
-      {app.mode === 'compare' ? (
-        <Compare app={app} dispatch={dispatch} />
-      ) : app.left.heroKey ? (
-        <Builder app={app} dispatch={dispatch} />
-      ) : (
-        <HeroPicker onPick={(heroKey) => dispatch({ type: 'build', side: 'left', action: { type: 'selectHero', heroKey } })} />
-      )}
+      <TopBar
+        hero={hero}
+        onChangeHero={() => selectLeft(null)}
+        actions={
+          hero ? (
+            <>
+              <ShareButton app={app} size="sm" />
+              <Button size="sm" onClick={() => dispatch({ type: 'enterCompare' })}>Compare</Button>
+            </>
+          ) : null
+        }
+      />
+      <main className={s.main}>
+        {app.mode === 'compare' ? (
+          <div className={shell.container}>
+            {noticeBar}
+            <Compare app={app} dispatch={dispatch} />
+          </div>
+        ) : app.left.heroKey ? (
+          <Builder app={app} dispatch={dispatch} notice={noticeBar} />
+        ) : (
+          <div className={shell.container}>
+            {noticeBar}
+            <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
+          </div>
+        )}
+      </main>
     </>
   );
 }

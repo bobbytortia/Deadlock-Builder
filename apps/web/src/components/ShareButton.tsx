@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useData } from '../data/dataset';
 import { encodeHash } from '../state/share';
 import type { AppState } from '../state/build';
-import s from '../styles/ui.module.css';
+import { Button } from '../ui/Button';
 
-export function ShareButton({ app }: { app: AppState }) {
+export function ShareButton({ app, size = 'md' }: { app: AppState; size?: 'sm' | 'md' }) {
   const idx = useData();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -18,8 +18,8 @@ export function ShareButton({ app }: { app: AppState }) {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <button className={`${s.btn} ${s.btnPrimary}`} onClick={copy}>
-      {copied ? 'Copied' : 'Copy link'}
-    </button>
+    <Button variant="primary" size={size} onClick={copy} title="Copy a link to this build">
+      <span aria-live="polite">{copied ? 'Link copied' : 'Share'}</span>
+    </Button>
   );
 }

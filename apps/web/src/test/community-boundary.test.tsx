@@ -21,13 +21,13 @@ describe('lazy community chunk failure', () => {
     const left = { ...emptyBuild(), heroKey: 'hero_inferno' };
     history.replaceState(null, '', encodeHash(idx, { mode: 'build', left, right: emptyBuild() }));
     render(<AppShell load={{ status: 'ready', dataset }} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Community builds' }, { timeout: 15000 }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Community' }, { timeout: 15000 }));
     expect(await screen.findByText(/Couldn't load community builds\./, {}, { timeout: 15000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText(/Couldn't load community builds\./, {}, { timeout: 15000 })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'My build' }));
-    expect(screen.getByRole('tab', { name: 'My build', selected: true })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Build' }));
+    expect(screen.getByRole('tab', { name: 'Build', selected: true })).toBeInTheDocument();
     expect(screen.getAllByText(/Abilities/i).length).toBeGreaterThan(0);
     err.mockRestore();
   }, 40000);

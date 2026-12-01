@@ -119,7 +119,9 @@ function noGreenEhp(dataset: Dataset, req: OptimiseRequest, deadlineMs: number):
 
 /**
  * Spec 6.2: the conditions and context states the best build's value rests on. Each condition an owned item reads (and the
- * global ones) is flipped in turn; a state whose flip lowers the value by at least 0.5% is listed with the setting behind it.
+ * global ones) is flipped in turn; a state whose flip lowers the value by at least 0.5% is listed with the setting behind it,
+ * prefixed with the owning item's name. A one-stack condition reads on/off; under the fight measure a stored ramp the
+ * build's conditions don't set reads "ramps up over the fight" (M38), not its default stack count.
  */
 export function conditionsRelied(dataset: Dataset, problem: Problem, best: Scored): string[] {
   const req = problem.req;
@@ -137,6 +139,7 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
   const moved = (v: number): boolean => base - v >= RELIED_REL * Math.max(1e-9, Math.abs(base));
   for (const { def, owner } of defs) {
     if (def.kind === 'ability_slot') continue;
+    const who = owner ? `${owner.name}: ` : '';
     if (def.kind === 'context') {
       const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveAtZero(owner, def.threshold.prop, problem.boons) : NaN;
       const x = def.source === 'distance' ? s.combat.distanceMeters : s.target.currentHealthPct;
@@ -147,8 +150,8 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
       if (!moved(measure(ds, input, req.measure))) continue;
       const near = def.op === 'lt' || def.op === 'lte';
       const r = Math.round(t * 100) / 100;
-      if (def.source === 'distance') out.push(`assumes target ${on ? '' : 'not '}${near ? 'within' : 'beyond'} ${r} m (your distance setting: ${x} m)`);
-      else out.push(`assumes target health ${on ? '' : 'not '}${near ? 'below' : 'above'} ${r}% (your setting: ${x}%)`);
+      if (def.source === 'distance') out.push(`${who}assumes target ${on ? '' : 'not '}${near ? 'within' : 'beyond'} ${r} m (your distance setting: ${x} m)`);
+      else out.push(`${who}assumes target health ${on ? '' : 'not '}${near ? 'below' : 'above'} ${r}% (your setting: ${x}%)`);
       continue;
     }
     const raw = s.conditions[def.id];
@@ -156,11 +159,20 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
     const flip = n > 0 ? 0 : def.kind === 'toggle' ? 1 : def.kind === 'stacks' && 'const' in def.max ? def.max.const : 1;
     const v = measure(dataset, { ...input, conditions: { ...input.conditions, [def.id]: def.kind === 'toggle' ? flip > 0 : flip } }, req.measure);
     if (!moved(v)) continue;
-    if (def.kind === 'stacks' && n > 0) out.push(`assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
-    else out.push(`assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
+    if (def.kind === 'stacks' && def.ramp !== undefined && raw === undefined && req.measure.kind === 'fight') {
+      // M38: the fight follows the stored ramp from zero stacks, not the default count (so not "full stacks" either)
+      out.push(`${who}assumes ${bareLabel(def.label)}: ramps up over the fight`);
+      continue;
+    }
+    const max = def.kind !== 'stacks' ? NaN : 'const' in def.max ? def.max.const : owner ? resolveAtZero(owner, def.max.prop, problem.boons) : NaN;
+    if (def.kind === 'stacks' && n > 0 && max !== 1) out.push(`${who}assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
+    else out.push(`${who}assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
   }
   return out;
 }
+
+/** "Ramp (assumes full stacks)" → "Ramp": a ramp line says how the stacks build, so the label's own assumption goes. */
+const bareLabel = (label: string): string => label.replace(/\s*\(assumes [^)]*\)\s*$/, '');
 
 function resolveAtZero(item: Item, prop: string, boons: number): number {
   const p = item.props[prop];

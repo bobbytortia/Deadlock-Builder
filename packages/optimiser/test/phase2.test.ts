@@ -364,6 +364,20 @@ describe('optimise', () => {
     expect(res.reason).not.toMatch(/Phase 1|feasible/);
   });
 
+  it('names the owning item, says on/off for a one-stack condition and describes a fight ramp (final review 6)', () => {
+    const name = (k: string) => ds.items.find((i) => i.key === k)!.name;
+    const scored = (items: string[]) => ({ items, abilities: ['locked', 'locked', 'locked', 'locked'] as Scored['abilities'], value: 0, ehp: 0 });
+    const RAMP = 'upgrade_intensifying_clip'; // Intensifying Magazine: one-stack ramp condition with a stored ramp
+    const weapon = conditionsRelied(ds, problem({ souls: 9000, measure: { kind: 'weapon' }, locks: [RAMP] }), scored([RAMP]));
+    expect(weapon).toContain(`${name(RAMP)}: assumes Ramp (assumes full stacks): on`);
+    expect(weapon.some((l) => /1 stack/.test(l))).toBe(false);
+    const fight = conditionsRelied(ds, problem({ souls: 9000, measure: { kind: 'fight', windowSeconds: 10 }, locks: [RAMP] }), scored([RAMP]));
+    expect(fight).toContain(`${name(RAMP)}: assumes Ramp: ramps up over the fight`);
+    expect(fight.some((l) => /full stacks|1 stack/.test(l))).toBe(false);
+    const ctx = conditionsRelied(ds, problem({ souls: 9000, measure: { kind: 'weapon' }, locks: [CONDITIONAL] }), scored([CONDITIONAL]));
+    expect(ctx.some((l) => l.startsWith(`${name(CONDITIONAL)}: assumes target within `))).toBe(true);
+  });
+
   it('gap rounds up to 0.1', () => {
     expect(gap(110.01, 100)).toBe(10.1);
     expect(gap(110, 100)).toBe(10);

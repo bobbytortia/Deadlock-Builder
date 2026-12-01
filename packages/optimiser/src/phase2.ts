@@ -68,6 +68,8 @@ export function exactScore(dataset: Dataset, problem: Problem, items: string[]):
 const TOP = 5;
 /** Time allowed after the deadline to bound the open nodes for the reported gap. */
 const REFINE_MS = 150;
+/** Progress is reported at least this often while phase 2 runs (UI review E2), not only when a better build is found. */
+const PROGRESS_MS = 200;
 
 /**
  * Phase 2 (spec 4, 5.3): depth-first branch-and-bound over include/exclude decisions in a fixed candidate order, pruning
@@ -97,6 +99,14 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
     if (!old || s.value > old.value) top.set(k, s);
   };
   if (incumbentOk) remember(incumbent);
+  // progress: on every better build, and otherwise at most PROGRESS_MS apart (one clock read per node, which `stop` does anyway)
+  let lastTick = performance.now();
+  const tick = (force = false): void => {
+    const now = performance.now();
+    if (!force && now - lastTick < PROGRESS_MS) return;
+    lastTick = now;
+    if (best.value > -Infinity) opts.onProgress?.(evaluated, best);
+  };
   const beats = (u: number): boolean => (best.value === -Infinity ? u > -Infinity : u > best.value + REL * Math.max(1, Math.abs(best.value)));
 
   if (!prep.ok) {
@@ -109,7 +119,10 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
   // Candidate order: the incumbent's items first, then by the bound each one reaches alone (largest first).
   const inInc = new Set(incumbent.items);
   const single = new Map<string, number>();
-  for (const k of rootR) single.set(k, inInc.has(k) ? Infinity : stop() ? 0 : boundWith(prep, locked, [k]));
+  for (const k of rootR) {
+    single.set(k, inInc.has(k) ? Infinity : stop() ? 0 : boundWith(prep, locked, [k]));
+    tick();
+  }
   const order = [...rootR].sort((a, b) => (single.get(b)! - single.get(a)!) || (problem.byKey[a]!.cost - problem.byKey[b]!.cost) || a.localeCompare(b));
   const pos = new Map(order.map((k, i) => [k, i] as const));
 
@@ -144,7 +157,7 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
     remember(s);
     if (s.value > best.value) {
       best = s;
-      opts.onProgress?.(evaluated, best);
+      tick(true);
     }
   };
 
@@ -153,6 +166,7 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
   let openMax = -Infinity;
   score(locked);
   while (stack.length > 0) {
+    tick();
     if (stop()) {
       cutShort = true;
       break;

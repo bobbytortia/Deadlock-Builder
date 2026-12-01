@@ -6,7 +6,9 @@ import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction, BuildState } from '../state/build';
 import { useReport } from '../hooks';
 import type { ReportState } from '../engine';
-import { CalcFailed, ResultsBoundary } from './Results';
+import { CalcFailed, isApprox, reportAssumptions, ResultsBoundary } from './Results';
+import { Button, Panel, PanelHeader, StatCard } from '../ui';
+import css from './Compare.module.css';
 import { AbilitiesPanel } from './AbilitiesPanel';
 import { BuilderHeader } from './BuilderHeader';
 import { ConditionsPanel } from './ConditionsPanel';
@@ -56,6 +58,44 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
   );
 }
 
+const SUMMARY: { key: 'weaponDps' | 'weaponSustainedDps' | 'fullComboDamage'; label: string; decimals: number }[] = [
+  { key: 'weaponDps', label: 'Weapon DPS', decimals: 1 },
+  { key: 'weaponSustainedDps', label: 'Sustained weapon DPS', decimals: 1 },
+  { key: 'fullComboDamage', label: 'Full combo damage', decimals: 0 },
+];
+
+const reportApprox = (r: BuildReport) => r.approximate || r.sources.some(isApprox);
+
+/** The headline numbers of both builds side by side; the right card shows right minus left. */
+export function CompareSummary({ left, right }: { left: BuildReport; right: BuildReport }) {
+  return (
+    <div className={css.summary}>
+      {SUMMARY.map(({ key, label, decimals }) => (
+        <div key={key} className={css.pair} data-testid={`compare-${key}`}>
+          <StatCard
+            label={label}
+            value={left.summary[key]}
+            format={(n) => fmt(n, decimals)}
+            hint="Left"
+            approximate={reportApprox(left)}
+            assumptions={reportAssumptions(left)}
+          />
+          <StatCard
+            label={label}
+            value={right.summary[key]}
+            format={(n) => fmt(n, decimals)}
+            hint="Right"
+            delta={right.summary[key] - left.summary[key]}
+            formatDelta={(n) => fmtSigned(n, decimals)}
+            approximate={reportApprox(right)}
+            assumptions={reportAssumptions(right)}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Column({ build, dispatch, title, report }: { build: BuildState; dispatch: (a: BuildAction) => void; title: string; report: ReportState }) {
   const { dataset } = useData();
   return (
@@ -91,25 +131,28 @@ export function Compare({ app, dispatch }: { app: AppState; dispatch: (a: AppAct
   const dr = (action: BuildAction) => dispatch({ type: 'build', side: 'right', action });
   return (
     <>
-      <div className={s.row} style={{ marginBottom: 14 }}>
-        <h1 className={s.grow}>Compare builds</h1>
+      <div className={css.top}>
+        <h1 className={css.h1}>Compare builds</h1>
         {share}
-        <button className={s.btn} onClick={() => dispatch({ type: 'swap' })}>Swap sides</button>
-        <button className={s.btn} onClick={() => dispatch({ type: 'exitCompare' })}>Back to builder</button>
+        <Button onClick={() => dispatch({ type: 'swap' })}>Swap sides</Button>
+        <Button onClick={() => dispatch({ type: 'exitCompare' })}>Back to builder</Button>
       </div>
       <div className={s.stack}>
-        <section className={s.panel} aria-label="Difference">
-          <h2>Difference by source <span className={`${s.muted} ${s.small}`} style={{ fontWeight: 400 }}>(right minus left)</span></h2>
+        <Panel label="Difference" brackets>
+          <PanelHeader title="Difference by source" meta="(right minus left)" />
           <ResultsBoundary shareLink={share} resetKey={app}>
             {left.status === 'ok' && right.status === 'ok' ? (
-              <DiffTable left={left.report} right={right.report} />
+              <div className={css.body}>
+                <CompareSummary left={left.report} right={right.report} />
+                <DiffTable left={left.report} right={right.report} />
+              </div>
             ) : left.status === 'error' || right.status === 'error' ? (
               <CalcFailed message={left.status === 'error' ? left.message : right.status === 'error' ? right.message : undefined} shareLink={share} />
             ) : (
-              <p className={s.muted}>Calculating&hellip;</p>
+              <p className={css.muted}>Calculating&hellip;</p>
             )}
           </ResultsBoundary>
-        </section>
+        </Panel>
         <TargetPanel build={app.left} dispatch={dl} note="(shared by both builds)" />
         <div className={s.compareCols}>
           <Column build={app.left} dispatch={dl} title="Left" report={left} />

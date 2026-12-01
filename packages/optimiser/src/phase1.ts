@@ -109,7 +109,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   // ---- greedy ----
   let cur: string[] = [...lockedKeys];
   let curEv: Ev = valOf(cur);
-  ab = bestTiers(dataset, problem, cur, 'greedy').abilities;
+  if (!timeUp()) ab = bestTiers(dataset, problem, cur, 'greedy').abilities;
   curEv = valOf(cur);
 
   const greedyFill = (): void => {
@@ -119,8 +119,8 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
       const need = req.minGreen - greensOwned();
       const greenCosts = cands.filter((c) => c.slot === 'vitality' && !owns(cur, c.key)).map((c) => c.cost).sort((a, b) => a - b);
       let pick: { items: string[]; gain: number; ehp: number } | null = null;
+      // the quota fill ignores the deadline: it is cheap, and a time limit must never make a feasible problem infeasible
       for (const c of cands) {
-        if (timeUp()) break;
         if (c.slot !== 'vitality' || owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
         const next = apply(cur, [], [c.key]);
         if (!isSearchFeasible({ ...problem, req: { ...req, minGreen: 0 } }, next)) continue;
@@ -192,6 +192,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
       curEv = valOf(cur);
       return bestSet !== prevAb;
     }
+    if (timeUp()) return false;
     const t = bestTiers(dataset, problem, cur, 'greedy');
     evaluated++;
     const same = t.abilities.join() === ab.join();

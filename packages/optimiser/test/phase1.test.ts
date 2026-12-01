@@ -138,6 +138,15 @@ describe('phase1', () => {
     }
   });
 
+  it('a deadline never turns a feasible problem infeasible', () => {
+    for (const measureKind of ['weapon', 'combo'] as const) {
+      const p = problem({ souls: 32000, minGreen: 3, measure: { kind: measureKind } });
+      const r = run(p, { deadlineMs: 0 });
+      expect(isSearchFeasible(p, r.best.items, r.best.ehp)).toBe(true);
+      expect(r.best.items.filter((k) => p.byKey[k]!.slot === 'vitality').length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('exhaustive tiers never break minEhp (synthetic tier cost to EHP)', () => {
     tierPenalty.perLevel = 60;
     try {
@@ -237,5 +246,5 @@ describe('phase1', () => {
     console.log(`hard: phase1 matched brute force on ${hits}/20; greedy alone behind on ${greedyMisses}; slots filled by best ${slotBound}; minEhp problems ${withEhp}`);
     expect(hits).toBeGreaterThanOrEqual(18);
     expect(greedyMisses).toBeGreaterThanOrEqual(1);
-  }, 900_000);
+  }, 60_000);
 });

@@ -5,3 +5,6 @@ export * from './feasible.ts';
 export * from './brute.ts';
 export * from './tiers.ts';
 export * from './phase1.ts';
+export * from './describe.ts';
+export * from './buyOrder.ts';
+export * from './breakdown.ts';

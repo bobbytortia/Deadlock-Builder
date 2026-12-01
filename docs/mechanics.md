@@ -297,7 +297,33 @@ Per-item notes and citations added by the batch.
 
 ## Item curation — batch 6 (context/headshot bonuses, ramping stacks, toggle buffs)
 
-Per-item notes and citations added by the batch.
+Per-item notes and citations added by the batch. Page revids are from `data/item-pages.json`. Effects are added to the
+automatic innate modifiers; a conditional prop is added only here, never twice. Weapon-damage bonuses use
+`weapon_damage_pct` (the % joins the A1 pool and reaches melee at 50%, M5). Toggle defaults follow the gate rulings
+(self-triggered on, needing an enemy action or a heal off).
+
+- **Context bonuses (M14).** Close Quarters (rev 204425) and Point Blank (rev 204517): `distance lte`
+  `CloseRangeBonusDamageRange` ("within", inclusive). Long Range (rev 204490) and Sharpshooter (rev 204537): `distance gt`
+  `LongRangeBonusWeaponPowerMinRange` ("beyond", strict). Opening Rounds (rev 204512): `targetHealthPct gt`
+  `EnemyLifeThreshold` ("above", strict); off at 0% and at exactly 50%, on at 100%. Cited: Weapon Damage.
+- **Headshot procs (A60).** Headshot Booster (rev 204468) and Headhunter (rev 204472): `on_hit_proc` with trigger `headshot`, `HeadShotBonusDamage`,
+  `ProcChance` and `AbilityCooldown`. Falloff applies (the pages say so); `canCrit: false`; additive amps skipped. Cited: Falloff Range.
+- **Stacks (M21).** Intensifying Magazine (rev 245040): one full-ramp stack, `ramp.secondsToMax` = `ShootDurationForMax`, label "assumes full
+  stacks" (A62). Split Shot (rev 204556): `WeaponDamagePerStack` x stacks up to `MaxStacks`, default 0. Ballistic Enchantment (rev 244360):
+  `WeaponPowerPerStack` x stacks, max const 3 from the page's note, default 1. Berserker (rev 245437): default 0. Glass Cannon (rev 204464):
+  `FireRatePerKill` x stacks, default 0. Spirit Rend (rev 204549): the base shred is always on and a second shred modifier per headshot stack
+  `requires: 'headshots'`; the two combine as in M8, which is the page's formula (33.76% at 4 stacks). Spellslinger (rev 246606): `BonusFireRate`
+  and `reload_time_pct` +10 per stack (A63), default 6 stacks (M16). Cited: Stack where the effect is the stack.
+- **Weapon toggles.** Active Reload (rev 204409), Blood Tribute (rev 204419), Heroic Aura (rev 205023), Burst Fire (rev 204423), Vampiric Burst
+  (rev 204576): `fire_rate_pct`, on. Kinetic Dash (rev 204484): fire rate plus `clip_size_flat` (A61), on. Fury Trance (rev 214682), Frenzy
+  (rev 204459), Healing Tempo (rev 214649): fire rate, off. Cultist Sacrifice (rev 218993): weapon damage % with boon scaling (A15) and
+  `ability_charges` (A64), on. Shadow Weave (rev 222386): +50% weapon damage and flat +25 spirit power at full ambush (A65), on. Spiritual
+  Overflow (rev 204558): fire rate and flat spirit power (A67), on. Colossus (rev 214661): `melee_damage_pct` (A17), on.
+- **Your own health.** Hollow Point (rev 204474, weapon damage % and bullet shred), Battle Vest (rev 204414, weapon damage % and fire rate)
+  and Enchanter's Emblem (rev 204444, flat spirit power and ability cooldown %) use `global.self_health_high` (default on).
+- **Spirit toggles.** Ethereal Shift (rev 204450) and Infuser (rev 214648): flat spirit power, on. Counterspell (rev 245415): flat spirit power, off.
+- **Rebuttal (rev 245294).** `BonusDamagePercent` as an `amp_additive` on all outgoing damage under A22, off; cites Damage Amplification
+  rev 246656, "Outgoing Amplifiers" (A66). The returned parry damage is out of scope.
 
 ## Item curation — batch 7 (damaging actives)
 

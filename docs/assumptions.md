@@ -42,6 +42,17 @@ When the wiki clarifies one, move it into [mechanics.md](mechanics.md) with a ci
 
 Batch 5 assumptions use A40–A59.
 Batch 6 assumptions use A60–A79.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A60 | A headshot bonus (Headshot Booster, Headhunter) is flat bullet damage: it follows falloff, can't crit, and isn't scaled by weapon damage % or additive amps. | The pages say it follows falloff; the gate ruled `canCrit: false`; no page says how it meets weapon % or amps (flat values are skipped by additive amps, Damage Amplification § Bugs). | Headshot Booster, Headhunter |
+| A61 | Kinetic Dash's extra rounds last one magazine per trigger and sustained DPS uses one magazine per cooldown; the model adds the rounds to every magazine, so sustained DPS is slightly over-stated. | Gate ruling; the engine has no first-magazine-only clip bonus. | Kinetic Dash |
+| A62 | Intensifying Magazine is shown at its full ramp (one full stack by default). The bonus isn't lost on reload while Fire is held. The ramp seconds are stored only. | The page says holding Fire keeps it charging; the ramp's time isn't modelled. | Intensifying Magazine |
+| A63 | Spellslinger's `ReloadSpeedMultipler` (−10 "Reload Time %" per stack) shortens reload by 10% per stack; written as `reload_time_pct` const 10 because a ValueRef can't negate a prop. A test pins it to the data. | The page confirms the bonuses are per stack; the sign comes from the Lang label. | Spellslinger |
+| A64 | Cultist Sacrifice's `BonusAbilityCharges` is a count of ability charges, although the data unit says seconds. | The tooltip says "+1 ability charge". | Cultist Sacrifice |
+| A65 | Shadow Weave shows the full ambush bonus (stealthed for at least `AmbushBuildUpDuration`), for the whole `AmbushDuration`. | The page says the bonus grows gradually to the full value after 6 s. | Shadow Weave |
+| A66 | Rebuttal's `BonusDamagePercent` raises all of the owner's outgoing damage, not weapon or melee damage only. | Gate ruling; neither the tooltip nor the page says which damage it scales. | Rebuttal |
+| A67 | Spiritual Overflow is shown as triggered (Overflowing); the time to fill the build-up is ignored. | Gate ruling (your own shots trigger it); the build-up per hero and falloff only change the time to trigger. | Spiritual Overflow |
 Batch 7 assumptions use A80–A99.
 
 | Id | Assumption | Why | Affects |

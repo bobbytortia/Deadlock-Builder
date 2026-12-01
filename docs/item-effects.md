@@ -3,6 +3,97 @@
 Status: **draft for the architect gate (Task 2 of [the plan](plans/2026-12-01-item-effects.md)).** Written 2026-12-01.
 Spec: [specs/item-effects.md](specs/item-effects.md), §2, §6 and §6.1.
 
+## Architect gate rulings (2026-12-01): binding for Tasks 3–9
+
+**Labels.** `toggle_buff` and `melee_bonus` are accepted.
+
+**Shared assumptions**
+- **PA4, toggle defaults:**
+  - self-triggered buffs are on;
+  - buffs that need an enemy action or a heal are off;
+  - penalties are off;
+  - Fury Trance is off (it silences you).
+- **Stacks:** by the same rule as PA4, stacks you build with your own attacks default to full (spec §6.1.5). Stacks
+  that need an enemy action, such as Berserker's damage taken, default to 0. Stacks built from headshots default to
+  full when the headshot rate is above 0, and 0 otherwise.
+- **PA5, your own health:** Hollow Point, Battle Vest and Enchanter's Emblem use one new global toggle,
+  `global.self_health_high` ("Your health is above the item thresholds"), default on.
+- **PA3:** debuffs your bullets apply are always on, with no toggle.
+- **PA6:** heavy melee counts once per combo. E14 is deferred.
+
+**Engine additions**
+- **Accepted:**
+  - **E1:** context conditions, with ops `lt`, `lte`, `gt` and `gte`, chosen per the page's wording ("beyond" and
+    "above" are strict).
+  - **E2:** ramp, as `{ perSecond?: ValueRef; secondsToMax?: ValueRef; cap: ValueRef }` with exactly one of
+    `perSecond` or `secondsToMax`. Stored only.
+  - **E3:** ability filter. A modifier gets optional `appliesTo: { kind: 'ultimate' } | { kind: 'slot_condition';
+    condition: string }`, plus a new ConditionDef kind `ability_slot` (value 1–4, default 1), kept in the existing
+    conditions record. Project 2 will try every slot.
+  - **E4:** `item_cooldown_pct`.
+  - **E5:** `reload_time_pct`, applied in the M4 reload formula.
+  - **E6:** `heavy_melee_damage_pct`, which adds to `melee_damage_pct` for heavy melee only, as a new assumption.
+  - **E7:** proc amount as a % of the triggering hit. `on_hit_proc` gains `amountPctOfHit: ValueRef | null`, the
+    percent of the triggering hit's damage after amps and before mitigation, unless the page says otherwise.
+  - **E8:** per-profile `rateModel: 'expected' | 'page_chain'`. Tesla Bullets and Capacitor use the page formula; A11
+    stays the default.
+  - **E9:** ramping DoT, using Alchemical Fire's tick model with the data values.
+  - **E10:** compounding current-health DoT (Decay).
+  - **E11:** `onTrigger` on `on_hit_proc`.
+  - **E12:** ability-damage trigger with a threshold and per-cast counting.
+  - **E13:** an `ignoresResist` flag (Tankbuster).
+  - **E16:** item durations scale with `ability_duration_pct`, as Superior Duration's tooltip says ("abilities and
+    items"). Cite it.
+  - **E17:** a periodic pulse with no duration (sustained = per pulse ÷ interval).
+- **Rejected:**
+  - **E14:** deferred; PA6 is enough.
+  - **E15:** a toggle is enough.
+
+**Escalations**
+1. **Split Shot:** default 0 stacks, labelled "needs 2+ heroes hit".
+2. **Alchemical Fire:** the page's tick model with the data values. The test expects 390.6.
+3. **Ballistic Enchantment:** `const: 3`, citing the page. Default 1 stack (single target).
+4. **Express Shot:** one empowered bullet per cooldown. Its bonus adds to weapon damage % for that bullet (A1 family),
+   it can't crit, and it's approximate, as a new assumption. Burst handling is approximate too.
+5. **Toxic Bullets:**
+   - **Q1:** use the data (8 ticks, 7.6%).
+   - **Q2:** build-up per shot comes from `BuildUpPerShot` × the hero's `ProcBuildUpRateScale` (1 everywhere today),
+     as a new assumption. Shots-to-trigger is approximate.
+6. **Mystic Reverb:**
+   - `MinimumDamage` is the ability-damage trigger threshold (E12), as a new assumption.
+   - `MaxHealthDamage` isn't used; a modelNote says why.
+   - The item is approximate.
+7. **Refresher:** a toggle, "Refresher used in combo", default off. It adds a second cast of each ability to
+   `fullComboDamage`, and sustained adds the per-use sum ÷ its cooldown prop.
+8. **Return Fire:** stays `unmodelled`, with a modelNote ("damage depends on incoming damage; project 2"). This is a
+   documented exception.
+9. **Witchmail:**
+   - (1) The incoming-damage part is deferred, like Return Fire (modelNote).
+   - (2) `CooldownReduction` isn't applied: no tooltip or page supports it. The modelNote says so.
+   - Its other effects are curated.
+
+**Least-sure items, decided**
+- **Headshot Booster and Headhunter:** `canCrit: false`, as a new assumption.
+- **Tesla Bullets:** `ChainCount` = maximum extra targets, as a new assumption.
+- **Shadow Weave:** the 50% applies to weapon damage; spirit power is flat +25 (Lang).
+- **Kinetic Dash and Mercurial Magnum:** one magazine per trigger; sustained uses one magazine per cooldown, as a new
+  assumption.
+- **Diviner's Kevlar:** its after-ult spirit power doesn't apply to that ult's own cast, as a new assumption.
+- **Stalker:** the radius doesn't scale with ability range, as a new assumption.
+
+**Spec corrections, accepted from this table:**
+- Silencer and Inhibitor are no_damage.
+- Spiritual Overflow is triggered by shooting.
+- Opening Rounds is a target-health bonus. The "first bullets of a magazine" pattern is dropped.
+
+**Scope additions**
+- **Task 10:** the ~18 auto-`no_damage` items that change your damage are added: fetched, classified and batched
+  under these rulings.
+- **Task 11:** the damage-relevant unit fixes listed in "Data observations" go into `UNIT_BY_KEY`.
+
+**Exceptions:** Return Fire and the incoming-damage part of Witchmail are the only documented exceptions to "curated
+or no_damage".
+
 ## How this table was made
 
 - **Pages:** each item's wiki page at the revid in `data/item-pages.json` (fetched 2026-11-30T23:49Z), read from the

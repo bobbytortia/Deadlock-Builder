@@ -263,3 +263,62 @@ Each batch covers exactly the items the approved table assigns to it.
 - [ ] **Step 5:** Docs: update `docs/progress.md` and the README's "How the numbers are calculated" line about item
   damage.
 - [ ] **Step 6: Commit:** `git commit -m "data: curated item effects"`. Ask the user before pushing.
+
+## Amendments at the Task 2 gate (2026-12-01)
+
+The binding rulings are in `docs/item-effects.md` under "Architect gate rulings".
+
+**Execution order:** 1, 2, **10, 11**, 3, **12**, 4, 5, 6, 7, 8, 9.
+- Task 3 now covers only the schema, conditions and stats additions: E1–E6, `global.self_health_high`, the
+  `ability_slot` condition, `procDps` and the benchmark.
+- Task 12 covers the damage-profile extensions.
+- Task 9's acceptance becomes: `unmodelled` = 2 (Return Fire, Witchmail), both with modelNotes.
+
+### Task 10: Extra damage-relevant items (fetch and classify)
+
+**Owner:** scraper.
+
+- **Extend fetching.** `runItemPagesOnly` gains `keys?: string[]`, and the CLI gains `--item-pages=<comma keys>`. Given
+  keys, it fetches those items regardless of `modelStatus` and merges them into `data/item-pages.json`, keeping
+  existing entries. Test: `explicit keys are fetched and merged`.
+- **Fetch** the items listed in the Task 2 report's "Concerns outside the 78":
+  - Escalating Exposure, Bullet Resist Shredder, Mystic Vulnerability, Spirit Sap, Weakening Headshot;
+  - Crippling Headshot, Hunter's Aura, Rusted Barrel, Disarming Hex, Burst Fire;
+  - Frenzy, Vampiric Burst, Glass Cannon, Rebuttal, Focus Lens, Echo Shard, Rapid Recharge, Trophy Collector;
+  - and any other auto-`no_damage` item whose modifiers or props change your damage.
+
+  First run a script over `data/dataset.json` and list every `no_damage` item with damage-relevant props that has no
+  modifier, then fetch all of them.
+- **Classify** them into the same table under the gate rulings: new rows, batch assignments, and any further engine
+  needs (flagged for the controller).
+- **Commit:** `"ingest: fetch and classify remaining damage-relevant items"`.
+
+### Task 11: Damage-relevant unit fixes
+
+**Owner:** scraper.
+
+- For each damage-relevant prop in the table's "Data observations" whose dataset unit disagrees with Lang, add the
+  correct unit to `UNIT_BY_KEY` in `packages/ingest/src/normalise`, or wherever `UNIT_BY_KEY` lives.
+- Each line cites Lang.
+- Test: one test per fixed key asserting the normalised unit.
+- Re-run `pnpm ingest --offline --no-builds`. Expected:
+  - only those props' units change in `data/dataset.json` (diff summary in the report);
+  - all tests pass.
+- **Commit:** `"ingest: fix damage-relevant prop units"`.
+
+### Task 12: Damage-profile extensions
+
+**Owner:** engine.
+
+- Implement E7, E8, E9, E10, E11, E12, E13, E16 and E17 exactly as ruled in `docs/item-effects.md`.
+- Add a `docs/mechanics.md` section per addition, citing the page and revid from the table.
+- Add a W-style hand-computed test per addition:
+  - Alchemical Fire's tick model totals 390.6 at 10 SP;
+  - Decay's compounding total is 1 − (1 − p)^duration;
+  - Tesla's page rate formula;
+  - a threshold ability trigger counted once per cast;
+  - `ignoresResist`;
+  - an item duration scaled by `ability_duration_pct`;
+  - a pulse with no duration.
+- The benchmark still passes.
+- **Commit:** `"engine: item damage profile extensions"`.

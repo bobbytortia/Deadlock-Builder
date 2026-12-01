@@ -1,6 +1,7 @@
 import { levelAtSouls } from '@dbm/builds';
-import type { Dataset, StatKey } from '@dbm/schema';
-import { DEFENSIVE_STATS, heroScalesWithWeapon, isItemRelevant, itemsHaveHitPctProcs, relevantStats } from './relevance.ts';
+import type { Dataset } from '@dbm/schema';
+import { isItemRelevant, relevanceContext } from './relevance.ts';
+import { validTierSets } from './tiers.ts';
 import type { RelevanceContext } from './relevance.ts';
 import type { Candidate, Infeasible, OptimiseRequest, Problem } from './types.ts';
 
@@ -9,10 +10,13 @@ type Item = Dataset['items'][number];
 /** Spec 6.6 item 5: 9 slots below 18,000 souls, 12 from 18,000 (the Mid stage). */
 export const EXTRA_SLOTS_SOULS = 18000;
 
+/** Spec 6.6 item 5. */
+export const slotsFor = (souls: number): 9 | 12 => (souls >= EXTRA_SLOTS_SOULS ? 12 : 9);
+
 const bad = (reason: string): Infeasible => ({ status: 'infeasible', reason });
 
 /** Transitive closure of an item's components (spec 3: no item with its own component). */
-function deepComponents(byKey: ReadonlyMap<string, Item>): (key: string) => string[] {
+export function deepComponents(byKey: ReadonlyMap<string, Item>): (key: string) => string[] {
   const cache = new Map<string, Set<string>>();
   const tree = (key: string): Set<string> => {
     const hit = cache.get(key);
@@ -28,27 +32,6 @@ function deepComponents(byKey: ReadonlyMap<string, Item>): (key: string) => stri
   return (key) => [...tree(key)].sort();
 }
 
-/** Modifier fields that make an item's effect more than "plain stat value": such items are never compared for dominance. */
-function plainStats(item: Item): Map<string, number> | null {
-  if (item.damage.length > 0 || item.conditions.length > 0 || item.isImbue || item.modelStatus === 'unmodelled') return null;
-  const out = new Map<string, number>();
-  for (const m of item.modifiers) {
-    if (m.condition !== null || m.appliesTo !== undefined || m.requires !== undefined || m.extraCast !== undefined) return null;
-    if (m.resistIgnoreChance !== undefined || m.magazineLimited !== undefined || m.exceptUltimate !== undefined) return null;
-    if (m.stat === 'spirit_damage_reduction') return null; // adds with itself, multiplies against others: not simply "more is better"
-    let v: number;
-    if ('const' in m.value) v = m.value.const;
-    else {
-      const p = item.props[m.value.prop];
-      if (!p || p.value.scales.length > 0) return null;
-      v = m.value.negate === true ? -p.value.base : p.value.base;
-    }
-    const k = `${m.stat}|${m.scope}|${m.target}`;
-    out.set(k, (out.get(k) ?? 0) + v);
-  }
-  return out;
-}
-
 export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | Infeasible {
   const hero = dataset.heroes.find((h) => h.key === req.heroKey);
   if (!hero) return bad(`Unknown hero: ${req.heroKey}.`);
@@ -57,7 +40,7 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
 
   // M10 / spec 6.6 item 5
   const level = levelAtSouls(dataset.levels, req.souls);
-  const slots: 9 | 12 = req.souls >= EXTRA_SLOTS_SOULS ? 12 : 9;
+  const slots = slotsFor(req.souls);
 
   const itemByKey = new Map<string, Item>(dataset.items.map((i) => [i.key, i]));
   const deep = deepComponents(itemByKey);
@@ -106,51 +89,22 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
   }
 
   // measure-irrelevant pruning (spec 5.1). Greens always stay.
-  const ctx: RelevanceContext = {
-    weaponFeedsCombo: heroScalesWithWeapon(dataset, req.heroKey) || itemsHaveHitPctProcs(pool),
-    needsDefence: req.minEhp !== undefined,
-  };
+  // the context reads every modelled, non-excluded item (not just the affordable pool), so it matches a whole-dataset check
+  const ctx: RelevanceContext = relevanceContext(dataset, req.heroKey, dataset.items.filter((i) => !excluded.has(i.key) && i.modelStatus !== 'unmodelled'), req.minEhp !== undefined);
   const relevant = pool.filter((i) => i.slot === 'vitality' || isItemRelevant(i, req.measure.kind, ctx));
 
-  // exact dominance: same slot and cost; every relevant (and defensive) stat no better; B's conflicts fit inside A's
-  const stats = relevantStats(req.measure.kind, ctx);
-  const compared = (k: string): boolean => {
-    const stat = k.split('|')[0] as StatKey;
-    return stats.has(stat) || DEFENSIVE_STATS.has(stat);
-  };
-  const neighbours = new Map<string, Set<string>>();
-  for (const i of dataset.items) {
-    const set = neighbours.get(i.key) ?? new Set<string>();
-    for (const c of deep(i.key)) {
-      set.add(c);
-      (neighbours.get(c) ?? neighbours.set(c, new Set()).get(c)!).add(i.key);
-    }
-    neighbours.set(i.key, set);
-  }
-  const plain = new Map(relevant.map((i) => [i.key, plainStats(i)] as const));
-  const dominates = (b: Item, a: Item): boolean => {
-    const pb = plain.get(b.key);
-    const pa = plain.get(a.key);
-    if (!pb || !pa || a.slot !== b.slot || a.cost !== b.cost) return false;
-    const nb = neighbours.get(b.key) ?? new Set<string>();
-    const na = neighbours.get(a.key) ?? new Set<string>();
-    for (const x of nb) if (!na.has(x) && x !== a.key) return false;
-    let strictly = false;
-    for (const k of new Set([...pa.keys(), ...pb.keys()])) {
-      if (!compared(k)) continue;
-      const va = pa.get(k) ?? 0;
-      const vb = pb.get(k) ?? 0;
-      if (vb < va) return false;
-      if (vb > va) strictly = true;
-    }
-    if (!strictly && b.key >= a.key) return false; // exact ties: the lowest key survives
-    return true;
-  };
-  const kept = relevant.filter((a) => !relevant.some((b) => b.key !== a.key && dominates(b, a)));
+  // No dominance pruning: an item that is no better than another can still belong to an optimal build that owns both
+  // (the brute-force soundness test found this), so only measure-irrelevant items are dropped.
+  const kept = relevant;
 
   const candidates = kept.map(toCandidate);
   const locked = locks.map(toCandidate);
   const byKey: Record<string, Candidate> = {};
   for (const c of [...candidates, ...locked]) byKey[c.key] = c;
-  return { req, boons: level.boons, abilityPoints: level.abilityPoints, unlocks: level.abilityUnlocks, slots, candidates, locked, byKey };
+  const tierCosts = [1, 2, 3, 4].map((slot) => {
+    const a = dataset.abilities.find((x) => x.heroKey === req.heroKey && x.slot === slot);
+    return [a?.upgrades[0].cost ?? 1, a?.upgrades[1].cost ?? 2, a?.upgrades[2].cost ?? 5] as [number, number, number];
+  });
+  const tierSets = validTierSets(tierCosts, level.abilityPoints, level.abilityUnlocks);
+  return { req, boons: level.boons, abilityPoints: level.abilityPoints, unlocks: level.abilityUnlocks, slots, candidates, locked, byKey, tierCosts, tierSets };
 }

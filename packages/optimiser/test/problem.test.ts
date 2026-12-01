@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeBuild, effectiveHp, measure } from '@dbm/engine';
 import type { BuildInput, Dataset, Modifier } from '@dbm/schema';
-import { bestTiers, bruteForce, buildProblem, isFeasible, isItemRelevant, relevantStats, validTierSets } from '../src/index.ts';
+import { bestTiers, bruteForce, buildProblem, isItemRelevant, isLegalBuild, isSearchFeasible, relevanceContext, relevantStats, validTierSets } from '../src/index.ts';
 import type { Problem } from '../src/index.ts';
 import { loadDataset, req } from './helpers.ts';
 
@@ -65,32 +65,32 @@ describe('infeasible requests', () => {
   });
 });
 
-describe('isFeasible', () => {
+describe('isSearchFeasible', () => {
   const p = problem({ souls: 9000, minGreen: 1, measure: { kind: 'weapon' } });
   const g = p.candidates.find((c) => c.slot === 'vitality' && c.cost === 800)!;
   const w = p.candidates.find((c) => c.slot === 'weapon' && c.cost === 800)!;
-  it('accepts a good build', () => expect(isFeasible(p, [g.key, w.key])).toBe(true));
-  it('rejects duplicates', () => expect(isFeasible(p, [g.key, g.key])).toBe(false));
+  it('accepts a good build', () => expect(isSearchFeasible(p, [g.key, w.key])).toBe(true));
+  it('rejects duplicates', () => expect(isSearchFeasible(p, [g.key, g.key])).toBe(false));
   it('rejects a component with its upgrade', () => {
     const big = p.candidates.find((c) => c.componentsDeep.length > 0 && c.cost <= 3200)!;
-    expect(isFeasible(p, [g.key, big.key, big.componentsDeep[0]!])).toBe(false);
+    expect(isSearchFeasible(p, [g.key, big.key, big.componentsDeep[0]!])).toBe(false);
   });
   it('rejects over budget', () => {
     const exp = p.candidates.filter((c) => c.cost === 6400 && c.slot !== 'vitality').slice(0, 2);
-    expect(isFeasible(p, [g.key, ...exp.map((c) => c.key)])).toBe(false);
+    expect(isSearchFeasible(p, [g.key, ...exp.map((c) => c.key)])).toBe(false);
   });
-  it('rejects too few greens', () => expect(isFeasible(p, [w.key])).toBe(false));
+  it('rejects too few greens', () => expect(isSearchFeasible(p, [w.key])).toBe(false));
   it('rejects EHP below minEhp', () => {
     const q = problem({ souls: 9000, minEhp: 1000 });
-    expect(isFeasible(q, [w.key], 999)).toBe(false);
-    expect(isFeasible(q, [w.key], 1000)).toBe(true);
+    expect(isSearchFeasible(q, [w.key], 999)).toBe(false);
+    expect(isSearchFeasible(q, [w.key], 1000)).toBe(true);
   });
   it('rejects missing locks, too many items and unknown keys', () => {
     const lk = t1('weapon')[0]!.key;
     const q = problem({ souls: 9000, locks: [lk] });
-    expect(isFeasible(q, [])).toBe(false);
-    expect(isFeasible(q, [lk])).toBe(true);
-    expect(isFeasible(p, [g.key, 'upgrade_nope'])).toBe(false);
+    expect(isSearchFeasible(q, [])).toBe(false);
+    expect(isSearchFeasible(q, [lk])).toBe(true);
+    expect(isSearchFeasible(p, [g.key, 'upgrade_nope'])).toBe(false);
   });
 });
 
@@ -118,38 +118,17 @@ describe('candidate set', () => {
     expect(lc.componentsDeep.length).toBeGreaterThan(deep.components.length);
     for (const c of deep.components) expect(lc.componentsDeep).toContain(c);
   });
-  it('keeps every green item for the quota', () => {
+  it('keeps every green item that is not locked or excluded', () => {
     const p = problem({ souls: 48600, measure: { kind: 'weapon' }, minGreen: 3 });
     const kept = new Set(p.candidates.map((c) => c.key));
-    const dominatedGreens = greens.filter((g) => !kept.has(g.key));
-    // every dropped green must have a kept green of the same cost that is at least as good (dominance only)
-    for (const d of dominatedGreens) expect(greens.some((g) => g.cost === d.cost && kept.has(g.key))).toBe(true);
+    for (const g of greens) expect(kept.has(g.key)).toBe(true);
   });
-  it('prunes measure-irrelevant items but never greens', () => {
+  it('never prunes greens', () => {
     const all = modelled.length;
     const p = problem({ souls: 48600, measure: { kind: 'weapon' } });
-    expect(p.candidates.length).toBeLessThan(all);
+    // the live data has nothing to prune for the weapon measure: weapon-slot investment and spirit power feed it
+    expect(p.candidates.length).toBeLessThanOrEqual(all);
     expect(p.candidates.some((c) => c.slot === 'vitality')).toBe(true);
-  });
-  it('dominated pruning is exact: same slot and cost, every stat no better', () => {
-    const mod = (id: string, stat: Modifier['stat'], v: number, extra: Partial<Modifier> = {}): Modifier => ({
-      id, condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, stat, target: 'self', value: { const: v }, scope: 'all', ...extra,
-    });
-    const base = ds.items.find((i) => i.slot === 'weapon' && i.tier === 1 && i.damage.length === 0)!;
-    const mk = (key: string, mods: Modifier[]): Dataset['items'][number] => ({ ...base, key, id: 900000 + key.length, components: [], modifiers: mods, damage: [], conditions: [], isImbue: false, props: {}, modelStatus: 'curated' });
-    const A = mk('upgrade_test_a', [mod('m', 'weapon_damage_pct', 10)]);
-    const B = mk('upgrade_test_bb', [mod('m', 'weapon_damage_pct', 20)]);
-    const C = mk('upgrade_test_ccc', [mod('m', 'fire_rate_pct', 5)]); // incomparable with B
-    const D = mk('upgrade_test_dddd', [mod('m', 'weapon_damage_pct', 5, { condition: 'x' })]); // conditional: kept
-    const E = mk('upgrade_test_eeeee', [mod('m', 'weapon_damage_pct', 20)]); // ties with B: exactly one survives
-    const d2: Dataset = { ...ds, items: [...ds.items, A, B, C, D, E] };
-    const p = buildProblem(d2, req({ souls: 48600 }));
-    if ('status' in p) throw new Error(p.reason);
-    const keys = p.candidates.map((c) => c.key);
-    expect(keys).not.toContain(A.key);
-    expect(keys).toContain(C.key);
-    expect(keys).toContain(D.key);
-    expect(keys.filter((k) => k === B.key || k === E.key)).toHaveLength(1);
   });
 });
 
@@ -176,7 +155,7 @@ describe('relevance mapping', () => {
   it('isItemRelevant: damage profiles and effective stats count; pure utility does not', () => {
     const withDamage = ds.items.find((i) => i.damage.length > 0)!;
     expect(isItemRelevant(withDamage, 'weapon', ctx)).toBe(true);
-    const util = { ...withDamage, damage: [], isImbue: false, modifiers: withDamage.modifiers.filter((m) => m.stat === 'melee_damage_pct' || m.stat === 'bullet_speed_pct') };
+    const util = { ...withDamage, slot: 'vitality' as const, damage: [], isImbue: false, modifiers: withDamage.modifiers.filter((m) => m.stat === 'melee_damage_pct' || m.stat === 'bullet_speed_pct') };
     expect(isItemRelevant(util, 'fight', ctx)).toBe(false);
   });
 });
@@ -188,13 +167,13 @@ describe('tiers', () => {
     heroKey: p.req.heroKey, boons: p.boons, abilities, items, conditions: p.req.settings.conditions, combat: p.req.settings.combat, target: p.req.settings.target,
   });
   it('validTierSets respects points and unlocks', () => {
-    const sets = validTierSets(ds, p.req.heroKey, p.abilityPoints, p.unlocks);
+    const sets = p.tierSets;
     expect(sets.length).toBeGreaterThan(10);
     for (const s of sets) expect(s.filter((x) => x !== 'locked').length).toBeLessThanOrEqual(p.unlocks);
   });
   it('bestTiers exhaustive equals the best over all valid tier sets on a fixed build', () => {
     const spec = { kind: 'combo' } as const;
-    const sets = validTierSets(ds, p.req.heroKey, p.abilityPoints, p.unlocks);
+    const sets = p.tierSets;
     let best = -Infinity;
     for (const s of sets) best = Math.max(best, measure(ds, input(s), spec));
     const r = bestTiers(ds, p, items, 'exhaustive');
@@ -206,6 +185,30 @@ describe('tiers', () => {
     const e = bestTiers(ds, p, items, 'exhaustive');
     expect(g.value).toBeLessThanOrEqual(e.value + 1e-9);
     expect(g.value).toBeGreaterThan(0);
+    expect(p.tierSets.some((t) => t.every((x, i) => x === g.abilities[i]))).toBe(true);
+  });
+  it('hand count: 0 ability points with 2 unlocks gives 11 tier sets', () => {
+    // each ability is locked or unlocked at tier 0 (no points to buy a tier); at most 2 unlocked:
+    // C(4,0) + C(4,1) + C(4,2) = 1 + 4 + 6 = 11
+    const costs: Array<[number, number, number]> = [[1, 2, 5], [1, 2, 5], [1, 2, 5], [1, 2, 5]];
+    const sets = validTierSets(costs, 0, 2);
+    expect(sets).toHaveLength(11);
+    for (const s of sets) expect(s.every((x) => x === 'locked' || x === 0)).toBe(true);
+    // 1 point, 1 unlock: locked x4 (1) + one ability at tier 0 or 1 (4 x 2) = 9
+    expect(validTierSets(costs, 1, 1)).toHaveLength(9);
+  });
+  it('validTierSets agrees with the engine: no points or unlocks warning exactly for the listed sets', () => {
+    for (const hero of ['hero_inferno', 'hero_haze', 'hero_atlas'])
+      for (const souls of [200, 5300, 48600]) {
+        const q = problem({ heroKey: hero, souls });
+        const listed = new Set(q.tierSets.map((t) => t.join(',')));
+        const states = ['locked', 0, 1, 2, 3] as const;
+        for (const a of states) for (const b of states) for (const c of states) for (const d of states) {
+          const abilities: BuildInput['abilities'] = [a, b, c, d];
+          const bad = computeBuild(ds, { heroKey: hero, boons: q.boons, abilities, items: [] }).warnings.some((w) => w.code === 'ability_points_exceeded' || w.code === 'ability_unlocks_exceeded');
+          expect(listed.has(abilities.join(',')), `${hero} ${souls} ${abilities.join(',')}`).toBe(!bad);
+        }
+      }
   });
   it('value matches measure for the weapon and fight measures too', () => {
     for (const measureSpec of [{ kind: 'weapon' }, { kind: 'fight', windowSeconds: 8 }] as const) {
@@ -225,18 +228,18 @@ describe('bruteForce', () => {
     const toy: Problem = { ...full, candidates: pick };
     const got = bruteForce(ds, toy);
     // independent enumeration: every subset x every valid tier set
-    const sets = validTierSets(ds, toy.req.heroKey, toy.abilityPoints, toy.unlocks);
+    const sets = toy.tierSets;
     let best = -Infinity;
     for (let mask = 0; mask < 32; mask++) {
       const items = pick.filter((_, i) => (mask >> i) & 1).map((c) => c.key);
-      if (!isFeasible(toy, items)) continue;
+      if (!isSearchFeasible(toy, items)) continue;
       for (const s of sets) {
         const v = measure(ds, { heroKey: toy.req.heroKey, boons: toy.boons, abilities: s, items, conditions: {}, combat: toy.req.settings.combat, target: toy.req.settings.target }, { kind: 'weapon' });
         best = Math.max(best, v);
       }
     }
     expect(got.value).toBeCloseTo(best, 9);
-    expect(isFeasible(toy, got.items)).toBe(true);
+    expect(isSearchFeasible(toy, got.items)).toBe(true);
     const rep = computeBuild(ds, { heroKey: toy.req.heroKey, boons: toy.boons, abilities: got.abilities, items: got.items });
     expect(rep.summary.weaponSustainedDps + rep.summary.procSustainedDps).toBeCloseTo(got.value, 9);
     expect(got.ehp).toBeCloseTo(effectiveHp(ds, { heroKey: toy.req.heroKey, boons: toy.boons, abilities: got.abilities, items: got.items, target: toy.req.settings.target }, 0.5).ehp, 6);
@@ -253,5 +256,93 @@ describe('bruteForce', () => {
     const q: Problem = { ...full, req: { ...full.req, minEhp: ehp2 }, candidates: pick };
     const r = bruteForce(ds, q);
     expect(r.ehp).toBeGreaterThanOrEqual(ehp2 - 1e-9);
+  });
+});
+
+describe('isLegalBuild', () => {
+  const r = req({ souls: 9000, minGreen: 1 });
+  const g = greens.find((i) => i.cost === 800)!;
+  const w = t1('weapon')[0]!;
+  it('accepts a legal build and ignores pruning', () => {
+    const pruned = ds.items.find((i) => i.slot === 'weapon' && i.tier === 1 && !buildProblemKeys(r).has(i.key));
+    expect(isLegalBuild(ds, r, [g.key, w.key])).toBe(true);
+    if (pruned) expect(isLegalBuild(ds, r, [g.key, pruned.key])).toBe(true);
+  });
+  it('rejects duplicates, unknown, upgrade+component, over budget, over slots, few greens, missing locks, low EHP', () => {
+    const up = modelled.find((i) => i.components.length > 0 && i.cost <= 3200)!;
+    expect(isLegalBuild(ds, r, [g.key, g.key])).toBe(false);
+    expect(isLegalBuild(ds, r, [g.key, 'upgrade_nope'])).toBe(false);
+    expect(isLegalBuild(ds, r, [g.key, up.key, up.components[0]!])).toBe(false);
+    const big = modelled.filter((i) => i.cost === 6400).slice(0, 2).map((i) => i.key);
+    expect(isLegalBuild(ds, r, [g.key, ...big])).toBe(false);
+    expect(isLegalBuild(ds, { ...r, souls: 17999, minGreen: 0 }, Array.from({ length: 10 }, (_, i) => modelled[i]!.key))).toBe(false);
+    expect(isLegalBuild(ds, r, [w.key])).toBe(false);
+    expect(isLegalBuild(ds, { ...r, locks: [w.key] }, [g.key])).toBe(false);
+    expect(isLegalBuild(ds, { ...r, minEhp: 2000 }, [g.key, w.key], 1999)).toBe(false);
+    expect(isLegalBuild(ds, { ...r, minEhp: 2000 }, [g.key, w.key], 2000)).toBe(true);
+  });
+  function buildProblemKeys(rq: ReturnType<typeof req>): Set<string> {
+    const p = buildProblem(ds, rq);
+    return 'status' in p ? new Set() : new Set(Object.keys(p.byKey));
+  }
+});
+
+describe('pruning soundness', () => {
+  const HEROES = ['hero_inferno', 'hero_haze', 'hero_atlas'];
+  const MEASURES = [{ kind: 'weapon' }, { kind: 'combo' }, { kind: 'fight', windowSeconds: 10 }] as const;
+  it('an item isItemRelevant rejects leaves the measure unchanged when added to a realistic build', () => {
+    let rejectedChecked = 0;
+    for (const heroKey of HEROES)
+      for (const m of MEASURES)
+        for (const souls of [9000, 32000]) {
+          const p = problem({ heroKey, souls, minGreen: 3, measure: m });
+          const ctx = relevanceContext(ds, heroKey, modelled, false);
+          const rejected = modelled.filter((i) => i.slot !== 'vitality' && !isItemRelevant(i, m.kind, ctx));
+          const baseItems = [...greens.filter((g) => g.cost === 800).slice(0, 3), ...p.candidates.filter((c) => c.slot !== 'vitality' && c.cost <= 1600).slice(0, 3).map((c) => ds.items.find((i) => i.key === c.key)!)];
+          const baseKeys = baseItems.map((i) => i.key);
+          const abilities = bestTiers(ds, p, baseKeys, 'greedy').abilities;
+          const input = (items: string[]) => ({ heroKey, boons: p.boons, abilities, items, conditions: {}, combat: p.req.settings.combat, target: p.req.settings.target });
+          const v0 = measure(ds, input(baseKeys), m);
+          for (const x of rejected) {
+            if (baseItems.some((b) => b.components.includes(x.key) || x.components.includes(b.key))) continue;
+            const v1 = measure(ds, input([...baseKeys, x.key]), m);
+            expect(Math.abs(v1 - v0), `${heroKey} ${m.kind} ${souls} ${x.key}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(v0)));
+            rejectedChecked++;
+          }
+        }
+    console.log('rejected-item checks', rejectedChecked);
+  });
+  it('brute force over the pruned candidate set equals brute force over the unpruned set', () => {
+    const mod = (stat: Modifier['stat'], v: number): Modifier => ({ id: 'm', condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, stat, target: 'self', value: { const: v }, scope: 'all' });
+    const base = ds.items.find((i) => i.slot === 'weapon' && i.tier === 1 && i.damage.length === 0)!;
+    const mk = (key: string, slot: 'weapon' | 'spirit', cost: 800 | 1600, mods: Modifier[], id: number): Dataset['items'][number] => ({ ...base, key, id, slot, cost, tier: cost === 800 ? 1 : 2, components: [], modifiers: mods, damage: [], conditions: [], isImbue: false, props: {}, modelStatus: 'curated' });
+    const extra = [
+      mk('upgrade_syn_a', 'weapon', 800, [mod('weapon_damage_pct', 5)], 910001),
+      mk('upgrade_syn_b', 'weapon', 800, [mod('weapon_damage_pct', 9)], 910002),
+      mk('upgrade_syn_c', 'spirit', 800, [mod('melee_damage_pct', 9)], 910003),
+      mk('upgrade_syn_d', 'weapon', 1600, [mod('melee_damage_pct', 9)], 910004),
+    ];
+    const d2: Dataset = { ...ds, items: [...ds.items, ...extra] };
+    const real = [...t1('weapon').filter((i) => i.cost === 800).slice(0, 1), ...t1('spirit').slice(0, 1), ...greens.filter((g) => g.cost === 800).slice(0, 1)].map((i) => i.key);
+    const chosen = new Set([...real, ...extra.map((e) => e.key)]);
+    const excludes = d2.items.filter((i) => !chosen.has(i.key)).map((i) => i.key);
+    let prunedSomething = false;
+    for (const m of [{ kind: 'weapon' }, { kind: 'combo' }, { kind: 'fight', windowSeconds: 8 }] as const)
+      for (const heroKey of ['hero_inferno', 'hero_haze', 'hero_atlas']) {
+        const pr = buildProblem(d2, req({ heroKey, souls: 4800, minGreen: 1, measure: m, excludes }));
+        if ('status' in pr) throw new Error(pr.reason);
+        const withKeys = (keys: string[]): Problem => {
+          const cands = keys.map((key) => {
+            const it = d2.items.find((i) => i.key === key)!;
+            return { key, slot: it.slot, cost: it.cost, tier: it.tier, componentsDeep: [] as string[] };
+          });
+          return { ...pr, candidates: cands, byKey: Object.fromEntries(cands.map((c) => [c.key, c])) };
+        };
+        if (pr.candidates.length < chosen.size) prunedSomething = true;
+        const a = bruteForce(d2, withKeys(pr.candidates.map((c) => c.key)));
+        const b = bruteForce(d2, withKeys([...chosen]));
+        expect(a.value, `${heroKey} ${m.kind}`).toBeCloseTo(b.value, 9);
+      }
+    expect(prunedSomething).toBe(true);
   });
 });

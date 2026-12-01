@@ -43,6 +43,10 @@ export interface Problem {
   locked: Candidate[];
   /** Lookup of every candidate and locked item by key. */
   byKey: Record<string, Candidate>;
+  /** Ability-point cost of tiers 1..3 for each ability slot 1..4. */
+  tierCosts: Array<[number, number, number]>;
+  /** Every valid ability-tier set under the boons' points and unlocks (spec 5.2), computed once. */
+  tierSets: BuildInput['abilities'][];
 }
 
 export type BuildChoice = { items: string[]; abilities: BuildInput['abilities'] };

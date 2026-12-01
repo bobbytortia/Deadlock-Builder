@@ -44,9 +44,16 @@ export const ABILITY_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
 /** Defensive stats: matter only for effective health (a minimum-EHP constraint), and for the green tie-break. */
 export const DEFENSIVE_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['max_health', 'max_health_pct', 'bullet_resist', 'spirit_resist']);
 
+/** Melee damage stats: read only when some pooled proc takes a percentage of a melee hit. */
+export const MELEE_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['melee_damage_pct', 'heavy_melee_damage_pct']);
+
 export interface RelevanceContext {
   /** Some ability of the hero, or some proc in the item pool, scales with weapon damage (so the combo reads weapon stats). */
   weaponFeedsCombo: boolean;
+  /** Some pooled proc takes a percentage of an ability hit, so ability stats feed it in every measure. */
+  abilityFeedsProcs?: boolean;
+  /** Some pooled proc takes a percentage of a melee hit, so melee stats feed it. */
+  meleeFeedsProcs?: boolean;
   /** A minimum-EHP constraint is set, so defensive stats can matter on any item. */
   needsDefence: boolean;
 }
@@ -54,7 +61,8 @@ export interface RelevanceContext {
 export function relevantStats(kind: MeasureKind, ctx: RelevanceContext): ReadonlySet<StatKey> {
   const out = new Set<StatKey>(COMMON_STATS);
   if (kind === 'weapon' || kind === 'fight' || ctx.weaponFeedsCombo) for (const s of WEAPON_STATS) out.add(s);
-  if (kind === 'combo' || kind === 'fight') for (const s of ABILITY_STATS) out.add(s);
+  if (kind === 'combo' || kind === 'fight' || ctx.abilityFeedsProcs === true) for (const s of ABILITY_STATS) out.add(s);
+  if (ctx.meleeFeedsProcs === true) for (const s of MELEE_STATS) out.add(s);
   if (ctx.needsDefence) for (const s of DEFENSIVE_STATS) out.add(s);
   return out;
 }
@@ -70,17 +78,27 @@ export function heroScalesWithWeapon(dataset: Dataset, heroKey: string): boolean
   return false;
 }
 
-/** True when some item proc takes a percentage of the triggering hit (so weapon stats feed it). */
-export function itemsHaveHitPctProcs(items: ReadonlyArray<Item>): boolean {
-  return items.some((i) => i.damage.some((p) => p.kind === 'on_hit_proc' && (p.amountPctOfHit != null || p.amountPctOf != null)));
+/** The pool-dependent parts of the context: which %-of-hit procs exist (they read the stats of the hit that triggers them). */
+export function relevanceContext(dataset: Dataset, heroKey: string, items: ReadonlyArray<Item>, needsDefence: boolean): RelevanceContext {
+  const pct = items.flatMap((i) => i.damage).filter((p) => p.kind === 'on_hit_proc' && (p.amountPctOfHit != null || p.amountPctOf != null));
+  const trig = (t: string): boolean => pct.some((p) => p.kind === 'on_hit_proc' && p.trigger === t);
+  return {
+    weaponFeedsCombo: heroScalesWithWeapon(dataset, heroKey) || trig('bullet') || trig('headshot'),
+    abilityFeedsProcs: trig('ability_damage'),
+    meleeFeedsProcs: trig('melee'),
+    needsDefence,
+  };
 }
 
 /**
- * An item can raise the measure when it has any damage profile, an imbue, an extra-cast or armor-piercing modifier, or a
- * modifier on a stat the measure reads. Green items are never judged here (the caller keeps them for the quota).
+ * An item can raise the measure when it has any damage profile, an imbue, an extra-cast or armor-piercing modifier, a modifier
+ * on a stat the measure reads, or when its slot's category investment (M11: weapon slot adds weapon damage %, spirit slot adds
+ * spirit power, vitality adds max health) feeds the measure. Green items are never dropped by the caller.
  */
 export function isItemRelevant(item: Item, kind: MeasureKind, ctx: RelevanceContext): boolean {
   if (item.damage.length > 0 || item.isImbue) return true;
   const stats = relevantStats(kind, ctx);
+  const investment: StatKey = item.slot === 'weapon' ? 'weapon_damage_pct' : item.slot === 'spirit' ? 'spirit_power' : 'max_health_pct';
+  if (stats.has(investment)) return true;
   return item.modifiers.some((m) => stats.has(m.stat) || m.extraCast === true || m.resistIgnoreChance !== undefined);
 }

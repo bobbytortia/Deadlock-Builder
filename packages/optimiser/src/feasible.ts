@@ -1,15 +1,18 @@
 import { computeTierVariants, measure } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, Dataset, MeasureSpec } from '@dbm/schema';
-import type { Problem } from './types.ts';
+import { deepComponents, slotsFor } from './problem.ts';
+import type { OptimiseRequest, Problem } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
 
 /**
- * Spec 3 build rules for a final build: known items, no duplicates, at most `slots`, all locks owned, total listed cost within
- * the souls, no item with its own (deep) component, at least `minGreen` green items. The effective-health floor needs the
- * engine, so the caller passes the build's `ehp` (when it has computed it); omitted means "not checked".
+ * Search-space feasibility of a final build: every item must be one the search knows (a candidate or a lock, so items the
+ * pruning dropped are rejected here), no duplicates, at most `slots`, all locks owned, total listed cost within the souls,
+ * no item with its own (deep) component, at least `minGreen` greens. The effective-health floor needs the engine, so the
+ * caller passes the build's `ehp` (omitted means "not checked"). For a legal-build check independent of pruning use
+ * `isLegalBuild`.
  */
-export function isFeasible(problem: Problem, items: string[], ehp?: number): boolean {
+export function isSearchFeasible(problem: Problem, items: string[], ehp?: number): boolean {
   const { req, byKey } = problem;
   if (items.length > problem.slots) return false;
   const owned = new Set<string>();
@@ -29,34 +32,31 @@ export function isFeasible(problem: Problem, items: string[], ehp?: number): boo
   return true;
 }
 
-/** M10: tiers cost the data's per-tier ability points; `locked` costs nothing, and unlocks are capped by the level. */
-export function validTierSets(dataset: Dataset, heroKey: string, abilityPoints: number, unlocks: number): Abilities[] {
-  const costs = [1, 2, 3, 4].map((slot) => {
-    const a = dataset.abilities.find((x) => x.heroKey === heroKey && x.slot === slot);
-    return [0, ...(a ? a.upgrades.map((u) => u.cost) : [1, 2, 5])];
-  });
-  const cum = costs.map((c) => {
-    const out = [0];
-    for (let t = 1; t <= 3; t++) out.push((out[t - 1] ?? 0) + (c[t] ?? 0));
-    return out;
-  });
-  const out: Abilities[] = [];
-  const states: Abilities[number][] = ['locked', 0, 1, 2, 3];
-  for (const a of states)
-    for (const b of states)
-      for (const c of states)
-        for (const d of states) {
-          const set: Abilities = [a, b, c, d];
-          let pts = 0;
-          let un = 0;
-          set.forEach((s, i) => {
-            if (s === 'locked') return;
-            un++;
-            pts += cum[i]![s] ?? 0;
-          });
-          if (un <= unlocks && pts <= abilityPoints) out.push(set);
-        }
-  return out;
+/**
+ * Dataset-level legality (spec 3), independent of pruning: items exist in the dataset, no duplicates, at most the slots for the
+ * souls, total cost within the souls, no item with its own (deep) component, at least `minGreen` greens, every lock owned, and
+ * `minEhp` when `ehp` is given. Excludes and the unmodelled status are search restrictions, not legality, so they are not
+ * checked (a user's build may contain them).
+ */
+export function isLegalBuild(dataset: Dataset, req: OptimiseRequest, items: string[], ehp?: number): boolean {
+  if (items.length > slotsFor(req.souls)) return false;
+  const byKey = new Map(dataset.items.map((i) => [i.key, i] as const));
+  const deep = deepComponents(byKey);
+  const owned = new Set<string>();
+  let cost = 0;
+  let greens = 0;
+  for (const k of items) {
+    const it = byKey.get(k);
+    if (!it || owned.has(k)) return false;
+    owned.add(k);
+    cost += it.cost;
+    if (it.slot === 'vitality') greens++;
+  }
+  if (cost > req.souls || greens < req.minGreen) return false;
+  for (const l of req.locks) if (!owned.has(l)) return false;
+  for (const k of items) for (const d of deep(k)) if (owned.has(d)) return false;
+  if (req.minEhp !== undefined && ehp !== undefined && ehp < req.minEhp) return false;
+  return true;
 }
 
 /** The engine input for an item set and ability tiers under the problem's boons and settings. */
@@ -82,7 +82,7 @@ export function bestTiers(dataset: Dataset, problem: Problem, items: string[], m
   const spec = problem.req.measure;
   const base = toInput(problem, items, ['locked', 'locked', 'locked', 'locked']);
   if (mode === 'exhaustive') {
-    const sets = validTierSets(dataset, problem.req.heroKey, problem.abilityPoints, problem.unlocks);
+    const sets = problem.tierSets;
     const vals = valuesFor(dataset, base, spec, sets);
     let bi = 0;
     vals.forEach((v, i) => {
@@ -90,10 +90,7 @@ export function bestTiers(dataset: Dataset, problem: Problem, items: string[], m
     });
     return { abilities: sets[bi]!, value: vals[bi]! };
   }
-  const tierCost = (slot: number, t: number): number => {
-    const a = dataset.abilities.find((x) => x.heroKey === problem.req.heroKey && x.slot === slot);
-    return a?.upgrades[t]?.cost ?? [1, 2, 5][t] ?? 5;
-  };
+  const tierCost = (slot: number, t: number): number => problem.tierCosts[slot - 1]?.[t] ?? 5;
   let cur: Abilities = ['locked', 'locked', 'locked', 'locked'];
   let value = valuesFor(dataset, base, spec, [cur])[0]!;
   let points = problem.abilityPoints;

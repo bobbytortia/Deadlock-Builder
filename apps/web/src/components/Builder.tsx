@@ -5,7 +5,7 @@ import { useData } from '../data/dataset';
 import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction } from '../state/build';
 import { useEhp, useReport } from '../hooks';
-import { BestBuildPlaceholder } from '../shell/BestBuildPlaceholder';
+import { DEFAULT_OPT } from '../optimiser/settings';
 import { HeroBanner } from '../shell/HeroBanner';
 import shell from '../shell/Shell.module.css';
 import { Drawer, Sheet } from '../ui/Drawer';
@@ -28,6 +28,11 @@ const CommunityPanel = lazyWithRetry(() => import('../community/CommunityPanel')
   message: "Couldn't load community builds.",
   loading: 'Loading community builds…',
 });
+// The Best build tab (and @dbm/optimiser) load only when the tab is first opened; the search runs in its own worker.
+const OptimiserPanel = lazyWithRetry(() => import('../optimiser/OptimiserPanel'), {
+  message: "Couldn't load the optimiser.",
+  loading: 'Loading the optimiser…',
+});
 const Charts = lazy(() => import('./Charts').then((m) => ({ default: m.Charts })));
 
 type View = 'build' | 'community' | 'best';
@@ -45,6 +50,11 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
   const build = app.left;
   const { heroByKey } = useData();
   const [tab, setTab] = useState<View>('build');
+  // Once opened, the Best build tab stays mounted (hidden) so a search and its result survive a tab switch.
+  const [bestOpened, setBestOpened] = useState(false);
+  useEffect(() => {
+    if (tab === 'best') setBestOpened(true);
+  }, [tab]);
   const wide = useMediaQuery(WIDE_QUERY);
   // Below 768 px the results column becomes a sticky bar that opens the results sheet.
   const phone = !useMediaQuery(TWO_COLUMN_QUERY);
@@ -110,8 +120,20 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
         <TabPanel idBase={TABS_ID} id="community" active={tab === 'community'}>
           <CommunityPanel heroId={hero.id} left={build} dispatch={dispatch} onOpened={() => setTab('build')} />
         </TabPanel>
-        <TabPanel idBase={TABS_ID} id="best" active={tab === 'best'}>
-          <BestBuildPlaceholder />
+        <TabPanel idBase={TABS_ID} id="best" active={tab === 'best'} mount="always">
+          {bestOpened || tab === 'best' ? (
+            <OptimiserPanel
+              key={hero.key}
+              hero={hero}
+              left={build}
+              opt={app.opt ?? DEFAULT_OPT}
+              onOptChange={(opt) => dispatch({ type: 'setOpt', opt })}
+              onOpen={(state) => {
+                dispatch({ type: 'build', side: 'left', action: { type: 'load', state } });
+                setTab('build');
+              }}
+            />
+          ) : null}
         </TabPanel>
         <TabPanel idBase={TABS_ID} id="build" active={tab === 'build'} mount="always">
           {/* Three columns from 1200 px; below that the shop moves into a drawer (docs/specs/ui-overhaul.md §4). */}

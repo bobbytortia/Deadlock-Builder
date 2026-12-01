@@ -71,7 +71,8 @@ describe('app shell', () => {
     const best = within(list).getByRole('tab', { name: 'Best build' });
     expect(best).toHaveAttribute('aria-selected', 'true');
     expect(best).toHaveFocus();
-    expect(screen.getByRole('tabpanel', { name: 'Best build' })).toHaveTextContent(/coming soon/i);
+    // U6: the placeholder is now the (lazily loaded) optimiser
+    expect(screen.getByRole('tabpanel', { name: 'Best build' })).toHaveTextContent(/Loading the optimiser|Find best build/);
     // The build panel stays mounted, hidden, so the build is kept.
     expect(screen.getByRole('region', { name: 'Abilities', hidden: true })).not.toBeVisible();
     fireEvent.keyDown(best, { key: 'ArrowRight' });

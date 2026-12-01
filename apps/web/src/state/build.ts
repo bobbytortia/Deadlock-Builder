@@ -1,4 +1,5 @@
 import type { AbilityState, BuildInputDraft, Dataset, StageId, TargetInput } from '@dbm/schema';
+import type { OptSettings } from '../optimiser/settings';
 
 export const MAX_ITEMS = 12;
 export const BASE_SLOTS = 9;
@@ -156,6 +157,8 @@ export interface AppState {
   mode: 'build' | 'compare';
   left: BuildState;
   right: BuildState;
+  /** Best build tab settings (shared as `o` in a `#b=` link). Absent means the defaults. */
+  opt?: OptSettings;
 }
 
 export type AppAction =
@@ -163,7 +166,8 @@ export type AppAction =
   | { type: 'enterCompare' }
   | { type: 'exitCompare' }
   | { type: 'swap' }
-  | { type: 'replace'; state: AppState };
+  | { type: 'replace'; state: AppState }
+  | { type: 'setOpt'; opt: OptSettings };
 
 export function initialApp(): AppState {
   return { mode: 'build', left: emptyBuild(), right: emptyBuild() };
@@ -189,6 +193,8 @@ export function appReducer(state: AppState, a: AppAction): AppState {
       return { ...state, mode: 'build' };
     case 'replace':
       return a.state;
+    case 'setOpt':
+      return { ...state, opt: a.opt };
   }
 }
 

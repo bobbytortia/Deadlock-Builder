@@ -225,12 +225,6 @@
 .range:hover::-webkit-slider-thumb { background: var(--c-gold-hover); }
 .range:hover::-moz-range-thumb { background: var(--c-gold-hover); }
 
-/* ───────── best build placeholder ───────── */
-
-.placeholder { max-width: 720px; margin: var(--space-6) auto; padding: var(--space-6) var(--space-5); text-align: left; }
-.placeholderLead { margin: 0; font-size: var(--fs-md); line-height: 1.6; color: var(--c-text); }
-.placeholderNote { margin: 0; color: var(--c-text-muted); }
-
 /* ───────── wider screens ───────── */
 
 @media (min-width: 640px) {

@@ -65,4 +65,14 @@ describe('withCuration', () => {
     expect(item.conditions.map((c) => c.id)).toEqual([`item.${t.key}.cur`]);
     expect(JSON.stringify(snap)).toBe(before);
   });
+
+  it('modelStatus no_damage on the curation sets that status and the notes, and still parses', () => {
+    const out = withCuration(snap, [target.key], {
+      items: { [target.key]: { ...fake, modelNotes: 'page read, nothing to model', modelStatus: 'no_damage' } },
+    });
+    const item = out.items.find((i) => i.key === target.key)!;
+    expect(item.modelStatus).toBe('no_damage');
+    expect(item.modelNotes).toBe('page read, nothing to model');
+    expect(() => Dataset.parse(out)).not.toThrow();
+  });
 });

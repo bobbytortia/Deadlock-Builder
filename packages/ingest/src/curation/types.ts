@@ -9,6 +9,8 @@ export interface Curation {
   modifiers: Modifier[];
   conditions: ConditionDef[];
   modelNotes: string | null;
+  /** Items only: `no_damage` marks an item whose page was read and has nothing to model; modelNotes says why. */
+  modelStatus?: 'no_damage';
 }
 
 export interface CurationRegistry {

@@ -72,3 +72,14 @@ Batch 7 assumptions use A80–A99.
 | A80 | An item effect centred on you (Torment Pulse's pulse, a self-cast Scourge aura) reaches the calculator's target when the input distance is at or below the item's radius prop (`DamagePulseRadius`, `AuraRadius`). The radius does not scale with ability range, and a pulse that hits the nearest two enemies counts one target. | The pages don't say how the radius relates to the calculator's single target; the default distance 0 keeps the effect on. | Torment Pulse, Scourge |
 
 Batch 8 assumptions use A100–A119.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A100 | Crushing Fists' bullet-resist debuff is at the stack cap for all weapon damage in the combo, including the hits that built it, and stays at the cap after the stun. | The page doesn't say what happens to the stacks after the stun; stacks built by your own melee default to full. | Crushing Fists |
+| A101 | A charge-up spirit bonus (Quicksilver Reload, Mercurial Magnum) fires once per combo on the imbued ability's first hit; its fire rate buff is on for the whole fight. The instant reload and the 12 s window aren't modelled. | The pages give the trigger but no combo timing; a charge-up item can't fire more than once without recharging. | Quicksilver Reload, Mercurial Magnum |
+| A102 | Lightning Scroll's bonus damage is one proc per combo, on the ultimate; ultimates that count every shot as its own ultimate still count once. | The page describes the per-target rule, not a combo count. | Lightning Scroll |
+| A103 | Mercurial Magnum's bullet bonus is counted on every bullet (A11), although the page ends it at your next reload (one magazine per charge-up). | The engine has no per-magazine proc limit; the real sustained figure is lower. | Mercurial Magnum |
+| A104 | Diviner's Kevlar's spirit power applies to every ability while its toggle is on, including the ultimate that triggers it. | The ruling excludes the triggering ultimate, but a modifier can't exclude one slot; turning the toggle off shows the ultimate without it. | Diviner's Kevlar |
+| A105 | Mystic Reverb's `MinimumDamage` is the trigger threshold: the imbued ability's hit must reach it for the reverb to fire. | Neither the page nor the tooltip explains the prop; architect gate ruling. | Mystic Reverb |
+| A106 | Hunter's Aura is one `stacks` condition: 2 = one enemy hero in range (the doubled effect), 1 = several, 0 = out of range. The radius isn't used to gate it. | A modifier takes one condition, and the page says doubling is a flat double, so two shreds can't be combined. | Hunter's Aura |
+| A107 | Arcane Surge's buff is spent on one chosen ability slot per combo (default slot 1), counted on that ability only. | The page says the first cast after the dash-jump uses the buff up; which ability that is, is the user's choice. | Arcane Surge |

@@ -119,3 +119,20 @@ describe('items innate modifiers and status', () => {
     expect(r.missingInnateProps).toHaveLength(1);
   });
 });
+
+describe('curation modelStatus', () => {
+  const key = 'upgrade_a';
+  const base = { source: { page: 'A', url: 'https://deadlock.wiki/A', revid: 1 }, damage: [], modifiers: [], conditions: [] };
+  const go = (cur: Record<string, import('../src/curation/types.ts').Curation>) =>
+    normaliseItems({ [key]: itemRaw('A') }, { [key]: itemCard() }, lang, cur, newReportSink()).items[0]!;
+
+  it('a curation with modelStatus no_damage sets that status and keeps the notes', () => {
+    const item = go({ [key]: { ...base, modelNotes: 'Nothing to model', modelStatus: 'no_damage' } });
+    expect(item.modelStatus).toBe('no_damage');
+    expect(item.modelNotes).toBe('Nothing to model');
+  });
+
+  it('a curation without modelStatus is curated', () => {
+    expect(go({ [key]: { ...base, modelNotes: null } }).modelStatus).toBe('curated');
+  });
+});

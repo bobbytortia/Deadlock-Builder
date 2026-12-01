@@ -24,7 +24,7 @@ export function withCuration(
     if (!item) throw new Error(`withCuration: item "${key}" not in snapshot`);
     if (item.modelStatus === 'curated') throw new Error(`withCuration: "${key}" is already curated in the snapshot`);
     const c = structuredClone(cur);
-    item.modelStatus = 'curated';
+    item.modelStatus = c.modelStatus ?? 'curated';
     item.modelNotes = c.modelNotes;
     item.damage = c.damage;
     item.modifiers = [...item.modifiers, ...c.modifiers];

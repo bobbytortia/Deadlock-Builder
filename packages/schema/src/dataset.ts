@@ -123,7 +123,7 @@ export const Dataset = z
       owner: string,
       conditions: Array<{ id: string }>,
       damage: Dataset['abilities'][number]['damage'],
-      modifiers: Array<{ id: string; condition: string | null }>,
+      modifiers: Array<{ id: string; condition: string | null; appliesTo?: { kind: string; condition?: string } }>,
     ) => {
       const conds = new Set([...globalConds, ...conditions.map((c) => c.id)]);
       const ids = damage.map((p) => p.id).concat(modifiers.map((m) => m.id));
@@ -131,6 +131,12 @@ export const Dataset = z
       for (const e of [...damage, ...modifiers]) {
         if (e.condition !== null && !conds.has(e.condition)) {
           ctx.addIssue({ code: 'custom', message: `${owner} effect ${e.id} → undefined condition ${e.condition}` });
+        }
+      }
+      for (const m of modifiers) {
+        const c = m.appliesTo?.kind === 'slot_condition' ? m.appliesTo.condition : undefined;
+        if (c !== undefined && !conds.has(c)) {
+          ctx.addIssue({ code: 'custom', message: `${owner} effect ${m.id} → undefined appliesTo condition ${c}` });
         }
       }
       const damageIds = new Set(damage.map((p) => p.id));

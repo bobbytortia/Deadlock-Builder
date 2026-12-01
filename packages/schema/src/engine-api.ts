@@ -157,6 +157,12 @@ export interface BuildReport {
     weaponSustainedDps: number; // including reload
     /** Every ability's damage cast once (instant + full DoT), plus item procs that trigger once. */
     fullComboDamage: number;
+    /**
+     * Item proc damage per second at the input's distance and headshot rate: the sum of `sustainedPerSecond`
+     * (or `perSecond` when sustained is null) over item `on_hit_proc` sources triggered by bullets or headshots,
+     * plus `build_up` sources. Extra-target damage is not included.
+     */
+    procDps: number;
   };
   /** True if any number in the report rests on an assumption or an auto-classified profile. */
   approximate: boolean;

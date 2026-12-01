@@ -1,6 +1,8 @@
 import { BuildInput } from '@dbm/schema';
 import type {
   Ability,
+  DamageProfile,
+  Modifier,
   BuildInputDraft,
   BuildReport,
   BuildWarning,
@@ -21,6 +23,7 @@ import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
 import { effectivePellets, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
+import type { Gates } from './stats.ts';
 import type { EnemyMod, Env, Owner } from './types.ts';
 import { abilityWarnings } from './validate.ts';
 
@@ -79,6 +82,29 @@ const itemOwner = (i: Item): Owner => ({
   modifiers: i.modifiers,
 });
 
+/**
+ * M19: does an `appliesTo` filter match this ability?
+ * ultimate = slot 4; slot_condition = the slot held by an ability_slot condition; charged = AbilityCharges above 0.
+ */
+function matchesAbility(
+  f: Modifier['appliesTo'],
+  o: Owner,
+  condValue: (id: string) => { stacks: number },
+): boolean {
+  if (f === undefined || o.kind !== 'ability' || o.slot === null) return false;
+  switch (f.kind) {
+    case 'ultimate':
+      return o.slot === 4;
+    case 'slot_condition':
+      return condValue(f.condition).stacks === o.slot;
+    case 'charged': {
+      // E19: charges come from the AbilityCharges prop at the current upgrade tier
+      const c = resolveValue(o, { prop: 'AbilityCharges' }, { sp: 0, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 });
+      return c.value > 0;
+    }
+  }
+}
+
 export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildReport {
   const { input, tooMany } = normalise(draft);
   const warnings: BuildWarning[] = [];
@@ -89,7 +115,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       stats: emptyStats(),
       sources: [],
       unmodelled: [],
-      summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0 },
+      summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0, procDps: 0 },
       approximate: false,
       warnings: [{ code: 'unknown_hero', message: `Unknown hero "${input.heroKey}".` }],
     };
@@ -130,12 +156,28 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
 
   // ── conditions ──
   const defs = new Map<string, ConditionDef>();
+  const defOwner = new Map<string, Owner>();
   for (const c of dataset.globalConditions) defs.set(c.id, c);
-  for (const o of owners) for (const c of o.conditions) defs.set(c.id, c);
+  for (const o of owners) for (const c of o.conditions) { defs.set(c.id, c); defOwner.set(c.id, o); }
+  const condCtx = { sp: 0, boons: input.boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 };
   const condValue = (id: string) => {
     const def = defs.get(id);
     if (!def) return { on: false, stacks: 0, isStacks: false };
+    if (def.kind === 'context') {
+      // M14: context § on when the input's distance / target health % `op` the threshold. User input is ignored.
+      // The threshold resolves with zero spirit power and no ability stats (they depend on which conditions are on).
+      const owner = defOwner.get(id);
+      const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveValue(owner, def.threshold, condCtx).value : NaN;
+      const x = def.source === 'distance' ? input.combat.distanceMeters : input.target.currentHealthPct;
+      const on = def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
+      return { on, stacks: on ? 1 : 0, isStacks: false };
+    }
     const raw = input.conditions[id];
+    if (def.kind === 'ability_slot') {
+      // M19: ability_slot § value 1-4 in the conditions record; anything else falls back to the default
+      const n = typeof raw === 'number' && Number.isInteger(raw) && raw >= 1 && raw <= 4 ? raw : def.default;
+      return { on: true, stacks: n, isStacks: false };
+    }
     const isStacks = def.kind === 'stacks';
     let n: number;
     if (raw === undefined) n = def.kind === 'toggle' ? (def.default ? 1 : 0) : def.default;
@@ -146,15 +188,22 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const isOn = (cond: string | null): boolean => cond === null || condValue(cond).on;
 
   // ── stats ──
-  const active = collectActive(owners, (id) => condValue(id));
+  // M20: derived gates. Spirit damage is decided from the presence of an active spirit profile, not its size.
+  const gates: Gates = {
+    headshots: input.combat.headshotRate > 0,
+    spiritDamage: owners.some((o) => o.damage.some((p) => p.damageType === 'spirit' && p.minTier <= o.state && isOn(p.condition))),
+  };
+  const allActive = collectActive(owners, (id) => condValue(id), gates);
+  // M19: modifiers with `appliesTo` leave the build-wide stats and apply per matching ability.
+  const active = allActive.filter((m) => m.mod.appliesTo === undefined);
+  const filtered = allActive.filter((m) => m.mod.appliesTo !== undefined);
   const res = resolveStats({ dataset, hero, input, items, active });
   const { stats, ctx } = res;
 
   // enemy-side modifiers, plus the parry amp (M9: multiplicative +25%, scope all)
   const enemyMods: EnemyMod[] = [...res.enemyMods];
-  if (condValue('global.target_parried').on) {
-    enemyMods.push({ stat: 'amp_multiplicative', scope: 'all', value: 25, ownerKey: 'global.target_parried', citation: 'damage_amplification' });
-  }
+  const parryMod: EnemyMod = { stat: 'amp_multiplicative', scope: 'all', value: 25, ownerKey: 'global.target_parried', citation: 'damage_amplification' };
+  if (condValue('global.target_parried').on) enemyMods.push(parryMod);
 
   const mit: MitEnv = {
     distance: input.combat.distanceMeters,
@@ -190,7 +239,18 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     sources.push(weaponSource(env, hero, hero.altFire, true, alt));
   }
   sources.push(...meleeSources(env));
-  for (const o of abilityOwners) sources.push(...profileSources(env, o, isOn));
+  for (const o of abilityOwners) {
+    const mine = filtered.filter((m) => matchesAbility(m.mod.appliesTo, o, condValue));
+    if (mine.length === 0) {
+      sources.push(...profileSources(env, o, isOn));
+      continue;
+    }
+    // M19: resolve this ability's stats with its filtered modifiers added
+    const r2 = resolveStats({ dataset, hero, input, items, active: [...active, ...mine] });
+    const enemy2: EnemyMod[] = [...r2.enemyMods];
+    if (condValue('global.target_parried').on) enemy2.push(parryMod);
+    sources.push(...profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn));
+  }
   for (const o of itemOwners) sources.push(...profileSources(env, o, isOn));
 
   // ── summary ──
@@ -200,6 +260,16 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     if (s.origin.kind === 'ability') combo += s.perUse ?? 0;
     else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += s.perHit.final;
   }
+
+  // M15: procDps = sum of sustainedPerSecond (else perSecond) over item bullet/headshot procs and build-ups
+  const procIds = new Set<string>();
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if ((p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot')) || p.kind === 'build_up') procIds.add(`${o.key}.${p.id}`);
+    }
+  }
+  let procDps = 0;
+  for (const s of sources) if (s.origin.kind === 'item' && procIds.has(s.id)) procDps += s.sustainedPerSecond ?? s.perSecond ?? 0;
 
   const unmodelled: UnmodelledSource[] = [];
   for (const o of owners) {
@@ -226,6 +296,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       weaponDps: w?.perSecond ?? 0,
       weaponSustainedDps: w?.sustainedPerSecond ?? 0,
       fullComboDamage: combo,
+      procDps,
     },
     approximate,
     warnings,

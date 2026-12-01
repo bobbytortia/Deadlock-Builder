@@ -13,9 +13,11 @@ export function effectivePellets(w: Weapon): number {
 }
 
 /** Seconds spent reloading a full magazine. */
-export function reloadSeconds(w: Weapon, clip: number): number {
+export function reloadSeconds(w: Weapon, clip: number, reloadTimePct = 0): number {
   // reloadSingle weapons reload bullet by bullet (M4 note); delay precedes the reload.
-  return w.reloadSingle ? w.reloadDelay + w.reloadTime * clip : w.reloadTime + w.reloadDelay;
+  const base = w.reloadSingle ? w.reloadDelay + w.reloadTime * clip : w.reloadTime + w.reloadDelay;
+  // M16: reload_time_pct § reload time = base reload × (1 − pct/100), a positive pct shortens it
+  return reloadTimePct === 0 ? base : base * Math.max(0, 1 - reloadTimePct / 100);
 }
 
 export function weaponSource(env: Env, hero: Hero, w: Weapon, alt: boolean, ws: WeaponStats): DamageSourceResult {
@@ -40,13 +42,15 @@ export function weaponSource(env: Env, hero: Hero, w: Weapon, alt: boolean, ws: 
   // M4: dps = perBullet × bulletsPerShot × roundsPerSecond
   const dps = hit.final * pellets * rps;
   // M4: sustained = clip × perBullet × bulletsPerShot / (clip / rps + reload)
-  const cycle = clip / rps + reloadSeconds(w, clip);
+  const reloadPct = env.stats.reload_time_pct.value;
+  const cycle = clip / rps + reloadSeconds(w, clip, reloadPct);
   const sustained = clip > 0 && cycle > 0 ? (clip * hit.final * pellets) / cycle : dps;
   const assumptions = uniq([
     ...(env.weaponAssumptions.includes('A1') ? (['A1'] as const) : []),
     ...ws.assumptions,
     ...hit.assumptions,
   ]);
+  if (reloadPct !== 0) trace.note(`Reload time ${reloadSeconds(w, clip).toFixed(4)} s × (1 − ${reloadPct}%) = ${reloadSeconds(w, clip, reloadPct).toFixed(4)} s (sustained DPS only)`, { citation: 'weapon_damage' });
   if (w.spin) trace.note('assumes full spin', { citation: 'weapon_damage' });
   const beyond = env.rangeLimited && env.mit.distance > hero.weapon.falloff.endRange;
   if (beyond) trace.note('may deal no damage at this range', { citation: 'falloff_range' });

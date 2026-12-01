@@ -1,5 +1,5 @@
 import { ShareableBuild, ShareableCompare, SHARE_VERSION } from '@dbm/schema';
-import type { AbilityState } from '@dbm/schema';
+import type { AbilityState, ConditionDef } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
 import { DEFAULT_TARGET, emptyBuild, MAX_ITEMS } from './build';
 import type { Abilities, AppState, BuildState } from './build';
@@ -93,8 +93,8 @@ export function decodeBuild(idx: DatasetIndex, sb: ShareableBuild): DecodeResult
   return { state, droppedItems: dropped };
 }
 
-function collectConditionDefs(idx: DatasetIndex): Map<string, 'toggle' | 'stacks'> {
-  const m = new Map<string, 'toggle' | 'stacks'>();
+function collectConditionDefs(idx: DatasetIndex): Map<string, ConditionDef['kind']> {
+  const m = new Map<string, ConditionDef['kind']>();
   const { dataset } = idx;
   for (const c of dataset.globalConditions) m.set(c.id, c.kind);
   for (const a of dataset.abilities) for (const c of a.conditions) m.set(c.id, c.kind);

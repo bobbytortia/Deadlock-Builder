@@ -36,11 +36,16 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
   const listedOnly: AssumptionId[] = [];
   let approximate = p.approximate || o.modelStatus === 'auto' || o.modelStatus === 'unmodelled';
 
+  // M18: item_cooldown_pct § items only, never charge-up items (those with AbilityChargeUpTime)
+  const itemCdPct = o.kind === 'item' && !hasProp(o, 'AbilityChargeUpTime') ? env.stats.item_cooldown_pct.value : 0;
+  const itemCd = (seconds: number): number => (itemCdPct === 0 ? seconds : seconds * Math.max(0, 1 - itemCdPct / 100));
+
   // cooldown: the owner's AbilityCooldown with A14 applied
   let cooldown: number | null = null;
   if (hasProp(o, 'AbilityCooldown')) {
     const c = resolveValue(o, { prop: 'AbilityCooldown' }, env.ctx);
-    cooldown = c.value > 0 ? c.value : null;
+    const reduced = itemCd(c.value); // M18
+    cooldown = reduced > 0 ? reduced : null;
     listedOnly.push(...c.assumptions); // A14 on the cooldown only affects sustained: listed, not approximate
   }
 
@@ -161,7 +166,8 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
       const amount = val(p.amount);
       const amountRes = rs[0];
       const chance = p.procChancePct === null ? 100 : val(p.procChancePct);
-      const cd = optVal(p.cooldown);
+      const cd0 = optVal(p.cooldown);
+      const cd = cd0 === null ? null : itemCd(cd0); // M18: the proc's own cooldown is an item cooldown
       const extra = optVal(p.extraTargets);
       trace = traceFor(p.label, amount, amountRes);
       const hit = finish(amount, trace);

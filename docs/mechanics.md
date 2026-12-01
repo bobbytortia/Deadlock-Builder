@@ -136,3 +136,63 @@ owned per type", Items § Investment bonuses). Every threshold reached gives tha
 
 ## M13. Spirit scaling of DoTs, procs and items (`spirit_power`)
 Item and ability damage uses the same M1 rule. Examples cited on the page: Tesla Bullets 33 + 0.19 × SP; Lash's Flog 65 + 0.8 × SP.
+
+---
+
+## Item-effects additions (2026-12-01)
+
+Added for the item-effects project (Task 3). Page revids are the item pages' revids from
+[item-effects.md](item-effects.md) ("Classification table", `data/item-pages.json`); they are not in `CITATIONS`, so
+trace steps carry the closest `CitationId`.
+
+## M14. Context conditions (E1)
+A `context` condition has `source` (`distance` or `targetHealthPct`), `op` (`lt`, `lte`, `gt`, `gte`) and a
+`threshold`. It is **on** when `input.combat.distanceMeters` (or `input.target.currentHealthPct`) `op` the threshold.
+User input for its id is ignored with no warning, and it never multiplies by stacks. The threshold resolves with zero
+spirit power and no ability stats, because those depend on which conditions are on.
+- Ops follow each page's wording; "beyond" and "above" are strict (`gt`, `lt`).
+- Pages: Close Quarters (rev 204425, "within Range"), Point Blank (rev 204517), Opening Rounds (rev 204512, target
+  health above a threshold). The ranged ones (Long Range, Sharpshooter) and radius ones (Stalker, Torment Pulse,
+  Scourge) use `gt` / `lte` against the data's range or radius prop.
+
+## M15. `summary.procDps` (`items`)
+`procDps` = sum, over item sources whose profile is an `on_hit_proc` with trigger `bullet` or `headshot`, or a
+`build_up`, of `sustainedPerSecond`, or `perSecond` when sustained is null. Extra-target damage (chains) is reported
+separately and not included. Active items, melee and ability-damage procs and abilities are excluded.
+
+## M16. `reload_time_pct` (E5) (`weapon_damage`; Spellslinger rev 246606)
+`reload = baseReload × (1 − pct/100)` inside the M4 sustained formula. A **positive** pct shortens the reload, like
+`ability_cooldown_pct`. Only sustained DPS changes; `dps` while firing doesn't. The Spellslinger page says its stacks
+shorten reload; the item's prop is a negative "Reload Time %" per stack, so its curation must negate it.
+
+## M17. `heavy_melee_damage_pct` (E6) (`weapon_damage`; Melee Charge rev 204496, Crushing Fists rev 204432)
+Heavy melee only. The pages say heavy-melee-scaling abilities benefit from the passive. How it combines with
+`melee_damage_pct` is **A23**.
+
+## M18. `item_cooldown_pct` (E4) (`items`; Transcendent Cooldown rev 204572)
+Item cooldowns (the item's `AbilityCooldown` and an item damage profile's own cooldown, e.g. `ProcCooldown`) are
+multiplied by `(1 − pct/100)`. The page: it cuts every item cooldown, passive and active, **except charge-up items**
+(items with an `AbilityChargeUpTime` prop). Ability cooldowns are unaffected.
+
+## M19. Ability filter (E3, E19) (Lightning Scroll rev 230392, Extra Charge rev 204452, Rapid Recharge rev 204521)
+A modifier with `appliesTo` leaves the build-wide stats and applies only to the matching ability's resolution
+(spirit power, cooldown, duration, range, charges, and enemy-side modifiers it carries):
+- `{ kind: 'ultimate' }`: the ability in slot 4.
+- `{ kind: 'slot_condition', condition }`: the ability whose slot equals the value of an `ability_slot` condition
+  (1–4 in the conditions record; an unusable value falls back to the condition's default).
+- `{ kind: 'charged' }`: abilities whose `AbilityCharges` prop (at the current upgrade tier) is above 0. The page
+  (Extra Charge, Rapid Recharge): abilities that don't have charges are unaffected. `AbilityChargesConditionally` is
+  not checked, because whether its condition is met is not known here.
+
+Modifiers without `appliesTo` behave as before. Items' own damage profiles are never filtered.
+
+## M20. Derived gates (E18) (Bullet Resist Shredder rev 204422, Weakening Headshot rev 204579)
+`requires: 'headshots'` is active only when `combat.headshotRate > 0`. `requires: 'spirit_damage'` is active only when
+the build has an active spirit-damage source: an unlocked ability, or an owned item, with a damage profile of type
+`spirit` whose tier and condition are met. It is decided from the presence of sources, never their magnitudes, so it
+can't be circular.
+
+## M21. Stack ramps (E2) (Intensifying Magazine rev 245040, Ballistic Enchantment rev 244360)
+`ramp: { perSecond | secondsToMax, cap }` on a `stacks` condition is stored in the dataset only. The engine doesn't
+use it yet (spec §6; stacks default per the gate rulings).
+

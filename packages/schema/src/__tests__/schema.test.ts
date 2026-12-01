@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BuildInput, CommunityBuild, CommunityBuildsFile, Dataset, Item, ScaleType, ShareableBuild, STAGE_IDS } from '../index.ts';
+import { BuildInput, CommunityBuild, ConditionDef, Modifier, CommunityBuildsFile, Dataset, Item, ScaleType, ShareableBuild, STAGE_IDS } from '../index.ts';
 import { makeFixture } from './fixture.ts';
 
 const issues = (d: unknown) => {
@@ -165,5 +165,61 @@ describe('ShareableBuild cb', () => {
   it('share cb validates stage', () => {
     expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'late' } }).success).toBe(true);
     expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'endgame' } }).success).toBe(false);
+  });
+});
+
+describe('effects additions (item-effects Task 3)', () => {
+  const stacks = { kind: 'stacks', id: 'item.x.stacks', label: 'x', max: { const: 5 }, default: 0 };
+  it('a ramp round-trips (perSecond and secondsToMax forms)', () => {
+    for (const ramp of [
+      { perSecond: { const: 2 }, cap: { prop: 'Max' } },
+      { secondsToMax: { prop: 'ShootDurationForMax' }, cap: { const: 5 } },
+    ]) {
+      const parsed = ConditionDef.parse({ ...stacks, ramp });
+      expect(ConditionDef.parse(JSON.parse(JSON.stringify(parsed)))).toEqual({ ...stacks, ramp });
+    }
+  });
+  it('a ramp needs exactly one of perSecond and secondsToMax', () => {
+    const cap = { const: 5 };
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { cap, perSecond: { const: 1 }, secondsToMax: { const: 2 } } }).success).toBe(false);
+  });
+  it('stacks without a ramp still parse', () => {
+    expect(ConditionDef.safeParse(stacks).success).toBe(true);
+  });
+  it('context and ability_slot conditions parse; bad ops, slots and sources do not', () => {
+    const ctx = { kind: 'context', id: 'item.x.close', label: 'x', source: 'distance', op: 'lte', threshold: { prop: 'Range' } };
+    expect(ConditionDef.safeParse(ctx).success).toBe(true);
+    for (const op of ['lt', 'lte', 'gt', 'gte']) expect(ConditionDef.safeParse({ ...ctx, op, source: 'targetHealthPct' }).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...ctx, op: 'eq' }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...ctx, source: 'speed' }).success).toBe(false);
+    const slot = { kind: 'ability_slot', id: 'item.x.slot', label: 'x', default: 1 };
+    expect(ConditionDef.safeParse(slot).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...slot, default: 5 }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...slot, default: 0 }).success).toBe(false);
+  });
+  const mod = {
+    id: 'm', stat: 'spirit_power', target: 'self', value: { const: 1 }, scope: 'all', condition: null, minTier: 0,
+    citation: null, assumptions: [], approximate: false,
+  };
+  it('modifier appliesTo and requires are optional; new stat keys parse', () => {
+    expect(Modifier.safeParse(mod).success).toBe(true);
+    for (const appliesTo of [{ kind: 'ultimate' }, { kind: 'charged' }, { kind: 'slot_condition', condition: 'item.x.slot' }]) {
+      expect(Modifier.safeParse({ ...mod, appliesTo }).success).toBe(true);
+    }
+    expect(Modifier.safeParse({ ...mod, appliesTo: { kind: 'slot_condition' } }).success).toBe(false);
+    expect(Modifier.safeParse({ ...mod, appliesTo: { kind: 'basic' } }).success).toBe(false);
+    for (const requires of ['headshots', 'spirit_damage']) expect(Modifier.safeParse({ ...mod, requires }).success).toBe(true);
+    expect(Modifier.safeParse({ ...mod, requires: 'kills' }).success).toBe(false);
+    for (const stat of ['item_cooldown_pct', 'reload_time_pct', 'heavy_melee_damage_pct']) expect(Modifier.safeParse({ ...mod, stat }).success).toBe(true);
+  });
+  it('rejects a slot_condition filter that names an undefined condition', () => {
+    const d = makeFixture();
+    d.items[1]!.modifiers.push({ ...mod, id: 'filtered', appliesTo: { kind: 'slot_condition', condition: 'item.nope.slot' } } as never);
+    expect(issues(d)).toContainEqual(expect.stringContaining('undefined appliesTo condition item.nope.slot'));
+  });
+  it('the frozen 2026-11-26 snapshot still parses', () => {
+    const raw = JSON.parse(readFileSync(new URL('../../../../testdata/dataset-2026-11-26.json', import.meta.url), 'utf8'));
+    expect(issues(raw)).toEqual([]);
   });
 });

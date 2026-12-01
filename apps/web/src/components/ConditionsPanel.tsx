@@ -44,6 +44,7 @@ export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispat
       <h2>Conditions</h2>
       {list.length === 0 ? <p className={s.muted}>No conditions apply to this build.</p> : null}
       {list.map(({ def, owner, props }) => {
+        if (def.kind === 'context') return null; // derived from distance / target health; never user input
         const current = build.conditions[def.id];
         return (
           <div key={def.id} className={s.condRow}>
@@ -60,7 +61,7 @@ export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispat
               <StackStepper
                 label={def.label}
                 value={typeof current === 'number' ? current : def.default}
-                max={resolveMax(def.max, props)}
+                max={def.kind === 'ability_slot' ? 4 : resolveMax(def.max, props)}
                 onChange={(v) => dispatch({ type: 'setCondition', id: def.id, value: v })}
               />
             )}

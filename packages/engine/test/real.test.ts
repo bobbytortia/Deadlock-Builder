@@ -120,3 +120,12 @@ describe.skipIf(!hasSnapshot)('real data hand-checked cases', () => {
     expect(avg).toBeLessThan(5);
   });
 });
+
+describe('live dataset globals (item-effects Task 3)', () => {
+  it('has the self-health toggle, default on', async () => {
+    const { hasDataset, loadDataset } = await import('./helpers.ts');
+    if (!hasDataset) return;
+    const c = loadDataset().globalConditions.find((g) => g.id === 'global.self_health_high');
+    expect(c).toEqual({ kind: 'toggle', id: 'global.self_health_high', label: 'Your health is above the item thresholds', default: true });
+  });
+});

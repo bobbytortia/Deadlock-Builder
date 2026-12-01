@@ -26,6 +26,8 @@ export const StatKey = z.enum([
   'falloff_range_pct', //        BonusAttackRangePercent
   'crit_bonus_scale_pct', //     Crit Bonus Scale (Weapon Damage § Crit Multiplier)
   'melee_damage_pct', //         BonusMeleeDamagePercent
+  'heavy_melee_damage_pct', //   heavy melee only; adds to melee_damage_pct (A23)
+  'reload_time_pct', //          negative shortens reload time (M4 reload; Spellslinger)
   // spirit
   'spirit_power', //             flat: TechPower / SpiritPower + Spirit investment
   'spirit_power_pct', //         TechPowerPercent; % sources multiply together (Spirit Power § Bonus Spirit Power)
@@ -33,6 +35,7 @@ export const StatKey = z.enum([
   'ability_range_pct',
   'ability_cooldown_pct', //     reduction, as a positive percent
   'ability_charges',
+  'item_cooldown_pct', //        reduction of item cooldowns, positive percent (Transcendent Cooldown)
   // offence vs target (applied with target: 'enemy')
   'bullet_resist_shred', //      Damage Resistance § Resistance Reduction (percent)
   'spirit_resist_shred',
@@ -69,6 +72,35 @@ export const ConditionDef = z.discriminatedUnion('kind', [
     label: z.string().min(1),
     max: ValueRef,
     default: z.number().int().nonnegative(),
+    /**
+     * How the stacks build while you fight. Stored only: the engine does not use it yet.
+     * Exactly one of `perSecond` and `secondsToMax`.
+     */
+    ramp: z
+      .object({ perSecond: ValueRef.optional(), secondsToMax: ValueRef.optional(), cap: ValueRef })
+      .refine((r) => (r.perSecond === undefined) !== (r.secondsToMax === undefined), {
+        message: 'ramp needs exactly one of perSecond and secondsToMax',
+      })
+      .optional(),
+  }),
+  /**
+   * Derived from the build input, never from user input (a share-link value is ignored).
+   * On when the input's distance or target health percentage `op` the resolved threshold. Never stacks.
+   */
+  z.object({
+    kind: z.literal('context'),
+    id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
+    label: z.string().min(1),
+    source: z.enum(['distance', 'targetHealthPct']),
+    op: z.enum(['lt', 'lte', 'gt', 'gte']),
+    threshold: ValueRef,
+  }),
+  /** The ability slot (1-4) a `slot_condition` modifier filter applies to. The value lives in the conditions record. */
+  z.object({
+    kind: z.literal('ability_slot'),
+    id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
+    label: z.string().min(1),
+    default: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   }),
 ]);
 export type ConditionDef = z.infer<typeof ConditionDef>;
@@ -93,6 +125,20 @@ export const Modifier = z.object({
   target: z.enum(['self', 'enemy']),
   value: ValueRef,
   scope: DamageScope,
+  /**
+   * Limits the modifier to one ability's damage and stats. Absent = applies as before.
+   * `ultimate` = slot 4; `slot_condition` = the slot held by an `ability_slot` condition;
+   * `charged` = abilities with charges (AbilityCharges above 0).
+   */
+  appliesTo: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('ultimate') }),
+      z.object({ kind: z.literal('slot_condition'), condition: z.string().min(1) }),
+      z.object({ kind: z.literal('charged') }),
+    ])
+    .optional(),
+  /** Derived gate: active only with a headshot rate above 0, or when the build has a spirit-damage source. */
+  requires: z.enum(['headshots', 'spirit_damage']).optional(),
 });
 export type Modifier = z.infer<typeof Modifier>;
 

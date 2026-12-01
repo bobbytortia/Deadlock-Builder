@@ -1,7 +1,7 @@
 import { effectiveHp, measure } from '@dbm/engine';
 import type { BuildInput, Dataset } from '@dbm/schema';
 import { bestTiers, isSearchFeasible, toInput } from './feasible.ts';
-import type { Problem, Scored } from './types.ts';
+import type { Infeasible, Problem, Scored } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
 
@@ -36,9 +36,10 @@ const OUT_TOP = 5;
 /**
  * Phase 1 (spec 4, 6.6.1): greedy construction, then first-improvement local search (add, drop, swap, upgrade/downgrade,
  * pair swap) with ability tiers held fixed during the search and refreshed greedily between rounds. The top builds found
- * get exhaustive tiers at the end. Deterministic: no randomness, ties break by candidate order.
+ * get exhaustive tiers at the end (best set that still meets `minEhp`). Deterministic when no deadline is set: no randomness,
+ * ties break by candidate order. Returns `{ status: 'infeasible' }` when no feasible build is found.
  */
-export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options = {}): Phase1Result {
+export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options = {}): Phase1Result | Infeasible {
   const t0 = performance.now();
   const timeUp = (): boolean => opts.deadlineMs !== undefined && performance.now() - t0 >= opts.deadlineMs;
   const { req, slots } = problem;
@@ -83,7 +84,8 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   const evalSet = (items: string[]): Ev | null => (isSearchFeasible(problem, items) ? valOf(items) : null);
   const better = (a: Ev, b: Ev): boolean => (a.sf !== b.sf ? a.sf < b.sf : a.v > b.v + EPS * Math.max(1, Math.abs(b.v)));
 
-  // every feasible set visited (with the tiers at the time) for the top-5 selection
+  // Every feasible set visited, for the top-5 selection. `value` and `abilities` are the search-tier ones (fixed or greedy
+  // tiers at the time), not exhaustive; they only rank builds and serve as the fallback tiers at the end.
   const visited = new Map<string, Scored>();
   const record = (items: string[], e: Ev): void => {
     if (e.sf > 0) return;
@@ -118,6 +120,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
       const greenCosts = cands.filter((c) => c.slot === 'vitality' && !owns(cur, c.key)).map((c) => c.cost).sort((a, b) => a - b);
       let pick: { items: string[]; gain: number; ehp: number } | null = null;
       for (const c of cands) {
+        if (timeUp()) break;
         if (c.slot !== 'vitality' || owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
         const next = apply(cur, [], [c.key]);
         if (!isSearchFeasible({ ...problem, req: { ...req, minGreen: 0 } }, next)) continue;
@@ -137,6 +140,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     for (;;) {
       let pick: { items: string[]; ev: Ev; score: number } | null = null;
       for (const c of cands) {
+        if (timeUp()) break;
         if (owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
         const next = apply(cur, [], [c.key]);
         if (next.length > slots) continue;
@@ -151,6 +155,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
       if (pick === null) break;
       cur = pick.items;
       curEv = pick.ev;
+      if (timeUp()) break;
     }
   };
   greedyFill();
@@ -165,10 +170,28 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     curEv = valOf(cur);
     greedyFill();
   }
-  if (!isSearchFeasible(problem, cur)) throw new Error('phase 1 found no feasible build');
+  if (!isSearchFeasible(problem, cur)) return { status: 'infeasible', reason: 'Phase 1 found no feasible build.' };
   record(cur, curEv);
 
   const refreshTiers = (): boolean => {
+    if (curEv.sf > 0) {
+      // the effective-health floor is unmet under these tiers: look for the tier set that meets it (or comes closest)
+      const prevAb = ab;
+      let bestSet = ab;
+      let bestEv = curEv;
+      for (const set of problem.tierSets) {
+        if (timeUp()) break;
+        ab = set;
+        const e = valOf(cur);
+        if (better(e, bestEv)) {
+          bestEv = e;
+          bestSet = set;
+        }
+      }
+      ab = bestSet;
+      curEv = valOf(cur);
+      return bestSet !== prevAb;
+    }
     const t = bestTiers(dataset, problem, cur, 'greedy');
     evaluated++;
     const same = t.abilities.join() === ab.join();
@@ -177,14 +200,15 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     const prev = ab;
     ab = t.abilities;
     const after = valOf(cur);
-    if (after.v > before.v + EPS * Math.max(1, Math.abs(before.v))) {
+    // a tier change must not break the effective-health floor
+    if (after.sf <= before.sf && (after.sf < before.sf || after.v > before.v + EPS * Math.max(1, Math.abs(before.v)))) {
       curEv = after;
       return true;
     }
     ab = prev;
     return false;
   };
-  refreshTiers();
+  if (!timeUp()) refreshTiers();
   curEv = valOf(cur);
   record(cur, curEv);
 
@@ -215,6 +239,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   const rankIn = (): string[] => {
     const scored: Array<{ k: string; v: number; sf: number }> = [];
     for (const c of cands) {
+      if (timeUp()) break;
       if (owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
       const e = valOf(apply(cur, [], [c.key]));
       scored.push({ k: c.key, v: e.v, sf: e.sf });
@@ -227,13 +252,17 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   const step = (): boolean => {
     // add (also upgrades: owned components are dropped), best-ranked first
     const ranked = rankIn();
+    if (timeUp()) return false;
     for (const c of ranked) {
       if (timeUp()) return false;
       if (tryMove([], [c])) return true;
     }
     // drop, then outs ordered by the least loss
-    const outs = movable().map((k) => ({ k, e: valOf(cur.filter((x) => x !== k)) })).sort((a, b) => a.e.sf - b.e.sf || b.e.v - a.e.v).map((o) => o.k);
-    for (const o of outs) if (tryMove([o], [])) return true;
+    const outs = movable().filter(() => !timeUp()).map((k) => ({ k, e: valOf(cur.filter((x) => x !== k)) })).sort((a, b) => a.e.sf - b.e.sf || b.e.v - a.e.v).map((o) => o.k);
+    for (const o of outs) {
+      if (timeUp()) return false;
+      if (tryMove([o], [])) return true;
+    }
     // single swap
     const top = ranked.slice(0, SWAP_IN);
     for (const o of outs) for (const c of top) {
@@ -242,6 +271,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     }
     // downgrade: replace an owned item by one of its components
     for (const o of outs) for (const d of problem.byKey[o]!.componentsDeep) {
+      if (timeUp()) return false;
       if (problem.byKey[d] && !lockedSet.has(d) && tryMove([o], [d])) return true;
     }
     // pair moves: 2-for-2, 2-for-1, 1-for-2
@@ -264,22 +294,56 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   if (!opts.greedyOnly) {
     for (let round = 0; round < 8 && !timeUp(); round++) {
       while (!timeUp() && step()) { /* until no move improves */ }
-      if (!refreshTiers()) break;
+      if (timeUp() || !refreshTiers()) break;
       record(cur, curEv);
     }
   }
 
-  // ---- finish: exhaustive tiers for the top builds ----
+  // ---- finish: exhaustive tiers for the top builds (search tiers once the deadline has passed) ----
   const ranked = [...visited.values()].sort((a, b) => b.value - a.value || keyOf(a.items).localeCompare(keyOf(b.items))).slice(0, opts.greedyOnly ? 1 : FINAL_TOP);
   const finals: Scored[] = [];
   for (const s of ranked) {
-    const t = bestTiers(dataset, problem, s.items, opts.greedyOnly ? 'greedy' : 'exhaustive');
-    evaluated += opts.greedyOnly ? 1 : problem.tierSets.length;
-    const ehp = effectiveHp(dataset, toInput(problem, s.items, t.abilities), req.bulletShare).ehp;
+    let abilities = s.abilities;
+    let value = s.value;
+    let ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
+    if (!opts.greedyOnly && !timeUp()) {
+      // exhaustive tiers: the highest-value set whose build still meets minEhp; the search tiers if none does
+      if (minEhp === undefined) {
+        const t = bestTiers(dataset, problem, s.items, 'exhaustive');
+        evaluated += problem.tierSets.length;
+        if (t.value >= value) {
+          abilities = t.abilities;
+          value = t.value;
+          ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
+        }
+      } else {
+        for (const set of problem.tierSets) {
+          if (timeUp()) break;
+          evaluated++;
+          const v = measure(dataset, toInput(problem, s.items, set), spec);
+          if (v <= value) continue;
+          const h = effectiveHp(dataset, toInput(problem, s.items, set), req.bulletShare).ehp;
+          if (h >= minEhp) {
+            abilities = set;
+            value = v;
+            ehp = h;
+          }
+        }
+      }
+    } else if (opts.greedyOnly) {
+      const t = bestTiers(dataset, problem, s.items, 'greedy');
+      evaluated++;
+      const h = effectiveHp(dataset, toInput(problem, s.items, t.abilities), req.bulletShare).ehp;
+      if (t.value >= value && isSearchFeasible(problem, s.items, h)) {
+        abilities = t.abilities;
+        value = t.value;
+        ehp = h;
+      }
+    }
     if (!isSearchFeasible(problem, s.items, ehp)) continue;
-    finals.push({ items: s.items, abilities: t.abilities, value: t.value, ehp });
+    finals.push({ items: s.items, abilities, value, ehp });
   }
-  if (finals.length === 0) throw new Error('phase 1 found no feasible build');
+  if (finals.length === 0) return { status: 'infeasible', reason: 'Phase 1 found no feasible build.' };
   finals.sort((a, b) => b.value - a.value);
   const top = finals.slice(0, OUT_TOP);
   return { best: top[0]!, top, evaluated };

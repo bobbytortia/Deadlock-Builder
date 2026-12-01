@@ -41,6 +41,8 @@ export interface MitEnv {
   target: { bulletResistPct: number; spiritResistPct: number; meleeResistPct: number };
   enemyMods: EnemyMod[];
   falloff: Falloff;
+  /** M32: percent chance a bullet ignores the target's bullet resist (Armor Piercer). Absent or 0 = never. */
+  resistIgnoreChancePct?: number;
 }
 
 export function additiveAmpPct(env: MitEnv, type: DamageType): number {
@@ -72,6 +74,15 @@ export function shredPct(env: MitEnv, type: DamageType): number {
   return combineMultiplicative(xs); // M8
 }
 
+/** M32: Σ|shred| for a damage type, added rather than combined (the Armor Piercer proc form). */
+export function shredSumPct(env: MitEnv, type: DamageType): number {
+  if (type === 'pure') return 0;
+  const stat = type === 'spirit' ? 'spirit_resist_shred' : 'bullet_resist_shred';
+  let sum = 0;
+  for (const m of env.enemyMods) if (m.stat === stat && scopeMatches(m.scope, type)) sum += Math.abs(m.value);
+  return sum;
+}
+
 export function targetResistPct(env: MitEnv, type: DamageType): number {
   if (type === 'pure') return 0;
   if (type === 'spirit') return env.target.spiritResistPct;
@@ -90,6 +101,10 @@ export interface HitSpec {
   canCrit: boolean;
   critBonusPct: number | null;
   additiveAmpsApply: boolean;
+  /** M28: skip resist and shred. */
+  ignoresResist?: boolean;
+  /** M28: skip additive and multiplicative amps. */
+  ignoresAmps?: boolean;
 }
 
 export interface HitResult {
@@ -107,13 +122,13 @@ export function mitigate(spec: HitSpec, env: MitEnv, trace: Trace): HitResult {
 
   // M9: additive pool (skipped for flat / bonus-scaling abilities)
   let afterAdd = spec.scaled;
-  const addPct = additiveAmpPct(env, type);
+  const addPct = spec.ignoresAmps ? 0 : additiveAmpPct(env, type); // M28
   if (spec.additiveAmpsApply && addPct !== 0) {
     afterAdd = spec.scaled * (1 + addPct / 100);
     trace.add(`Additive amps ${round(addPct)}% of ${round(spec.scaled)}`, spec.scaled * (addPct / 100), { citation: 'damage_amplification' });
   }
   let v = afterAdd + spec.flat;
-  const multF = multiplicativeFactor(env, type);
+  const multF = spec.ignoresAmps ? 1 : multiplicativeFactor(env, type); // M28
   if (multF !== 1) {
     // M9: multiplicative and instance amps
     v *= multF;
@@ -141,12 +156,20 @@ export function mitigate(spec: HitSpec, env: MitEnv, trace: Trace): HitResult {
     assumptions.push('A9');
     if (env.critReductionPct !== 0) assumptions.push('A12'); // ASSUMPTION(A12)
   }
-  if (type !== 'pure') {
+  if (type !== 'pure' && !spec.ignoresResist) { // M28: ignoresResist skips M8
     // M8
     const resist = targetResistPct(env, type);
     const shred = shredPct(env, type);
     const taken = damageTakenFactor(resist, shred);
-    if (taken !== 1) {
+    const p = type === 'bullet' ? (env.resistIgnoreChancePct ?? 0) / 100 : 0;
+    if (p > 0) {
+      // M32 + ASSUMPTION(A27): expected value; a proc bullet uses effective resist −Σshred, so taken = 1 + Σshred/100
+      const procTaken = damageTakenFactor(0, shredSumPct(env, type));
+      const blended = (1 - p) * taken + p * procTaken;
+      trace.mul(`Armor Piercer ${round(p * 100)}%: (1−p) × ${round(taken)} + p × ${round(procTaken)} = ×${round(blended)}`, blended, { citation: 'damage_resistance', assumption: 'A27' });
+      final *= blended;
+      assumptions.push('A27');
+    } else if (taken !== 1) {
       final *= taken;
       trace.mul(`Resist ${round(resist)}% − shred ${round(shred)}%: ×${round(taken)}`, taken, { citation: 'damage_resistance' });
     }

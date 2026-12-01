@@ -201,3 +201,67 @@ can't be circular.
 `ramp: { perSecond | secondsToMax, cap }` on a `stacks` condition is stored in the dataset only. The engine doesn't
 use it yet (spec §6; stacks default per the gate rulings).
 
+## Damage-profile extensions (2026-12-01, Task 12)
+
+Page revids are the item pages' revids from [item-effects.md](item-effects.md); like M14-M21 they are not in `CITATIONS`.
+All new schema fields are optional: absent, a profile behaves exactly as before.
+
+## M22. Proc amount as a % of the triggering hit (E7) (`damage_amplification`; Lucky Shot rev 238850, Ricochet rev 241902, Mystic Reverb rev 245086)
+`on_hit_proc.amountPctOfHit` replaces `amount`: amount = pct/100 × the triggering hit's damage **after amps, before
+mitigation** (the page wording for Lucky Shot: its bonus equals the bullet's damage after modifiers, except the crit
+multiplier). The proc's own amps are skipped, since they are already in the hit; falloff (if the profile has it), crit (if
+it can), resist and shred then apply as for any hit. Which hit triggers is **A30**.
+
+## M23. `page_chain` proc rate (E8) (`items`; Tesla Bullets rev 245434, Capacitor rev 241876)
+`rateModel: 'page_chain'` on a bullet or headshot proc with a cooldown: procs per second =
+`fireRate ÷ floor(fireRate × cooldown + 1 ÷ chance)`, with the chance as a fraction and the fire rate the weapon's hits
+per second (times the headshot rate for a headshot trigger). Without a cooldown it falls back to A11, as does
+`rateModel: 'expected'` or no `rateModel` (A11 stays the default).
+
+## M24. Ramping DoT (E9) (`items`; Alchemical Fire rev 221885)
+`dot.ramp = { increasePerTick, cap }` with a `tickInterval`: ticks = floor(duration ÷ interval) (A5), the first on contact;
+tick k = 0, 1, … deals `min(dps + k × increasePerTick, cap) × interval`. The page's own numbers (384 total, 50% of max
+at the start) don't reproduce from the data, so, as the gate ruled, the page's tick model is used with the data values:
+at 10 SP, start 47, +7.4, cap 99, 5 s at 0.5 s gives 390.6. The tick model is **A29**. Resist, amps and falloff are linear
+in the damage, so the mitigated total is the ramp's Σ dps × interval × the mitigation of one unit.
+
+## M25. Compounding current-health DoT (E10) (`items`; Decay rev 238812)
+`percent_health.compounding` with `of: 'current'`: total = health × (1 − (1 − p)^T), p = `percentPerSecond`/100, T the
+duration (with a `tickInterval`, T = floor(duration ÷ interval) × interval). The page: "total = 1 − (1 − rate)^duration of
+current health". The non-lethal floor is ignored: **A28**.
+
+## M26. `onTrigger` on a proc (E11) (`items`; Stalker rev 204557, Spirit Burn rev 204546)
+`on_hit_proc.onTrigger` names other profiles on the same owner. They stay their own rows. The proc row's `perSecond`
+becomes rate × (its own hit + the nested profiles' `perUse`), with the rate capped at 1 ÷ the nested duration (A24).
+`fullComboDamage` adds the nested `perUse` once per proc (per M27 count). The nested rows are not added to `procDps` again.
+
+## M27. Ability-damage trigger with a threshold (E12) (`items`; Tankbuster rev 218884, Mystic Burst rev 218807)
+`on_hit_proc` with trigger `ability_damage` and `minTriggerDamage`: the proc fires once per ability **cast** whose
+single-hit damage (after additive and multiplicative amps) reaches the threshold, never once per hit. The row's
+`hitsPerUse` is the count and `perUse` is hit × count; the combo uses `perUse`. Details and limits are **A25**.
+
+## M28. `ignoresResist`, `ignoresAmps` (E13, E21) (`damage_amplification`, `damage_resistance`; Tankbuster rev 218884, Siphon Bullets rev 246734)
+`ignoresResist` skips the M8 step (resist and shred). `ignoresAmps` skips the M9 additive pool and the multiplicative
+and instance amps. Falloff (M6) and crit (M7) still apply when the profile asks for them. Any profile kind can carry them.
+
+## M29. Item duration scaling (E16) (`spirit_power`; Superior Duration rev 204563)
+An item damage profile's duration (`dot`, `pulse`, `percent_health`) is multiplied by `1 + ability_duration_pct/100`,
+as A14 does for abilities. The tooltip: a longer duration for "abilities and items". A prop that already has a
+`duration` scale is scaled by A14 and is not scaled again.
+
+## M30. Passive pulse with no duration (E17) (`items`; Torment Pulse rev 236255)
+`pulse` with `duration` null or absent: one pulse per use (`hitsPerUse` 1, `perUse` = one pulse), and
+`perSecond` = `sustainedPerSecond` = perPulse ÷ interval. The cooldown isn't used.
+
+## M31. Combo second cast (E20) (`items`; Refresher rev 204523, Echo Shard rev 204443, Recharging Rush rev 214692)
+A modifier with `extraCast: true`, active through its condition (a toggle, default off), adds one more cast of each
+matching ability to `fullComboDamage`. `appliesTo` is the M19 filter (absent = every ability). The modifier's stat and
+value aren't used. A source row `<item>.extra_cast` reports the per-use sum, with sustained = per-use sum ÷ the item's
+cooldown (M18 applies). Limits: **A26**.
+
+## M32. Armor Piercer (E22) (`damage_resistance`; Armor Piercer rev 204412)
+A modifier with `resistIgnoreChance` (percent): a proc bullet bypasses the target's bullet resist and every bullet-resist
+reduction is added instead of combined, so its effective bullet resist is −Σ|shred| and damage taken is `1 + Σ shred/100`.
+Bullet damage (the weapon and bullet-type profiles) takes the expected value `(1 − p) × normal + p × proc form`.
+Several chances combine as independent events. The expected value is **A27**.
+

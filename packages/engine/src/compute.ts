@@ -194,7 +194,10 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     headshots: input.combat.headshotRate > 0,
     spiritDamage: owners.some((o) => o.damage.some((p) => p.damageType === 'spirit' && p.minTier <= o.state && isOn(p.condition))),
   };
-  const allActive = collectActive(owners, (id) => condValue(id), gates);
+  const everyActive = collectActive(owners, (id) => condValue(id), gates);
+  // M31 / M32: marker modifiers carry no stat of their own; they leave the stat pipeline.
+  const extraCasts = everyActive.filter((m) => m.mod.extraCast === true);
+  const allActive = everyActive.filter((m) => m.mod.extraCast !== true);
   // M19: modifiers with `appliesTo` leave the build-wide stats and apply per matching ability.
   const active = allActive.filter((m) => m.mod.appliesTo === undefined);
   const filtered = allActive.filter((m) => m.mod.appliesTo !== undefined);
@@ -219,6 +222,12 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     enemyMods,
     falloff: NO_FALLOFF.has(hero.key) ? { ...hero.weapon.falloff, startScale: 1, endScale: 1 } : hero.weapon.falloff, // M6
   };
+  // M32: Armor Piercer chances combine as independent events
+  const ignoreKeep = allActive.reduce((k, m) => {
+    const ref = m.mod.resistIgnoreChance;
+    return ref === undefined ? k : k * (1 - Math.min(100, Math.max(0, resolveValue(m.owner, ref, ctx).value)) / 100);
+  }, 1);
+  if (ignoreKeep !== 1) mit.resistIgnoreChancePct = (1 - ignoreKeep) * 100;
   const env: Env = {
     input,
     hero,
@@ -252,14 +261,97 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     if (condValue('global.target_parried').on) enemy2.push(parryMod);
     sources.push(...profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn));
   }
-  for (const o of itemOwners) sources.push(...profileSources(env, o, isOn));
+  // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, first ability hit (all after amps)
+  const firstAbility = sources.find((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
+  const itemEnv: Env = {
+    ...env,
+    triggerHit: {
+      bullet: sources[0]?.perHit.afterAmps ?? 0,
+      melee: sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null,
+      ability: firstAbility?.perHit.afterAmps ?? null,
+    },
+  };
+  for (const o of itemOwners) sources.push(...profileSources(itemEnv, o, isOn));
+
+  // M27: an ability_damage proc with a threshold fires once per qualifying ability cast, never per hit
+  const procCount = new Map<string, number>();
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.kind !== 'on_hit_proc' || p.trigger !== 'ability_damage' || !p.minTriggerDamage) continue;
+      if (p.minTier > o.state || !isOn(p.condition)) continue;
+      const row = sources.find((x) => x.id === `${o.key}.${p.id}`);
+      if (!row) continue;
+      const threshold = resolveValue(o, p.minTriggerDamage, ctx).value;
+      // ASSUMPTION(A25): spirit ability hits only; the hit's damage after additive and multiplicative amps (instance amps and
+      // negative resist are not separated out); each qualifying ability is one cast; a proc with a cooldown, or an item with a
+      // charge-up, fires once per combo
+      const qualifying = new Set<string>();
+      for (const x of sources) {
+        if (x.origin.kind === 'ability' && x.damageType === 'spirit' && x.perHit.afterAmps >= threshold) qualifying.add(x.origin.key);
+      }
+      const limited = p.cooldown !== null || 'AbilityChargeUpTime' in o.props;
+      const count = limited ? Math.min(qualifying.size, 1) : qualifying.size;
+      procCount.set(row.id, count);
+      row.hitsPerUse = count;
+      row.perUse = row.perHit.final * count;
+      row.assumptions = uniq([...row.assumptions, 'A25']);
+      row.approximate = true;
+      row.trace = [...row.trace, { label: `Threshold ${Math.round(threshold * 1e4) / 1e4}: ${count} qualifying cast(s)`, op: 'set', operand: count, result: row.perUse, sourceKey: o.key, citation: 'items', assumption: 'A25' }];
+    }
+  }
 
   // ── summary ──
   const w = sources[0];
+  const byIdEarly = new Map(sources.map((x) => [x.id, x]));
   let combo = 0;
   for (const s of sources) {
     if (s.origin.kind === 'ability') combo += s.perUse ?? 0;
-    else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += s.perHit.final;
+    else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += procCount.has(s.id) ? s.perUse ?? 0 : s.perHit.final;
+  }
+  // M26: nested profiles a proc fires join the combo once per proc
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.kind !== 'on_hit_proc' || !p.onTrigger || p.minTier > o.state || !isOn(p.condition)) continue;
+      const times = procCount.get(`${o.key}.${p.id}`) ?? 1;
+      for (const id of p.onTrigger) combo += (byIdEarly.get(`${o.key}.${id}`)?.perUse ?? 0) * times;
+    }
+  }
+  // M31: combo second cast. One more cast of each matching ability; sustained adds the per-use sum ÷ the item's cooldown.
+  // ASSUMPTION(A26): a full extra cast of every matching ability, no cast or travel time; Echo Shard's cooldown growth is not modelled.
+  for (const m of extraCasts) {
+    let extra = 0;
+    let matched = 0;
+    for (const a of abilityOwners) {
+      if (m.mod.appliesTo !== undefined && !matchesAbility(m.mod.appliesTo, a, condValue)) continue;
+      matched++;
+      for (const x of sources) if (x.origin.kind === 'ability' && x.origin.key === a.key) extra += x.perUse ?? 0;
+    }
+    const o = m.owner;
+    const cdRes = 'AbilityCooldown' in o.props ? resolveValue(o, { prop: 'AbilityCooldown' }, ctx) : null;
+    const itemCdPct = !('AbilityChargeUpTime' in o.props) ? stats.item_cooldown_pct.value : 0; // M18
+    const cooldown = cdRes && cdRes.value > 0 ? cdRes.value * Math.max(0, 1 - itemCdPct / 100) : null;
+    if (matched === 0) continue;
+    combo += extra;
+    sources.push({
+      id: `${o.key}.extra_cast`,
+      label: `${o.name} — extra cast`,
+      origin: { kind: 'item', key: o.key },
+      damageType: 'spirit',
+      profileKind: 'instant',
+      perHit: { raw: extra, afterAmps: extra, final: extra },
+      hitsPerUse: 1,
+      perUse: extra,
+      perSecond: null,
+      sustainedPerSecond: cooldown !== null ? extra / cooldown : null,
+      durationSeconds: null,
+      cooldownSeconds: cooldown,
+      extraTargets: null,
+      shotsToTrigger: null,
+      approximate: true,
+      modelStatus: o.modelStatus,
+      assumptions: cooldown !== null ? ['A13', 'A26'] : ['A26'],
+      trace: [{ label: `One more cast of ${matched} matching abilit${matched === 1 ? 'y' : 'ies'}: Σ perUse`, op: 'set', operand: extra, result: extra, sourceKey: o.key, citation: 'items', assumption: 'A26' }],
+    });
   }
 
   // M15: procDps = sum of sustainedPerSecond (else perSecond) over item bullet/headshot procs and build-ups.

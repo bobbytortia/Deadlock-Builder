@@ -361,3 +361,286 @@ describe('M20 derived gates (E18)', () => {
     expect(gain({ abilities: ['locked', 'locked', 'locked', 'locked'], items: ['upgrade_chain_lightning'] })).toBe(10); // Tesla spirit proc
   });
 });
+
+/* ───────── Task 12 additions (docs/mechanics.md M22-M32): damage-profile extensions ───────── */
+
+/** Haze fixture with one synthetic item (cost 500: no investment), so the bullet is the bare 5.26 and the rate 9.5238/s. */
+const HPS = 9.5238;
+const BULLET = 5.26;
+const common = {
+  condition: null, minTier: 0, citation: null, assumptions: [], approximate: false,
+  falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
+};
+const proc = (o: Record<string, unknown> = {}) => ({
+  ...common, kind: 'on_hit_proc' as const, id: 'p', label: 'p', damageType: 'spirit' as const, trigger: 'bullet' as const,
+  amount: { const: 100 }, procChancePct: null, cooldown: null, extraTargets: null, ...o,
+}) as never;
+const dotP = (o: Record<string, unknown> = {}) => ({
+  ...common, kind: 'dot' as const, id: 'd', label: 'd', damageType: 'spirit' as const,
+  dps: { const: 10 }, duration: { const: 5 }, tickInterval: null, ...o,
+}) as never;
+const run1 = (ds: Dataset, key: string, o: Parameters<typeof build>[1] = {}) =>
+  computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'], items: [key], ...o }));
+const src = (r: ReturnType<typeof computeBuild>, id: string) => r.sources.find((s) => s.id === id)!;
+const enemyMod = (id: string, stat: Modifier['stat'], value: number, extra: Partial<Modifier> = {}) => mod(id, stat, value, { target: 'enemy', ...extra });
+
+describe('M22 proc amount as a % of the triggering hit (E7)', () => {
+  it('W-E7: 50% of the bullet after amps, before resist: 5.26 x 1.2 x 0.5 = 3.156, x 0.5 resist = 1.578', () => {
+    // bullet 5.26; +20% additive amp -> 6.312 (after amps); the proc takes 50% = 3.156 and does not apply the amp again;
+    // the target's 50% bullet resist then halves it: 1.578. Proc chance 25%: perSecond = 9.5238 x 0.25 x 1.578.
+    const { ds } = withItem('upgrade_e7', {
+      modifiers: [enemyMod('amp', 'amp_additive', 20)],
+      damage: [proc({ damageType: 'bullet', amountPctOfHit: { const: 50 }, amount: { const: 0 }, procChancePct: { const: 25 }, falloff: true })],
+    });
+    const r = run1(ds, 'upgrade_e7', { target: { bulletResistPct: 50 } as never });
+    const p = src(r, 'upgrade_e7.p');
+    expect(p.perHit.afterAmps).toBeCloseTo(3.156, 9);
+    expect(p.perHit.final).toBeCloseTo(1.578, 9);
+    expect(p.perSecond).toBeCloseTo(HPS * 0.25 * 1.578, 6);
+  });
+  it('absent amountPctOfHit behaves as before (flat amount)', () => {
+    const { ds } = withItem('upgrade_e7b', { damage: [proc({ amountPctOfHit: null })] });
+    expect(src(run1(ds, 'upgrade_e7b'), 'upgrade_e7b.p').perHit.final).toBeCloseTo(100, 9);
+  });
+});
+
+describe('M23 page_chain proc rate (E8)', () => {
+  it('W-E8 Tesla: 9.5238 / floor(9.5238 x 0.2 + 1/0.15) = 9.5238 / floor(8.5714) = 9.5238 / 8', () => {
+    const mk = (rateModel?: 'expected' | 'page_chain') => withItem('upgrade_e8', {
+      damage: [proc({ amount: { const: 33 }, procChancePct: { const: 15 }, cooldown: { const: 0.2 }, ...(rateModel ? { rateModel } : {}) })],
+    }).ds;
+    const page = src(run1(mk('page_chain'), 'upgrade_e8'), 'upgrade_e8.p');
+    expect(page.perSecond).toBeCloseTo((HPS / 8) * 33, 6);
+    expect(page.assumptions).not.toContain('A11');
+    // default and 'expected' stay on A11: min(9.5238 x 0.15, 1 / 0.2) = 1.42857
+    for (const m of [undefined, 'expected'] as const) {
+      const s = src(run1(mk(m), 'upgrade_e8'), 'upgrade_e8.p');
+      expect(s.perSecond).toBeCloseTo(HPS * 0.15 * 33, 6);
+      expect(s.assumptions).toContain('A11');
+    }
+  });
+});
+
+describe('M24 ramping DoT (E9)', () => {
+  it('W-E9 Alchemical Fire at 10 SP totals 390.6 over 10 ticks', () => {
+    // Data values (data/dataset.json, upgrade_thermal_detonator) at the item's own +10 SP:
+    //   DPS 45 + 0.2 x 10 = 47, DPSIncrease 7 + 0.04 x 10 = 7.4, DPSMax 95 + 0.4 x 10 = 99, AbilityDuration 5, TickRate 0.5.
+    // ticks = floor(5 / 0.5) = 10, the first on contact. Tick k deals min(47 + 7.4 k, 99) x 0.5:
+    //   47, 54.4, 61.8, 69.2, 76.6, 84, 91.4, 98.8, 99, 99 -> sum 781.2 -> x 0.5 = 390.6.
+    const sp = (key: string, base: number, coef: number) => P(key, base, [{ type: 'spirit', coef }]);
+    const { ds } = withItem('upgrade_e9', {
+      props: {
+        AbilityCooldown: P('AbilityCooldown', 30), AbilityDuration: P('AbilityDuration', 5), TickRate: P('TickRate', 0.5),
+        DPS: sp('DPS', 45, 0.2), DPSIncrease: sp('DPSIncrease', 7, 0.04), DPSMax: sp('DPSMax', 95, 0.4), SpiritPower: P('SpiritPower', 10),
+      },
+      modifiers: [{ ...mod('sp', 'spirit_power', 0), value: { prop: 'SpiritPower' } }],
+      damage: [dotP({ dps: { prop: 'DPS' }, duration: { prop: 'AbilityDuration' }, tickInterval: { prop: 'TickRate' }, ramp: { increasePerTick: { prop: 'DPSIncrease' }, cap: { prop: 'DPSMax' } } })],
+    });
+    const r = run1(ds, 'upgrade_e9');
+    expect(r.stats.spirit_power.value).toBe(10);
+    const s = src(r, 'upgrade_e9.d');
+    expect(s.perUse).toBeCloseTo(390.6, 6);
+    expect(s.hitsPerUse).toBe(10);
+    expect(s.sustainedPerSecond).toBeCloseTo(390.6 / 30, 6);
+  });
+  it('without a ramp the DoT is unchanged: 10 dps x 5 s', () => {
+    const { ds } = withItem('upgrade_e9b', { props: { AbilityCooldown: P('AbilityCooldown', 30) }, damage: [dotP({ tickInterval: { const: 0.5 } })] });
+    expect(src(run1(ds, 'upgrade_e9b'), 'upgrade_e9b.d').perUse).toBeCloseTo(50, 9);
+  });
+});
+
+describe('M25 compounding current-health DoT (E10)', () => {
+  const decay = (compounding?: boolean) => withItem('upgrade_e10', {
+    props: { AbilityCooldown: P('AbilityCooldown', 40) },
+    damage: [{
+      ...common, kind: 'percent_health', id: 'rot', label: 'rot', damageType: 'spirit', percentPerSecond: { const: 2 }, of: 'current',
+      duration: { const: 10 }, tickInterval: null, ...(compounding === undefined ? {} : { compounding }),
+    } as never],
+  }).ds;
+  it('W-E10: total = health x (1 - 0.98^10) = 2500 x 0.182927 = 457.318; at 80% health base is 2000', () => {
+    expect(src(run1(decay(true), 'upgrade_e10'), 'upgrade_e10.rot').perUse).toBeCloseTo(2500 * (1 - 0.98 ** 10), 6);
+    const low = run1(decay(true), 'upgrade_e10', { target: { currentHealthPct: 80 } as never });
+    expect(src(low, 'upgrade_e10.rot').perUse).toBeCloseTo(2000 * (1 - 0.98 ** 10), 6);
+  });
+  it('without the flag it is the linear rate x duration: 2% x 10 x 2500 = 500', () => {
+    expect(src(run1(decay(), 'upgrade_e10'), 'upgrade_e10.rot').perUse).toBeCloseTo(500, 6);
+  });
+});
+
+describe('M26 on_hit_proc onTrigger (E11)', () => {
+  it('W-E11: a 0-damage proc that opens a 10 dps x 4 s wound: rate capped at 1/4 (A24) -> 10/s; wound counted once; combo + 40', () => {
+    // chance null (always), cooldown 2 s: A11 rate = min(9.5238, 0.5) = 0.5; the wound lasts 4 s, so A24 caps triggers at 0.25/s.
+    const { ds } = withItem('upgrade_e11', {
+      damage: [proc({ amount: { const: 0 }, cooldown: { const: 2 }, onTrigger: ['wound'] }), dotP({ id: 'wound', duration: { const: 4 } })],
+    });
+    const r = run1(ds, 'upgrade_e11');
+    expect(src(r, 'upgrade_e11.p').perSecond).toBeCloseTo(0.25 * 40, 6);
+    expect(src(r, 'upgrade_e11.p').assumptions).toContain('A24');
+    expect(r.summary.procDps).toBeCloseTo(10, 6);
+    expect(r.summary.fullComboDamage).toBeCloseTo(65 + 40, 6); // Sleep Dagger + the wound
+  });
+});
+
+describe('M27 ability-damage trigger with a threshold, once per cast (E12)', () => {
+  /** Sleep Dagger (slot 1) hits 3 x 65; the slot-4 ability hits 100. Threshold on the proc's `minTriggerDamage`. */
+  function trig(min: number, extra: Record<string, unknown> = {}, mods: Modifier[] = [], extraProps: Props = {}) {
+    const ds = makeFixture();
+    ds.abilities[0]!.damage = [{ ...(ds.abilities[0]!.damage[0] as object), hits: { const: 3 } } as never];
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    ds.items.push({
+      ...ds.items[2]!, key: 'upgrade_e12', name: 'e12', id: 4100000000, cost: 500, props: extraProps, conditions: [], modifiers: mods,
+      damage: [proc({ trigger: 'ability_damage', amount: { const: 50 }, minTriggerDamage: { const: min }, ...extra })],
+    } as unknown as Item);
+    return ds;
+  }
+  const go = (ds: Dataset, abilities: [0 | 'locked', 0 | 'locked', 0 | 'locked', 0 | 'locked'] = [0, 'locked', 'locked', 0]) => computeBuild(ds, build('hero_haze', { abilities, items: ['upgrade_e12'] }));
+  it('W-E12: a 3-hit cast of 65 per hit procs once (not 3x): combo = 195 + 100 + 50', () => {
+    const r = go(trig(60), [0, 'locked', 'locked', 'locked']);
+    expect(src(r, 'upgrade_e12.p').hitsPerUse).toBe(1);
+    expect(r.summary.fullComboDamage).toBeCloseTo(195 + 50, 6);
+  });
+  it('the threshold is on one hit, not the cast total: 65 < 70 does not proc even though 195 > 70', () => {
+    const r = go(trig(70), [0, 'locked', 'locked', 'locked']);
+    expect(src(r, 'upgrade_e12.p').hitsPerUse).toBe(0);
+    expect(r.summary.fullComboDamage).toBeCloseTo(195, 6);
+  });
+  it('additive amps count toward the threshold: 65 x 1.2 = 78 >= 70', () => {
+    const r = go(trig(70, {}, [enemyMod('amp', 'amp_additive', 20)]), [0, 'locked', 'locked', 'locked']);
+    expect(src(r, 'upgrade_e12.p').hitsPerUse).toBe(1);
+  });
+  it('each qualifying ability cast procs, unless the proc has a cooldown or the item a charge-up (one per combo)', () => {
+    expect(src(go(trig(60)), 'upgrade_e12.p').hitsPerUse).toBe(2); // dagger and ultimate both qualify
+    expect(go(trig(60)).summary.fullComboDamage).toBeCloseTo(195 + 100 + 2 * 50, 6);
+    expect(src(go(trig(60, { cooldown: { const: 8 } })), 'upgrade_e12.p').hitsPerUse).toBe(1);
+    expect(src(go(trig(60, {}, [], { AbilityChargeUpTime: P('AbilityChargeUpTime', 2) })), 'upgrade_e12.p').hitsPerUse).toBe(1);
+    expect(src(go(trig(80)), 'upgrade_e12.p').hitsPerUse).toBe(1); // only the 100 hit clears 80
+  });
+});
+
+describe('M28 ignoresResist / ignoresAmps (E13, E21)', () => {
+  it('W-E13: 100 spirit vs 20% resist and +50% additive amp: 120 normally, 150 ignoring resist, 80 ignoring amps, 100 both', () => {
+    const at = (flags: Record<string, boolean>) => {
+      const { ds } = withItem('upgrade_e13', {
+        modifiers: [enemyMod('amp', 'amp_additive', 50)],
+        damage: [{ ...common, kind: 'instant', id: 'h', label: 'h', damageType: 'spirit', amount: { const: 100 }, hits: { const: 1 }, ...flags } as never],
+      });
+      return src(run1(ds, 'upgrade_e13', { target: { spiritResistPct: 20 } as never }), 'upgrade_e13.h').perHit.final;
+    };
+    expect(at({})).toBeCloseTo(120, 9);
+    expect(at({ ignoresResist: true })).toBeCloseTo(150, 9);
+    expect(at({ ignoresAmps: true })).toBeCloseTo(80, 9);
+    expect(at({ ignoresResist: true, ignoresAmps: true })).toBeCloseTo(100, 9);
+  });
+});
+
+describe('M29 item durations scale with ability_duration_pct (E16)', () => {
+  it('W-E16: a 5 s, 10 dps item DoT with +40% duration lasts 7 s -> 70; a 1.4 s pulse goes from floor(5/1.4) = 3 to floor(7/1.4) = 5 pulses', () => {
+    const mk = (pct: number) => withItem('upgrade_e16', {
+      props: { AbilityDuration: P('AbilityDuration', 5), AbilityCooldown: P('AbilityCooldown', 20) },
+      modifiers: pct === 0 ? [] : [mod('dur', 'ability_duration_pct', pct)],
+      damage: [
+        dotP({ duration: { prop: 'AbilityDuration' } }),
+        { ...common, kind: 'pulse', id: 'pl', label: 'pl', damageType: 'spirit', perPulse: { const: 10 }, interval: { const: 1.4 }, duration: { prop: 'AbilityDuration' } } as never,
+      ],
+    }).ds;
+    const base = run1(mk(0), 'upgrade_e16');
+    expect(src(base, 'upgrade_e16.d').perUse).toBeCloseTo(50, 9);
+    expect(src(base, 'upgrade_e16.pl').hitsPerUse).toBe(3); // floor(5 / 1.4)
+    const long = run1(mk(40), 'upgrade_e16');
+    expect(src(long, 'upgrade_e16.d').durationSeconds).toBeCloseTo(7, 9);
+    expect(src(long, 'upgrade_e16.d').perUse).toBeCloseTo(70, 9);
+    expect(src(long, 'upgrade_e16.pl').hitsPerUse).toBe(5); // floor(7 / 1.4) = 5 (with the epsilon guard)
+  });
+  it('abilities still scale once (A14): an item with a duration-scaled prop is not scaled twice', () => {
+    const p = { ...P('AbilityDuration', 5), value: { base: 5, scales: [{ type: 'duration' as const, coef: 1, multiply: false }] } };
+    const { ds } = withItem('upgrade_e16b', {
+      props: { AbilityDuration: p as never },
+      modifiers: [mod('dur', 'ability_duration_pct', 40)],
+      damage: [dotP({ duration: { prop: 'AbilityDuration' } })],
+    });
+    expect(src(run1(ds, 'upgrade_e16b'), 'upgrade_e16b.d').durationSeconds).toBeCloseTo(7, 9);
+  });
+});
+
+describe('M30 periodic pulse with no duration (E17)', () => {
+  it('W-E17 Torment Pulse: 50 per pulse every 1.4 s -> perSecond = sustained = 35.714; one pulse per use', () => {
+    const { ds } = withItem('upgrade_e17', {
+      props: { AbilityCooldown: P('AbilityCooldown', 1.4) },
+      damage: [{ ...common, kind: 'pulse', id: 'pl', label: 'pl', damageType: 'spirit', perPulse: { const: 50 }, interval: { const: 1.4 }, duration: null } as never],
+    });
+    const s = src(run1(ds, 'upgrade_e17'), 'upgrade_e17.pl');
+    expect(s.perSecond).toBeCloseTo(50 / 1.4, 9);
+    expect(s.sustainedPerSecond).toBeCloseTo(50 / 1.4, 9);
+    expect(s.perUse).toBeCloseTo(50, 9);
+    expect(s.hitsPerUse).toBe(1);
+    expect(s.durationSeconds).toBeNull();
+  });
+});
+
+describe('M31 combo second cast (E20)', () => {
+  /** Sleep Dagger (slot 1, 65, charges 2 in the charged case) and a slot-4 ability (100); a Refresher-style toggle item, cooldown 200. */
+  function refresher(filter?: Modifier['appliesTo'], conds: ConditionDef[] = [], charges = 0) {
+    const ds = makeFixture();
+    if (charges) ds.abilities[0]!.props.AbilityCharges = P('AbilityCharges', charges);
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    const toggle: ConditionDef = { kind: 'toggle', id: 'item.upgrade_e20.on', label: 'Used in combo', default: false };
+    ds.items.push({
+      ...ds.items[2]!, key: 'upgrade_e20', name: 'Refresher', id: 4200000000, cost: 500, props: { AbilityCooldown: P('AbilityCooldown', 200) },
+      conditions: [toggle, ...conds], damage: [],
+      modifiers: [mod('x', 'ability_charges', 0, { condition: toggle.id, extraCast: true, ...(filter ? { appliesTo: filter } : {}) })],
+    } as unknown as Item);
+    return ds;
+  }
+  const go = (ds: Dataset, on: boolean, conditions: Record<string, number | boolean> = {}) =>
+    computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_e20'], conditions: { 'item.upgrade_e20.on': on, ...conditions } }));
+  it('W-E20 off by default: combo 65 + 100 = 165, no extra row', () => {
+    const r = go(refresher(), false);
+    expect(r.summary.fullComboDamage).toBeCloseTo(165, 9);
+    expect(r.sources.find((s) => s.id === 'upgrade_e20.extra_cast')).toBeUndefined();
+  });
+  it('W-E20 on, no filter: every ability twice = 330; sustained adds 165 / 200 = 0.825', () => {
+    const r = go(refresher(), true);
+    expect(r.summary.fullComboDamage).toBeCloseTo(330, 9);
+    const x = src(r, 'upgrade_e20.extra_cast');
+    expect(x.perUse).toBeCloseTo(165, 9);
+    expect(x.sustainedPerSecond).toBeCloseTo(165 / 200, 9);
+    expect(x.cooldownSeconds).toBeCloseTo(200, 9);
+  });
+  it('slot filter (Echo Shard): only slot 4 recast = 165 + 100', () => {
+    const slot: ConditionDef = { kind: 'ability_slot', id: 'item.upgrade_e20.slot', label: 'Imbued', default: 1 };
+    const ds = refresher({ kind: 'slot_condition', condition: slot.id }, [slot]);
+    expect(go(ds, true, { [slot.id]: 4 }).summary.fullComboDamage).toBeCloseTo(265, 9);
+    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(230, 9); // default slot 1: Sleep Dagger recast
+  });
+  it('charged filter (Recharging Rush): only abilities with charges recast', () => {
+    const ds = refresher({ kind: 'charged' }, [], 2);
+    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(230, 9); // Sleep Dagger has charges
+    expect(go(refresher({ kind: 'charged' }), true).summary.fullComboDamage).toBeCloseTo(165, 9); // none have charges: no extra
+  });
+});
+
+describe('M32 Armor Piercer (E22)', () => {
+  it('W-E22: chance 60%, resist 50%, shreds 20 and 25: normal x0.9, proc x1.45 -> 0.4 x 0.9 + 0.6 x 1.45 = 1.23', () => {
+    // normal: shred 1 - 0.8 x 0.75 = 40%, taken = 1 - (50 - 40)/100 = 0.9.
+    // proc: effective resist = -(20 + 25) = -45%, taken = 1.45 (positive resist ignored, shred added, not multiplied).
+    const at = (chance: number | null) => withItem('upgrade_e22', {
+      modifiers: [
+        enemyMod('s1', 'bullet_resist_shred', 20), enemyMod('s2', 'bullet_resist_shred', 25),
+        ...(chance === null ? [] : [mod('ap', 'bullet_resist_shred', 0, { resistIgnoreChance: { const: chance } })]),
+      ],
+    }).ds;
+    const input = { target: { bulletResistPct: 50 } as never };
+    const w = (chance: number | null) => src(run1(at(chance), 'upgrade_e22', input), 'weapon');
+    expect(w(null).perHit.final).toBeCloseTo(BULLET * 0.9, 9);
+    expect(w(60).perHit.final).toBeCloseTo(BULLET * 1.23, 9);
+    expect(w(60).assumptions).toContain('A27');
+    expect(w(60).approximate).toBe(true);
+    expect(w(0).perHit.final).toBeCloseTo(BULLET * 0.9, 9);
+  });
+});

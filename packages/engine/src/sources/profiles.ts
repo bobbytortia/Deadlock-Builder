@@ -8,6 +8,8 @@ import type { Env, Owner, Resolved } from '../types.ts';
 const hasProp = (o: Owner, key: string): boolean =>
   key in o.props || o.upgrades.some((u) => key in u.deltas);
 
+const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
+
 function originOf(o: Owner): DamageSourceResult['origin'] {
   return o.kind === 'ability' && o.slot !== null
     ? { kind: 'ability', key: o.key, slot: o.slot }
@@ -19,12 +21,12 @@ export function profileSources(env: Env, o: Owner, isOn: (cond: string | null) =
   const out: DamageSourceResult[] = [];
   for (const p of o.damage as DamageProfile[]) {
     if (p.minTier > o.state || !isOn(p.condition)) continue;
-    out.push(profileSource(env, o, p));
+    out.push(profileSource(env, o, p, isOn));
   }
   return out;
 }
 
-function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult {
+function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string | null) => boolean): DamageSourceResult {
   const rs: Resolved[] = [];
   const val = (ref: ValueRef): number => {
     const r = resolveValue(o, ref, env.ctx);
@@ -49,10 +51,24 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
     listedOnly.push(...c.assumptions); // A14 on the cooldown only affects sustained: listed, not approximate
   }
 
+  // M29: an item's profile duration is lengthened by ability_duration_pct (Superior Duration: "abilities and items").
+  // A prop that already carries a duration scale is scaled by resolveValue (A14), so it is not scaled twice.
+  const durPct = o.kind === 'item' ? env.stats.ability_duration_pct.value : 0;
+  let durScaled = false;
+  const durVal = (ref: ValueRef): number => {
+    const v = val(ref);
+    if (durPct === 0) return v;
+    if ('prop' in ref && o.props[ref.prop]?.value.scales.some((sc) => sc.type === 'duration')) return v;
+    durScaled = true;
+    assumptions.push('A14'); // ASSUMPTION(A14): × (1 + stat%/100)
+    return v * (1 + durPct / 100);
+  };
+
   const finish = (
     amountPerHit: number,
     trace0: Trace,
     flat = 0,
+    noAmps = false,
   ) => mitigate(
     {
       damageType: p.damageType,
@@ -62,10 +78,14 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
       canCrit: p.canCrit,
       critBonusPct: p.critBonusPct ? val(p.critBonusPct) : null,
       additiveAmpsApply: p.additiveAmpsApply,
+      ignoresResist: p.ignoresResist === true,
+      ignoresAmps: p.ignoresAmps === true || noAmps, // M28
     },
     env.mit,
     trace0,
   );
+  /** Mitigated damage of one unit: every step after scaling is linear in the amount, so ramps and sums scale by it. */
+  const unitFinal = (): number => finish(1, new Trace('unit', 1)).final;
 
   const traceFor = (label: string, amount: number, from: Resolved | undefined): Trace =>
     from ? Trace.from(from.trace, amount) : new Trace(label, amount, { sourceKey: o.key });
@@ -97,12 +117,27 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
     case 'dot': {
       const dps = val(p.dps);
       const dpsRes = rs[0];
-      duration = val(p.duration);
+      duration = durVal(p.duration);
       const interval = optVal(p.tickInterval);
       trace = traceFor(p.label, dps, dpsRes);
       const hit = finish(dps, trace);
       assumptions.push(...hit.assumptions);
-      if (interval !== null && interval > 0) {
+      if (p.ramp !== undefined && interval !== null && interval > 0) {
+        // M24: ramping DoT. ASSUMPTION(A29): ticks = floor(duration / interval), the first on contact (k = 0);
+        // tick k deals min(dps + k × increase, cap) × interval. Resist, amps and falloff are linear, so one unit factor applies.
+        const inc = val(p.ramp.increasePerTick);
+        const cap = Math.max(val(p.ramp.cap), dps);
+        const ticks = Math.floor(duration / interval + 1e-9);
+        let sum = 0;
+        for (let k = 0; k < ticks; k++) sum += Math.min(dps + k * inc, cap);
+        const unit = dps > 0 ? hit.final / dps : unitFinal();
+        assumptions.push('A5', 'A29');
+        trace.set(`Ramp: ${ticks} ticks, ${round4(dps)} + ${round4(inc)} per tick, cap ${round4(cap)}: Σ dps = ${round4(sum)}`, sum * interval, { citation: 'items', assumption: 'A29' });
+        perHit = { raw: hit.raw * interval, afterAmps: hit.afterAmps * interval, final: hit.final * interval };
+        hitsPerUse = ticks;
+        perUse = unit * sum * interval;
+        perSecond = duration > 0 ? perUse / duration : hit.final;
+      } else if (interval !== null && interval > 0) {
         // ASSUMPTION(A5): floor(duration / interval) ticks, each dps × interval
         const ticks = Math.floor(duration / interval + 1e-9);
         assumptions.push('A5');
@@ -113,7 +148,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
         perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
         perUse = hit.final * duration;
       }
-      perSecond = hit.final;
+      if (perSecond === null) perSecond = hit.final;
       useCooldownForSustained = true;
       break;
     }
@@ -121,12 +156,23 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
       const per = val(p.perPulse);
       const perRes = rs[0];
       const interval = val(p.interval);
-      duration = val(p.duration);
+      const endless = p.duration === undefined || p.duration === null;
+      duration = endless ? null : durVal(p.duration as ValueRef);
       trace = traceFor(p.label, per, perRes);
       const hit = finish(per, trace);
       assumptions.push(...hit.assumptions);
       perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
-      if (interval > 0) {
+      if (endless) {
+        // M30: a passive pulse with no end: one pulse per use, perSecond = sustained = perPulse ÷ interval
+        hitsPerUse = 1;
+        perUse = hit.final;
+        if (interval > 0) {
+          perSecond = hit.final / interval;
+          sustained = perSecond;
+        }
+        break;
+      }
+      if (duration !== null && interval > 0) {
         const pulses = Math.floor(duration / interval + 1e-9);
         assumptions.push('A5'); // ASSUMPTION(A5): same floor rule as DoT ticks
         hitsPerUse = pulses;
@@ -138,11 +184,36 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
     }
     case 'percent_health': {
       const pct = val(p.percentPerSecond);
-      duration = val(p.duration);
+      duration = durVal(p.duration);
       const interval = optVal(p.tickInterval);
       const t = env.input.target;
       // percent_health: percentPerSecond/100 × (max health, or current health)
       const base = p.of === 'max' ? t.maxHealth : (t.maxHealth * t.currentHealthPct) / 100;
+      if (p.compounding === true && p.of === 'current') {
+        // M25: each second takes the rate of the health left: total = base × (1 − (1 − p)^effectiveDuration).
+        // ASSUMPTION(A28): the non-lethal floor is ignored, and the base is the health at the start.
+        const keep = 1 - pct / 100;
+        const ticks = interval !== null && interval > 0 ? Math.floor(duration / interval + 1e-9) : null;
+        const eff = ticks !== null ? ticks * (interval as number) : duration;
+        const total = base * (1 - keep ** eff);
+        trace = new Trace(`${pct}%/s of current health (${base}), compounding over ${round4(eff)} s`, total, { sourceKey: o.key, citation: 'spirit_power', assumption: 'A28' });
+        assumptions.push('A28');
+        const hit = finish(total, trace);
+        assumptions.push(...hit.assumptions);
+        if (ticks !== null) {
+          assumptions.push('A5');
+          const first = base * (1 - keep ** (interval as number));
+          const unit = total > 0 ? hit.final / total : unitFinal();
+          perHit = { raw: first, afterAmps: first * (total > 0 ? hit.afterAmps / total : 1), final: first * unit };
+          hitsPerUse = ticks;
+        } else {
+          perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
+        }
+        perUse = hit.final;
+        perSecond = duration > 0 ? hit.final / eff : hit.final;
+        useCooldownForSustained = true;
+        break;
+      }
       const dps = (pct / 100) * base;
       trace = new Trace(`${pct}%/s of ${p.of} health (${base})`, dps, { sourceKey: o.key, citation: 'spirit_power', assumption: p.of === 'max' ? 'A2' : null });
       if (p.of === 'max') assumptions.push('A2'); // ASSUMPTION(A2)
@@ -163,25 +234,60 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
       break;
     }
     case 'on_hit_proc': {
-      const amount = val(p.amount);
-      const amountRes = rs[0];
+      const pctOfHit = p.amountPctOfHit ?? null;
+      let amount: number;
+      if (pctOfHit !== null) {
+        // M22 + ASSUMPTION(A30): pct of the triggering hit after amps, before mitigation; the hit is the weapon bullet
+        // (bullet, headshot), light melee, or the first ability hit
+        const pct = val(pctOfHit);
+        const th = env.triggerHit;
+        const base = th === undefined ? 0 : p.trigger === 'melee' ? (th.melee ?? 0) : p.trigger === 'ability_damage' ? (th.ability ?? 0) : th.bullet;
+        amount = (pct / 100) * base;
+        trace = new Trace(`${pct}% of the triggering hit (${round4(base)} after amps)`, amount, { sourceKey: o.key, citation: 'damage_amplification', assumption: 'A30' });
+        assumptions.push('A30');
+      } else {
+        amount = val(p.amount);
+        trace = traceFor(p.label, amount, rs[0]);
+      }
       const chance = p.procChancePct === null ? 100 : val(p.procChancePct);
       const cd0 = optVal(p.cooldown);
       const cd = cd0 === null ? null : itemCd(cd0); // M18: the proc's own cooldown is an item cooldown
       const extra = optVal(p.extraTargets);
-      trace = traceFor(p.label, amount, amountRes);
-      const hit = finish(amount, trace);
+      const hit = finish(amount, trace, 0, pctOfHit !== null); // M22: the amps are already in the hit
       assumptions.push(...hit.assumptions);
+      // M26: nested profiles this proc fires; their damage per trigger joins this row's rate
+      let nestedUse = 0;
+      let nestedDuration: number | null = null;
+      for (const id of p.onTrigger ?? []) {
+        const n = (o.damage as DamageProfile[]).find((d) => d.id === id);
+        if (!n || n.id === p.id || n.minTier > o.state || !isOn(n.condition)) continue;
+        const nr = profileSource(env, o, n, isOn);
+        nestedUse += nr.perUse ?? 0;
+        if (nr.durationSeconds !== null && nr.durationSeconds > (nestedDuration ?? 0)) nestedDuration = nr.durationSeconds;
+        assumptions.push(...nr.assumptions);
+        if (nr.approximate) approximate = true;
+      }
       perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
       hitsPerUse = 1;
       perUse = hit.final;
       if (p.trigger === 'bullet' || p.trigger === 'headshot') {
-        // ASSUMPTION(A11): perSecond = min(hitsPerSecond × procChance, 1 / cooldown) × amount
         const hps = p.trigger === 'headshot' ? env.weaponHps * env.mit.headshotRate : env.weaponHps;
-        let rate = hps * (chance / 100);
-        if (cd !== null && cd > 0) rate = Math.min(rate, 1 / cd);
-        perSecond = rate * hit.final;
-        assumptions.push('A11');
+        let rate: number;
+        if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) {
+          // M23: Tesla Bullets / Capacitor page: procs per second = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance)
+          rate = hps > 0 ? hps / Math.max(1, Math.floor(hps * cd + 100 / chance + 1e-9)) : 0;
+          trace.note(`Page rate: ${round4(hps)} / floor(${round4(hps)} × ${round4(cd)} + ${round4(100 / chance)}) = ${round4(rate)} procs/s`, { citation: 'items' });
+        } else {
+          // ASSUMPTION(A11): perSecond = min(hitsPerSecond × procChance, 1 / cooldown) × amount
+          rate = hps * (chance / 100);
+          if (cd !== null && cd > 0) rate = Math.min(rate, 1 / cd);
+          assumptions.push('A11');
+        }
+        if (nestedDuration !== null && nestedDuration > 0 && rate > 1 / nestedDuration) {
+          rate = 1 / nestedDuration; // ASSUMPTION(A24): a triggered effect can't re-trigger while it is active
+          assumptions.push('A24');
+        }
+        perSecond = rate * (hit.final + nestedUse);
       }
       // melee and ability_damage triggers have no rate: perSecond stays null
       if (extra !== null && extra > 0) extraTargets = { count: extra, perTarget: hit.final };
@@ -205,6 +311,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile): DamageSourceResult
     sustained = perUse / cooldown;
     assumptions.push('A13');
   }
+  if (durScaled) trace.note(`Duration × (1 + ${durPct}%) (ability_duration_pct)`, { citation: 'spirit_power', assumption: 'A14' });
   for (const r of rs) {
     assumptions.push(...r.assumptions);
     if (r.approximate) approximate = true;

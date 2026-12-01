@@ -139,6 +139,16 @@ export const Modifier = z.object({
     .optional(),
   /** Derived gate: active only with a headshot rate above 0, or when the build has a spirit-damage source. */
   requires: z.enum(['headshots', 'spirit_damage']).optional(),
+  /**
+   * Combo second cast (M31): when this modifier is active, one more cast of each matching ability is added to
+   * fullComboDamage. `appliesTo` filters the abilities (absent = all). The modifier's stat and value are not used.
+   */
+  extraCast: z.boolean().optional(),
+  /**
+   * Armor Piercer (M32): chance, in percent, that a bullet ignores the target's bullet resist and uses −(sum of shred).
+   * The modifier's stat and value are not used.
+   */
+  resistIgnoreChance: ValueRef.optional(),
 });
 export type Modifier = z.infer<typeof Modifier>;
 
@@ -154,6 +164,10 @@ const DamageCommon = {
   critBonusPct: ValueRef.nullable(),
   /** Additive amps don't apply to flat values or bonus-weapon-scaling abilities (Damage Amplification § Bugs). */
   additiveAmpsApply: z.boolean(),
+  /** Skips the target's resist and the shred against it (M28). Falloff still applies. */
+  ignoresResist: z.boolean().optional(),
+  /** Skips additive and multiplicative amps (M28). */
+  ignoresAmps: z.boolean().optional(),
 };
 
 /**
@@ -171,6 +185,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     duration: ValueRef,
     /** Seconds between ticks; null means continuous (total = dps × duration). Tick rounding is assumption A5. */
     tickInterval: ValueRef.nullable(),
+    /** Ramping DoT (M24, Alchemical Fire): tick k (from 0, first on contact) deals min(dps + k × increasePerTick, cap) × interval. */
+    ramp: z.object({ increasePerTick: ValueRef, cap: ValueRef }).optional(),
   }),
   /** Fixed damage every `interval` seconds while active (e.g. Torment Pulse). */
   z.object({
@@ -178,7 +194,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     kind: z.literal('pulse'),
     perPulse: ValueRef,
     interval: ValueRef,
-    duration: ValueRef,
+    /** Null or absent: a passive pulse with no end (M30); perSecond = sustained = perPulse ÷ interval, one pulse per use. */
+    duration: ValueRef.nullable().optional(),
   }),
   /** Percentage-of-health damage (e.g. Toxic Bullets bleed). */
   z.object({
@@ -188,6 +205,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     of: z.enum(['max', 'current']),
     duration: ValueRef,
     tickInterval: ValueRef.nullable(),
+    /** With `of: 'current'` (M25, Decay): each tick takes the rate of the health left, total = 1 − (1 − p)^duration. */
+    compounding: z.boolean().optional(),
   }),
   /** Extra damage triggered by another hit (e.g. Tesla Bullets, Mystic Shot, Spirit Strike, Headshot Booster). */
   z.object({
@@ -199,6 +218,17 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     cooldown: ValueRef.nullable(), // seconds; null = none
     /** Extra hits from chaining or jumping; null = only the main target. Reported separately from main-target damage. */
     extraTargets: ValueRef.nullable(),
+    /**
+     * M22: the amount is this % of the triggering hit's damage after amps, before mitigation (replaces `amount`).
+     * The proc's own amps are then skipped; falloff, crit (if allowed), resist and shred apply.
+     */
+    amountPctOfHit: ValueRef.nullable().optional(),
+    /** M23: `expected` (A11, the default) or `page_chain`: rate = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance). */
+    rateModel: z.enum(['expected', 'page_chain']).optional(),
+    /** M26: ids of other profiles on the same owner that this proc fires (a DoT, a nested hit). */
+    onTrigger: z.array(z.string().min(1)).optional(),
+    /** M27: for `ability_damage`, the proc fires only when one ability hit's damage reaches this threshold. */
+    minTriggerDamage: ValueRef.nullable().optional(),
   }),
   /**
    * Build-up meter: each hit fills `perHitPct` and the status fires at 100%.

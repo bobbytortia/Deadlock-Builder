@@ -533,18 +533,45 @@ any hero in today's dataset):
   `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit coefficients ≤ 0, no other scale);
   item props scale only with spirit power and boons;
 - no item has a magazine-limited clip modifier (M35), stack caps (`max`, `ramp.cap`) do not scale with spirit power, and no
-  ability carries a stat modifier (so an ability's rows depend only on its own tier, M40.5).
+  ability carries a stat modifier (so an ability's rows depend only on its own tier, M40.5);
+- a ref with `negate` (M1) is read with every slope's sign flipped, so a negated prop whose value falls as spirit power
+  rises fails the damage-input rule above (gate finding I3);
+- a prop with a multiplicative scale (A14: duration, range, radius, cooldown) has an additive part (base + boons, sign
+  included) ≥ 0 at every tier, since a multiplicative scale moves a negative value the wrong way;
+- a refreshing build-up (M37) triggers a row whose per-second damage cannot fall as its duration grows: a DoT without a ramp, a
+  pulse, or a percent-of-health row that is not compounding on current health (M40.6 bounds the build-up by that per-second
+  damage).
+
+**Per node** (`cooldownsStayPositive`, checked in `boundWith`): the engine reads a cooldown ≤ 0 as "no cooldown" (A14 lets
+(1 − c × cooldown%/100) go below 0; M18 floors item cooldowns at 0), which means one cast: fewer casts, not more, so the
+engine is monotone in cooldown reduction and spirit power only while every cooldown stays positive. Each cooldown-like
+value the measure can read (an ability's or item's `AbilityCooldown`, `AbilityChargeUpTime`, a profile `cooldown`, at every
+tier) that is positive with no stats must stay positive at the node's ceilings (the boosters' spirit power, the sum of every
+ability cooldown % ingredient, the sum of every item cooldown % ingredient), and no factor 1 − c × cooldown%/100 may reach 0.
+Then the value is positive in every completion (each is at or below the ceilings) and the steps below hold. When the check
+fails the node's bound is +∞: the node is never pruned, so its whole subtree is explored and scored exactly, and "proven"
+still means what it says. (Today's largest ability cooldown % across every item is 97% with coefficient 1, so it never fires
+on the data.)
+
+**Phase 2 safeguards.** A bound that is NaN counts as +∞ (`sane`), in phase 2 and inside `boundWith` (an item value that is
+NaN would otherwise drop out of the knapsack); a NaN comparison never prunes (gate finding I1). The incumbent phase 2 starts
+from (and `optimise`'s "Keep proving" incumbent) is re-scored under the current request, exhaustive tiers and `minEhp`, before
+it can prune anything, so a value carried over from other settings is never reported as proven (I2).
 
 **M40.2 Ingredients.** Every item i becomes a vector aᵢ ≥ 0 of additive "ingredients", one per (stat, target, damage scope,
 ability filter), plus its listed cost on its category's spend (M11):
 1. A modifier counts when the engine would count it under the settings. Toggles, stack counts, context conditions (distance,
    target health, M14) and ability slots are functions of the settings alone, identical for every build, so they are taken
-   exactly. (Spec 6.6.3 says "conditions count as on"; the exact state is tighter and equally valid because it does not vary
-   between builds. Close Quarters at 20 m adds nothing to any build, real or bound.) The two build-dependent states are taken
-   optimistically: `requires: 'spirit_damage'` (M20) counts as met, and in a fight a stored ramp (M38) counts at min(cap, max),
-   at least its time average.
-2. Values are affine in spirit power (M1, A15), so the largest value over [0, SP̄] is at an end; SP̄ is the spirit power with
-   every pooled item at once. Shred strength is |value| (M8).
+   exactly. (Spec 6.6.3 said "conditions count as on"; the exact state is tighter and equally valid because it does not vary
+   between builds, and the spec now records this as an amendment. Close Quarters at 20 m adds nothing to any build, real or
+   bound.) The two build-dependent states are taken optimistically: `requires: 'spirit_damage'` (M20) counts as met, and in a
+   fight a stored ramp (M38) counts at min(cap, max), at least its time average; this holds everywhere the bound reads a
+   condition, including the gate of an extra cast (M31) in the fight.
+2. Values are affine in spirit power (M1, A15), so the largest value over [0, SP̄] is at an end; SP̄ is a spirit power ceiling
+   for every build: M2's (boons + flat + investment) × Π(1 + %), with the flat sum and Σ ln(1 + %) each at their M40.3 knapsack
+   maximum over the pool under the souls and slots, and the spirit spend at min(souls, every spirit item's cost). (It was every
+   pooled item at once; Thermal Detonator's shred, the only spirit-scaled modifier today, read 44% there against about 8% in a
+   real Early build.) Shred strength is |value| (M8).
 3. **Penalties count as 0** (spec 6.6.3): a negative contribution to a higher-is-better stat is dropped (Cursed Relic's and
    Cheat Death's −amp), spirit damage reduction is dropped, and self-target amps (which the engine ignores) are ignored.
 4. Combination: additive stats sum. Spirit power % and multiplicative/instance amps multiply, so their ingredient is
@@ -561,6 +588,12 @@ cheapest greens' costs, so its non-green items fit in B − G souls and K − n 
 greens the plain LP lets the whole budget go to damage items, so without the split no node can be bounded below the
 unconstrained optimum.) Component exclusions only shrink the set of completions and are ignored. Every knapsack below (the row
 knapsack of M40.9 and the LPs of M40.10, where an item's rows are bounded with the item bought and n, G recomputed) uses this.
+**Exact knapsack** (`dpRoom`, Part C of the gate fix round): the row knapsack of M40.9 and the knapsacks of M40.10 take the
+integer maximum of Σ vᵢzᵢ over z ∈ {0, 1} with Σ cᵢzᵢ ≤ B, Σ zᵢ ≤ K and at least n greens of R, by dynamic programming over
+(cost units, item count, greens) when the costs share a unit (today every item costs 800 × 1, 2, 4 or 8) and B is at most 64
+units; otherwise the LP above. It relaxes only the component exclusions, so it is ≥ the maximum over the completions, and it is
+≤ the LP. Items with v ≤ 0 are dropped except the n cheapest zero-value greens, the only ones a completion needs for the quota.
+The ingredient ceilings X stay on the LP (a programme per ingredient per node would cost more than it saves).
 
 **M40.4 One optimistic engine pass.** A transformed dataset D⁺ scores one build: three synthetic "booster" items whose constant
 modifiers are X (multiplicative ingredients as e^X − 1; shred as pieces of at most 100 whose sum is Σ, which combine to at least
@@ -585,8 +618,15 @@ ability-triggered procs, the largest triggering hit) use each ability's best rea
 
 **M40.6 Weapon measure** (`weaponSustainedDps + procSustainedDps`). The weapon row is the engine's (M40.4). Per item:
 - bullet/headshot proc: r₀ × (main hit + nested per-use), r₀ = min(hits per second × c′, 1/cooldown) with c′ the chance (A11), or
-  for M23 page_chain c′ = c/(1 − c) (c = 1: c′ = 1). Derivation: floor(h·cd + 1/c + δ) > h·cd + 1/c − 1, so the page rate
-  h/floor(…) < h/(h·cd + 1/c − 1) ≤ min(h·c/(1 − c), 1/cd); with c = 1 the floor is ≥ max(1, h·cd), so the rate ≤ min(h, 1/cd).
+  for M23 page_chain (`pageChainEnvelope`) c′ = min(1, c/(1 − c)) for c < 1, with the cooldown cap; c′ = 1 with the cap for c = 1;
+  c′ = 1 without the cap for c > 1. Derivation: the engine's max(1, floor(…)) makes the page rate ≤ h for every c;
+  floor(h·cd + 1/c + δ) > h·cd + 1/c − 1, so for c < 1 the rate h/floor(…) < h/(h·cd + 1/c − 1) ≤ min(h·c/(1 − c), 1/cd); with
+  c = 1 the floor is ≥ floor(h·cd + 1) > h·cd, so the rate < 1/cd; with c > 1, 1/c < 1 and floor(h·cd + 1/c) can be below h·cd
+  (h·cd = 2.1, c = 2: floor 2), so only the rate ≤ h remains (gate finding I3). The envelope is non-decreasing in c, so the
+  largest chance over the spirit power range is used. M35's magazine count uses the chance itself (no rate model). The weapon
+  measure also keeps the step before the last relaxation (`pageChainRateCeil`): for c ≤ 1 the rate is
+  < h/(h·cd + 1/c − 1) = 1/(cd + K/h) with K = 1/c − 1, and ≤ h, the smaller kept (Tesla Bullets at 15 hits/s and cd 0.2:
+  1.73/s against the engine's 1.67/s, where c/(1 − c) gives 2.6/s).
   A24's cap (rate ≤ 1/nested duration) is dropped: with a nested DoT it is not monotone in duration %.
 - magazine-limited proc: the engine's sustained value (clip × chance × hit ÷ cooldown, monotone).
 - build-up: with `refreshOnHit` (M37) the triggered row's per-second damage (uptime ≤ 1; the uptime term is not monotone in fire
@@ -624,20 +664,53 @@ vector x:
   1 + S_h/100 − ρ e^(−Y) for resist ρ ≥ 0 (since (1 − p)(1 − ρ + C) + p(1 + Σ) ≤ 1 + S_h − ρ(1 − p), C ≤ Σ ≤ S_h, p = 1 − e^(−Y)) and
   ≤ 1 − ρ + S_h/100 for ρ < 0; S = rounds per second over the reload cycle = 1 / (1/r + R/c), so log S = −log(e^(−u) + d̄ e^(−v) + t̄)
   with u = log r(x), v = log c(x) concave (clip without its floor; with spirit clip scaling c̃(1 + CP) + CF ≤ c̃(1 + CP)(1 + CF/c₀)),
-  and −log-sum-exp is concave and non-decreasing in u and v. Reload %, item cooldown % and spirit power % are held at the node's
-  ceiling (the model is non-decreasing in each; they are not log-concave). Each piece is the log of a positive concave function,
-  a linear function, or −log-sum-exp of concave arguments, so ℓ is concave.
-- procs: log(rate) = min(u + log(pellets × c′), −log cooldown) (a minimum of concave functions), plus the log of the damage built
+  and −log-sum-exp is concave and non-decreasing in u and v. The fire rate factor is 1 + (FR + a·SP(x))/100, with a = the hero's
+  fire rate % spirit scaling when its rounds-per-second scaling is 0 (A8, as the engine applies it), else a = 0. Reload % ρ is
+  in the model (Part C): M16's factor 1 − ρ/100 has a concave log, which on [0, ρ̂] (ρ̂ the node ceiling, ≥ ρ in every
+  completion) lies above its chord κρ, κ = log(1 − ρ̂/100)/ρ̂, so e^(κρ) ≤ the real factor and
+  log S ≤ −log(e^(−u) + d̄ e^(κρ − v) + t̄ e^(κρ)): every exponent is convex, so the log-sum-exp is convex and its negative
+  concave, non-decreasing in u, v and ρ (ρ̂ ≥ 100: no reload, as before). Item cooldown % and spirit power % are held at the
+  node's ceiling (the model is non-decreasing in each; they are not log-concave). Each piece is the log of a positive concave
+  function, a linear function, or −log-sum-exp of convex arguments, so ℓ is concave; every piece is also non-decreasing in
+  every ingredient.
+- props: an item prop the model treats as a constant is taken at its optimistic end over [0, SP̂], SP̂ = SP(ceiling) the node's
+  spirit power ceiling (gate finding I3; it was spirit power 0, the worst end for a cooldown with a spirit coefficient ≤ 0 or a
+  damage input with one ≥ 0): cooldowns and charge-up times at their smallest, proc chance, crit bonus and build-up per hit at
+  their largest. Hits and durations are affine pieces log(b + k·SP(x)) (k ≥ 0 by M40.1), durations times log(1 + duration %/100).
+- procs: log(rate) = min(u + log(pellets × c′), −log cooldown) (a minimum of concave functions), and for a page chain also
+  −log(cd + K e^(−w)) with w = log of the trigger's hits per second (M40.6; concave and non-decreasing in w, w concave in x),
+  plus the log of the damage built
   the same way (amount affine in SP; % of the weapon hit after amps; DoT ≤ DPS × duration × (1 + duration %); one magazine for
   M35). A proc's hit and each nested row are separate rows, because a sum of log-concave functions need not be log-concave.
-For a concave ℓ, ℓ(x) ≤ ℓ(x₀) + g·(x − x₀) for any x₀ and supergradient g. With x(C) = x(P) + Σ aᵢ, the largest right-hand side over
-the completions is at most ℓ(x₀) + g·(x(P) − x₀) + LP(g·aᵢ) (M40.3). Any x₀ is valid; four Frank-Wolfe steps (x₀ := the relaxed
-optimum of the last linearisation) pick x₀ and the smallest bound is kept. An item's rows are bounded with the item bought
-(its ingredients added, its cost and slot taken), and a knapsack chooses which of R's row items are bought. `boundWith` returns
-min(M40.9, M40.10): both are valid.
+For a concave ℓ, ℓ(x) ≤ ℓ(x₀) + g·(x − x₀) for any x₀ where ℓ(x₀) is finite and supergradient g. With x(C) = x(P) + Σ aᵢ, the
+largest right-hand side over the completions is at most ℓ(x₀) + g·(x(P) − x₀) + knapsack(g·aᵢ) (M40.3, the exact knapsack where it
+applies). Any such x₀ is valid; eight Frank-Wolfe steps pick x₀ (x₀ moves by 2/(k + 2) towards the LP optimum of the last
+linearisation; the earlier full step zig-zagged between two vertices) and the smallest bound is kept. A point where
+ℓ = −∞ gives no tangent (gate finding C1: a 100% resist and no shred in P makes the damage-taken piece log 0): the first
+point then moves to the node ceiling X̂ (M40.3, X̂ ≥ x(C) for every completion); since ℓ is non-decreasing, ℓ(X̂) = −∞ means
+the row is 0 in every completion and its bound is 0; a later Frank-Wolfe point with ℓ = −∞ is skipped; with no finite point,
+or a NaN, the row's bound is +∞, never 0. An item's rows are bounded with the item bought
+(its ingredients added, its cost and slot taken), and a knapsack chooses which of R's row items are bought ("separate").
+**Joint relaxation** (Part C): the separate form gives every row the whole budget. For a row with best tangent
+t(z) = lin₀ + Σ vᵢzᵢ (z the choice of R's items), t(z) ≤ t⁺(z) = lin₀ + Σ_{vᵢ>0} vᵢzᵢ ∈ [lo, hi] for every completion, with
+lo = lin₀ and hi = its bound's log. exp is convex, so on [lo, hi] it lies below its chord: e^t ≤ e^lo + β(t − lo),
+β = (e^hi − e^lo)/(hi − lo), a linear function of z. A row that exists only when item k is bought is at most
+e^lo·z_k + β Σ_{i≠k} vᵢzᵢ (≥ 0 at z_k = 0; the chord at z_k = 1, where lo and hi already include k). The sum over the rows is
+one linear function of z, and one knapsack over it (souls, slots, greens shared by every row) bounds every completion.
+`tangentBound` returns min(separate, joint) and `boundWith` min(M40.9, M40.10): all are valid.
 
 **Evidence** (`packages/optimiser/test/phase2.test.ts`): the bound is at least the brute-force optimum of every completion of 200
 random partial builds (budgets ≤ 9,000, six candidates, all three measures, Cursed Relic with its curse on, Escalating Exposure,
 Close Quarters at 0 m and 20 m, Tesla Bullets, completions crossing the 4,800 weapon investment step); the tangent bound alone
 on 60 more (reload-single, spin-up and clip-scaling heroes, headshots, negative resist, Armor Piercer, procs); phase 2 proves and
-equals brute force on 20 small problems, and under a `minEhp` floor.
+equals brute force on 20 small problems, and under a `minEhp` floor. `soundness.test.ts` and `phase2-nan.test.ts` hold the gate
+findings' regression cases (100% resist for bullet and spirit, NaN bounds, stale incumbents, and each I3 hole on a modified
+dataset). The randomized property run (`scripts/bound-property.ts`, a seeded slice in `bound-property.test.ts`): random heroes
+(all 44), all three measures, fight windows 3 to 30 s, souls 3,000 to 20,000, green minimum 0 to 2, `minEhp` on about 15% of
+problems, target resists from −30% to 100% (exactly 100% on about a third of problems), crit reduction, distance, headshots,
+target health, random toggles, stack counts and ability slots, 3 to 5 of 39 "tricky" items per problem. On the final bound
+(Part C included): 700 problems (seeds 1 to 10 with 7 candidates and 8 partials; seeds 11 to 13 with 9 candidates and 12
+partials; seeds 21 and 22, weapon only, 11 candidates and 12 partials), 4,577 partial builds and 1,645 tangent-only checks:
+0 violations; the smallest bound ÷ optimum is 1 − 3e-16 (float noise at leaves). The same run on the bound before the gate
+fixes finds 6, 4 and 18 violations on seeds 1 to 3, every one at a 100% resist. `dpRoom` equals a brute-force integer knapsack
+(souls, slots, green quota) on 400 random instances and never exceeds the LP.

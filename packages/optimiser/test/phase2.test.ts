@@ -257,6 +257,24 @@ describe('phase2', () => {
     expect(res.elapsedMs).toBeLessThan(400 + 1000);
   });
 
+  it('reports progress at least every ~250 ms during a proof, not only on a better build (UI review E2)', () => {
+    const p = problem({ souls: 18000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3 });
+    const p1 = phase1(ds, p, { greedyOnly: true });
+    if ('status' in p1) throw new Error(p1.reason);
+    const start = performance.now();
+    const ticks: Array<{ t: number; n: number }> = [];
+    const res = phase2(ds, p, p1.best, { deadlineMs: 1500, onProgress: (n) => ticks.push({ t: performance.now() - start, n }) });
+    expect(res.proven).toBe(false);
+    expect(ticks.length).toBeGreaterThanOrEqual(5);
+    const gaps = ticks.map((x, i) => x.t - (i === 0 ? 0 : ticks[i - 1]!.t));
+    expect(Math.max(...gaps)).toBeLessThan(400);
+    for (let i = 1; i < ticks.length; i++) expect(ticks[i]!.n).toBeGreaterThanOrEqual(ticks[i - 1]!.n);
+    // optimise forwards them as phase 2
+    const phases: number[] = [];
+    optimise(ds, req({ souls: 18000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3, timeLimitMs: 1500 }), { onProgress: (_n, _b, ph) => phases.push(ph) });
+    expect(phases.filter((x) => x === 2).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('abort signal stops promptly (< 100 ms)', () => {
     const p = problem({ souls: 18000, measure: { kind: 'weapon' } });
     const p1 = phase1(ds, p, { greedyOnly: true });
@@ -292,6 +310,21 @@ describe('optimise', () => {
     expect(new Set(res.alternatives.map((a) => [...a.items].sort().join())).size).toBe(res.alternatives.length);
     expect(res.noGreenEhp).toBeGreaterThan(0);
     expect(res.evaluated).toBeGreaterThan(0);
+  });
+
+  it('stays within the time limit plus a small margin at Full souls (UI review E1)', () => {
+    for (const limit of [300, 1000]) {
+      for (const spec of MEASURES) {
+        const t0 = performance.now();
+        const res = optimise(ds, req({ heroKey: 'hero_haze', souls: 48600, measure: spec, minGreen: 3, timeLimitMs: limit }));
+        const wall = performance.now() - t0;
+        if (res.status === 'infeasible') throw new Error(res.reason);
+        const allowed = limit + Math.max(0.1 * limit, 500);
+        expect(wall).toBeLessThanOrEqual(allowed);
+        expect(res.elapsedMs).toBeLessThanOrEqual(allowed);
+        expect(res.proven).toBe(false);
+      }
+    }
   });
 
   it('propagates infeasible constraints', () => {

@@ -1,6 +1,6 @@
 import { computeTierVariants, effectiveHp, measure } from '@dbm/engine';
 import type { BuildInput, Dataset } from '@dbm/schema';
-import { boundWith, compatible, prepareBound } from './bound.ts';
+import { boundWith as rawBound, compatible, prepareBound } from './bound.ts';
 import type { BoundPrep } from './bound.ts';
 import { bestTiers, isSearchFeasible, toInput } from './feasible.ts';
 import type { Problem, Scored } from './types.ts';
@@ -38,24 +38,59 @@ interface Node {
 }
 
 const REL = 1e-9;
+
+/** NaN → +∞ (a value that is not a number is no bound). */
+const sane = (u: number): number => (Number.isNaN(u) ? Infinity : u);
+
+/**
+ * The exact value of an item set under the problem: the best tier set (spec 5.2), and under `minEhp` the best tier set whose
+ * effective health meets it. Null when no tier set is feasible.
+ */
+export function exactScore(dataset: Dataset, problem: Problem, items: string[]): Scored | null {
+  const req = problem.req;
+  if (req.minEhp === undefined) {
+    const t = bestTiers(dataset, problem, items, 'exhaustive');
+    const ehp = effectiveHp(dataset, toInput(problem, items, t.abilities), req.bulletShare).ehp;
+    return { items: [...items], abilities: t.abilities, value: t.value, ehp };
+  }
+  const spec = req.measure;
+  const base = toInput(problem, items, ['locked', 'locked', 'locked', 'locked']);
+  const vals = spec.kind === 'fight'
+    ? problem.tierSets.map((a) => measure(dataset, { ...base, abilities: a }, spec))
+    : computeTierVariants(dataset, base, problem.tierSets).map((r) => (spec.kind === 'weapon' ? r.summary.weaponSustainedDps + r.summary.procSustainedDps : r.summary.fullComboDamage));
+  const byValue = problem.tierSets.map((a, i) => ({ a, v: vals[i]! })).sort((x, y) => y.v - x.v);
+  for (const { a, v } of byValue) {
+    const ehp = effectiveHp(dataset, { ...base, abilities: a }, req.bulletShare).ehp;
+    if (ehp >= req.minEhp) return { items: [...items], abilities: a, value: v, ehp };
+  }
+  return null;
+}
 const TOP = 5;
 /** Time allowed after the deadline to bound the open nodes for the reported gap. */
 const REFINE_MS = 150;
+/** Progress is reported at least this often while phase 2 runs (UI review E2), not only when a better build is found. */
+const PROGRESS_MS = 200;
 
 /**
  * Phase 2 (spec 4, 5.3): depth-first branch-and-bound over include/exclude decisions in a fixed candidate order, pruning
  * every node whose M40 bound cannot beat the incumbent. Each new item set is scored exactly (exhaustive tiers) only when
  * its own tier-relaxed bound can beat the incumbent. Deterministic for a given deadline outcome.
  */
-export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, opts: Phase2Options): Phase2Result {
+export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, opts: Phase2Options): Phase2Result {
   const t0 = performance.now();
   const stop = (): boolean => performance.now() - t0 >= opts.deadlineMs || opts.signal?.aborted === true;
   const prep = opts.prep ?? prepareBound(dataset, problem);
   const req = problem.req;
-  // an incumbent that is not search-feasible must not prune anything: it starts at −∞ and is returned only if nothing is found
-  const incumbentOk = isSearchFeasible(problem, incumbent.items, incumbent.ehp);
+  // Gate finding I1: a NaN bound is no bound. It counts as +∞, so it never prunes (`beats(NaN)` would be false).
+  const boundWith = (...a: Parameters<typeof rawBound>): number => sane(rawBound(...a));
+  // Gate finding I2: the incumbent's value is re-measured under this request (exhaustive tiers, minEhp), so a value carried
+  // over from other settings can neither prune the search nor be reported. An incumbent that is not search-feasible must not
+  // prune anything: it starts at −∞ and is returned only if nothing is found.
+  const rescored = isSearchFeasible(problem, incumbentIn.items) ? exactScore(dataset, problem, incumbentIn.items) : null;
+  const incumbent: Scored = rescored ?? incumbentIn;
+  const incumbentOk = rescored !== null;
   let best: Scored = incumbentOk ? incumbent : { ...incumbent, value: -Infinity };
-  let evaluated = 0;
+  let evaluated = incumbentOk ? problem.tierSets.length : 0;
   const top = new Map<string, Scored>();
   const keyOf = (items: string[]): string => [...items].sort().join(',');
   const remember = (s: Scored): void => {
@@ -64,6 +99,14 @@ export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, op
     if (!old || s.value > old.value) top.set(k, s);
   };
   if (incumbentOk) remember(incumbent);
+  // progress: on every better build, and otherwise at most PROGRESS_MS apart (one clock read per node, which `stop` does anyway)
+  let lastTick = performance.now();
+  const tick = (force = false): void => {
+    const now = performance.now();
+    if (!force && now - lastTick < PROGRESS_MS) return;
+    lastTick = now;
+    if (best.value > -Infinity) opts.onProgress?.(evaluated, best);
+  };
   const beats = (u: number): boolean => (best.value === -Infinity ? u > -Infinity : u > best.value + REL * Math.max(1, Math.abs(best.value)));
 
   if (!prep.ok) {
@@ -76,7 +119,10 @@ export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, op
   // Candidate order: the incumbent's items first, then by the bound each one reaches alone (largest first).
   const inInc = new Set(incumbent.items);
   const single = new Map<string, number>();
-  for (const k of rootR) single.set(k, inInc.has(k) ? Infinity : stop() ? 0 : boundWith(prep, locked, [k]));
+  for (const k of rootR) {
+    single.set(k, inInc.has(k) ? Infinity : stop() ? 0 : boundWith(prep, locked, [k]));
+    tick();
+  }
   const order = [...rootR].sort((a, b) => (single.get(b)! - single.get(a)!) || (problem.byKey[a]!.cost - problem.byKey[b]!.cost) || a.localeCompare(b));
   const pos = new Map(order.map((k, i) => [k, i] as const));
 
@@ -111,7 +157,7 @@ export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, op
     remember(s);
     if (s.value > best.value) {
       best = s;
-      opts.onProgress?.(evaluated, best);
+      tick(true);
     }
   };
 
@@ -120,6 +166,7 @@ export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, op
   let openMax = -Infinity;
   score(locked);
   while (stack.length > 0) {
+    tick();
     if (stop()) {
       cutShort = true;
       break;
@@ -136,6 +183,13 @@ export function phase2(dataset: Dataset, problem: Problem, incumbent: Scored, op
     const withP = applyAdd(problem, node.P, next);
     stack.push({ P: node.P, idx: i + 1, ub: u }); // exclude (explored after the include branch)
     if (withP !== null) {
+      // UI review E1: the exact scoring (every tier set) is the costliest step of a node, so the deadline is checked again
+      // before it. Cut short here, the include node stays open, unscored, under its parent's bound u (≥ withP's own value).
+      if (stop()) {
+        stack.push({ P: withP, idx: i + 1, ub: u });
+        cutShort = true;
+        break;
+      }
       score(withP);
       stack.push({ P: withP, idx: i + 1, ub: u });
     }

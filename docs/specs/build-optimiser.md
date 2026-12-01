@@ -200,6 +200,13 @@ Every item here is a *(Call)* by Claude.
 
    Looseness only costs speed, never validity. The brute-force validation tests must include items with penalties, an
    amp item, and investment thresholds.
+
+   *Amendment (Task 4 gate, 2026-12-01): conditions at their settings state.* "Conditional bonuses count as on" is
+   implemented more tightly, and equally validly: a condition whose state is fixed by the settings (toggles, stack
+   counts, ability slots, and context conditions such as distance and target health) is taken at that state, because it
+   is the same for every build, real or bound. Close Quarters at 20 m adds nothing to any build. Only the states that
+   depend on the build are taken optimistically: `requires: 'spirit_damage'` counts as met, and in the fight measure a
+   stored stack ramp counts at its cap (at least its time average). See mechanics.md M40.2.
 4. **Which items are excluded:** only `modelStatus: 'unmodelled'` (Return Fire today). Curated items with approximate
    parts stay in, with their badges, and the result lists the assumptions it rests on.
 5. **Slots by souls:**

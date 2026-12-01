@@ -173,6 +173,16 @@ Resume here. Most recent at the top.
 - Assumptions A18–A21 added. 335 tests pass. Browser-verified on desktop and at 375 px, including the snapshot fallback.
 - Not merged or pushed yet; that waits for the user's OK.
 
+## Ideas from the user (to design with the optimiser, project 2)
+- **Lane-phase recommender (2026-12-01):**
+  - **Input:** pick your hero, your lane partner and the two enemy laners.
+  - **Output:** the best early items (around 3–5k souls), combining two signals:
+    - the optimiser's maths against those enemies' real health and resists;
+    - deadlock-api matchup data: item-stats with `enemy_hero_ids` and the early-purchase filter, plus lane-matchup-stats.
+  - Fold it into project 2 as a "Lane" mode.
+- **Survivability:** at least N green items (default 3, 0–4), effective HP shown (from the optimiser design talk).
+- **Item breakdown:** per item, when to buy it (stages), what it does, the damage it adds, its effect on abilities, and the category-threshold jumps.
+
 ## Next action
 - Community builds: final whole-branch review, then merge `community-builds` into main and push, with the user's OK.
 1. When the wiki has caught up with the 2026-11-27 patch, run a live full `pnpm ingest` from a normal connection (hotspot or home), then data-qa.

@@ -269,3 +269,19 @@ reduction is added instead of combined, so its effective bullet resist is −Σ|
 Bullet damage (the weapon and bullet-type profiles) takes the expected value `(1 − p) × normal + p × proc form`.
 Several chances combine as independent events. The expected value is **A27**.
 
+
+## Item curation — batch 5 (procs, build-ups, percent-health)
+
+Per-item notes and citations added by the batch.
+
+## Item curation — batch 6 (context/headshot bonuses, ramping stacks, toggle buffs)
+
+Per-item notes and citations added by the batch.
+
+## Item curation — batch 7 (damaging actives)
+
+Per-item notes and citations added by the batch.
+
+## Item curation — batch 8 (ability bonuses, amps, shred, cooldown/duration, rest)
+
+Per-item notes and citations added by the batch.

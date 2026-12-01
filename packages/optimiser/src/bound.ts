@@ -354,20 +354,27 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
 
   const reasons = checkPreconditions(hero, abilities, pool, problem.boons);
 
-  // root spirit power ceiling (every pooled item at once), used only to bound SP-scaled modifier values (M40.2)
-  let flatAll = hero.perBoon.spiritPower * problem.boons;
-  let pctAll = 1;
+  // root spirit power ceiling, used only to bound SP-scaled modifier values (M40.2): SP = (boons + flat + investment) × Π(1 + %)
+  // (M2), with the flat sum and Σ ln(1 + %) each at their M40.3 knapsack maximum over the pool under the souls and slots, and
+  // the spirit spend at min(souls, every spirit item's cost). Each is ≥ its value in any build, and M2 is monotone in each.
+  const flatE: Entry[] = [];
+  const pctE: Entry[] = [];
   let spiritSpend = 0;
   for (const it of pool) {
     if (it.slot === 'spirit') spiritSpend += it.cost;
+    let f = 0;
+    let lp = 0;
     for (const m of it.modifiers) {
       if (m.target !== 'self' || m.extraCast === true) continue;
-      if (m.stat === 'spirit_power') flatAll += Math.max(0, resolveItem(it, m.value, 0, problem.boons)) * stackCeil(it, m);
-      else if (m.stat === 'spirit_power_pct') pctAll *= 1 + Math.max(0, resolveItem(it, m.value, 0, problem.boons)) * stackCeil(it, m) / 100;
+      if (m.stat === 'spirit_power') f += Math.max(0, resolveItem(it, m.value, 0, problem.boons)) * stackCeil(it, m);
+      else if (m.stat === 'spirit_power_pct') lp += Math.log(1 + (Math.max(0, resolveItem(it, m.value, 0, problem.boons)) * stackCeil(it, m)) / 100);
     }
+    if (f > 0) flatE.push({ key: it.key, v: f, c: it.cost });
+    if (lp > 0) pctE.push({ key: it.key, v: lp, c: it.cost });
   }
-  flatAll += investmentBonus(dataset.investment.spirit, spiritSpend);
-  const spHi = Math.max(0, flatAll * pctAll);
+  const lpAll = (es: Entry[]): number => lpKnapsack([...es].sort((a, b) => b.v / b.c - a.v / a.c), [...es].sort((a, b) => b.v - a.v), () => true, req.souls, problem.slots);
+  const flatAll = hero.perBoon.spiritPower * problem.boons + lpAll(flatE) + investmentBonus(dataset.investment.spirit, Math.min(req.souls, spiritSpend));
+  const spHi = Math.max(0, flatAll * Math.exp(lpAll(pctE)));
 
   function stackCeil(it: Item, m: Modifier): number {
     if (m.condition === null) return 1;
@@ -532,22 +539,80 @@ export function lpKnapsack(byRatio: ReadonlyArray<Entry>, byValue: ReadonlyArray
  * Every completion owns at least `need` greens of R, so its non-green part fits in B − greenCost souls and K − need slots
  * (M40.3, the green split).
  */
-export interface Room { B: number; K: number; need: number; greenCost: number; green: (k: string) => boolean }
+export interface Room {
+  B: number;
+  K: number;
+  need: number;
+  greenCost: number;
+  green: (k: string) => boolean;
+  /** R's greens, cheapest first (the exact knapsack needs the zero-value ones a completion may buy for the quota). */
+  greens: Entry[];
+}
 
 export function roomFor(prep: BoundPrep, P: string[], R: Iterable<string>, B: number, K: number): Room {
   const green = (k: string): boolean => prep.slotOf.get(k) === 'vitality';
   const need = Math.max(0, prep.problem.req.minGreen - P.filter(green).length);
-  const costs = [...R].filter(green).map((k) => prep.costOf.get(k)!).sort((a, b) => a - b);
-  const greenCost = need > costs.length ? Infinity : costs.slice(0, need).reduce((a, c) => a + c, 0);
-  return { B, K, need, greenCost, green };
+  const greens = [...R].filter(green).map((k) => ({ key: k, v: 0, c: prep.costOf.get(k)! })).sort((a, b) => a.c - b.c);
+  const greenCost = need > greens.length ? Infinity : greens.slice(0, need).reduce((a, e) => a + e.c, 0);
+  return { B, K, need, greenCost, green, greens };
 }
 
 /** The room left once `k` (from R) is bought, R becoming `rest`. */
 function roomAfter(prep: BoundPrep, room: Room, k: string, rest: Iterable<string>): Room {
   const need = Math.max(0, room.need - (room.green(k) ? 1 : 0));
-  const costs = [...rest].filter(room.green).map((x) => prep.costOf.get(x)!).sort((a, b) => a - b);
-  const greenCost = need > costs.length ? Infinity : costs.slice(0, need).reduce((a, c) => a + c, 0);
-  return { B: room.B - prep.costOf.get(k)!, K: room.K - 1, need, greenCost, green: room.green };
+  const inRest = new Set(rest);
+  const greens = room.greens.filter((e) => e.key !== k && inRest.has(e.key));
+  const greenCost = need > greens.length ? Infinity : greens.slice(0, need).reduce((a, e) => a + e.c, 0);
+  return { B: room.B - prep.costOf.get(k)!, K: room.K - 1, need, greenCost, green: room.green, greens };
+}
+
+/** Budgets above this many cost units fall back to the LP relaxation (the DP grows with the budget). */
+const DP_MAX_UNITS = 64;
+
+/**
+ * M40.3, exact: the integer maximum of Σ vᵢzᵢ over z ∈ {0, 1} with Σ cᵢzᵢ ≤ B, Σ zᵢ ≤ K and at least `need` greens of R
+ * (component exclusions ignored, so it is still a relaxation of the completions: ≥ their maximum, and ≤ the LP). Items with
+ * v ≤ 0 are dropped except the `need` cheapest zero-value greens, which are all a completion would buy for the quota. A
+ * dynamic programme over (cost units, items, greens) when the costs share a unit and the budget is at most DP_MAX_UNITS
+ * units; otherwise the LP (`knap`). −∞ when nothing fits.
+ */
+export function dpRoom(entries: ReadonlyArray<Entry>, room: Room): number {
+  if (!(room.greenCost <= room.B) || room.need > room.K) return -Infinity;
+  const pos = entries.filter((e) => e.v > 0);
+  const taken = new Set(pos.map((e) => e.key));
+  const zeroGreens = room.need > 0 ? room.greens.filter((e) => !taken.has(e.key)).slice(0, room.need) : [];
+  const items = [...pos, ...zeroGreens];
+  if (items.length === 0) return 0;
+  let unit = 0;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  for (const e of items) unit = gcd(unit, Math.round(e.c));
+  if (!(unit > 0) || items.some((e) => Math.round(e.c) !== e.c)) return knapRoom(pos, room);
+  const U = Math.floor(room.B / unit + 1e-9);
+  if (U > DP_MAX_UNITS) return knapRoom(pos, room);
+  const K = Math.min(room.K, items.length);
+  const G = room.need;
+  // dp[(u·(K+1) + k)·(G+1) + g]: best value with exactly u units, k items, min(G, greens) greens
+  const W = (K + 1) * (G + 1);
+  const dp = new Float64Array((U + 1) * W).fill(-Infinity);
+  dp[0] = 0;
+  for (const e of items) {
+    const c = Math.round(e.c / unit);
+    const gi = room.green(e.key) ? 1 : 0;
+    const v = Math.max(0, e.v);
+    for (let u = U; u >= c; u--) {
+      for (let k = K; k >= 1; k--) {
+        for (let g = G; g >= 0; g--) {
+          const from = dp[((u - c) * (K + 1) + (k - 1)) * (G + 1) + g]!;
+          if (from === -Infinity) continue;
+          const to = ((u * (K + 1) + k) * (G + 1)) + Math.min(G, g + gi);
+          if (from + v > dp[to]!) dp[to] = from + v;
+        }
+      }
+    }
+  }
+  let best = -Infinity;
+  for (let u = 0; u <= U; u++) for (let k = 0; k <= K; k++) { const x = dp[(u * (K + 1) + k) * (G + 1) + G]!; if (x > best) best = x; }
+  return best;
 }
 
 const roomFeasible = (r: Room): boolean => r.B >= 0 && r.K >= 0 && r.need <= r.K && r.greenCost <= r.B;
@@ -620,11 +685,14 @@ function splitMax(g: ReadonlyArray<Entry>, n: ReadonlyArray<Entry>, room: Room):
   return { value: best, bg };
 }
 
-function knap(entries: Entry[], room: Room): number {
+function knapRoom(entries: ReadonlyArray<Entry>, room: Room): number {
   const byRatio = [...entries].sort((a, b) => b.v / b.c - a.v / a.c);
   const byValue = [...entries].sort((a, b) => b.v - a.v);
   return lpRoom(byRatio, byValue, () => true, room);
 }
+
+/** The knapsack every M40 step uses: the exact DP where it applies (tighter), else the LP. Both are valid relaxations. */
+const knap = (entries: ReadonlyArray<Entry>, room: Room): number => dpRoom(entries, room);
 
 // ───────────────────────── engine helpers mirrored for envelopes (fight timeline M38, reload M4/M16, castTimes) ─────────────────────────
 
@@ -675,11 +743,19 @@ export function pageChainEnvelope(chancePct: number): { perBullet: number; cdCap
   return { perBullet: Math.min(1, chancePct / (100 - chancePct)), cdCap: true };
 }
 
-/** `pageChainEnvelope` as a rate for hits per second `hps` and cooldown `cd` > 0. */
+/**
+ * M40.6: a tighter ceiling on M23's page-chain rate for hits per second `hps` (the trigger's: weapon hits × the headshot rate
+ * for a headshot trigger), chance c % and cooldown `cd` > 0. floor(y) > y − 1 gives, for c ≤ 100,
+ * rate < hps / (hps·cd + 100/c − 1) = 1 / (cd + K/hps) with K = 100/c − 1 ≥ 0, and max(1, …) gives rate ≤ hps; for c > 100
+ * only rate ≤ hps holds. Non-decreasing in hps and c, non-increasing in cd. (`pageChainEnvelope` is the looser per-bullet form
+ * the fight envelope uses.)
+ */
 export function pageChainRateCeil(hps: number, chancePct: number, cd: number): number {
-  const e = pageChainEnvelope(chancePct);
-  const r = Math.max(0, hps) * e.perBullet;
-  return e.cdCap ? Math.min(r, 1 / cd) : r;
+  const h = Math.max(0, hps);
+  if (!(chancePct > 0) || !(h > 0)) return 0;
+  if (chancePct > 100) return h;
+  const K = 100 / chancePct - 1;
+  return Math.min(h, 1 / (cd + K / h));
 }
 
 // ───────────────────────── node evaluation ─────────────────────────
@@ -990,6 +1066,8 @@ class Evaluator {
     let rate = this.hps * perBullet;
     const capCd = cdCap && cd !== null && cd > 0 ? cd : null;
     if (capCd !== null) rate = Math.min(rate, 1 / capCd);
+    // M23: the tighter rate ceiling (both are valid: the smaller is kept)
+    if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) rate = Math.min(rate, pageChainRateCeil(this.hps * hsr, chance, cd));
     return { rate, perBullet, cd: capCd };
   }
 
@@ -1380,22 +1458,36 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
   const clipPieces: GenLog[] = ss.clipSize === 0
     ? [lin(c0 + 1e-6, [...ones(iCp, c0 / 100), ...ones(iCf, 1)])]
     : [spGen(c0 + 1e-6, ss.clipSize), lin(1, ones(iCp, 1 / 100)), lin(1, ones(iCf, 1 / c0))];
-  const relFactor = Math.max(0, 1 - reloadPct / 100); // M16 at the ceiling
+  // M16: reload × max(0, 1 − ρ/100) with ρ = Σ reload % ≤ ρ̂ (the node ceiling). log(1 − ρ/100) is concave, so on [0, ρ̂] it
+  // lies above its chord κρ, κ = log(1 − ρ̂/100)/ρ̂: e^(κρ) ≤ the real factor, a smaller reload, an optimistic rate. With
+  // ρ̂ ≥ 100 the factor can reach 0: no reload at all (the old ceiling treatment).
+  const iRel = sumOf('reload_time_pct');
+  const relZero = reloadPct >= 100;
+  const kappa = relZero || reloadPct <= 0 ? 0 : Math.log(1 - reloadPct / 100) / reloadPct;
   const uOf = (x: Float64Array, gu: Float64Array | null): number => genLog(r0, x, gu) + genLog(frGen, x, gu);
   const vOf = (x: Float64Array, gv: Float64Array | null): number => clipPieces.reduce((a, g) => a + genLog(g, x, gv), 0);
-  /** log of rounds per second over the reload cycle: −log(e^(−u) + d̄ e^(−v) + r̄t), concave and non-decreasing in u and v. */
+  /**
+   * log of rounds per second over the reload cycle: −log(e^(−u) + d̄ e^(κρ − v) + t̄ e^(κρ)). Every exponent is convex (u, v
+   * concave, κρ linear), so the log-sum-exp is convex and its negative concave; non-decreasing in u, v and ρ (κ ≤ 0).
+   */
   const sustainedPiece: Piece = (x, grad) => {
     const n = x.length;
     const gu = grad ? new Float64Array(n) : null;
     const gv = grad ? new Float64Array(n) : null;
     const u = uOf(x, gu);
     const v = vOf(x, gv);
-    const per = w.reloadSingle ? w.reloadDelay * relFactor : (w.reloadTime + w.reloadDelay) * relFactor; // × 1/c
-    const flat = w.reloadSingle ? w.reloadTime * relFactor : 0;
+    let rho = 0;
+    for (const k of iRel) rho += x[k]!;
+    const m = relZero ? 0 : Math.exp(kappa * rho);
+    const per = (w.reloadSingle ? w.reloadDelay : w.reloadTime + w.reloadDelay) * m; // × 1/c
+    const flat = (w.reloadSingle ? w.reloadTime : 0) * m;
     const a = Math.exp(-u);
     const b = per * Math.exp(-v);
     const h = a + b + flat;
-    if (grad && gu && gv) for (let k = 0; k < n; k++) grad[k]! += (a * gu[k]! + b * gv[k]!) / h;
+    if (grad && gu && gv) {
+      for (let k = 0; k < n; k++) grad[k]! += (a * gu[k]! + b * gv[k]!) / h;
+      for (const k of iRel) grad[k]! += (-kappa * (b + flat)) / h;
+    }
     return -Math.log(h);
   };
   const rowsOut: LogRow[] = [];
@@ -1519,12 +1611,24 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
       const magPerBullet = (hsrT * chance) / 100;
       if (!(perBullet > 0)) continue;
       // rate (A11 / M23 envelope): min(hits per second × per-bullet chance, 1 / cooldown); log-min of concave pieces is concave
+      // M23 (`pageChainRateCeil`): with w = log of the trigger's hits per second (concave), also rate ≤ 1/(cd + K e^(−w)),
+      // K = 100/c − 1: −log(cd + K e^(−w)) is concave and non-decreasing in w, so concave in x
+      const pageK = p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0 && chance <= 100 ? 100 / chance - 1 : null;
       const ratePiece: Piece = (x, grad) => {
         const n = x.length;
         const g1 = grad ? new Float64Array(n) : null;
-        const a = hpsPiece(x, g1) + Math.log(perBullet);
+        const w = hpsPiece(x, g1) + Math.log(hsrT);
+        const a = w + Math.log(perBullet / hsrT);
         const b = cdCap && cd !== null && cd > 0 ? -Math.log(cd) : Infinity;
-        if (a <= b) { if (grad && g1) for (let k = 0; k < n; k++) grad[k]! += g1[k]!; return a; }
+        let c = Infinity;
+        let dc = 0;
+        if (pageK !== null) {
+          const e = pageK * Math.exp(-w);
+          c = -Math.log(cd! + e);
+          dc = e / (cd! + e);
+        }
+        if (a <= b && a <= c) { if (grad && g1) for (let k = 0; k < n; k++) grad[k]! += g1[k]!; return a; }
+        if (c < b) { if (grad && g1) for (let k = 0; k < n; k++) grad[k]! += dc * g1[k]!; return c; }
         return b;
       };
       const magDivisor = p.magazineLimited === true
@@ -1612,7 +1716,7 @@ function lpChoice(values: ReadonlyArray<Entry>, budget: number, slots: number): 
   return a <= b ? { value: a, z: za } : { value: b, z: zb };
 }
 
-const FW_STEPS = 4;
+const FW_STEPS = 8;
 
 /**
  * M40.10: Σ over the rows of exp(tangent bound). A row of an item in R counts only with that item bought: its bound adds the
@@ -1625,7 +1729,7 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
   const Pset = new Set(P);
   const room0 = roomFor(prep, P, R, B, K);
   if (!roomFeasible(room0)) return 0;
-  const rowBound = (row: LogRow, base: Float64Array, cand: string[], room: Room): number => {
+  const rowBound = (row: LogRow, base: Float64Array, cand: string[], room: Room): { bound: number; tan: Tangent | null } => {
     let x0 = Float64Array.from(base);
     // A tangent needs a point where ℓ is finite. ℓ(base) = −∞ happens when something only a completion can add is missing
     // (shred against a 100% resist): then the tangent is taken at the node ceiling instead. ℓ is non-decreasing in every
@@ -1633,13 +1737,14 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
     // No finite point and no ceiling: no information, +∞ (never 0).
     const lb = evalRow(row, x0, null);
     if (!(lb > -Infinity)) {
-      if (ceil === undefined || Number.isNaN(lb)) return Infinity;
+      if (ceil === undefined || Number.isNaN(lb)) return { bound: Infinity, tan: null };
       const lc = evalRow(row, ceil, null);
-      if (lc === -Infinity) return 0;
-      if (!(lc > -Infinity)) return Infinity;
+      if (lc === -Infinity) return { bound: 0, tan: null };
+      if (!(lc > -Infinity)) return { bound: Infinity, tan: null };
       x0 = Float64Array.from(ceil);
     }
     let best = Infinity;
+    let tan: Tangent | null = null;
     for (let step = 0; step < FW_STEPS; step++) {
       const g = new Float64Array(n);
       const l0 = evalRow(row, x0, g);
@@ -1653,19 +1758,41 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
         if (v > 0) entries.push({ key, v, c: prep.costOf.get(key)! });
       }
       const lp = lpChoiceRoom(entries, room);
-      const u = lin0 + lp.value;
-      if (u < best) best = u; // NaN never replaces a bound
-      // next tangent point: the relaxed optimum of this linearisation
+      // the LP picks the next point; the exact knapsack (≤ the LP) gives this tangent's bound
+      const u = lin0 + Math.min(lp.value, dpRoom(entries, room));
+      if (u < best) {
+        best = u; // NaN never replaces a bound
+        tan = { lo: lin0, hi: u, v: new Map(entries.map((e) => [e.key, e.v] as const)) };
+      }
+      // next tangent point (Frank-Wolfe with step 2/(k + 2)): move towards the relaxed optimum of this linearisation; the
+      // averaged step avoids the zig-zag between two vertices that a full step falls into. Any point is valid (M40.10).
+      const gamma = 2 / (step + 2);
       const nx = Float64Array.from(base);
       for (const [key, z] of lp.z) for (const [i, a] of prep.vec.get(key) ?? []) nx[i]! += z * a;
-      x0 = nx;
+      for (let k = 0; k < n; k++) x0[k] = x0[k]! + gamma * (nx[k]! - x0[k]!);
     }
-    return Math.exp(best);
+    return { bound: Math.exp(best), tan };
   };
   let total = 0;
+  /** M40.10 joint relaxation: the constant part and per-item weights of Σ_rows (linear upper bound of each row). */
+  let jointConst = 0;
+  const jointW = new Map<string, number>();
+  let jointOk = true;
+  const addW = (key: string, w: number): void => { if (w !== 0) jointW.set(key, (jointW.get(key) ?? 0) + w); };
+  /** exp on [lo, hi] lies below its chord: e^t ≤ e^lo + β (t − lo), β = (e^hi − e^lo)/(hi − lo). */
+  const chord = (t: Tangent): number => (t.hi > t.lo ? (Math.exp(t.hi) - Math.exp(t.lo)) / (t.hi - t.lo) : 0);
+  const fixedRow = (r: LogRow): void => {
+    const { bound, tan } = rowBound(r, xP, R, room0);
+    total += bound;
+    if (bound === 0) return; // the row is 0 in every completion
+    if (tan === null || !Number.isFinite(bound)) { jointOk = false; return; }
+    const beta = chord(tan);
+    jointConst += Math.exp(tan.lo);
+    for (const [k, v] of tan.v) addW(k, beta * v);
+  };
   const itemRows = new Map<string, LogRow[]>();
   for (const r of rows) {
-    if (r.item === null) { total += rowBound(r, xP, R, room0); continue; }
+    if (r.item === null) { fixedRow(r); continue; }
     if (!Pset.has(r.item) && !R.includes(r.item)) continue;
     const list = itemRows.get(r.item) ?? [];
     list.push(r);
@@ -1674,7 +1801,7 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
   const entries: Entry[] = [];
   for (const [key, list] of itemRows) {
     if (Pset.has(key)) {
-      for (const r of list) total += rowBound(r, xP, R, room0);
+      for (const r of list) fixedRow(r);
       continue;
     }
     const c = prep.costOf.get(key)!;
@@ -1684,9 +1811,26 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
     const xi = Float64Array.from(xP);
     for (const [i, a] of prep.vec.get(key) ?? []) xi[i]! += a;
     let v = 0;
-    for (const r of list) v += rowBound(r, xi, rest, after);
+    for (const r of list) {
+      const { bound, tan } = rowBound(r, xi, rest, after);
+      v += bound;
+      if (bound === 0) continue;
+      if (tan === null || !Number.isFinite(bound)) { jointOk = false; continue; }
+      // the row exists only when `key` is bought: z_key·e^t ≤ e^lo·z_key + β Σ_{i ≠ key} vᵢzᵢ (at z_key = 0 the right side is
+      // ≥ 0; at z_key = 1, t − lo = Σ_{i ≠ key} vᵢzᵢ ∈ [0, hi − lo] and the chord applies)
+      const beta = chord(tan);
+      addW(key, Math.exp(tan.lo));
+      for (const [k, w] of tan.v) if (k !== key) addW(k, beta * w);
+    }
     entries.push({ key, v, c });
   }
   // which of R's row items are bought: a knapsack over their (already completion-maximised) row bounds
-  return total + knap(entries, room0);
+  const separate = total + knap(entries, room0);
+  if (!jointOk) return separate;
+  // M40.10 joint: one knapsack over the sum of every row's linear upper bound, so the rows share the souls and slots
+  const joint = jointConst + knap([...jointW].filter(([, w]) => w > 0).map(([key, w]) => ({ key, v: w, c: prep.costOf.get(key)! })), room0);
+  return Math.min(separate, joint);
 }
+
+/** The best tangent of one row (M40.10): t(z) ≤ t⁺(z) = lo + Σ vᵢzᵢ over the candidates with vᵢ > 0, and t⁺(z) ∈ [lo, hi] for every feasible z. */
+interface Tangent { lo: number; hi: number; v: Map<string, number> }

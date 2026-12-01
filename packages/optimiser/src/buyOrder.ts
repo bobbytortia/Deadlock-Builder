@@ -22,7 +22,10 @@ export interface BuyStage {
 
 const EPS = 1e-9;
 
-const inProduction = (): boolean => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_ENV === 'production';
+// Vite replaces `import.meta.env.PROD` at build time (a `globalThis.process` read would not be replaced, and `process` is
+// undefined in a web worker). In plain Node there is no `import.meta.env`, so PROD is false and the invariant throws.
+const PROD = (import.meta as { env?: { PROD?: boolean } }).env?.PROD === true;
+const inProduction = (): boolean => PROD;
 
 /**
  * Spec 6.3: a buy sequence for the final build, stage by stage (Lane, Early, Mid, Late, Full), capped at the request's souls.

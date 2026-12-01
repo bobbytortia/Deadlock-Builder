@@ -678,4 +678,12 @@ min(M40.9, M40.10): both are valid.
 random partial builds (budgets ≤ 9,000, six candidates, all three measures, Cursed Relic with its curse on, Escalating Exposure,
 Close Quarters at 0 m and 20 m, Tesla Bullets, completions crossing the 4,800 weapon investment step); the tangent bound alone
 on 60 more (reload-single, spin-up and clip-scaling heroes, headshots, negative resist, Armor Piercer, procs); phase 2 proves and
-equals brute force on 20 small problems, and under a `minEhp` floor.
+equals brute force on 20 small problems, and under a `minEhp` floor. `soundness.test.ts` and `phase2-nan.test.ts` hold the gate
+findings' regression cases (100% resist for bullet and spirit, NaN bounds, stale incumbents, and each I3 hole on a modified
+dataset). The randomized property run (`scripts/bound-property.ts`, a seeded slice in `bound-property.test.ts`): random heroes
+(all 44), all three measures, fight windows 3 to 30 s, souls 3,000 to 20,000, green minimum 0 to 2, `minEhp` on about 15% of
+problems, target resists from −30% to 100% (exactly 100% on about a third of problems), crit reduction, distance, headshots,
+target health, random toggles, stack counts and ability slots, 3 to 5 of 39 "tricky" items per problem. 650 problems
+(seeds 1 to 10 with 7 candidates and 8 partials; seeds 11 to 13 with 9 candidates and 12 partials), 4,273 partial builds and
+1,341 tangent-only checks: 0 violations; the smallest bound ÷ optimum is 1 − 3e-16 (float noise at leaves). The same run on the
+bound before the gate fixes finds 6, 4 and 18 violations on seeds 1 to 3, every one at a 100% resist.

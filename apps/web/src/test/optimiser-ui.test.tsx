@@ -280,6 +280,14 @@ describe('Best build: progress, infeasible and alternatives', () => {
     expect(screen.queryByTestId('opt-result')).toBeNull();
   });
 
+  it('a search that finds nothing says so without claiming no build exists, and suggests lowering the minimum EHP (final review 5)', async () => {
+    await runWith({ status: 'infeasible', reason: 'The search found no build meeting the minimum EHP of 6000; the highest it reached was 1513.' });
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(/^No build found\. The search found no build meeting the minimum EHP of 6000/);
+    expect(alert).not.toHaveTextContent(/fits these settings/);
+    expect(alert).toHaveTextContent(/lower the green minimum or the minimum EHP/i);
+  });
+
   it('lists alternatives with their difference and an Open button', async () => {
     const opened: BuildState[] = [];
     const m = mockWorker();

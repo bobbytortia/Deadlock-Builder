@@ -353,6 +353,17 @@ describe('optimise', () => {
     expect(lines.some((l) => l.includes('parried'))).toBe(false);
   });
 
+  it('an unmet EHP floor is reported in player words, naming the floor (final review 5)', () => {
+    // live repro: Infernus Lane with min EHP 6000
+    const res = optimise(ds, req({ souls: 3000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3, minEhp: 6000, timeLimitMs: 4000 }));
+    expect(res.status).toBe('infeasible');
+    if (res.status !== 'infeasible') return;
+    expect(res.reason).toMatch(/^The search found no build /);
+    expect(res.reason).toMatch(/minimum EHP of 6000/);
+    expect(res.reason).toMatch(/highest it reached was \d+/);
+    expect(res.reason).not.toMatch(/Phase 1|feasible/);
+  });
+
   it('gap rounds up to 0.1', () => {
     expect(gap(110.01, 100)).toBe(10.1);
     expect(gap(110, 100)).toBe(10);

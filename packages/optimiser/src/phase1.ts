@@ -80,8 +80,26 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     return e;
   };
 
+  // The highest EHP of any build the search visited that meets every other setting: named when the floor is never met.
+  let topEhp = -Infinity;
   /** Feasible sets only (null otherwise). */
-  const evalSet = (items: string[]): Ev | null => (isSearchFeasible(problem, items) ? valOf(items) : null);
+  const evalSet = (items: string[]): Ev | null => {
+    if (!isSearchFeasible(problem, items)) return null;
+    const e = valOf(items);
+    if (minEhp !== undefined) topEhp = Math.max(topEhp, ehpOf(items));
+    return e;
+  };
+  /** Player wording for "no build found": what the search tried, and the setting it could not meet when that is known. */
+  const noBuild = (): Infeasible => {
+    const greens = cur.filter((k) => problem.byKey[k]!.slot === 'vitality').length;
+    let reason = 'The search found no build meeting these settings.';
+    if (greens < req.minGreen) reason = `The search found no build holding ${req.minGreen} green items within the souls and slots.`;
+    else if (minEhp !== undefined) {
+      reason = `The search found no build meeting the minimum EHP of ${minEhp}`;
+      reason += Number.isFinite(topEhp) ? `; the highest it reached was ${Math.floor(topEhp)}.` : '.';
+    }
+    return { status: 'infeasible', reason };
+  };
   const better = (a: Ev, b: Ev): boolean => (a.sf !== b.sf ? a.sf < b.sf : a.v > b.v + EPS * Math.max(1, Math.abs(b.v)));
 
   // Every feasible set visited, for the top-5 selection. `value` and `abilities` are the search-tier ones (fixed or greedy
@@ -170,7 +188,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     curEv = valOf(cur);
     greedyFill();
   }
-  if (!isSearchFeasible(problem, cur)) return { status: 'infeasible', reason: 'Phase 1 found no feasible build.' };
+  if (!isSearchFeasible(problem, cur)) return noBuild();
   record(cur, curEv);
 
   const refreshTiers = (): boolean => {
@@ -341,10 +359,11 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
         ehp = h;
       }
     }
+    if (minEhp !== undefined && isSearchFeasible(problem, s.items)) topEhp = Math.max(topEhp, ehp);
     if (!isSearchFeasible(problem, s.items, ehp)) continue;
     finals.push({ items: s.items, abilities, value, ehp });
   }
-  if (finals.length === 0) return { status: 'infeasible', reason: 'Phase 1 found no feasible build.' };
+  if (finals.length === 0) return noBuild();
   finals.sort((a, b) => b.value - a.value);
   const top = finals.slice(0, OUT_TOP);
   return { best: top[0]!, top, evaluated };

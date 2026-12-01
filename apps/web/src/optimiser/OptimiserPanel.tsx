@@ -35,7 +35,7 @@ export interface OptimiserPanelProps {
   makeWorker?: () => WorkerLike;
 }
 
-const HINT = 'Try to lower the green minimum, remove a lock or exclude, or raise the souls.';
+const HINT = 'Try to lower the green minimum or the minimum EHP, remove a lock or exclude, or raise the souls.';
 /** Request identity without the time limit (which only extensions change). */
 const reqKey = (r: OptimiseRequest) => JSON.stringify({ ...r, timeLimitMs: undefined });
 
@@ -126,7 +126,7 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
         ) : null}
         {workerInfeasible && !infeasible ? (
           <div className={css.alert} role="alert">
-            <strong>No build fits these settings.</strong> {workerInfeasible} <span className={css.muted}>{HINT}</span>
+            <strong>No build found.</strong> {workerInfeasible} <span className={css.muted}>{HINT}</span>
           </div>
         ) : null}
         {o.state === 'error' ? (

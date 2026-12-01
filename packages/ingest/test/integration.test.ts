@@ -99,7 +99,8 @@ describe.skipIf(!hasCache)('integration on cached data', () => {
     for (const u of second.networkRequests) expect(titlesOf(u).length).toBeLessThanOrEqual(50);
     // nothing is stale: every curated page is at its curated revision
     expect((second.report.warnings as string[]).filter((w) => w.startsWith('curation stale'))).toEqual([]);
-  });
+    // Two full pipeline runs over the real cache; under full parallel `pnpm check` load this can exceed the 5 s default.
+  }, 30000);
 
   it('online: a curated page edited since its curation is flagged as stale', async () => {
     const paths = await tmpPaths();

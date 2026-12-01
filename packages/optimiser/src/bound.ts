@@ -85,6 +85,65 @@ export interface BoundPrep {
   /** Lower bound of the firing rate (M40.7): base rate, no spirit power, no fire rate %. */
   rpsLow: number;
   clipLow: number;
+  /** Every cooldown-like value the measure can read (M40.1, checked per node in `cooldownsStayPositive`). */
+  cdChecks: CdCheck[];
+}
+
+/**
+ * One cooldown-like value (A14, M18): s × (add0 + sp × SP) × Π(1 − c × cooldown%/100) × (1 − item cooldown%/100 when `itemCd`).
+ * The engine reads a value ≤ 0 as "no cooldown" (one cast), so it is monotone in the stats only while it stays positive.
+ */
+interface CdCheck { where: string; add0: number; sp: number; cdCoefs: number[]; itemCd: boolean }
+
+function cooldownChecks(abilities: Array<Ability | undefined>, items: Item[], boons: number): CdCheck[] {
+  const out: CdCheck[] = [];
+  const add = (owner: Item | Ability, prop: string, negate: boolean, itemCd: boolean): void => {
+    const sg = negate ? -1 : 1;
+    propAtTiers(owner, prop).forEach(({ base, scales }, t) => {
+      let add0 = base;
+      let sp = 0;
+      const cdCoefs: number[] = [];
+      for (const s of scales) {
+        if (s.type === 'power_increase') add0 += s.coef * boons;
+        else if (s.type === 'spirit') sp += s.coef;
+        else if (s.type === 'cooldown' || s.type === 'charge_cooldown') cdCoefs.push(s.coef);
+      }
+      out.push({ where: `${owner.key}.${prop} (tier ${t})`, add0: sg * add0, sp: sg * sp, cdCoefs, itemCd });
+    });
+  };
+  for (const a of abilities) {
+    if (!a) continue;
+    for (const k of ['AbilityCooldown', 'AbilityChargeUpTime']) if (k in a.props) add(a, k, false, false);
+    for (const p of a.damage as DamageProfile[]) for (const r of propsByField(p)) if (COOLDOWN_FIELDS.has(r.field)) add(a, r.prop, r.negate, false);
+  }
+  for (const it of items) {
+    const chargeUp = hasChargeUp(it);
+    if ('AbilityCooldown' in it.props) add(it, 'AbilityCooldown', false, !chargeUp); // M18: never on charge-up items
+    if (chargeUp) add(it, 'AbilityChargeUpTime', false, false);
+    for (const p of it.damage as DamageProfile[]) for (const r of propsByField(p)) if (COOLDOWN_FIELDS.has(r.field)) add(it, r.prop, r.negate, !chargeUp);
+  }
+  return out;
+}
+
+/**
+ * M40.1 (per node): every cooldown that is positive with no stats stays positive at the node's ceilings (spirit power `sp`,
+ * ability cooldown % `cd`, item cooldown % `icd`), and no cooldown factor turns negative. Then each cooldown is ≥ its value at
+ * the ceilings in every completion and stays on the monotone side of the engine's "≤ 0 means no cooldown" rule.
+ */
+export function cooldownsStayPositive(checks: ReadonlyArray<CdCheck>, sp: number, cd: number, icd: number): boolean {
+  for (const c of checks) {
+    let f = 1;
+    for (const k of c.cdCoefs) {
+      const m = 1 - (k * cd) / 100;
+      if (!(m > 0)) return false;
+      f *= m;
+    }
+    if (!(c.add0 > 0)) continue; // no cooldown in any build (spirit power only lowers it, M40.1)
+    const im = c.itemCd ? 1 - icd / 100 : 1;
+    if (!(im > 0)) return false;
+    if (!((c.add0 + Math.min(0, c.sp) * sp) * f * im > 0)) return false;
+  }
+  return true;
 }
 
 // ───────────────────────── value resolution (mirrors M1 / A15 for item props; items have no upgrade tiers) ─────────────────────────
@@ -156,14 +215,14 @@ const HIGHER_BETTER_FIELDS = new Set(['amount', 'hits', 'dps', 'perPulse', 'perc
 const FIXED_FIELDS = new Set(['tickInterval', 'interval']);
 const COOLDOWN_FIELDS = new Set(['cooldown']);
 
-/** Every `{ prop }` a profile reads, with the field name it sits under. */
-function propsByField(p: DamageProfile): Array<{ field: string; prop: string }> {
-  const out: Array<{ field: string; prop: string }> = [];
+/** Every `{ prop }` a profile reads, with the field name it sits under and whether the ref negates it (M1 `negate`). */
+function propsByField(p: DamageProfile): Array<{ field: string; prop: string; negate: boolean }> {
+  const out: Array<{ field: string; prop: string; negate: boolean }> = [];
   const walk = (v: unknown, field: string): void => {
     if (v === null || typeof v !== 'object') return;
     if (Array.isArray(v)) { v.forEach((x) => walk(x, field)); return; }
     const rec = v as Record<string, unknown>;
-    if (typeof rec.prop === 'string') out.push({ field, prop: rec.prop });
+    if (typeof rec.prop === 'string') out.push({ field, prop: rec.prop, negate: rec.negate === true });
     for (const [k, x] of Object.entries(rec)) walk(x, k);
   };
   walk(p, '');
@@ -172,28 +231,43 @@ function propsByField(p: DamageProfile): Array<{ field: string; prop: string }> 
 
 type ScaleList = Array<{ type: string; coef: number }>;
 
-/** Scales of a prop at every reachable tier: the base scales plus each upgrade's added scales, multiplied as A6 does. */
-function scalesAtTiers(owner: Item | Ability, key: string): ScaleList[] {
-  const base = owner.props[key]?.value.scales ?? [];
+/** A prop at every reachable tier (A6 mirror): the base value and scales, upgrades applied in order ('add' adds, 'mul' multiplies both). */
+function propAtTiers(owner: Item | Ability, key: string): Array<{ base: number; scales: ScaleList }> {
+  const p0 = owner.props[key]?.value;
   const ups = 'upgrades' in owner ? owner.upgrades : [];
-  const out: ScaleList[] = [base.map((s) => ({ type: s.type, coef: s.coef }))];
-  let cur = out[0]!;
+  let cur = { base: p0?.base ?? 0, scales: (p0?.scales ?? []).map((s) => ({ type: s.type, coef: s.coef })) };
+  const out = [cur];
   for (const u of ups) {
     const d = u.deltas[key];
-    if (d) cur = d.op === 'add' ? cur.concat(d.scales.map((s) => ({ type: s.type, coef: s.coef }))) : cur.map((s) => ({ ...s, coef: s.coef * d.value }));
+    if (d) cur = d.op === 'add'
+      ? { base: cur.base + d.value, scales: cur.scales.concat(d.scales.map((s) => ({ type: s.type, coef: s.coef }))) }
+      : { base: cur.base * d.value, scales: cur.scales.map((s) => ({ ...s, coef: s.coef * d.value })) };
     out.push(cur);
   }
   return out;
 }
 
-function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ability | undefined>, items: Item[]): string[] {
+const MULT_SCALES = new Set(['duration', 'range', 'radius', 'cooldown', 'charge_cooldown']);
+
+/** Profile kinds whose per-second damage cannot fall as their duration grows (M37's refreshing build-up reads it). */
+const steadyRow = (p: DamageProfile | undefined): boolean =>
+  p !== undefined && ((p.kind === 'dot' && p.ramp === undefined) || p.kind === 'pulse' || (p.kind === 'percent_health' && !(p.of === 'current' && p.compounding === true)));
+
+function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ability | undefined>, items: Item[], boons: number): string[] {
   const bad: string[] = [];
   const ss = hero.spiritScaling;
   for (const k of ['bulletDamage', 'roundsPerSecond', 'fireRatePct', 'clipSize'] as const) if (ss[k] < 0) bad.push(`hero spirit scaling ${k} is negative`);
-  const okScale = (owner: Item | Ability, prop: string, field: string): void => {
-    for (const scales of scalesAtTiers(owner, prop)) {
-      for (const s of scales) {
-        const where = `${owner.key}.${prop} (${field || 'value'})`;
+  // `negate` (M1) flips the resolved value, so every slope is read with the sign s = −1 for a negated ref
+  const okScale = (owner: Item | Ability, prop: string, field: string, negate: boolean): void => {
+    const sg = negate ? -1 : 1;
+    for (const { base, scales } of propAtTiers(owner, prop)) {
+      // the additive part before any multiplicative scale (boons are fixed by the souls); its sign decides which way a
+      // multiplicative scale moves the value
+      const add0 = sg * (base + scales.filter((s) => s.type === 'power_increase').reduce((a, s) => a + s.coef * boons, 0));
+      const hasMult = scales.some((s) => MULT_SCALES.has(s.type) && s.coef !== 0);
+      for (const sc of scales) {
+        const s = { type: sc.type, coef: sg * sc.coef };
+        const where = `${owner.key}.${prop} (${field || 'value'}${negate ? ', negated' : ''})`;
         if (!('upgrades' in owner) && !['spirit', 'power_increase'].includes(s.type)) bad.push(`${where}: item scale ${s.type}`);
         if (s.type === 'power_increase') continue; // boons are fixed by the souls
         if (FIXED_FIELDS.has(field)) { bad.push(`${where}: an interval that scales (${s.type})`); continue; }
@@ -207,6 +281,8 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
           if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef !== 0) bad.push(`${where}: a damage input scales with cooldown reduction`);
         }
       }
+      // a multiplicative scale (A14) multiplies the additive part: with that part below 0 a larger stat lowers the value
+      if (hasMult && add0 < 0) bad.push(`${owner.key}.${prop} (${field || 'value'}): negative value under a multiplicative scale`);
     }
   };
   const ownersProfiles: Array<[Item | Ability, DamageProfile[]]> = [
@@ -214,9 +290,15 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
     ...items.map((i) => [i, i.damage as DamageProfile[]] as [Item, DamageProfile[]]),
   ];
   for (const [o, ps] of ownersProfiles) {
-    for (const p of ps) for (const { field, prop } of propsByField(p)) okScale(o, prop, field);
-    if ('AbilityCooldown' in o.props) okScale(o, 'AbilityCooldown', 'cooldown');
-    if ('AbilityChargeUpTime' in o.props) okScale(o, 'AbilityChargeUpTime', 'cooldown');
+    for (const p of ps) for (const { field, prop, negate } of propsByField(p)) okScale(o, prop, field, negate);
+    if ('AbilityCooldown' in o.props) okScale(o, 'AbilityCooldown', 'cooldown', false);
+    if ('AbilityChargeUpTime' in o.props) okScale(o, 'AbilityChargeUpTime', 'cooldown', false);
+    // M37: a refreshing build-up is bounded by its triggered row's per-second damage, which must not fall as duration grows
+    for (const p of ps) {
+      if (p.kind !== 'build_up' || p.refreshOnHit !== true) continue;
+      const t = ps.find((q) => q.id === p.onTrigger);
+      if (!steadyRow(t)) bad.push(`${o.key}: a refreshing build-up (M37) triggers a ${t?.kind ?? 'missing'} row whose per-second damage can fall as its duration grows (ramp or compounding)`);
+    }
   }
   // M40.5: ability rows depend only on their own tier when abilities carry no stat modifiers (none do today)
   for (const a of abilities) if (a && a.modifiers.length > 0) bad.push(`${a.key}: ability modifiers would make one ability's tier change another's rows`);
@@ -270,7 +352,7 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
   const fight = req.measure.kind === 'fight';
   const global = new Map(dataset.globalConditions.map((c) => [c.id, c] as const));
 
-  const reasons = checkPreconditions(hero, abilities, pool);
+  const reasons = checkPreconditions(hero, abilities, pool, problem.boons);
 
   // root spirit power ceiling (every pooled item at once), used only to bound SP-scaled modifier values (M40.2)
   let flatAll = hero.perBoon.spiritPower * problem.boons;
@@ -416,6 +498,7 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     window: req.measure.kind === 'fight' ? req.measure.windowSeconds ?? 10 : 0,
     rpsLow,
     clipLow,
+    cdChecks: cooldownChecks(abilities, pool, problem.boons),
   };
 }
 
@@ -577,6 +660,28 @@ function fireSeconds(rps: number, clip: number, reload: number, seconds: number)
   return fire;
 }
 
+/**
+ * M40.6: the envelope of M23's page-chain rate hps / max(1, floor(hps·cd + 100/c + δ)) (cooldown cd > 0, chance c %) as
+ * min(hps × perBullet, 1/cd when `cdCap`). Non-decreasing in c, so the largest chance gives the ceiling.
+ * - the max(1, …) makes the rate ≤ hps for every c: perBullet ≤ 1;
+ * - c < 100: floor(y) > y − 1 gives rate < hps / (hps·cd + 100/c − 1) ≤ min(hps·c/(100 − c), 1/cd);
+ * - c = 100: floor(hps·cd + 1 + δ) > hps·cd, so rate < 1/cd;
+ * - c > 100: 100/c < 1 and floor(hps·cd + 100/c) can be below hps·cd, so there is no cooldown cap: rate ≤ hps.
+ */
+export function pageChainEnvelope(chancePct: number): { perBullet: number; cdCap: boolean } {
+  if (!(chancePct > 0)) return { perBullet: 0, cdCap: true };
+  if (chancePct > 100) return { perBullet: 1, cdCap: false };
+  if (chancePct === 100) return { perBullet: 1, cdCap: true };
+  return { perBullet: Math.min(1, chancePct / (100 - chancePct)), cdCap: true };
+}
+
+/** `pageChainEnvelope` as a rate for hits per second `hps` and cooldown `cd` > 0. */
+export function pageChainRateCeil(hps: number, chancePct: number, cd: number): number {
+  const e = pageChainEnvelope(chancePct);
+  const r = Math.max(0, hps) * e.perBullet;
+  return e.cdCap ? Math.min(r, 1 / cd) : r;
+}
+
 // ───────────────────────── node evaluation ─────────────────────────
 
 interface AbilityView {
@@ -706,25 +811,34 @@ export function boundWith(prep: BoundPrep, P: string[], R: string[], cutoff = -I
   if (batches.length === 0) batches.push([]);
   const reports: BuildReport[][] = batches.map((b) => computeTierVariants(ds, draft([...boosterKeys, ...b], prep.variants[0]!), prep.variants));
 
+  // M40.1 (per node): a cooldown pushed to 0 or below at the ceilings would read as "one cast" in the engine, which is not a
+  // ceiling for the completions with less cooldown reduction: no finite bound for this node (it is explored, never pruned)
+  const sumX = (stat: StatKey): number => prep.ingredients.reduce((a, g, i) => a + (g.kind === 'sum' && g.stat === stat ? X[i]! : 0), 0);
+  if (!cooldownsStayPositive(prep.cdChecks, reports[0]![0]!.stats.spirit_power.value, sumX('ability_cooldown_pct'), sumX('item_cooldown_pct'))) return Infinity;
+
   const ev = new Evaluator(prep, reports[0]!);
   const base = ev.base();
   const w = new Map<string, number>();
   batches.forEach((b, bi) => {
-    for (const k of b) w.set(k, ev.itemValue(k, reports[bi]!));
+    for (const k of b) w.set(k, sane(ev.itemValue(k, reports[bi]!))); // NaN → +Infinity: never dropped from the knapsack
   });
   let fixed = 0;
   for (const k of P) fixed += w.get(k) ?? 0;
   const entries: Entry[] = [...Rset].filter((k) => (w.get(k) ?? 0) > 0).map((k) => ({ key: k, v: w.get(k)!, c: prep.costOf.get(k)! }));
   const free = knap(entries, room);
-  const separable = base + fixed + free;
+  // a NaN anywhere means no bound was established: +Infinity (never prunes), never a silent comparison that is false
+  const separable = sane(base + fixed + free);
   // `cutoff`: a caller that only asks "can this beat cutoff?" gets the cheaper bound once it already answers no (still valid)
   if (req.measure.kind !== 'weapon' || separable <= cutoff) return separable;
   // M40.10: the tangent bound, where the weapon model applies; both are valid, so the smaller one is kept
   const fixedX = Float64Array.from(X);
   const rows = weaponRows(prep, fixedX);
   if (rows === null) return separable;
-  return Math.min(separable, tangentBound(prep, rows, P, [...Rset], B, K));
+  return Math.min(separable, sane(tangentBound(prep, rows, P, [...Rset], B, K, fixedX)));
 }
+
+/** NaN → +Infinity: a value that is not a number is no bound at all. */
+export const sane = (u: number): number => (Number.isNaN(u) ? Infinity : u);
 
 /** Envelopes over one node's reports (variant v ↔ prep.variants[v]). */
 class Evaluator {
@@ -869,12 +983,14 @@ class Evaluator {
     const chance = p.procChancePct === null ? 100 : Math.max(0, this.resolveHi(item, p.procChancePct));
     const cd = p.cooldown === null ? null : this.itemCd(item, p.cooldown);
     const hsr = p.trigger === 'headshot' ? this.prep.problem.req.settings.combat.headshotRate : 1;
-    let ch = chance;
-    if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) ch = chance >= 100 ? 100 : (100 * (chance / 100)) / (1 - chance / 100);
-    const perBullet = (hsr * ch) / 100;
+    let ch = chance / 100;
+    let cdCap = true;
+    if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) ({ perBullet: ch, cdCap } = pageChainEnvelope(chance)); // M23
+    const perBullet = hsr * ch;
     let rate = this.hps * perBullet;
-    if (cd !== null && cd > 0) rate = Math.min(rate, 1 / cd);
-    return { rate, perBullet, cd: cd !== null && cd > 0 ? cd : null };
+    const capCd = cdCap && cd !== null && cd > 0 ? cd : null;
+    if (capCd !== null) rate = Math.min(rate, 1 / capCd);
+    return { rate, perBullet, cd: capCd };
   }
 
   private slotWanted(item: Item): number | null {
@@ -978,7 +1094,8 @@ class Evaluator {
   }
 
   private extraCastEnv(item: Item, m: Modifier, useFight: boolean): number {
-    const st = condState(m.condition === null ? undefined : item.conditions.find((c) => c.id === m.condition) ?? this.prep.dataset.globalConditions.find((c) => c.id === m.condition), item, this.prep.problem, 0, false);
+    // in a fight a stored ramp counts at min(cap, max) (M38 averages it; M40.2), as in the bound's engine pass
+    const st = condState(m.condition === null ? undefined : item.conditions.find((c) => c.id === m.condition) ?? this.prep.dataset.globalConditions.find((c) => c.id === m.condition), item, this.prep.problem, this.reps[0]!.stats.spirit_power.value, useFight);
     if (m.condition !== null && !st.on) return 0;
     const a = m.appliesTo;
     let slotOk: (s: number | null) => boolean = () => true;
@@ -1185,6 +1302,9 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
     lin: ones(iSp, coef * spPctFactor),
     hulls: spend('spirit') >= 0 && coef !== 0 ? [[spend('spirit'), coef * spPctFactor, hullS]] : [],
   });
+  // the node's spirit power ceiling: SP(x) is non-decreasing in x and `fixed` ≥ x(C) for every completion C. Props that are
+  // constants in this model are taken at their optimistic end over [0, spHi] (largest damage input, smallest cooldown).
+  const spHi = Math.max(0, Math.exp(genLog(spGen(0, 1), fixed, null)));
 
   // mitigation pieces (M9, M6, M7, M8, M32) for one hit type
   const addIdx = (type: 'bullet' | 'spirit' | 'pure'): number[] => find((g) => g.kind === 'sum' && g.stat === 'amp_additive' && g.target === 'enemy' && g.appliesTo === undefined && scopeOk(g.scope, type));
@@ -1250,7 +1370,11 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
   const b0 = spGen(w.bulletDamage + hero.perBoon.bulletDamage * problem.boons, ss.bulletDamage);
   const wdGen: GenLog = { alpha: 1, lin: ones(iWd, 1 / 100), hulls: spend('weapon') >= 0 ? [[spend('weapon'), 1 / 100, hullW]] : [] };
   const r0 = spGen(w.spin ? w.spin.roundsPerSecondAtMaxSpin : w.roundsPerSecond, ss.roundsPerSecond);
-  const frGen = lin(1, ones(iFr, 1 / 100));
+  // fire rate %: items, plus the hero's fire rate % spirit scaling when it has no rounds-per-second scaling (A8, as the engine)
+  const frSp = ss.fireRatePct !== 0 && ss.roundsPerSecond === 0 ? spGen(0, ss.fireRatePct / 100) : null;
+  const frGen: GenLog = frSp
+    ? { alpha: 1 + frSp.alpha, lin: [...ones(iFr, 1 / 100), ...frSp.lin], hulls: frSp.hulls }
+    : lin(1, ones(iFr, 1 / 100));
   const c0 = w.clipSize;
   // clip without the floor; with spirit clip scaling, c̃(1+CP)+CF ≤ c̃(1+CP)(1+CF/c0) because c̃(1+CP) ≥ c0
   const clipPieces: GenLog[] = ss.clipSize === 0
@@ -1296,9 +1420,11 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
       return spGen(b, k);
     };
     const chargeUp = hasChargeUp(it);
+    const hi = (ref: ValueRef): number => hiOf(it, ref, boons, spHi); // a damage input at its largest over [0, spHi]
     const cdLo = (ref: ValueRef): number => {
-      // smallest cooldown: spirit scaling of cooldowns cannot lengthen them (M40.1), item cooldown % at its ceiling (M18)
-      const c0r = resolveItem(it, ref, 0, boons);
+      // smallest cooldown: its smallest value over [0, spHi] (M40.1 lets spirit power only shorten it), item cooldown % at its
+      // ceiling (M18); `cooldownsStayPositive` has already ruled out a node where it could reach 0
+      const c0r = loOf(it, ref, boons, spHi);
       return chargeUp ? c0r : c0r * Math.max(0, 1 - itemCdPct / 100);
     };
     const rows = info.item.damage as DamageProfile[];
@@ -1306,29 +1432,32 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
       if (p.minTier > 0) return false;
       if (p.condition === null) return true;
       const def = it.conditions.find((c) => c.id === p.condition) ?? dataset.globalConditions.find((c) => c.id === p.condition);
-      return condState(def, it, problem, 0, false).on;
+      return condState(def, it, problem, spHi, req.measure.kind === 'fight').on;
+    };
+    const dur = (ref: ValueRef): Piece[] => {
+      // M29: duration (affine in SP, slope ≥ 0 by M40.1) × (1 + duration %/100); items carry no duration scale of their own
+      const g1 = affine(ref);
+      const g2 = lin(1, ones(iDur, 1 / 100));
+      return [(x, g) => genLog(g1, x, g), (x, g) => genLog(g2, x, g)];
     };
     /** log of a nested or triggered profile's per-use damage (and per-second for DoT-like ones), as pieces. */
     const profileLog = (p: DamageProfile, what: 'perUse' | 'perSecond'): { c: number; pieces: Piece[] } | null => {
       const type = p.damageType === 'melee' ? null : p.damageType;
       if (type === null) return null;
-      const critBonus = p.critBonusPct ? Math.max(resolveItem(it, p.critBonusPct, 0, boons), 0) / 100 : 0.65;
+      const critBonus = p.critBonusPct ? Math.max(hi(p.critBonusPct), 0) / 100 : 0.65;
       const mit = mitigation(type, { ...p, critBonus }, false);
-      const durGen = (ref: ValueRef): GenLog => {
-        // M29: × (1 + duration %/100) unless the prop has its own duration scale (items have none, M40.1)
-        const d = resolveItem(it, ref, 0, boons);
-        return lin(Math.max(d, 1e-9), ones(iDur, d / 100));
-      };
       switch (p.kind) {
-        case 'instant':
+        case 'instant': {
           if (what === 'perSecond') return null;
-          return { c: mit.c + Math.log(Math.max(1e-300, resolveItem(it, p.hits, 0, boons))), pieces: [(x, g) => genLog(affine(p.amount), x, g), ...mit.pieces] };
+          const hits = affine(p.hits); // hits ≥ 0 rise with SP (M40.1)
+          return { c: mit.c, pieces: [(x, g) => genLog(affine(p.amount), x, g), (x, g) => genLog(hits, x, g), ...mit.pieces] };
+        }
         case 'dot': {
           // per second = dps; per use ≤ dps × duration (A5 floor dropped); a ramp is bounded by its cap
           const dpsRef = p.ramp ? null : p.dps;
           const dpsPieces: Piece[] = dpsRef ? [(x, g) => genLog(affine(dpsRef), x, g)] : [(x, g) => genLog(affine((p as { ramp: { cap: ValueRef } }).ramp.cap), x, g)];
           const pieces = [...dpsPieces, ...mit.pieces];
-          if (what === 'perUse') pieces.push((x, g) => genLog(durGen(p.duration), x, g));
+          if (what === 'perUse') pieces.push(...dur(p.duration));
           return { c: mit.c, pieces };
         }
         case 'percent_health': {
@@ -1337,7 +1466,7 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
           const pieces: Piece[] = [(x, g) => genLog(affine(p.percentPerSecond), x, g), ...mit.pieces];
           if (what === 'perUse') {
             if (p.compounding === true && p.of === 'current') return null;
-            pieces.push((x, g) => genLog(durGen(p.duration), x, g));
+            pieces.push(...dur(p.duration));
           }
           return { c: mit.c + Math.log(Math.max(base, 1e-300) / 100), pieces };
         }
@@ -1347,8 +1476,7 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
           const pieces: Piece[] = [(x, g) => genLog(affine(p.perPulse), x, g), ...mit.pieces];
           if (what === 'perUse') {
             if (p.duration === undefined || p.duration === null) return { c: mit.c, pieces };
-            const dref = p.duration;
-            pieces.push((x, g) => genLog(durGen(dref), x, g));
+            pieces.push(...dur(p.duration));
           }
           return { c: mit.c - Math.log(iv), pieces };
         }
@@ -1368,7 +1496,7 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
           rowsOut.push({ c: m.c, pieces: m.pieces, item: key });
         } else {
           // bullets per second over the cycle ÷ shots to trigger × triggered per-use damage (A24's cap dropped)
-          const per = Math.max(resolveItem(it, p.perHitPct, 0, boons), resolveItem(it, p.perHitPct, 1e4, boons));
+          const per = hi(p.perHitPct); // fewer shots to trigger is optimistic
           const fs = p.falloff ? falloff : 1;
           if (!(per * fs > 0)) continue;
           const shots = Math.ceil(100 / (per * fs) - 1e-9);
@@ -1379,35 +1507,38 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
         continue;
       }
       if (p.kind !== 'on_hit_proc' || (p.trigger !== 'bullet' && p.trigger !== 'headshot')) continue;
-      const chance = p.procChancePct === null ? 100 : Math.max(0, resolveItem(it, p.procChancePct, 0, boons));
-      if (p.procChancePct !== null && 'prop' in p.procChancePct && (it.props[p.procChancePct.prop]?.value.scales.some((sc) => sc.type === 'spirit') ?? false)) return null;
+      // the chance at its largest over [0, spHi]: every envelope below is non-decreasing in it
+      const chance = p.procChancePct === null ? 100 : Math.max(0, hi(p.procChancePct));
       const cd = p.cooldown === null ? null : cdLo(p.cooldown);
       const hsrT = p.trigger === 'headshot' ? hsr : 1;
-      let ch = chance;
-      if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) ch = chance >= 100 ? 100 : (100 * (chance / 100)) / (1 - chance / 100);
-      const perBullet = (hsrT * ch) / 100;
+      let ch = chance / 100;
+      let cdCap = true;
+      if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) ({ perBullet: ch, cdCap } = pageChainEnvelope(chance)); // M23
+      const perBullet = hsrT * ch;
+      /** M35 counts procs per magazine with the chance itself (no rate model). */
+      const magPerBullet = (hsrT * chance) / 100;
       if (!(perBullet > 0)) continue;
       // rate (A11 / M23 envelope): min(hits per second × per-bullet chance, 1 / cooldown); log-min of concave pieces is concave
       const ratePiece: Piece = (x, grad) => {
         const n = x.length;
         const g1 = grad ? new Float64Array(n) : null;
         const a = hpsPiece(x, g1) + Math.log(perBullet);
-        const b = cd !== null && cd > 0 ? -Math.log(cd) : Infinity;
+        const b = cdCap && cd !== null && cd > 0 ? -Math.log(cd) : Infinity;
         if (a <= b) { if (grad && g1) for (let k = 0; k < n; k++) grad[k]! += g1[k]!; return a; }
         return b;
       };
       const magDivisor = p.magazineLimited === true
-        ? ('AbilityCooldown' in it.props ? cdLo({ prop: 'AbilityCooldown' }) : chargeUp ? resolveItem(it, { prop: 'AbilityChargeUpTime' }, 0, boons) : null)
+        ? ('AbilityCooldown' in it.props ? cdLo({ prop: 'AbilityCooldown' }) : chargeUp ? loOf(it, { prop: 'AbilityChargeUpTime' }, boons, spHi) : null)
         : null;
       /** M35: one magazine per use over the divisor: clip × pellets × chance × damage ÷ divisor. */
       const magPieces = (): { c: number; pieces: Piece[] } | null =>
-        magDivisor !== null && magDivisor > 0 ? { c: Math.log((pellets * perBullet) / magDivisor), pieces: [(x, g) => vOf(x, g)] } : null;
+        magDivisor !== null && magDivisor > 0 ? { c: Math.log((pellets * magPerBullet) / magDivisor), pieces: [(x, g) => vOf(x, g)] } : null;
       const timing = magPieces() ?? { c: 0, pieces: [ratePiece] };
       // main hit
       if (p.extraTargetsOnly !== true) {
         const type = p.damageType === 'melee' ? null : p.damageType;
         if (type === null) return null;
-        const critBonus = p.critBonusPct ? Math.max(resolveItem(it, p.critBonusPct, 0, boons), 0) / 100 : 0.65;
+        const critBonus = p.critBonusPct ? Math.max(hi(p.critBonusPct), 0) / 100 : 0.65;
         const pct = p.amountPctOfHit ?? null;
         if (pct !== null && p.amountPctOf !== 'base_bullet') {
           // M22: % of the weapon hit after amps (base × weapon % × additive amps × multiplicative amps); the proc's own amps skipped
@@ -1487,7 +1618,7 @@ const FW_STEPS = 4;
  * M40.10: Σ over the rows of exp(tangent bound). A row of an item in R counts only with that item bought: its bound adds the
  * item's own ingredients and solves the knapsack for the rest with the item's cost and slot taken.
  */
-export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: string[], B: number, K: number): number {
+export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: string[], B: number, K: number, ceil?: Float64Array): number {
   const n = prep.ingredients.length;
   const xP = new Float64Array(n);
   for (const k of P) for (const [i, v] of prep.vec.get(k) ?? []) xP[i]! += v;
@@ -1496,11 +1627,23 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
   if (!roomFeasible(room0)) return 0;
   const rowBound = (row: LogRow, base: Float64Array, cand: string[], room: Room): number => {
     let x0 = Float64Array.from(base);
+    // A tangent needs a point where ℓ is finite. ℓ(base) = −∞ happens when something only a completion can add is missing
+    // (shred against a 100% resist): then the tangent is taken at the node ceiling instead. ℓ is non-decreasing in every
+    // ingredient and `ceil` ≥ x(C) for every completion C, so ℓ(ceil) = −∞ means the row is 0 in every completion.
+    // No finite point and no ceiling: no information, +∞ (never 0).
+    const lb = evalRow(row, x0, null);
+    if (!(lb > -Infinity)) {
+      if (ceil === undefined || Number.isNaN(lb)) return Infinity;
+      const lc = evalRow(row, ceil, null);
+      if (lc === -Infinity) return 0;
+      if (!(lc > -Infinity)) return Infinity;
+      x0 = Float64Array.from(ceil);
+    }
     let best = Infinity;
     for (let step = 0; step < FW_STEPS; step++) {
       const g = new Float64Array(n);
       const l0 = evalRow(row, x0, g);
-      if (l0 === -Infinity) return 0;
+      if (!(l0 > -Infinity)) break; // a later Frank-Wolfe point with ℓ = −∞ (or NaN) gives no tangent: keep the best so far
       let lin0 = l0;
       for (let k = 0; k < n; k++) lin0 += g[k]! * (base[k]! - x0[k]!);
       const entries: Entry[] = [];
@@ -1511,7 +1654,7 @@ export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: st
       }
       const lp = lpChoiceRoom(entries, room);
       const u = lin0 + lp.value;
-      if (u < best) best = u;
+      if (u < best) best = u; // NaN never replaces a bound
       // next tangent point: the relaxed optimum of this linearisation
       const nx = Float64Array.from(base);
       for (const [key, z] of lp.z) for (const [i, a] of prep.vec.get(key) ?? []) nx[i]! += z * a;

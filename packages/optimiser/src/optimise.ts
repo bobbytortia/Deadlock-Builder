@@ -3,7 +3,7 @@ import type { ConditionDef, Dataset } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
 import { isSearchFeasible, toInput } from './feasible.ts';
 import { phase1 } from './phase1.ts';
-import { phase2 } from './phase2.ts';
+import { exactScore, phase2 } from './phase2.ts';
 import { buildProblem } from './problem.ts';
 import type { OptimiseRequest, OptimiseResult, Problem, Scored } from './types.ts';
 
@@ -43,8 +43,11 @@ export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseO
   let incumbent: Scored;
   let top: Scored[] = [];
   let evaluated = 0;
-  if (opts.incumbent !== undefined && isSearchFeasible(problem, opts.incumbent.items, opts.incumbent.ehp)) {
-    incumbent = opts.incumbent;
+  // Gate finding I2: a given incumbent is re-scored under this request (its stored value and EHP may come from other settings)
+  const given = opts.incumbent !== undefined && isSearchFeasible(problem, opts.incumbent.items) ? exactScore(dataset, problem, opts.incumbent.items) : null;
+  if (given !== null && isSearchFeasible(problem, given.items, given.ehp)) {
+    incumbent = given;
+    evaluated += problem.tierSets.length;
   } else {
     const aborted = opts.signal?.aborted === true;
     const p1 = phase1(dataset, problem, {

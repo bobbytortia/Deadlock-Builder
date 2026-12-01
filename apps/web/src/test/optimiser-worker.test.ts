@@ -152,7 +152,7 @@ describe('worker handler', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it('runs, then extend re-runs with added ms and keeps the better result', async () => {
+  it('runs, then extend re-runs with the cumulative ms and keeps the better result', async () => {
     const out: OutMsg[] = [];
     const calls: number[] = [];
     const values = [5, 3];
@@ -165,7 +165,8 @@ describe('worker handler', () => {
     await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
     h({ type: 'extend', id: 1, addMs: 30_000 });
     await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
-    expect(calls).toEqual([10_000, 30_000]);
+    // U6 follow-up: the re-run gets the whole budget so far (10 s + 30 s), not just the added slice
+    expect(calls).toEqual([10_000, 40_000]);
     const last = out.at(-1) as Extract<OutMsg, { type: 'result' }>;
     expect(last.result.status === 'done' && last.result.best.value).toBe(5);
     expect(last.result.status === 'done' && last.result.evaluated).toBe(10);
@@ -178,5 +179,146 @@ describe('worker handler', () => {
     });
     h({ type: 'run', id: 1, req });
     await vi.waitFor(() => expect(out[0]).toMatchObject({ type: 'error', id: 1 }));
+  });
+});
+
+describe('Task 6 follow-ups', () => {
+  it('extend re-runs with the cumulative budget, seeded with the incumbent', async () => {
+    const out: OutMsg[] = [];
+    const seen: Array<{ ms: number; incumbent: unknown }> = [];
+    const first = done(5);
+    const optimise = vi.fn(async (_d: unknown, r: OptimiseRequest, o?: { incumbent?: unknown }) => {
+      seen.push({ ms: r.timeLimitMs ?? 0, incumbent: o?.incumbent });
+      return seen.length === 1 ? first : done(6);
+    });
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
+    expect(seen.map((s) => s.ms)).toEqual([10_000, 40_000]);
+    expect(seen[0]!.incumbent).toBeUndefined();
+    expect(seen[1]!.incumbent).toEqual((first as Extract<OptimiseResult, { status: 'done' | 'partial' }>).best);
+  });
+
+  it('extend clamps the cumulative budget at 120 s', async () => {
+    const out: OutMsg[] = [];
+    const ms: number[] = [];
+    const optimise = vi.fn(async (_d: unknown, r: OptimiseRequest) => { ms.push(r.timeLimitMs ?? 0); return done(1); });
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise });
+    h({ type: 'run', id: 1, req: { ...req, timeLimitMs: 100_000 } });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
+    expect(ms).toEqual([100_000, 120_000]);
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    expect(out.at(-1)).toMatchObject({ type: 'error', message: expect.stringMatching(/120 s/) });
+  });
+
+  it('progress during an extend counts the earlier runs too', async () => {
+    const out: OutMsg[] = [];
+    const optimise = vi.fn(async (_d: unknown, _r: OptimiseRequest, o?: { onProgress?(p: { evaluated: number; best: null; phase: 2 }): void }) => {
+      o?.onProgress?.({ evaluated: 3, best: null, phase: 2 });
+      return done(1, 7);
+    });
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
+    const progress = out.filter((o): o is Extract<OutMsg, { type: 'progress' }> => o.type === 'progress');
+    expect(progress.map((p) => p.evaluated)).toEqual([3, 10]);
+    expect(progress[1]!.phase).toBe(2);
+    const last = out.filter((o) => o.type === 'result').at(-1) as Extract<OutMsg, { type: 'result' }>;
+    expect(last.result.status !== 'infeasible' && last.result.evaluated).toBe(14);
+  });
+
+  it('a merged result keeps the tighter of the two gaps', async () => {
+    const out: OutMsg[] = [];
+    // both bounds are valid, so the earlier, tighter one still holds for the same best
+    const rs = [{ ...done(10), gapPct: 8 }, { ...done(10), gapPct: 50 }] as OptimiseResult[];
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise: async () => rs.shift()! });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
+    const last = out.at(-1) as Extract<OutMsg, { type: 'result' }>;
+    expect(last.result).toMatchObject({ gapPct: 8, proven: false });
+  });
+
+  it('posts the buy order and breakdown after each result', async () => {
+    const out: OutMsg[] = [];
+    const details = vi.fn(() => ({ status: 'ok' as const, order: [], items: [] }));
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise: async () => done(2), details });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'details')).toBe(true));
+    expect(out.map((o) => o.type)).toEqual(['result', 'details']);
+    expect(details).toHaveBeenCalledWith(expect.anything(), req, (done(2) as Extract<OptimiseResult, { status: 'done' | 'partial' }>).best);
+  });
+
+  it('a details failure is reported, not thrown', async () => {
+    const out: OutMsg[] = [];
+    const details = () => { throw new Error('no order'); };
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise: async () => done(2), details });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'details')).toBe(true));
+    expect(out.at(-1)).toMatchObject({ type: 'details', details: { status: 'error', message: 'no order' } });
+  });
+
+  it('after onerror the crashed worker is terminated and the next run gets a new one', () => {
+    const made: ReturnType<typeof mock>[] = [];
+    const factory = () => { const m = mock(); made.push(m); return m.w; };
+    const { result } = renderHook(() => useOptimiser(factory));
+    act(() => result.current.run(req));
+    act(() => made[0]!.w.onerror?.({}));
+    expect(result.current.state).toBe('error');
+    expect(made[0]!.w.terminate).toHaveBeenCalled();
+    act(() => result.current.run(req));
+    expect(made).toHaveLength(2);
+    expect(made[1]!.sent[0]).toMatchObject({ type: 'run', id: 2 });
+    made[1]!.emit({ type: 'result', id: 2, result: done(3) });
+    expect(result.current.state).toBe('done');
+  });
+
+  it('the hook keeps details and the request with the result', () => {
+    const m = mock();
+    const { result } = renderHook(() => useOptimiser(() => m.w));
+    act(() => result.current.run(req));
+    expect(result.current.request).toMatchObject({ heroKey: 'x' });
+    m.emit({ type: 'result', id: 1, result: done(1) });
+    expect(result.current.details).toEqual({ status: 'loading' });
+    m.emit({ type: 'details', id: 1, details: { status: 'ok', order: [], items: [] } });
+    expect(result.current.details).toEqual({ status: 'ok', order: [], items: [] });
+  });
+});
+
+describe('cancelling Keep proving', () => {
+  it('keeps the earlier result and its time limit, with no further extension', () => {
+    const made: ReturnType<typeof mock>[] = [];
+    const factory = () => { const m = mock(); made.push(m); return m.w; };
+    const { result } = renderHook(() => useOptimiser(factory));
+    act(() => result.current.run(req));
+    made[0]!.emit({ type: 'result', id: 1, result: done(4) });
+    act(() => result.current.extend());
+    expect(result.current.totalMs).toBe(40_000);
+    act(() => result.current.cancel());
+    expect(made[0]!.w.terminate).toHaveBeenCalled();
+    expect(result.current.state).toBe('done');
+    expect(result.current.result).toEqual(done(4));
+    expect(result.current.totalMs).toBe(10_000);
+    expect(result.current.canExtend).toBe(false);
+    // a new run is extendable again
+    act(() => result.current.run(req));
+    made[1]!.emit({ type: 'result', id: 3, result: done(5) });
+    expect(result.current.canExtend).toBe(true);
+  });
+});
+
+describe('engine adapter', () => {
+  it('calls the real optimiser directly (no feature detection)', async () => {
+    const { optimise } = await import('../optimiser/engine');
+    const rawDataset = (await import('@data/dataset.json')).default;
+    const r = optimise(rawDataset as never, { ...req, heroKey: 'nobody' } as OptimiseRequest);
+    expect(r).toEqual({ status: 'infeasible', reason: 'Unknown hero: nobody.' });
   });
 });

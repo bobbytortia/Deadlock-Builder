@@ -1,6 +1,7 @@
 import { ShareableBuild, ShareableCompare, SHARE_VERSION } from '@dbm/schema';
 import type { AbilityState, ConditionDef } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
+import { decodeOpt, encodeOpt } from '../optimiser/settings';
 import { DEFAULT_TARGET, emptyBuild, MAX_ITEMS } from './build';
 import type { Abilities, AppState, BuildState } from './build';
 
@@ -113,7 +114,10 @@ export function encodeHash(idx: DatasetIndex, app: AppState): string {
     return '#c=' + toBase64Url(JSON.stringify(payload));
   }
   const b = encodeBuild(idx, app.left);
-  return b ? '#b=' + toBase64Url(JSON.stringify(b)) : '';
+  if (!b) return '';
+  // `o` (Best build settings) is optional and left out at the defaults, so links without it are unchanged
+  const o = encodeOpt(idx, app.opt);
+  return '#b=' + toBase64Url(JSON.stringify(o ? { ...b, o } : b));
 }
 
 export type HashResult =
@@ -143,7 +147,10 @@ export function parseHash(idx: DatasetIndex, hash: string): HashResult {
       const parsed = ShareableBuild.safeParse(json);
       if (!parsed.success) return { kind: 'error', message: GENERIC_ERROR };
       const d = decodeBuild(idx, parsed.data);
-      return { kind: 'ok', state: { mode: 'build', left: d.state, right: emptyBuild() }, droppedItems: d.droppedItems };
+      // ShareableBuild drops unknown keys, so `o` is read from the raw JSON; a malformed `o` is ignored, not an error
+      const opt = decodeOpt(idx, (json as { o?: unknown }).o);
+      const state: AppState = { mode: 'build', left: d.state, right: emptyBuild(), ...(opt ? { opt } : {}) };
+      return { kind: 'ok', state, droppedItems: d.droppedItems };
     }
     const parsed = ShareableCompare.safeParse(json);
     if (!parsed.success) return { kind: 'error', message: GENERIC_ERROR };

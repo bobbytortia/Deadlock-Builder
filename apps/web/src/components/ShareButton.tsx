@@ -6,7 +6,17 @@ import { Button } from '../ui/Button';
 import { useAnnounce } from './toast';
 
 /** Copies the build link. "Link copied" is announced once, through the shared status region (not from the button). */
-export function ShareButton({ app, size = 'md' }: { app: AppState; size?: 'sm' | 'md' }) {
+export function ShareButton({
+  app,
+  size = 'md',
+  label = 'Share',
+  variant = 'primary',
+}: {
+  app: AppState;
+  size?: 'sm' | 'md';
+  label?: string;
+  variant?: 'primary' | 'default';
+}) {
   const idx = useData();
   const announce = useAnnounce();
   const [copied, setCopied] = useState(false);
@@ -22,8 +32,8 @@ export function ShareButton({ app, size = 'md' }: { app: AppState; size?: 'sm' |
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <Button variant="primary" size={size} onClick={copy} title="Copy a link to this build">
-      {copied ? 'Link copied' : 'Share'}
+    <Button variant={variant} size={size} onClick={copy} title="Copy a link to this build">
+      {copied ? 'Link copied' : label}
     </Button>
   );
 }

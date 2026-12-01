@@ -3,35 +3,82 @@ import type { OptimiseRequest, OptimiseResult, Scored } from '@dbm/optimiser';
 import type { Dataset } from '@dbm/schema';
 import { loadDataset } from '../data/dataset';
 import { DEFAULT_MS, MAX_TOTAL_MS } from './limits';
-import { optimise as realOptimise, type OptimiseFn } from './engine';
+import { details as realDetails, optimise as realOptimise, type Details, type DetailsFn, type OptimiseFn } from './engine';
 
 export type InMsg =
   | { type: 'run'; id: number; req: OptimiseRequest }
   | { type: 'cancel'; id: number }
   | { type: 'extend'; id: number; addMs: number };
 export type OutMsg =
-  | { type: 'progress'; id: number; evaluated: number; best: Scored | null }
+  | { type: 'progress'; id: number; evaluated: number; best: Scored | null; phase: 1 | 2 }
   | { type: 'result'; id: number; result: OptimiseResult }
+  /** The buy order and item breakdown of the result just sent (computed after it, so the result shows first). */
+  | { type: 'details'; id: number; details: Details }
   | { type: 'error'; id: number; message: string };
 
+type Found = Extract<OptimiseResult, { status: 'done' | 'partial' }>;
 
 interface Job {
   req: OptimiseRequest;
   ctrl: AbortController;
+  /** The proof budget so far: the first run's limit plus every extension, capped at MAX_TOTAL_MS. */
   totalMs: number;
   prev: OptimiseResult | null;
   running: boolean;
+  /** Details of the last best build, reused when an extension keeps the same build. */
+  details: { key: string; details: Details } | null;
+}
+
+/** Progress messages are posted at most this often (a phase change always goes through). */
+const PROGRESS_MS = 100;
+
+const scoredKey = (s: Scored) => `${[...s.items].sort().join(',')}|${s.abilities.join(',')}`;
+
+/** An upper bound on the optimum implied by a result: best × (1 + gap), or the best itself when proven. */
+function boundOf(r: Found): number {
+  if (r.proven) return r.best.value;
+  if (r.gapPct === null || !Number.isFinite(r.gapPct)) return Infinity;
+  return r.best.value * (1 + r.gapPct / 100);
+}
+
+/**
+ * Two runs of the same request: keep the better build and sum the work. Both runs' bounds are valid upper bounds on the
+ * optimum, so the gap is taken from the tighter one (rounded up to 0.1, like the optimiser's own gap).
+ */
+export function mergeResults(prev: Found, r: Found): Found {
+  const chosen = prev.best.value > r.best.value ? prev : r;
+  const proven = prev.proven || r.proven;
+  let gapPct: number | null = null;
+  if (!proven) {
+    const bound = Math.min(boundOf(prev), boundOf(r));
+    const b = chosen.best.value;
+    if (Number.isFinite(bound) && b > 0) gapPct = Math.max(0, Math.ceil(((bound - b) / b) * 1000 - 1e-9) / 10);
+    else gapPct = chosen.gapPct;
+  }
+  return {
+    ...chosen,
+    status: proven ? 'done' : r.status,
+    evaluated: prev.evaluated + r.evaluated,
+    elapsedMs: prev.elapsedMs + r.elapsedMs,
+    proven,
+    gapPct,
+  };
 }
 
 /**
  * Message handler, separated from the worker globals so it is testable.
- * Extend: the optimiser has no resume API, so extend re-runs the same request with
- * timeLimitMs = the added time (clamped to the remaining 120 s budget) and keeps the
- * better of the previous and new result, summing evaluated/elapsed.
+ * Extend: the optimiser can't resume a proof, so extend re-runs the same request with timeLimitMs = the whole budget so
+ * far (first limit plus every extension, at most 120 s), seeded with the previous best as the incumbent, and merges the
+ * two results. After each result it posts the buy order and breakdown of the best build (`deps.details`; skipped when
+ * not given, so tests of the protocol alone need no dataset).
  */
 export function createHandler(
   post: (m: OutMsg) => void,
-  deps: { load: () => Promise<Dataset>; optimise: OptimiseFn } = { load: loadDataset, optimise: realOptimise },
+  deps: { load: () => Promise<Dataset>; optimise: OptimiseFn; details?: DetailsFn } = {
+    load: loadDataset,
+    optimise: realOptimise,
+    details: realDetails,
+  },
 ) {
   const jobs = new Map<number, Job>();
   let ds: Promise<Dataset> | null = null;
@@ -40,31 +87,32 @@ export function createHandler(
     job.ctrl = new AbortController();
     job.running = true;
     const ctrl = job.ctrl;
-    const base = job.prev && job.prev.status !== 'infeasible' ? job.prev.evaluated : 0;
+    const prev = job.prev && job.prev.status !== 'infeasible' ? job.prev : null;
+    const base = prev ? prev.evaluated : 0;
+    let lastPost = -Infinity;
+    let lastPhase = 0;
     try {
       ds ??= deps.load();
       const dataset = await ds;
       let r = await deps.optimise(dataset, { ...job.req, timeLimitMs: ms }, {
         signal: ctrl.signal,
+        ...(prev ? { incumbent: prev.best } : {}),
         onProgress: (p) => {
-          if (!ctrl.signal.aborted) post({ type: 'progress', id, evaluated: base + p.evaluated, best: p.best });
+          if (ctrl.signal.aborted) return;
+          const now = Date.now();
+          if (p.phase === lastPhase && now - lastPost < PROGRESS_MS) return;
+          lastPost = now;
+          lastPhase = p.phase;
+          post({ type: 'progress', id, evaluated: base + p.evaluated, best: p.best, phase: p.phase });
         },
       });
-      const prev = job.prev;
-      if (prev && prev.status !== 'infeasible' && r.status !== 'infeasible') {
-        const keepPrev = prev.best.value > r.best.value;
-        r = {
-          ...(keepPrev ? prev : r),
-          evaluated: prev.evaluated + r.evaluated,
-          elapsedMs: prev.elapsedMs + r.elapsedMs,
-          proven: prev.proven || r.proven,
-          ...(prev.proven || r.proven ? { gapPct: null } : {}),
-        };
-      }
+      if (prev && r.status !== 'infeasible') r = mergeResults(prev, r);
       if (ctrl.signal.aborted) return; // superseded by a new run or cancel
       job.running = false;
       job.prev = r;
-      if (jobs.get(id) === job) post({ type: 'result', id, result: r });
+      if (jobs.get(id) !== job) return;
+      post({ type: 'result', id, result: r });
+      if (r.status !== 'infeasible' && deps.details) post({ type: 'details', id, details: detailsFor(dataset, job, r.best) });
     } catch (e) {
       if (ctrl.signal.aborted) return;
       job.running = false;
@@ -73,12 +121,25 @@ export function createHandler(
     }
   }
 
+  function detailsFor(dataset: Dataset, job: Job, best: Scored): Details {
+    const key = scoredKey(best);
+    if (job.details?.key === key) return job.details.details;
+    let d: Details;
+    try {
+      d = deps.details!(dataset, job.req, best);
+    } catch (e) {
+      d = { status: 'error', message: e instanceof Error ? e.message : String(e) };
+    }
+    job.details = { key, details: d };
+    return d;
+  }
+
   return function handle(m: InMsg) {
     if (m.type === 'run') {
       for (const j of jobs.values()) j.ctrl.abort();
       jobs.clear();
       const ms = Math.min(m.req.timeLimitMs ?? DEFAULT_MS, MAX_TOTAL_MS);
-      const job: Job = { req: m.req, ctrl: new AbortController(), totalMs: ms, prev: null, running: false };
+      const job: Job = { req: m.req, ctrl: new AbortController(), totalMs: ms, prev: null, running: false, details: null };
       jobs.set(m.id, job);
       void exec(m.id, job, ms);
     } else if (m.type === 'cancel') {
@@ -94,7 +155,7 @@ export function createHandler(
       const add = Math.min(m.addMs, MAX_TOTAL_MS - job.totalMs);
       if (add <= 0) return fail('The 120 s proof-time limit has been reached.');
       job.totalMs += add;
-      void exec(m.id, job, add);
+      void exec(m.id, job, job.totalMs);
     }
   };
 }

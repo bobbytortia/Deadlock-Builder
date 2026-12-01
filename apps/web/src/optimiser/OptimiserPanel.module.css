@@ -1,0 +1,226 @@
+/*
+ * Best build tab (docs/specs/ui-overhaul.md §4): settings bar, result hero card, buy-order strip, item cards and
+ * alternatives. Mobile first: everything stacks; wider screens add columns. Nothing scrolls sideways.
+ */
+
+.panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
+.note { margin: var(--space-3) 0 0; color: var(--c-text-muted); font-size: var(--fs-xs); }
+.intro { margin: 0; max-width: 72ch; color: var(--c-text-muted); line-height: 1.6; }
+.section { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* ───────── settings bar ───────── */
+
+.settingsPanel { min-width: 0; }
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fieldLabel {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.inlineLabel { display: inline-flex; align-items: center; gap: 4px; color: var(--c-text-muted); font-size: var(--fs-sm); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.select,
+.number,
+.numberSm {
+  min-height: 32px;
+  padding: 4px var(--space-2);
+  background: var(--c-raised);
+  color: var(--c-text);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-sm);
+  max-width: 100%;
+}
+.select { min-width: 0; }
+.number { width: 9em; font-variant-numeric: tabular-nums; }
+.numberSm { width: 4.5em; font-variant-numeric: tabular-nums; }
+.select:focus-visible,
+.number:focus-visible,
+.numberSm:focus-visible,
+.range:focus-visible { outline: none; box-shadow: var(--focus); }
+.range { accent-color: var(--c-gold); max-width: 160px; }
+.output { min-width: 3.5em; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+.pickerField .select { max-width: 220px; }
+.picked { display: inline-flex; align-items: center; gap: 2px; }
+.unpick {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--c-hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+  line-height: 1;
+}
+.unpick:hover { color: var(--c-text); border-color: var(--c-gold); }
+.unpick:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.findRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--c-hairline);
+}
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; min-width: 0; }
+.spinner { display: inline-block; color: var(--c-gold); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.alert {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--c-danger) 60%, transparent);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-danger) 8%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ───────── result hero card ───────── */
+
+.result { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.labelDetail { color: var(--c-text); font-size: var(--fs-sm); }
+.cutShort { flex-basis: 100%; color: var(--c-text-muted); font-size: var(--fs-sm); }
+.heroStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-width: 560px; }
+.buildItems { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.stale {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--c-approx);
+  background: color-mix(in srgb, var(--c-approx) 8%, transparent);
+  font-size: var(--fs-sm);
+}
+.relied { min-width: 0; }
+.subTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.subTitle::after { content: ''; flex: 1; border-bottom: 3px double var(--c-hairline); transform: translateY(-3px); }
+.reliedList { margin: 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.6; overflow-wrap: anywhere; }
+
+/* the StatCard's approximate dot, for inline numbers */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--c-approx);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-approx) 22%, transparent);
+  vertical-align: middle;
+  cursor: help;
+}
+
+/* ───────── buy order ───────── */
+
+.stageItem { display: inline-flex; border-radius: var(--radius-sm); outline: 1px solid transparent; }
+.stageNew { outline: 2px solid var(--c-gold); outline-offset: 1px; }
+.loading { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* ───────── item cards ───────── */
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--c-panel);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.cardHead { display: flex; gap: var(--space-3); align-items: center; min-width: 0; }
+.cardTitle { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.cardTitle h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-md);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+.added { margin: 0; font-size: var(--fs-sm); }
+.addedValue {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--c-gold);
+}
+.cardSub {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.lines { margin: 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.55; overflow-wrap: anywhere; }
+
+/* ───────── alternatives ───────── */
+
+.alts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.alt {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas: 'rank items open' 'rank meta open';
+  align-items: center;
+  gap: 4px var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.alt:last-child { border-bottom: 0; }
+.altRank { grid-area: rank; font-family: var(--font-display); color: var(--c-gold); }
+.altItems { grid-area: items; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.altMeta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-3); min-width: 0; }
+.altValue { font-family: var(--font-display); font-size: var(--fs-md); font-variant-numeric: tabular-nums lining-nums; }
+.altDiff { font-variant-numeric: tabular-nums; color: var(--c-danger); font-size: var(--fs-sm); }
+.alt > :last-child { grid-area: open; }
+
+@media (min-width: 768px) {
+  .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .settings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .alt { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 18rem) auto; grid-template-areas: 'rank items meta open'; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

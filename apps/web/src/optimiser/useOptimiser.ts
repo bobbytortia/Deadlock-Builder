@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OptimiseRequest, OptimiseResult, Scored } from '@dbm/optimiser';
+import type { Details } from './engine';
 import type { InMsg, OutMsg } from './worker';
 
 import { DEFAULT_MS, EXTEND_MS, MAX_TOTAL_MS } from './limits';
 
 export type OptimiserState = 'idle' | 'running' | 'done' | 'error';
-export interface Progress { evaluated: number; best: Scored | null }
+export interface Progress { evaluated: number; best: Scored | null; phase: 1 | 2 }
+export type DetailsState = { status: 'loading' } | Details;
 export interface WorkerLike {
   postMessage(m: InMsg): void;
   terminate(): void;
@@ -21,63 +23,100 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
   const [state, setState] = useState<OptimiserState>('idle');
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<OptimiseResult | null>(null);
+  const [details, setDetails] = useState<DetailsState | null>(null);
+  const [request, setRequest] = useState<OptimiseRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [totalMs, setTotalMs] = useState(DEFAULT_MS);
+  /** When the current run or extension started (Date.now()), for the elapsed-time display. */
+  const [startedAt, setStartedAt] = useState<number | null>(null);
   const worker = useRef<WorkerLike | null>(null);
   const idRef = useRef(0);
   const totalRef = useRef(DEFAULT_MS);
-  const stateRef = useRef({ canExtend: false });
+  const stateRef = useRef({ canExtend: false, extending: false, doneTotal: DEFAULT_MS });
+  /** False after an extension was cancelled: its worker (and the run it could extend) is gone. */
+  const [extendable, setExtendable] = useState(true);
+
+  /** Kill the worker; the next run makes a fresh one (a CPU-bound optimise can't be interrupted any other way). */
+  const drop = useCallback(() => {
+    worker.current?.terminate();
+    worker.current = null;
+  }, []);
 
   const get = useCallback(() => {
     if (!worker.current) {
       const w = makeWorker();
       w.onmessage = (e) => {
         const m = e.data;
-        if (m.id !== idRef.current) return; // latest id wins
-        if (m.type === 'progress') setProgress({ evaluated: m.evaluated, best: m.best });
-        else if (m.type === 'result') { setResult(m.result); setState('done'); }
+        if (m.id !== idRef.current || worker.current !== w) return; // latest id wins
+        if (m.type === 'progress') setProgress({ evaluated: m.evaluated, best: m.best, phase: m.phase });
+        else if (m.type === 'result') {
+          setResult(m.result);
+          setProgress(null);
+          setDetails(m.result.status === 'infeasible' ? null : { status: 'loading' });
+          setState('done');
+        } else if (m.type === 'details') setDetails(m.details);
         else { setError(m.message); setState('error'); }
       };
-      const fail = (msg: string) => { setError(msg); setState('error'); };
+      // A crashed worker is terminated and forgotten, so the next run starts a new one.
+      const fail = (msg: string) => {
+        if (worker.current !== w) return;
+        drop(); // its late messages are ignored: they no longer come from worker.current
+        setError(msg);
+        setState('error');
+      };
       w.onerror = () => fail('The optimiser worker crashed.');
       w.onmessageerror = () => fail('The optimiser sent an unreadable message.');
       worker.current = w;
     }
     return worker.current;
-  }, [makeWorker]);
+  }, [makeWorker, drop]);
 
-  useEffect(() => () => { worker.current?.terminate(); worker.current = null; }, []);
+  useEffect(() => () => drop(), [drop]);
 
   const run = useCallback((req: OptimiseRequest) => {
     const id = ++idRef.current;
     totalRef.current = Math.min(req.timeLimitMs ?? DEFAULT_MS, MAX_TOTAL_MS);
     setTotalMs(totalRef.current);
-    setProgress(null); setResult(null); setError(null); setState('running');
+    setProgress(null); setResult(null); setDetails(null); setError(null); setState('running');
+    setRequest(req);
+    setExtendable(true);
+    setStartedAt(Date.now());
     get().postMessage({ type: 'run', id, req: { ...req, timeLimitMs: totalRef.current } });
   }, [get]);
 
   const cancel = useCallback(() => {
-    // A CPU-bound optimise can't be interrupted, so kill the worker; the next one reloads lazily.
-    worker.current?.terminate();
-    worker.current = null;
+    drop();
     idRef.current++; // drop anything still in flight
-    setProgress(null); setResult(null); setError(null); setState('idle');
-  }, []);
+    setProgress(null); setError(null); setStartedAt(null);
+    if (stateRef.current.extending) {
+      // Cancelling "Keep proving" keeps the earlier result. The worker that held the run is gone, so it can't be extended.
+      totalRef.current = stateRef.current.doneTotal;
+      setTotalMs(totalRef.current);
+      setExtendable(false);
+      setState('done');
+      return;
+    }
+    setResult(null); setDetails(null); setState('idle');
+  }, [drop]);
 
   const extend = useCallback(() => {
     const s = stateRef.current;
     if (!s.canExtend) return;
     const add = Math.min(EXTEND_MS, MAX_TOTAL_MS - totalRef.current);
     if (add <= 0) return;
+    stateRef.current = { ...s, doneTotal: totalRef.current };
     totalRef.current += add;
     setTotalMs(totalRef.current);
+    setProgress(null);
     setState('running');
+    setStartedAt(Date.now());
     get().postMessage({ type: 'extend', id: idRef.current, addMs: add });
   }, [get]);
 
   const canExtend =
-    state === 'done' && result !== null && result.status !== 'infeasible' && totalMs < MAX_TOTAL_MS;
-  stateRef.current = { canExtend };
+    extendable && state === 'done' && result !== null && result.status !== 'infeasible' && !result.proven && totalMs < MAX_TOTAL_MS;
+  const extending = state === 'running' && result !== null && result.status !== 'infeasible';
+  stateRef.current = { canExtend, extending, doneTotal: extending ? stateRef.current.doneTotal : totalMs };
 
-  return { state, progress, result, error, totalMs, canExtend, run, cancel, extend };
+  return { state, progress, result, details, request, error, totalMs, startedAt, canExtend, run, cancel, extend };
 }

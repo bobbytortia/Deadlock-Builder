@@ -28,6 +28,8 @@ const OUT_ALTERNATIVES = 5;
 const RELIED_REL = 0.005;
 /** Kept back from phase 2's deadline for its open-node bounds and the result's condition lines. */
 const RESERVE_MS = 250;
+/** The share of the time left that the no-green EHP figure (a greedy phase 1) may use. */
+const NO_GREEN_SHARE = 0.1;
 
 /**
  * Spec 4 and 5.4: phase 1 (or the given incumbent), then phase 2 within the time limit. `gapPct` = (bound − best) / best × 100,
@@ -61,7 +63,7 @@ export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseO
     evaluated += p1.evaluated;
   }
 
-  const ehpNoGreen = noGreenEhp(dataset, req);
+  const ehpNoGreen = noGreenEhp(dataset, req, Math.max(50, left() * NO_GREEN_SHARE));
   const prep = prepareBound(dataset, problem);
   const p2 = phase2(dataset, problem, incumbent, {
     // phase 2 may spend REFINE_MS after its deadline bounding open nodes; the reserve keeps the whole call inside the limit
@@ -108,10 +110,10 @@ export function gap(bound: number, best: number): number {
 }
 
 /** Spec 2 / 6.4: the EHP of the best build with no green minimum at the same souls (a fast, greedy phase 1). */
-function noGreenEhp(dataset: Dataset, req: OptimiseRequest): number {
+function noGreenEhp(dataset: Dataset, req: OptimiseRequest, deadlineMs: number): number {
   const p = buildProblem(dataset, { ...req, minGreen: 0, minEhp: undefined });
   if ('status' in p) return 0;
-  const r = phase1(dataset, p, { greedyOnly: true });
+  const r = phase1(dataset, p, { greedyOnly: true, deadlineMs }); // UI review E1: bounded like every other step
   return 'status' in r ? 0 : r.best.ehp;
 }
 

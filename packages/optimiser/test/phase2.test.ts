@@ -312,6 +312,21 @@ describe('optimise', () => {
     expect(res.evaluated).toBeGreaterThan(0);
   });
 
+  it('stays within the time limit plus a small margin at Full souls (UI review E1)', () => {
+    for (const limit of [300, 1000]) {
+      for (const spec of MEASURES) {
+        const t0 = performance.now();
+        const res = optimise(ds, req({ heroKey: 'hero_haze', souls: 48600, measure: spec, minGreen: 3, timeLimitMs: limit }));
+        const wall = performance.now() - t0;
+        if (res.status === 'infeasible') throw new Error(res.reason);
+        const allowed = limit + Math.max(0.1 * limit, 500);
+        expect(wall).toBeLessThanOrEqual(allowed);
+        expect(res.elapsedMs).toBeLessThanOrEqual(allowed);
+        expect(res.proven).toBe(false);
+      }
+    }
+  });
+
   it('propagates infeasible constraints', () => {
     const res = optimise(ds, req({ souls: 3000, minGreen: 4 }));
     expect(res.status).toBe('infeasible');

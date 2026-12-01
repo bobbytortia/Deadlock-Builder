@@ -183,6 +183,13 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
     const withP = applyAdd(problem, node.P, next);
     stack.push({ P: node.P, idx: i + 1, ub: u }); // exclude (explored after the include branch)
     if (withP !== null) {
+      // UI review E1: the exact scoring (every tier set) is the costliest step of a node, so the deadline is checked again
+      // before it. Cut short here, the include node stays open, unscored, under its parent's bound u (≥ withP's own value).
+      if (stop()) {
+        stack.push({ P: withP, idx: i + 1, ub: u });
+        cutShort = true;
+        break;
+      }
       score(withP);
       stack.push({ P: withP, idx: i + 1, ub: u });
     }

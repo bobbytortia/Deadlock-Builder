@@ -301,7 +301,23 @@ Per-item notes and citations added by the batch.
 
 ## Item curation — batch 7 (damaging actives)
 
-Per-item notes and citations added by the batch.
+Per-item notes and citations added by the batch. Spirit damage rows use citation `items`; damage per use is the item's
+prop (base + spirit scale), sustained = per use ÷ the item cooldown (A13, M18).
+
+- **Alchemical Fire** (rev 221885): ramping DoT (M24, A29) with the data values, 390.6 at its own +10 spirit power; the
+  page's 384 and "50% at the start" do not reproduce, so the gate ruling applies. `BulletArmorReduction` is a
+  bullet-resist reduction on the target, behind a toggle (default on) for standing in the flask.
+- **Cold Front, Arctic Blast, Silence Wave** (revs 228955, 228956, 221881) and **Phantom Strike** (rev 214637): one spirit
+  hit per use, from `Damage` / `ImpactDamage`. Slows, freeze, silence and disarm are not modelled.
+- **Decay** (rev 238812): compounding current-health DoT (M25, A28), mitigation inside the exponent. The page's rule
+  that Decay applies no item procs except Spirit Burn is not enforced (no schema flag).
+- **Torment Pulse** (rev 236255): endless pulse (M30) every `AbilityCooldown`, gated by a context condition on
+  `DamagePulseRadius` (A80). The pulse interval does not take `item_cooldown_pct`.
+- **Scourge** (rev 221886): max-health percent DoT (self-cast) while the target is within `AuraRadius` (A80). The
+  resist and debuff-resist it grants are defensive and not modelled.
+- **Focus Lens** (rev 221882; Damage Amplification rev 246656, "Post-Mitigation Amplifiers"): by the Task 10 ruling, a
+  toggle (default off) giving `PercentDamage` as a multiplicative amp on all your damage (A22) plus the
+  `MagicResistReduction` spirit shred. Not an echo.
 
 ## Item curation — batch 8 (ability bonuses, amps, shred, cooldown/duration, rest)
 

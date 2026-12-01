@@ -43,4 +43,9 @@ When the wiki clarifies one, move it into [mechanics.md](mechanics.md) with a ci
 Batch 5 assumptions use A40–A59.
 Batch 6 assumptions use A60–A79.
 Batch 7 assumptions use A80–A99.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A80 | An item effect centred on you (Torment Pulse's pulse, a self-cast Scourge aura) reaches the calculator's target when the input distance is at or below the item's radius prop (`DamagePulseRadius`, `AuraRadius`). The radius does not scale with ability range, and a pulse that hits the nearest two enemies counts one target. | The pages don't say how the radius relates to the calculator's single target; the default distance 0 keeps the effect on. | Torment Pulse, Scourge |
+
 Batch 8 assumptions use A100–A119.

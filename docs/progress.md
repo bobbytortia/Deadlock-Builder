@@ -173,6 +173,27 @@ Resume here. Most recent at the top.
 - Assumptions A18–A21 added. 335 tests pass. Browser-verified on desktop and at 375 px, including the snapshot fallback.
 - Not merged or pushed yet; that waits for the user's OK.
 
+### 2026-12-01: Item effects (branch `item-effects`)
+- **Design:** docs/specs/item-effects.md. **Plan:** docs/plans/2026-12-01-item-effects.md. **Classification and
+  rulings:** docs/item-effects.md.
+- **Run:** subagent-driven, with the curation batches in parallel worktrees (the user asked for parallel).
+- **Fixes along the way:**
+  - the wiki's Cloudflare challenges `index.php?oldid=…&action=raw` from tools, so the ingest now uses the MediaWiki
+    API;
+  - 29 damage-relevant unit fixes.
+- **Engine:**
+  - context conditions, stack ramps, ability filters (ultimate, non-ultimate, slot, charged, exceptUltimate) and
+    procDps;
+  - % of hit or base-bullet procs, page_chain rates, ramping and compounding DoTs, onTrigger;
+  - threshold and accumulating ability triggers, ignoresResist/ignoresAmps, item duration scaling, periodic pulses,
+    extra casts, Armor Piercer;
+  - magazine-limited procs, ValueRef negate, damage after the triggering hit.
+- **Results:**
+  - 112 item pages read; 90 items curated, 65 no_damage, 1 unmodelled (Return Fire).
+  - Assumptions A23–A30, A40–A47, A60–A67, A80 and A100–A107 added, plus A120; A46, A63 and A104 retired.
+  - 622 tests. Browser-checked: item rows, the procs card, and context conditions at 0 m and 20 m.
+- **Not merged or pushed;** that waits for the user's OK. Next is project 2, the optimiser (design with the user).
+
 ## Ideas from the user (to design with the optimiser, project 2)
 - **Lane-phase recommender (2026-12-01):**
   - **Input:** pick your hero, your lane partner and the two enemy laners.

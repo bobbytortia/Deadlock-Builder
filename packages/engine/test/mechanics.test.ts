@@ -790,13 +790,14 @@ describe('Task 13: item actives in the combo, honest assumptions', () => {
     // no amp item: no A22 anywhere
     expect(computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).sources.some((s) => s.assumptions.includes('A22'))).toBe(false);
   });
-  it('(c) a self spirit_power modifier (scope all, A7) marks spirit ability rows only, not weapon or melee rows', () => {
+  it('(c) a self spirit_power modifier (scope all, A7) marks spirit-scaled ability rows, not light melee', () => {
     const { ds } = withItem('upgrade_t13g', { modifiers: [mod('sp', 'spirit_power', 10, { assumptions: ['A7'], approximate: true })] });
     const r = run1(ds, 'upgrade_t13g');
     const dagger = r.sources.find((s) => s.origin.kind === 'ability')!;
     expect(dagger.assumptions).toContain('A7');
     expect(dagger.approximate).toBe(true);
-    for (const s of r.sources.filter((x) => x.origin.kind !== 'ability')) {
+    // the weapon and heavy melee are marked only when the hero has spirit scaling on them (A8); light melee never
+    for (const s of r.sources.filter((x) => x.origin.kind === 'melee_light')) {
       expect(s.assumptions).not.toContain('A7');
     }
   });
@@ -819,5 +820,65 @@ describe('Task 13: item actives in the combo, honest assumptions', () => {
     expect(dagger.assumptions).toContain('A22');
     expect(dagger.approximate).toBe(plain.approximate);
     expect(r.sources[0]!.assumptions).not.toContain('A22');
+  });
+  const spProp = (base: number) => ({ ...P('Amt', base), value: { base, scales: [{ type: 'spirit' as const, coef: 1, multiply: false }] } }) as never;
+  const spMod = mod('sp', 'spirit_power', 10, { assumptions: ['A7'], approximate: true });
+  it('(c, round 2) a spirit_power modifier marks a bullet-type item row whose amount has a spirit scale, not a spirit row without one', () => {
+    const { ds } = withItem('upgrade_t13k', {
+      props: { Amt: spProp(20) },
+      modifiers: [spMod],
+      damage: [
+        instantP({ id: 'b', damageType: 'bullet', amount: { prop: 'Amt' } }),
+        instantP({ id: 'flat', damageType: 'spirit', amount: { const: 30 } }),
+      ],
+    });
+    const r = run1(ds, 'upgrade_t13k');
+    expect(src(r, 'upgrade_t13k.b').assumptions).toContain('A7');
+    expect(src(r, 'upgrade_t13k.b').approximate).toBe(true);
+    expect(src(r, 'upgrade_t13k.flat').assumptions).not.toContain('A7');
+    expect(src(r, 'upgrade_t13k.flat').approximate).toBe(false);
+  });
+  it('(c, round 2) the heavy-melee row is marked by a spirit_power modifier only when heavyMelee spirit scaling is non-zero', () => {
+    const { ds } = withItem('upgrade_t13l', { modifiers: [spMod] });
+    const off = run1(ds, 'upgrade_t13l');
+    expect(src(off, 'melee.heavy').assumptions).not.toContain('A7');
+    ds.heroes.find((h) => h.key === 'hero_haze')!.spiritScaling.heavyMelee = 0.5;
+    const on = run1(ds, 'upgrade_t13l');
+    expect(src(on, 'melee.heavy').assumptions).toContain('A7');
+    expect(src(on, 'melee.light').assumptions).not.toContain('A7');
+  });
+  it('(c, round 2) a duration modifier marks an item DoT, not an instant row', () => {
+    const { ds } = withItem('upgrade_t13m', {
+      modifiers: [mod('dur', 'ability_duration_pct', 10, { assumptions: ['A14'], approximate: true })],
+      damage: [instantP(), dotP()],
+    });
+    const r = run1(ds, 'upgrade_t13m');
+    expect(src(r, 'upgrade_t13m.d').assumptions).toContain('A14');
+    expect(src(r, 'upgrade_t13m.i').assumptions).not.toContain('A14');
+    expect(src(r, 'upgrade_t13m.i').approximate).toBe(false);
+  });
+  it('(c, round 2) a duration-scaled ability prop is marked by a duration modifier, a row with none is not', () => {
+    const ds = makeFixture();
+    ds.abilities[0]!.props.Dur = { ...P('Dur', 4), value: { base: 4, scales: [{ type: 'duration' as const, coef: 1, multiply: false }] } } as never;
+    ds.abilities[0]!.damage = [
+      dotP({ id: 'dd', duration: { prop: 'Dur' } }),
+      instantP({ id: 'ii' }),
+    ] as never;
+    ds.items.push({ ...withItem('upgrade_t13n', { modifiers: [mod('dur', 'ability_duration_pct', 10, { assumptions: ['A14'], approximate: true })] }).ds.items.at(-1)! });
+    const r = run1(ds, 'upgrade_t13n');
+    const k = ds.abilities[0]!.key;
+    expect(src(r, `${k}.dd`).assumptions).toContain('A14');
+    expect(src(r, `${k}.ii`).assumptions).not.toContain('A14');
+  });
+  it('(c, round 2) an item_cooldown_pct modifier lists its assumption on item rows with a cooldown, not approximate, not on ability rows', () => {
+    const { ds } = withItem('upgrade_t13o', {
+      props: { AbilityCooldown: P('AbilityCooldown', 30) },
+      modifiers: [mod('icd', 'item_cooldown_pct', 10, { assumptions: ['A22'], approximate: true })],
+      damage: [instantP()],
+    });
+    const r = run1(ds, 'upgrade_t13o');
+    expect(src(r, 'upgrade_t13o.i').assumptions).toContain('A22');
+    expect(src(r, 'upgrade_t13o.i').approximate).toBe(false);
+    expect(r.sources.find((x) => x.origin.kind === 'ability')!.assumptions).not.toContain('A22');
   });
 });

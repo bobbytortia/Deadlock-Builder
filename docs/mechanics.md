@@ -176,11 +176,15 @@ applied to that row (A5 tick rounding, A11, A13, A14, A24, A28, A29, A30 ...). T
 such as A2 (max vs current health) itself. An active modifier that carries `assumptions` or `approximate: true` (self or
 enemy) adds them to the rows its **stat** changes, intersected with its `scope` (`spirit`, `bullet`/`weapon`, `melee`,
 `all`) and `appliesTo` (matching abilities only), and marks them approximate (A3 and A13 alone do not). Stat to rows:
-weapon stats to weapon, alt-fire and bullet/headshot-proc rows; melee stats to melee rows; `spirit_power(_pct)` to
-spirit ability and item rows; duration and range to ability and item rows; amps to every non-pure row; shred and
-spirit damage reduction to the matching type. Cooldown and charge stats only **list** their assumptions, on ability or
-item rows with a cooldown (or an `AbilityCharges` prop), without setting approximate. Health, resist and lifesteal
-stats touch no row.
+weapon stats to weapon, alt-fire and bullet/headshot-proc rows; melee stats to melee rows; amps to every non-pure row;
+shred and spirit damage reduction to the matching type. The scaling stats follow the row's **actual scaling**:
+`spirit_power(_pct)` marks rows that read a prop with a `spirit` scale at the current tier (any damage type, nested
+`onTrigger` profiles included), the heavy-melee row when the hero's `spiritScaling.heavyMelee` is non-zero, and the
+weapon rows when the hero has non-zero spirit scaling on bullet damage, fire rate or clip (A8). `ability_duration_pct`
+marks rows whose duration is a prop with a `duration` scale, and every item row that has a duration (M29);
+`ability_range_pct` marks rows reading a `range` or `radius`-scaled prop (usually none). Cooldown and charge stats only
+**list** their assumptions, on ability or item rows with a cooldown (or an `AbilityCharges` prop), without setting
+approximate. Health, resist and lifesteal stats touch no row.
 
 ## M16. `reload_time_pct` (E5) (`weapon_damage`; Spellslinger rev 246606)
 `reload = baseReload × (1 − pct/100)` inside the M4 sustained formula. A **positive** pct shortens the reload, like

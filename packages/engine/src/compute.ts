@@ -13,13 +13,14 @@ import type {
   ResolvedStats,
   StatKey,
   SweepParam,
+  ValueRef,
   SweepPoint,
   UnmodelledSource,
 } from '@dbm/schema';
 import { StatKey as StatKeyEnum } from '@dbm/schema';
 import { scopeMatches } from './mitigation.ts';
 import type { MitEnv } from './mitigation.ts';
-import { resolveValue } from './resolve/index.ts';
+import { applyUpgrades, resolveValue } from './resolve/index.ts';
 import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
 import { NON_APPROX, effectivePellets, weaponSource } from './sources/weapon.ts';
@@ -439,6 +440,41 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const isMeleeRow = (s: DamageSourceResult) => s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy';
   const isBulletProc = (s: DamageSourceResult) => { const t = triggerOf.get(s.id); return t === 'bullet' || t === 'headshot'; };
   const isAbilityOrItem = (s: DamageSourceResult) => s.origin.kind === 'ability' || s.origin.kind === 'item';
+  const profileOf = new Map<string, { o: Owner; p: DamageProfile }>();
+  for (const o of owners) for (const p of o.damage as DamageProfile[]) profileOf.set(`${o.key}.${p.id}`, { o, p });
+  /** Every `{ prop }` the profile reads (nested onTrigger profiles included), skipping its own cooldown. */
+  const propsOf = (o: Owner, p: DamageProfile, seen = new Set<string>()): string[] => {
+    if (seen.has(p.id)) return [];
+    seen.add(p.id);
+    const out: string[] = [];
+    const walk = (v: unknown): void => {
+      if (v === null || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      const rec = v as Record<string, unknown>;
+      if (typeof rec.prop === 'string') out.push(rec.prop);
+      for (const [k, x] of Object.entries(rec)) if (k !== 'cooldown') walk(x);
+    };
+    walk(p);
+    if (p.kind === 'on_hit_proc') {
+      for (const id of p.onTrigger ?? []) { const n = (o.damage as DamageProfile[]).find((d) => d.id === id); if (n) out.push(...propsOf(o, n, seen)); }
+    }
+    if (p.kind === 'build_up') { const n = (o.damage as DamageProfile[]).find((d) => d.id === p.onTrigger); if (n) out.push(...propsOf(o, n, seen)); }
+    return out;
+  };
+  /** Does a prop the row reads carry one of these scale types at the owner's current tier? */
+  const rowScales = (s: DamageSourceResult, ...types: string[]): boolean => {
+    const e = profileOf.get(s.id);
+    return e !== undefined && propsOf(e.o, e.p).some((k) => applyUpgrades(e.o, k).scales.some((sc) => types.includes(sc.type)));
+  };
+  /** Is the row's duration lengthened by ability_duration_pct: a duration-scaled prop (A14), or an item's duration (E16/M29)? */
+  const rowDuration = (s: DamageSourceResult): boolean => {
+    const e = profileOf.get(s.id);
+    if (!e) return false;
+    const d = 'duration' in e.p ? (e.p as { duration?: ValueRef | null }).duration : undefined;
+    if (d === undefined || d === null) return false;
+    if (e.o.kind === 'item') return true;
+    return 'prop' in d && applyUpgrades(e.o, d.prop).scales.some((sc) => sc.type === 'duration');
+  };
   /** Does this stat change the numbers of this row? `taints` = false means list only. */
   const statAffects = (stat: StatKey, s: DamageSourceResult): { hit: boolean; taints: boolean } => {
     const yes = { hit: true, taints: true };
@@ -450,10 +486,14 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
         return isWeaponRow(s) || isBulletProc(s) ? yes : no;
       case 'melee_damage_pct': case 'heavy_melee_damage_pct':
         return isMeleeRow(s) ? yes : no;
-      case 'spirit_power': case 'spirit_power_pct':
-        return isAbilityOrItem(s) && s.damageType === 'spirit' ? yes : no;
-      case 'ability_duration_pct': case 'ability_range_pct':
-        return isAbilityOrItem(s) ? yes : no;
+      case 'spirit_power': case 'spirit_power_pct': {
+        // by the row's actual scaling: a referenced prop with a spirit scale, heavy melee's hero scaling, or the weapon's (A8)
+        if (isWeaponRow(s)) { const k = hero.spiritScaling; return k.bulletDamage !== 0 || k.roundsPerSecond !== 0 || k.fireRatePct !== 0 || k.clipSize !== 0 ? yes : no; }
+        if (s.origin.kind === 'melee_heavy') return hero.spiritScaling.heavyMelee !== 0 ? yes : no;
+        return rowScales(s, 'spirit') ? yes : no;
+      }
+      case 'ability_duration_pct': return rowDuration(s) ? yes : no;
+      case 'ability_range_pct': return rowScales(s, 'range', 'radius') ? yes : no;
       case 'bullet_resist_shred':
         return s.damageType === 'bullet' || s.damageType === 'melee' ? yes : no;
       case 'spirit_resist_shred': case 'spirit_damage_reduction':

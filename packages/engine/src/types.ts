@@ -88,4 +88,12 @@ export interface Env {
   weaponHps: number;
   /** M6: hero may deal no damage beyond its falloff end range (Apollo, Graves, Bebop, Drifter). */
   rangeLimited: boolean;
+  /**
+   * M22: the triggering hit's damage after amps and before mitigation, for `amountPctOfHit`.
+   * Set for item profiles only: weapon bullet, light melee, first ability hit. `abilityFinal` (M33) is the final damage
+   * (after resist) of the ability hit that triggers the item: the first one reaching the item's threshold, else the first hit.
+   */
+  triggerHit?: { bullet: number; melee: number | null; ability: number | null; baseBullet: number; abilityFinal?: number };
+  /** M35: flat clip rounds from `magazineLimited` modifiers; they count in the shown clip but not in the sustained reload cycle. */
+  limitedClipFlat: number;
 }

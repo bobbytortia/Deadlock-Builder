@@ -7,3 +7,4 @@ declare const performance: { now(): number };
 declare const console: { log(...args: unknown[]): void };
 declare class URL { constructor(url: string, base?: string); }
 interface ImportMeta { url: string }
+declare const process: { env: Record<string, string | undefined> };

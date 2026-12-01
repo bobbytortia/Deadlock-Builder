@@ -113,7 +113,8 @@ export type DamageScope = z.infer<typeof DamageScope>;
  * patch renames a key, ingest fails loudly.
  */
 export const ValueRef = z.union([
-  z.object({ prop: z.string().min(1) }).strict(),
+  /** `negate: true` resolves to −(the resolved value): for a prop the data stores with the opposite sign (Spellslinger's reload). */
+  z.object({ prop: z.string().min(1), negate: z.literal(true).optional() }).strict(),
   z.object({ const: z.number().finite() }).strict(),
 ]);
 export type ValueRef = z.infer<typeof ValueRef>;

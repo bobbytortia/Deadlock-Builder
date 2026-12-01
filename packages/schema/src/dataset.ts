@@ -108,12 +108,17 @@ export const Dataset = z
       props: Set<string>,
       effects: Array<Record<string, unknown>>,
     ) => {
-      for (const e of effects) {
-        for (const [field, v] of Object.entries(e)) {
-          if (v && typeof v === 'object' && 'prop' in v && typeof v.prop === 'string' && !props.has(v.prop)) {
-            ctx.addIssue({ code: 'custom', message: `${owner} effect ${String(e.id)}.${field} → unknown prop ${v.prop}` });
-          }
+      const walk = (id: string, field: string, v: unknown): void => {
+        if (!v || typeof v !== 'object') return;
+        if ('prop' in v && typeof v.prop === 'string') {
+          if (!props.has(v.prop)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${id}.${field} → unknown prop ${v.prop}` });
+          return;
         }
+        if (Array.isArray(v)) return;
+        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x); // nested refs: ramp, accumulate
+      };
+      for (const e of effects) {
+        for (const [field, v] of Object.entries(e)) walk(String(e.id), field, v);
       }
     };
     const globalConds = new Set(d.globalConditions.map((c) => c.id));
@@ -123,7 +128,7 @@ export const Dataset = z
       owner: string,
       conditions: Array<{ id: string }>,
       damage: Dataset['abilities'][number]['damage'],
-      modifiers: Array<{ id: string; condition: string | null }>,
+      modifiers: Array<{ id: string; condition: string | null; appliesTo?: { kind: string; condition?: string } }>,
     ) => {
       const conds = new Set([...globalConds, ...conditions.map((c) => c.id)]);
       const ids = damage.map((p) => p.id).concat(modifiers.map((m) => m.id));
@@ -131,6 +136,12 @@ export const Dataset = z
       for (const e of [...damage, ...modifiers]) {
         if (e.condition !== null && !conds.has(e.condition)) {
           ctx.addIssue({ code: 'custom', message: `${owner} effect ${e.id} → undefined condition ${e.condition}` });
+        }
+      }
+      for (const m of modifiers) {
+        const c = m.appliesTo?.kind === 'slot_condition' ? m.appliesTo.condition : undefined;
+        if (c !== undefined && !conds.has(c)) {
+          ctx.addIssue({ code: 'custom', message: `${owner} effect ${m.id} → undefined appliesTo condition ${c}` });
         }
       }
       const damageIds = new Set(damage.map((p) => p.id));

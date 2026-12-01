@@ -4,8 +4,11 @@ import type { WeaponStats } from '../stats.ts';
 import { Trace, uniq } from '../trace.ts';
 import type { Env } from '../types.ts';
 
-/** Assumptions that are listed but don't change perHit/perUse (architect ruling, spec §3.11). */
-export const NON_APPROX: ReadonlySet<string> = new Set(['A3', 'A13']);
+/**
+ * Assumptions that are listed but don't change perHit/perUse (architect ruling, spec §3.11). A7 (the spirit-power key names)
+ * is verified: data-qa compares the values with the item tooltips.
+ */
+export const NON_APPROX: ReadonlySet<string> = new Set(['A3', 'A7', 'A13']);
 
 /** Pellets that actually deal damage per shot (Weapon Damage § Spreadshots). */
 export function effectivePellets(w: Weapon): number {
@@ -13,9 +16,11 @@ export function effectivePellets(w: Weapon): number {
 }
 
 /** Seconds spent reloading a full magazine. */
-export function reloadSeconds(w: Weapon, clip: number): number {
+export function reloadSeconds(w: Weapon, clip: number, reloadTimePct = 0): number {
   // reloadSingle weapons reload bullet by bullet (M4 note); delay precedes the reload.
-  return w.reloadSingle ? w.reloadDelay + w.reloadTime * clip : w.reloadTime + w.reloadDelay;
+  const base = w.reloadSingle ? w.reloadDelay + w.reloadTime * clip : w.reloadTime + w.reloadDelay;
+  // M16: reload_time_pct § reload time = base reload × (1 − pct/100), a positive pct shortens it
+  return reloadTimePct === 0 ? base : base * Math.max(0, 1 - reloadTimePct / 100);
 }
 
 export function weaponSource(env: Env, hero: Hero, w: Weapon, alt: boolean, ws: WeaponStats): DamageSourceResult {
@@ -40,13 +45,18 @@ export function weaponSource(env: Env, hero: Hero, w: Weapon, alt: boolean, ws: 
   // M4: dps = perBullet × bulletsPerShot × roundsPerSecond
   const dps = hit.final * pellets * rps;
   // M4: sustained = clip × perBullet × bulletsPerShot / (clip / rps + reload)
-  const cycle = clip / rps + reloadSeconds(w, clip);
-  const sustained = clip > 0 && cycle > 0 ? (clip * hit.final * pellets) / cycle : dps;
+  const reloadPct = env.stats.reload_time_pct.value;
+  // M35: rounds from a magazine-limited modifier (Kinetic Dash) last one magazine, so the steady-state cycle leaves them out
+  const cycleClip = env.limitedClipFlat !== 0 ? Math.max(0, Math.floor(clip - env.limitedClipFlat + 1e-9)) : clip;
+  const cycle = cycleClip / rps + reloadSeconds(w, cycleClip, reloadPct);
+  const sustained = cycleClip > 0 && cycle > 0 ? (cycleClip * hit.final * pellets) / cycle : dps;
   const assumptions = uniq([
     ...(env.weaponAssumptions.includes('A1') ? (['A1'] as const) : []),
     ...ws.assumptions,
     ...hit.assumptions,
   ]);
+  if (reloadPct !== 0) trace.note(`Reload time ${reloadSeconds(w, clip).toFixed(4)} s × (1 − ${reloadPct}%) = ${reloadSeconds(w, clip, reloadPct).toFixed(4)} s (sustained DPS only)`, { citation: 'weapon_damage' });
+  if (cycleClip !== clip) trace.note(`Sustained cycle uses ${cycleClip} rounds: the +${Math.round(env.limitedClipFlat * 1e4) / 1e4} magazine-limited rounds are in the first magazine only (M35)`, { citation: 'items' });
   if (w.spin) trace.note('assumes full spin', { citation: 'weapon_damage' });
   const beyond = env.rangeLimited && env.mit.distance > hero.weapon.falloff.endRange;
   if (beyond) trace.note('may deal no damage at this range', { citation: 'falloff_range' });

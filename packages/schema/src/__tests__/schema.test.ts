@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BuildInput, CommunityBuild, CommunityBuildsFile, Dataset, Item, ScaleType, ShareableBuild, STAGE_IDS } from '../index.ts';
+import { BuildInput, CommunityBuild, ConditionDef, DamageProfile, Modifier, ValueRef, CommunityBuildsFile, Dataset, Item, ScaleType, ShareableBuild, STAGE_IDS } from '../index.ts';
 import { makeFixture } from './fixture.ts';
 
 const issues = (d: unknown) => {
@@ -165,5 +165,121 @@ describe('ShareableBuild cb', () => {
   it('share cb validates stage', () => {
     expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'late' } }).success).toBe(true);
     expect(ShareableBuild.safeParse({ ...base, cb: { id: 256053, v: 1, s: 'endgame' } }).success).toBe(false);
+  });
+});
+
+describe('effects additions (item-effects Task 3)', () => {
+  const stacks = { kind: 'stacks', id: 'item.x.stacks', label: 'x', max: { const: 5 }, default: 0 };
+  it('a ramp round-trips (perSecond and secondsToMax forms)', () => {
+    for (const ramp of [
+      { perSecond: { const: 2 }, cap: { prop: 'Max' } },
+      { secondsToMax: { prop: 'ShootDurationForMax' }, cap: { const: 5 } },
+    ]) {
+      const parsed = ConditionDef.parse({ ...stacks, ramp });
+      expect(ConditionDef.parse(JSON.parse(JSON.stringify(parsed)))).toEqual({ ...stacks, ramp });
+    }
+  });
+  it('a ramp needs exactly one of perSecond and secondsToMax', () => {
+    const cap = { const: 5 };
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { cap, perSecond: { const: 1 }, secondsToMax: { const: 2 } } }).success).toBe(false);
+  });
+  it('stacks without a ramp still parse', () => {
+    expect(ConditionDef.safeParse(stacks).success).toBe(true);
+  });
+  it('context and ability_slot conditions parse; bad ops, slots and sources do not', () => {
+    const ctx = { kind: 'context', id: 'item.x.close', label: 'x', source: 'distance', op: 'lte', threshold: { prop: 'Range' } };
+    expect(ConditionDef.safeParse(ctx).success).toBe(true);
+    for (const op of ['lt', 'lte', 'gt', 'gte']) expect(ConditionDef.safeParse({ ...ctx, op, source: 'targetHealthPct' }).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...ctx, op: 'eq' }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...ctx, source: 'speed' }).success).toBe(false);
+    const slot = { kind: 'ability_slot', id: 'item.x.slot', label: 'x', default: 1 };
+    expect(ConditionDef.safeParse(slot).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...slot, default: 5 }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...slot, default: 0 }).success).toBe(false);
+  });
+  const mod = {
+    id: 'm', stat: 'spirit_power', target: 'self', value: { const: 1 }, scope: 'all', condition: null, minTier: 0,
+    citation: null, assumptions: [], approximate: false,
+  };
+  it('modifier appliesTo and requires are optional; new stat keys parse', () => {
+    expect(Modifier.safeParse(mod).success).toBe(true);
+    for (const appliesTo of [{ kind: 'ultimate' }, { kind: 'charged' }, { kind: 'slot_condition', condition: 'item.x.slot' }]) {
+      expect(Modifier.safeParse({ ...mod, appliesTo }).success).toBe(true);
+    }
+    expect(Modifier.safeParse({ ...mod, appliesTo: { kind: 'slot_condition' } }).success).toBe(false);
+    expect(Modifier.safeParse({ ...mod, appliesTo: { kind: 'basic' } }).success).toBe(false);
+    for (const requires of ['headshots', 'spirit_damage']) expect(Modifier.safeParse({ ...mod, requires }).success).toBe(true);
+    expect(Modifier.safeParse({ ...mod, requires: 'kills' }).success).toBe(false);
+    for (const stat of ['item_cooldown_pct', 'reload_time_pct', 'heavy_melee_damage_pct']) expect(Modifier.safeParse({ ...mod, stat }).success).toBe(true);
+  });
+  it('rejects a slot_condition filter that names an undefined condition', () => {
+    const d = makeFixture();
+    d.items[1]!.modifiers.push({ ...mod, id: 'filtered', appliesTo: { kind: 'slot_condition', condition: 'item.nope.slot' } } as never);
+    expect(issues(d)).toContainEqual(expect.stringContaining('undefined appliesTo condition item.nope.slot'));
+  });
+  it('the frozen 2026-11-26 snapshot still parses', () => {
+    const raw = JSON.parse(readFileSync(new URL('../../../../testdata/dataset-2026-11-26.json', import.meta.url), 'utf8'));
+    expect(issues(raw)).toEqual([]);
+  });
+});
+
+describe('Task 14 schema additions', () => {
+  it('ValueRef accepts { prop, negate: true } and nothing else with negate', () => {
+    expect(ValueRef.safeParse({ prop: 'ReloadSpeedMultipler', negate: true }).success).toBe(true);
+    expect(ValueRef.safeParse({ prop: 'X' }).success).toBe(true);
+    expect(ValueRef.safeParse({ prop: 'X', negate: false }).success).toBe(false);
+    expect(ValueRef.safeParse({ const: 3, negate: true }).success).toBe(false);
+    expect(ValueRef.safeParse({ prop: 'X', negate: true, extra: 1 }).success).toBe(false);
+  });
+  const baseMod = {
+    id: 'm', stat: 'spirit_power', target: 'self', value: { const: 1 }, scope: 'all', condition: null, minTier: 0,
+    citation: null, assumptions: [], approximate: false,
+  };
+  it('modifier exceptUltimate parses', () => {
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: true }).success).toBe(true);
+  });
+  it('rejects a modifier with both exceptUltimate and appliesTo (they contradict)', () => {
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: true, appliesTo: { kind: 'not_ultimate' } }).success).toBe(false);
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: false, appliesTo: { kind: 'ultimate' } }).success).toBe(true);
+  });
+  it('new profile flags parse: on_hit_proc.ultimateOnly and build_up.refreshOnHit', () => {
+    const c = { id: 'p', condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'p', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+    expect(DamageProfile.safeParse({ ...c, kind: 'on_hit_proc', trigger: 'ability_damage', amount: { const: 1 }, procChancePct: null, cooldown: null, extraTargets: null, ultimateOnly: true }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...c, kind: 'build_up', perHitPct: { const: 1 }, trigger: 'bullet', onTrigger: 'b', refreshOnHit: true }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...c, kind: 'build_up', perHitPct: { const: 1 }, trigger: 'bullet', onTrigger: 'b', refreshOnHit: 'yes' }).success).toBe(false);
+  });
+  it('appliesTo not_ultimate parses', () => {
+    expect(Modifier.safeParse({ ...baseMod, appliesTo: { kind: 'not_ultimate' } }).success).toBe(true);
+  });
+  it('ability_slot allowUltimate is optional and only false', () => {
+    const slot = { kind: 'ability_slot', id: 'item.x.slot', label: 'x', default: 1 };
+    expect(ConditionDef.safeParse({ ...slot, allowUltimate: false }).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...slot, allowUltimate: true }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...slot, default: 4, allowUltimate: false }).success).toBe(false);
+  });
+  const proc = {
+    kind: 'on_hit_proc', id: 'p', label: 'p', damageType: 'spirit', trigger: 'ability_damage', amount: { const: 1 },
+    procChancePct: null, cooldown: null, extraTargets: null, condition: null, minTier: 0, citation: null, assumptions: [],
+    approximate: false, falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
+  };
+  it('on_hit_proc magazineLimited and accumulate parse; modifier magazineLimited parses', () => {
+    expect(DamageProfile.safeParse({ ...proc, magazineLimited: true }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...proc, minTriggerDamage: { const: 500 }, accumulate: { windowSeconds: { prop: 'W' } } }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...proc, accumulate: {} }).success).toBe(false);
+    expect(Modifier.safeParse({ ...baseMod, stat: 'clip_size_flat', magazineLimited: true }).success).toBe(true);
+  });
+  it('percent_health afterTrigger parses', () => {
+    const ph = {
+      kind: 'percent_health', id: 'h', label: 'h', damageType: 'spirit', percentPerSecond: { const: 7.5 }, of: 'current', duration: { const: 1 },
+      tickInterval: { const: 1 }, condition: null, minTier: 0, citation: null, assumptions: [], approximate: false,
+      falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
+    };
+    expect(DamageProfile.safeParse({ ...ph, afterTrigger: true }).success).toBe(true);
+  });
+  it('a nested accumulate.windowSeconds prop that does not exist on the owner is rejected', () => {
+    const d = makeFixture();
+    d.items[1]!.damage.push({ ...proc, id: 'acc', minTriggerDamage: { const: 5 }, accumulate: { windowSeconds: { prop: 'Nope' } } } as never);
+    expect(issues(d)).toContainEqual(expect.stringContaining('unknown prop Nope'));
   });
 });

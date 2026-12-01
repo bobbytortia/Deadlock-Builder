@@ -76,7 +76,8 @@ Don't add runtime dependencies. `@dbm/schema` (types and zod) is the only one.
    - **weapon:** M4 for `perSecond` and `sustainedPerSecond`; `perUse` = one magazine; `hitsPerUse = clipSize × bulletsPerShot`.
 9. `summary`:
    - `weaponDps` / `weaponSustainedDps` from the weapon source;
-   - `fullComboDamage` = Σ `perUse` of every ability source + Σ one proc (`final` amount) of each item `on_hit_proc` source.
+   - `fullComboDamage` = Σ `perUse` of every ability source + Σ one proc (`final` amount) of each item `on_hit_proc` source + Σ `perUse` of item `instant`, `dot`, `pulse` and `percent_health` rows. Rows reached through an `onTrigger` are not added on their own (their `perUse` is scaled by the trigger count, M26), and build-ups add nothing (M15, Task 13). A combo second cast (`extraCast`, M31) adds one more cast of each matching ability to `fullComboDamage` and has its own `<item>.extra_cast` row;
+   - `procDps` = Σ `perSecond` of item bullet/headshot procs and build-ups (while firing, the base of `weaponDps`); `procSustainedDps` = Σ their `sustainedPerSecond` (a row without one carries its `perSecond`), the base of `weaponSustainedDps` (M15).
 10. `unmodelled`: for each non-locked ability and owned item with `modelStatus: 'unmodelled'`, list its props resolved at the current state (value per §3.4).
 11. `approximate` = any source approximate, or any `auto` / `unmodelled` status among sources.
     **Which assumptions set a source's `approximate` flag (architect ruling 2026-11-27):** only those that change `perHit` or `perUse`.

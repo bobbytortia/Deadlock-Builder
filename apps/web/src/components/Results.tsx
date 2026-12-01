@@ -20,7 +20,7 @@ export function ApproximateBadge({ assumptions, status }: { assumptions: string[
         <ul style={{ margin: '4px 0 0', paddingLeft: 16 }}>
           {assumptions.map((id) => {
             const a = assumptionInfo(id);
-            return <li key={id}><strong>{a.id}</strong> {a.title}: {a.text}</li>;
+            return <li key={id}><strong>{a.id}</strong> {a.title ? `${a.title}: ` : ''}{a.text}</li>;
           })}
         </ul>
       ) : (
@@ -40,9 +40,13 @@ export function ApproximateBadge({ assumptions, status }: { assumptions: string[
 export function SummaryCards({ report }: { report: BuildReport }) {
   const sp = report.stats.spirit_power?.value;
   const wd = report.stats.weapon_damage_pct?.value;
+  const { weaponDps, weaponSustainedDps, procDps, procSustainedDps } = report.summary;
+  // both procs figures keep their own time base: firing with firing, sustained with sustained
   const cards: Array<[string, string]> = [
-    ['Weapon DPS', fmt(report.summary.weaponDps)],
-    ['Sustained weapon DPS', fmt(report.summary.weaponSustainedDps)],
+    ['Weapon DPS', fmt(weaponDps)],
+    ...(procDps > 0 ? [['Weapon DPS incl. procs', fmt(weaponDps + procDps)] as [string, string]] : []),
+    ['Sustained weapon DPS', fmt(weaponSustainedDps)],
+    ...(procSustainedDps > 0 ? [['Sustained incl. procs', fmt(weaponSustainedDps + procSustainedDps)] as [string, string]] : []),
     ['Full combo damage', fmt(report.summary.fullComboDamage)],
     ['Spirit power', fmt(sp)],
     ['Weapon damage', wd === undefined ? '—' : `${fmt(wd)}%`],

@@ -114,10 +114,43 @@ export async function runPipeline(
   const sink = newReportSink();
 
   // 1. Revisions of every page (one call per ≤50 titles).
-  const curatedPages = [...Object.values(reg.abilities), ...Object.values(reg.items)].map((c) => c.source.page);
-  const titles = [...new Set([...DATA_PAGES, ...citedTitles(), ...curatedPages])];
-  const revs = await getRevisions(http, titles, new Set([LANG_PAGE]));
-  log(`revisions for ${revs.size} pages`);
+  // The Data pages and cited pages are one request set (the stored response offline runs replay). Curated source pages are a
+  // separate set: online they are queried too (getRevisions chunks at 50 titles per call), so a page edited since its curation is
+  // flagged as stale; offline their revids come from the curation's own `source.revid` instead of a request that was never cached.
+  const baseTitles = [...new Set([...DATA_PAGES, ...citedTitles()])];
+  const revs = await getRevisions(http, baseTitles, new Set([LANG_PAGE]));
+  const curatedPages = new Map<string, { revid: number; keys: string[] }>();
+  const addCurated = (kind: 'ability' | 'item', reg1: Record<string, { source: { page: string; revid: number } }>) => {
+    for (const [key, c] of Object.entries(reg1)) {
+      const e = curatedPages.get(c.source.page) ?? { revid: c.source.revid, keys: [] };
+      e.keys.push(`${kind} ${key}`);
+      curatedPages.set(c.source.page, e);
+    }
+  };
+  addCurated('ability', reg.abilities);
+  addCurated('item', reg.items);
+  if (opts.offline) {
+    // Synthesise each curated page's revision from the curation's `source.revid`, so offline and online runs list the same
+    // wikiPages when nothing is stale. The timestamp is not in the curation: reuse the previous dataset's when it holds the same
+    // revision (an earlier online run), else the epoch as a placeholder.
+    const prev = (await readJsonIfExists(path.join(paths.dataDir, 'dataset.json'))) as { meta?: { wikiPages?: Array<{ title: string; revid: number; timestamp: string }> } } | null;
+    const known = new Map((prev?.meta?.wikiPages ?? []).map((w) => [`${w.title}#${w.revid}`, w.timestamp]));
+    for (const [page, e] of curatedPages) {
+      if (revs.has(page)) continue;
+      revs.set(page, { title: page, revid: e.revid, timestamp: known.get(`${page}#${e.revid}`) ?? '1970-01-01T00:00:00Z', comment: '' });
+    }
+    log(`revisions for ${revs.size} pages; ${curatedPages.size} curated source pages taken from the curation (offline)`);
+  } else {
+    const wanted = [...curatedPages.keys()].filter((t) => !revs.has(t));
+    for (const [t, r] of await getRevisions(http, wanted)) revs.set(t, r);
+    log(`revisions for ${revs.size} pages`);
+    for (const [page, e] of curatedPages) {
+      const now = revs.get(page)?.revid;
+      if (now !== undefined && now !== e.revid) {
+        sink.warnings.push(`curation stale: page ${page} is at revision ${now}, curated against ${e.revid} (${e.keys.join(', ')})`);
+      }
+    }
+  }
 
   // 2. Data pages, only when the revid is new (the http cache is keyed by title+revid).
   const raw: Record<string, unknown> = {};
@@ -230,6 +263,11 @@ export async function runPipeline(
   const dataset = parsed.data;
 
   // 8. Reports.
+  // When images were not resolved this run (offline or --no-images), keep the previous report's real counts.
+  const imagesResolved = opts.images && !opts.offline;
+  const prevImages = apiImageReport || imagesResolved
+    ? null
+    : (((await readJsonIfExists(path.join(paths.dataDir, 'ingest-report.json'))) as { images?: Record<string, unknown> } | null)?.images ?? null);
   const statusCounts: Record<string, number> = { curated: 0, auto: 0, unmodelled: 0, no_damage: 0 };
   const unmodelled: string[] = [];
   for (const o of [...dataset.abilities, ...dataset.items]) {
@@ -246,14 +284,14 @@ export async function runPipeline(
     nullTypeSections: sink.nullTypeSections,
     altFireFallbacks: sink.altFireFallbacks,
     unresolvedDescriptions: { count: sink.unresolvedDescriptions.length, entries: sink.unresolvedDescriptions },
-    images: apiImageReport ?? {
+    images: apiImageReport ?? (prevImages ? { ...prevImages, resolvedThisRun: false } : {
       missing: imageReport.missing,
       collisions: imageReport.collisions,
       downloaded: imageReport.downloaded,
       unchanged: imageReport.unchanged,
-      resolvedThisRun: opts.images && !opts.offline,
+      resolvedThisRun: imagesResolved,
       source: 'wiki',
-    },
+    }),
     modelStatus: { counts: statusCounts, unmodelled: unmodelled.sort() },
     heroStartingResists: sink.heroStartingResists,
     formDifferences: sink.formDifferences,

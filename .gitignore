@@ -9,3 +9,6 @@ coverage/
 
 # Local CA certificates for HTTPS-inspecting networks (see README "Corporate networks"). Public certs, but org-specific.
 .certs/
+
+# Agent worktrees (temporary copies of the repo)
+.claude/worktrees/

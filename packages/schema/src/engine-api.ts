@@ -143,7 +143,8 @@ export interface BuildWarning {
     | 'too_many_items'
     | 'ability_points_exceeded' // tiers bought cost more points than the boon level provides
     | 'ability_unlocks_exceeded'
-    | 'unknown_condition';
+    | 'unknown_condition'
+    | 'negative_damage_clamped'; // an ability's damage resolved below 0 and was set to 0
   message: string;
 }
 
@@ -157,6 +158,17 @@ export interface BuildReport {
     weaponSustainedDps: number; // including reload
     /** Every ability's damage cast once (instant + full DoT), plus item procs that trigger once. */
     fullComboDamage: number;
+    /**
+     * Item proc damage per second **while firing**, at the input's distance and headshot rate: the `perSecond` of item
+     * `on_hit_proc` sources triggered by bullets or headshots plus `build_up` sources (a magazine-limited proc counts per
+     * bullet). Same time base as `weaponDps`. Extra-target damage is not included.
+     */
+    procDps: number;
+    /**
+     * The same rows over the sustained cycle: each row's `sustainedPerSecond` (a row with no sustained figure carries its
+     * `perSecond`). Same time base as `weaponSustainedDps`.
+     */
+    procSustainedDps: number;
   };
   /** True if any number in the report rests on an assumption or an auto-classified profile. */
   approximate: boolean;

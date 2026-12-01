@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-11-30T23:18:26.865Z",
+    "pulledAt": "2026-12-01T01:51:42.176Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -137,12 +137,612 @@
         "revid": 194435,
         "timestamp": "2026-10-15T17:09:38Z",
         "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Strike",
+        "revid": 204555,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Armor_Piercer",
+        "revid": 204412,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Capacitor",
+        "revid": 241876,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Tesla_Bullets",
+        "revid": 245434,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mystic_Shot",
+        "revid": 204504,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Lucky_Shot",
+        "revid": 238850,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Express_Shot",
+        "revid": 204451,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mystic_Burst",
+        "revid": 218807,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Tankbuster",
+        "revid": 218884,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Ricochet",
+        "revid": 241902,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Siphon_Bullets",
+        "revid": 246734,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Burn",
+        "revid": 204546,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Snatch",
+        "revid": 241715,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Toxic_Bullets",
+        "revid": 218362,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Stalker",
+        "revid": 204557,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Active_Reload",
+        "revid": 204409,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Berserker",
+        "revid": 245437,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Blood_Tribute",
+        "revid": 204419,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Ballistic_Enchantment",
+        "revid": 244360,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Burst_Fire",
+        "revid": 204423,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Shadow_Weave",
+        "revid": 222386,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Point_Blank",
+        "revid": 204517,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Close_Quarters",
+        "revid": 204425,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Colossus",
+        "revid": 214661,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Counterspell",
+        "revid": 245415,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Heroic_Aura",
+        "revid": 205023,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spellslinger",
+        "revid": 246606,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Frenzy",
+        "revid": 204459,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Fury_Trance",
+        "revid": 214682,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Glass_Cannon",
+        "revid": 204464,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Headhunter",
+        "revid": 204472,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Headshot_Booster",
+        "revid": 204468,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Healing_Tempo",
+        "revid": 214649,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Hollow_Point",
+        "revid": 204474,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Infuser",
+        "revid": 214648,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Intensifying_Magazine",
+        "revid": 245040,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Kinetic_Dash",
+        "revid": 204484,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Long_Range",
+        "revid": 204490,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Enchanter's_Emblem",
+        "revid": 204444,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Rebuttal",
+        "revid": 245294,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Cultist_Sacrifice",
+        "revid": 218993,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Opening_Rounds",
+        "revid": 204512,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Battle_Vest",
+        "revid": 204414,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Ethereal_Shift",
+        "revid": 204450,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Sharpshooter",
+        "revid": 204537,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Rend",
+        "revid": 204549,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Split_Shot",
+        "revid": 204556,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Vampiric_Burst",
+        "revid": 204576,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spiritual_Overflow",
+        "revid": 204558,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Alchemical_Fire",
+        "revid": 221885,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Cold_Front",
+        "revid": 228955,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Decay",
+        "revid": 238812,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Silence_Wave",
+        "revid": 221881,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Torment_Pulse",
+        "revid": 236255,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Arctic_Blast",
+        "revid": 228956,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Scourge",
+        "revid": 221886,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Phantom_Strike",
+        "revid": 214637,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Focus_Lens",
+        "revid": 221882,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Melee_Charge",
+        "revid": 204496,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Shredder",
+        "revid": 204553,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Crushing_Fists",
+        "revid": 204432,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Arcane_Surge",
+        "revid": 204410,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Compress_Cooldown",
+        "revid": 204429,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Duration_Extender",
+        "revid": 204438,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Quicksilver_Reload",
+        "revid": 204516,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Superior_Cooldown",
+        "revid": 204560,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Superior_Duration",
+        "revid": 204563,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Surge_of_Power",
+        "revid": 204567,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Cursed_Relic",
+        "revid": 245121,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Lightning_Scroll",
+        "revid": 230392,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mercurial_Magnum",
+        "revid": 204498,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Transcendent_Cooldown",
+        "revid": 204572,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Diviner's_Kevlar",
+        "revid": 214655,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Escalating_Exposure",
+        "revid": 204445,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Bullet_Resist_Shredder",
+        "revid": 204422,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mystic_Vulnerability",
+        "revid": 204508,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Sap",
+        "revid": 204551,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Weakening_Headshot",
+        "revid": 204579,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Crippling_Headshot",
+        "revid": 205024,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Hunter's_Aura",
+        "revid": 205020,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Rusted_Barrel",
+        "revid": 221876,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Disarming_Hex",
+        "revid": 221877,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Extra_Charge",
+        "revid": 204452,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Rapid_Recharge",
+        "revid": 204521,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Echo_Shard",
+        "revid": 204443,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Cheat_Death",
+        "revid": 214664,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mystic_Reverb",
+        "revid": 245086,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Refresher",
+        "revid": 204523,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Witchmail",
+        "revid": 214635,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Recharging_Rush",
+        "revid": 214692,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Return_Fire",
+        "revid": 215726,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Silencer",
+        "revid": 204535,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mystic_Expansion",
+        "revid": 204502,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Improved_Spirit",
+        "revid": 204480,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Greater_Expansion",
+        "revid": 204463,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spirit_Shielding",
+        "revid": 214709,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Weapon_Shielding",
+        "revid": 204580,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Warp_Stone",
+        "revid": 214686,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Inhibitor",
+        "revid": 245337,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Spellbreaker",
+        "revid": 221900,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
       }
     ],
     "mixedBuilds": true,
     "crosscheck": {
       "ran": true,
-      "apiClientVersion": null,
+      "apiClientVersion": 6868,
       "damageMismatches": 0,
       "otherMismatches": 0
     }
@@ -14394,7 +14994,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SwapDamage, MaxHealthDamage"
+      "modelNotes": "Not modelled: SwapDamage"
     },
     {
       "id": 2603013853,
@@ -17173,7 +17773,7 @@
             "base": 30,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Health Threshold",
           "cardType": "health",
           "conditional": false
@@ -43874,7 +44474,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Current Health Damage",
           "cardType": "tech_damage",
           "conditional": false
@@ -44022,8 +44622,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CurrentHealthDamage"
+      "modelStatus": "auto",
+      "modelNotes": null
     },
     {
       "id": 4111222521,
@@ -45719,7 +46319,7 @@
             "base": 6,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": "Spirit Amp per Stack",
           "cardType": "tech_armor_down",
           "conditional": false
@@ -50117,7 +50717,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Hero Lifesteal",
           "cardType": "healing",
           "conditional": false
@@ -53551,7 +54151,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -53593,12 +54193,37 @@
             "prop": "MeleeResistPercent"
           },
           "scope": "all"
+        },
+        {
+          "id": "close_range_weapon_damage",
+          "condition": "item.upgrade_close_range.within_range",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "CloseRangeBonusWeaponPower"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CloseRangeBonusWeaponPower"
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_close_range.within_range",
+          "label": "Target within close range",
+          "source": "distance",
+          "op": "lte",
+          "threshold": {
+            "prop": "CloseRangeBonusDamageRange"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The bonus is a weapon damage percent that adds into the weapon damage pool (A1) and reaches melee at 50% (M5). On while the input distance is at or below the data range; the page itself has no effect notes. Innate melee resist is already an automatic modifier."
     },
     {
       "id": 1548066885,
@@ -53796,10 +54421,39 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "headshot_bonus",
+          "condition": null,
+          "minTier": 0,
+          "citation": "falloff_range",
+          "assumptions": [
+            "A60"
+          ],
+          "approximate": true,
+          "label": "Headshot bonus",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": false,
+          "kind": "on_hit_proc",
+          "trigger": "headshot",
+          "amount": {
+            "prop": "HeadShotBonusDamage"
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeadShotBonusDamage"
+      "modelStatus": "curated",
+      "modelNotes": "A headshot proc: a flat bonus after falloff (the page says the bonus follows damage falloff), no crit, not scaled by weapon damage % or additive amps (A60). It only fires on headshots, so the rate is hits per second x headshot rate, capped at 1 per cooldown (A11). Only works on heroes; with shotguns the centre pellet must headshot (page). Innate health is an automatic modifier."
     },
     {
       "id": 3077079169,
@@ -54294,12 +54948,33 @@
             "prop": "BonusClipSizePercent"
           },
           "scope": "bullet"
+        },
+        {
+          "id": "active_reload_fire_rate",
+          "condition": "item.upgrade_active_reload.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletLifestealPercent, BonusFireRate"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_active_reload.buff",
+          "label": "Active Reload buff (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-triggered by reloading, so on by default. Duration (AbilityDuration) and cooldown (AbilityCooldown) stay in the props for an uptime model. The item only goes on cooldown once the effect triggers (page). Lifesteal and move speed are not damage; innate clip size is an automatic modifier."
     },
     {
       "id": 3403085434,
@@ -54549,7 +55224,7 @@
             "base": 2.5,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "seconds",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -54580,12 +55255,46 @@
             "prop": "BonusClipSizePercent"
           },
           "scope": "bullet"
+        },
+        {
+          "id": "intensifying_weapon_damage",
+          "condition": "item.upgrade_intensifying_clip.ramp",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [
+            "A62"
+          ],
+          "approximate": true,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BaseAttackDamagePercentAtMaxDuration"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BaseAttackDamagePercentAtMaxDuration"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_intensifying_clip.ramp",
+          "label": "Ramp (assumes full stacks)",
+          "max": {
+            "const": 1
+          },
+          "default": 1,
+          "ramp": {
+            "secondsToMax": {
+              "prop": "ShootDurationForMax"
+            },
+            "cap": {
+              "const": 1
+            }
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "One stack means the full ramp: default 1 of 1, label \"assumes full stacks\" (A62). The ramp is stored as seconds to max (ShootDurationForMax) for a later uptime model; the engine does not use it. Holding Fire keeps charging through the casts the page lists. Innate clip size is an automatic modifier."
     },
     {
       "id": 3977876567,
@@ -54690,11 +55399,49 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "kinetic_dash_fire_rate",
+          "condition": "item.upgrade_kinetic_sash.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
+        },
+        {
+          "id": "kinetic_dash_clip",
+          "condition": "item.upgrade_kinetic_sash.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A61"
+          ],
+          "approximate": true,
+          "stat": "clip_size_flat",
+          "target": "self",
+          "value": {
+            "prop": "BonusClipSize"
+          },
+          "scope": "bullet"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_kinetic_sash.buff",
+          "label": "Kinetic Dash buff (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Assumes a dash before each magazine (A61): the +25% fire rate and the +6 rounds count in every magazine, so sustained DPS includes both. The extra rounds really last one magazine per trigger and the fire rate buff for AbilityDuration; the item has no cooldown and can be refreshed while you have stamina (page)."
     },
     {
       "id": 3331811235,
@@ -54746,7 +55493,7 @@
             "base": 40,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -54799,12 +55546,37 @@
             "prop": "BonusAttackRangePercent"
           },
           "scope": "all"
+        },
+        {
+          "id": "long_range_weapon_damage",
+          "condition": "item.upgrade_long_range.beyond_range",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "LongRangeBonusWeaponPower"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: LongRangeBonusWeaponPower"
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_long_range.beyond_range",
+          "label": "Target beyond the minimum range",
+          "source": "distance",
+          "op": "gt",
+          "threshold": {
+            "prop": "LongRangeBonusWeaponPowerMinRange"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Strict greater-than: off at exactly the threshold and at the default distance 0. The only melee it can boost is Viscous Puddle Punch (page trivia), so it is modelled on weapon damage. Innate range % is an automatic modifier (not applied by the engine yet)."
     },
     {
       "id": 26002154,
@@ -54900,7 +55672,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "melee_damage",
           "conditional": false
@@ -54934,12 +55706,28 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "heavy_melee",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A23"
+          ],
+          "approximate": true,
+          "stat": "heavy_melee_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusHeavyMeleeDamage"
+          },
+          "scope": "melee"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusHeavyMeleeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "The unique passive raises heavy melee damage once per cooldown; the calculator counts one heavy melee per combo. The innate melee damage % and bullet resist are applied automatically. Abilities that scale with heavy melee are not scaled by this (A16)."
     },
     {
       "id": 395867183,
@@ -55074,10 +55862,39 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11"
+          ],
+          "approximate": true,
+          "label": "Mystic bullet",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "prop": "ProcBonusMagicDamage"
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ProcBonusMagicDamage"
+      "modelStatus": "curated",
+      "modelNotes": "Every cooldown the next shot fires an extra spirit bullet; the cooldown starts even if it misses. No falloff (the page does not say it falls off) and it cannot crit. Rate is the expected-value model (A11); the 1 s ProcCooldown is not used."
     },
     {
       "id": 2064029594,
@@ -55142,7 +55959,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -55223,12 +56040,37 @@
             "prop": "TechPower"
           },
           "scope": "all"
+        },
+        {
+          "id": "opening_rounds_weapon_damage",
+          "condition": "item.upgrade_pristine_emblem.target_healthy",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BaseAttackDamagePercentBonus"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BaseAttackDamagePercentBonus"
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_pristine_emblem.target_healthy",
+          "label": "Target above the health threshold",
+          "source": "targetHealthPct",
+          "op": "gt",
+          "threshold": {
+            "prop": "EnemyLifeThreshold"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Target-health context condition with a strict greater-than (tooltip wording \"above\"): off at exactly the threshold and at 0%, on at the default 100%. The innate BaseAttackDamagePercent (8) is already an automatic modifier; only the bonus prop is added here."
     },
     {
       "id": 1763073141,
@@ -55358,12 +56200,39 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "second_cast",
+          "condition": "item.upgrade_rechargingbullets.triggered",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A26"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "const": 0
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "charged"
+          },
+          "extraCast": true
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_rechargingbullets.triggered",
+          "label": "Recharging Rush triggered in combo",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A toggle adds one more cast of each ability that has charges to the combo, off by default (it needs the weapon damage threshold within the window, so it is not assumed). Sustained adds that sum divided by the item cooldown. Abilities without charges are unaffected until an upgrade gives them charges. The innate ammo and weapon damage % are applied automatically."
     },
     {
       "id": 393974127,
@@ -55534,11 +56403,26 @@
           "conditional": true
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "spirit_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "TechArmorDamageReduction"
+          },
+          "scope": "spirit"
+        }
+      ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: AbilityLifestealPercentHero"
+      "modelStatus": "curated",
+      "modelNotes": "Spirit-resist reduction on the target, always on (PA3). The spirit lifesteal it grants allies against the target is a sustain effect and is not modelled."
     },
     {
       "id": 3647584222,
@@ -55639,7 +56523,7 @@
             "base": 8,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -55656,11 +56540,36 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "split_shot_weapon_damage",
+          "condition": "item.upgrade_split_shot.heroes_hit",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "WeaponDamagePerStack"
+          },
+          "scope": "weapon"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDamagePerStack"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_split_shot.heroes_hit",
+          "label": "Damage stacks (needs 2+ heroes hit per shot)",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 0
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The multishot hits each target once, so single-target damage does not rise; only stacks from hitting two or more heroes with one shot add weapon damage %. Default 0 stacks per the gate ruling. BulletSplitShot, the spread and the bonus-shots duration are not damage numbers."
     },
     {
       "id": 98582110,
@@ -55845,12 +56754,96 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "wound_bullet_resist",
+          "condition": "item.upgrade_weapon_backstabber.close_range",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [
+            "A43"
+          ],
+          "approximate": true,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletResistReduction"
+          },
+          "scope": "weapon"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "damage": [
+        {
+          "id": "proc",
+          "condition": "item.upgrade_weapon_backstabber.close_range",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11",
+            "A43"
+          ],
+          "approximate": true,
+          "label": "Wound opens",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "onTrigger": [
+            "wound"
+          ]
+        },
+        {
+          "id": "wound",
+          "condition": "item.upgrade_weapon_backstabber.close_range",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A43"
+          ],
+          "approximate": true,
+          "label": "Wound",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_weapon_backstabber.close_range",
+          "label": "Target within Stalker's close range",
+          "source": "distance",
+          "op": "lte",
+          "threshold": {
+            "prop": "ProcRadius"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Needs the target within ProcRadius (inclusive); then once per cooldown a wound opens: spirit DPS for AbilityDuration plus a bullet-resist reduction. ASSUMPTION(A43): the page says close range grows with Ability Range, but the context threshold is resolved without ability stats, so ProcRadius is used unscaled. The move-speed bonus and reveal are not damage."
     },
     {
       "id": 4104549924,
@@ -56130,12 +57123,27 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletResistReduction"
+          },
+          "scope": "weapon",
+          "requires": "headshots"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Needs headshots, so it is off when the headshot rate is 0. The first headshot is not itself reduced, which a steady-state calculator ignores. DiminishingMultiplier is not explained by the page or the tooltip and is not used."
     },
     {
       "id": 1932939246,
@@ -56356,12 +57364,68 @@
             "prop": "SpiritPower"
           },
           "scope": "all"
+        },
+        {
+          "id": "flask_shred",
+          "condition": "item.upgrade_thermal_detonator.flask_active",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS, DPSIncrease, DPSMax"
+      "damage": [
+        {
+          "id": "flask",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A29"
+          ],
+          "approximate": true,
+          "label": "Flask",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          },
+          "ramp": {
+            "increasePerTick": {
+              "prop": "DPSIncrease"
+            },
+            "cap": {
+              "prop": "DPSMax"
+            }
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_thermal_detonator.flask_active",
+          "label": "Target stands in the flask (bullet resist reduced)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Ramping spirit DoT: damage on contact, then every TickRate, starting at DPS and rising by DPSIncrease per tick up to DPSMax. The page quotes 384 total at 10 spirit power and a start at 50% of the max, which do not reproduce from the data (390.6 at 10 spirit power); by ruling the page's tick model is used with the data values. The bullet-resist reduction is on while the target stands in the flask (toggle, default on). The 50% reduction against non-heroes is not modelled."
     },
     {
       "id": 3294954488,
@@ -56442,7 +57506,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": true
@@ -56470,11 +57534,36 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "ballistic_weapon_damage",
+          "condition": "item.upgrade_bulletshredimbue.hero_stacks",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "WeaponPowerPerStack"
+          },
+          "scope": "weapon"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechRangeMultiplier, WeaponPowerPerStack"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_bulletshredimbue.hero_stacks",
+          "label": "Unique heroes hit by the imbued ability",
+          "max": {
+            "const": 3
+          },
+          "default": 1
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The cap of 3 hero stacks is only on the page (Notes: \"despite not being listed\"), not in the data, so the max is const 3 citing rev 244360. Default 1 stack: a single target is one unique hero. The imbued ability gets extra range (TechRangeMultiplier), which has no damage effect, so no slot filter is modelled."
     },
     {
       "id": 1414319208,
@@ -56549,7 +57638,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -56591,12 +57680,36 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "berserker_weapon_damage",
+          "condition": "item.upgrade_berserker.damage_stacks",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "WeaponPowerPerStack"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponPowerPerStack"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_berserker.damage_stacks",
+          "label": "Damage-taken stacks",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 0
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Stacks need an enemy action (taking damage), so the default is 0. New stacks refresh all existing ones and are counted before resists (page). The rate would need an incoming-damage model, so ramp is left unset. Innate bullet resist is an automatic modifier."
     },
     {
       "id": 989206714,
@@ -56748,12 +57861,33 @@
             "prop": "TechResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "blood_tribute_fire_rate",
+          "condition": "item.upgrade_blood_tribute.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_blood_tribute.buff",
+          "label": "Blood Tribute toggled on (drains your health)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A free toggle with no cooldown or duration (page), so on by default. The health drain cannot kill the user and is not part of your outgoing damage, so HealthDrainedPerSecond is not modelled. Innate spirit resist is an automatic modifier."
     },
     {
       "id": 2739107182,
@@ -56841,7 +57975,7 @@
             "base": 32,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -56883,12 +58017,33 @@
             "prop": "BonusFireRate"
           },
           "scope": "bullet"
+        },
+        {
+          "id": "burst_fire_fire_rate",
+          "condition": "item.upgrade_burst_fire.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "ActivatedFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_burst_fire.buff",
+          "label": "Burst Fire buff (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Your own bullet triggers it, so on by default. The tooltip marks ActivatedFireRate as a percent. Duration and cooldown stay in the props; move speed is not damage."
     },
     {
       "id": 709540378,
@@ -57084,11 +58239,49 @@
           "conditional": true
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "cultist_weapon_damage",
+          "condition": "item.upgrade_non_player_bonus_sacrifice.buff",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BaseAttackDamagePercent"
+          },
+          "scope": "weapon"
+        },
+        {
+          "id": "cultist_charges",
+          "condition": "item.upgrade_non_player_bonus_sacrifice.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A64"
+          ],
+          "approximate": true,
+          "stat": "ability_charges",
+          "target": "self",
+          "value": {
+            "prop": "BonusAbilityCharges"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusHealth, BaseAttackDamagePercent, BonusAbilityCharges, TechRangeMultiplier"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_non_player_bonus_sacrifice.buff",
+          "label": "Cultist Sacrifice buff (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-triggered by the active, so on by default. The weapon damage % grows per boon (A15). BonusAbilityCharges is a count of charges although the data unit says seconds (A64). The NPC-only bonuses (NonPlayerBonusWeaponPower, resist, souls, bonus health, range) are out of scope; the buff survives death (page). Duration and cooldown stay in the props."
     },
     {
       "id": 2463960640,
@@ -57422,10 +58615,73 @@
           "scope": "weapon"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11",
+            "A40"
+          ],
+          "approximate": true,
+          "label": "Extra bullet (normal damage)",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "amountPctOfHit": {
+            "const": 100
+          },
+          "amountPctOf": "hit"
+        },
+        {
+          "id": "bonus",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11",
+            "A40"
+          ],
+          "approximate": true,
+          "label": "Extra bullet (Express Shot bonus)",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "amountPctOfHit": {
+            "prop": "ProcBaseAttackDamagePercent"
+          },
+          "amountPctOf": "base_bullet"
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ProcBulletVelocity, ProcBaseAttackDamagePercent, ProcBaseAttackDamagePercentAltFire"
+      "modelStatus": "curated",
+      "modelNotes": "Every cooldown the next attack fires twice; modelled as one extra bullet worth a normal hit plus ProcBaseAttackDamagePercent of base bullet damage (additive with weapon damage %, as ruled), no crit. Approximate (A40): burst weapons (only the first bullet of the first burst gets the bonus), the extra ammo cost and the alt-fire bonus (ProcBaseAttackDamagePercentAltFire, used by Shiv/Viscous/Yamato alt fire and Kinetic Carbine) are not modelled because procs follow the primary weapon."
     },
     {
       "id": 4053935515,
@@ -57606,10 +58862,39 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "headshot_bonus",
+          "condition": null,
+          "minTier": 0,
+          "citation": "falloff_range",
+          "assumptions": [
+            "A60"
+          ],
+          "approximate": true,
+          "label": "Headshot bonus",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": false,
+          "kind": "on_hit_proc",
+          "trigger": "headshot",
+          "amount": {
+            "prop": "HeadShotBonusDamage"
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeadShotBonusDamage"
+      "modelStatus": "curated",
+      "modelNotes": "As Headshot Booster with a larger, boon-scaling bonus (A15 for the boon scale, A60 for flat and no crit). The heal and move speed are not damage. Innate weapon damage % and health are automatic modifiers."
     },
     {
       "id": 2108215830,
@@ -57765,11 +59050,33 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "heroic_aura_fire_rate",
+          "condition": "item.upgrade_dps_aura.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate, BulletResist"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_dps_aura.buff",
+          "label": "Heroic Aura active (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The ally and turret effects are out of scope; several copies do not stack (page). Duration and cooldown stay in the props."
     },
     {
       "id": 2678489038,
@@ -57822,7 +59129,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -57897,12 +59204,40 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "hollow_point_weapon_damage",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BaseAttackDamagePercent"
+          },
+          "scope": "weapon"
+        },
+        {
+          "id": "hollow_point_shred",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BaseAttackDamagePercent"
+      "modelStatus": "curated",
+      "modelNotes": "The tooltip conditions on your own health, not the target's, so both effects use the shared global.self_health_high toggle (default on), as the tooltip groups them. The data stores the reduction as -10; shred strength is its absolute value (M8). The page has only a rename note. Innate health is an automatic modifier."
     },
     {
       "id": 2481177645,
@@ -58030,12 +59365,38 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": "item.upgrade_bullet_armor_reduction_aura.enemies",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [
+            "A106"
+          ],
+          "approximate": true,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_bullet_armor_reduction_aura.enemies",
+          "label": "Hunter's Aura strength: 2 = one enemy hero in range (doubled), 1 = several, 0 = out of range",
+          "max": {
+            "prop": "SingleTargetPlayerMultiplier"
+          },
+          "default": 2
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The calculator has one target, so the single-enemy (doubled) case is the default. The page says doubled means a flat double (-20% instead of two -10% stacking to -19%), so this is one modifier times the strength. The radius (affected by ability range per the page) is not used to gate it automatically: a modifier takes one condition, so set the strength to 0 when the target is out of range. The fire rate slow is an enemy stat and does not change your damage. Copies on a team do not stack."
     },
     {
       "id": 2095565695,
@@ -58091,7 +59452,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -58180,12 +59541,37 @@
             "prop": "MeleeResistPercent"
           },
           "scope": "all"
+        },
+        {
+          "id": "point_blank_weapon_damage",
+          "condition": "item.upgrade_close_quarter_combat.within_range",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "CloseRangeBonusWeaponPower"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CloseRangeBonusWeaponPower"
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_close_quarter_combat.within_range",
+          "label": "Target within close range",
+          "source": "distance",
+          "op": "lte",
+          "threshold": {
+            "prop": "CloseRangeBonusDamageRange"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "As Close Quarters (same props, larger bonus). The slow on the target (SlowPercent) is not damage. Innate health and melee resist are automatic modifiers."
     },
     {
       "id": 1798666702,
@@ -58384,7 +59770,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": true
@@ -58423,11 +59809,51 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "shadow_weave_weapon_damage",
+          "condition": "item.upgrade_cloaking_device_active.ambush",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [
+            "A65"
+          ],
+          "approximate": true,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "AmbushBonusWeaponDamage"
+          },
+          "scope": "weapon"
+        },
+        {
+          "id": "shadow_weave_spirit_power",
+          "condition": "item.upgrade_cloaking_device_active.ambush",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A65"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "AmbushBonusTechPower"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: AmbushBonusWeaponDamage, AmbushBonusTechPower"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_cloaking_device_active.ambush",
+          "label": "Ambush bonus at full build-up (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The 50% applies to weapon damage and the spirit power is a flat +25 (gate ruling). The page says the bonus grows gradually and is full after 6 s (AmbushBuildUpDuration); the default is the full bonus, and it lasts AmbushDuration (A65)."
     },
     {
       "id": 2152872419,
@@ -58497,7 +59923,7 @@
             "base": 60,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -58611,12 +60037,37 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "sharpshooter_weapon_damage",
+          "condition": "item.upgrade_sharpshooter.beyond_range",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "LongRangeBonusWeaponPower"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: LongRangeBonusWeaponPower"
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_sharpshooter.beyond_range",
+          "label": "Target beyond the minimum range",
+          "source": "distance",
+          "op": "gt",
+          "threshold": {
+            "prop": "LongRangeBonusWeaponPowerMinRange"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "As Long Range. The page is empty apart from the infobox, so the tooltip decides. Innate weapon damage %, range % and bullet speed are automatic modifiers."
     },
     {
       "id": 4075861416,
@@ -58765,12 +60216,51 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "spirit_rend_base_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "TechArmorDamageReduction"
+          },
+          "scope": "spirit"
+        },
+        {
+          "id": "spirit_rend_stack_shred",
+          "condition": "item.upgrade_spellslinger_headshots.headshot_stacks",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "MagicResistReduction"
+          },
+          "scope": "spirit",
+          "requires": "headshots"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: AbilityLifestealPercentHero"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_spellslinger_headshots.headshot_stacks",
+          "label": "Headshot stacks (full at a headshot rate above 0)",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 4
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The base debuff is applied by your bullets, so it is always on. The page says the base and the stacks multiply, 1 - (1 - base) x (1 - per stack x stacks), which is the M8 combination of two shred modifiers. The stack modifier requires a headshot rate above 0 (headshot-built stacks are full only then). The default of 4 equals MaxStacks and is pinned by a test. Spread-shot headshots count and new stacks refresh all. The ramp (headshots per cooldown) is not stored."
     },
     {
       "id": 811521119,
@@ -58900,10 +60390,42 @@
         }
       },
       "modifiers": [],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A41"
+          ],
+          "approximate": true,
+          "label": "Shock",
+          "damageType": "spirit",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "prop": "DamagePerChain"
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": {
+            "prop": "ProcCooldown"
+          },
+          "extraTargets": {
+            "prop": "ChainCount"
+          },
+          "rateModel": "page_chain"
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerChain, BonusPerChain"
+      "modelStatus": "curated",
+      "modelNotes": "Bullets shock the target; the proc rate follows the page formula (fire rate / floor(fire rate x ProcCooldown + 1 / chance)), not the generic expected value. Spirit damage with falloff. ChainCount is read as the most extra targets (A41) and each jump as BonusPerChain, which equals DamagePerChain today; jumps are reported separately from main-target damage."
     },
     {
       "id": 3696726732,
@@ -59038,10 +60560,62 @@
         }
       },
       "modifiers": [],
-      "damage": [],
+      "damage": [
+        {
+          "id": "meter",
+          "condition": null,
+          "minTier": 0,
+          "citation": "build_up",
+          "assumptions": [
+            "A42"
+          ],
+          "approximate": true,
+          "label": "Bleed build-up",
+          "damageType": "spirit",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "build_up",
+          "perHitPct": {
+            "prop": "BuildUpPerShot"
+          },
+          "trigger": "bullet",
+          "onTrigger": "bleed",
+          "refreshOnHit": true
+        },
+        {
+          "id": "bleed",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A2",
+            "A5"
+          ],
+          "approximate": true,
+          "label": "Bleed",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "DotHealthPercent"
+          },
+          "of": "max",
+          "duration": {
+            "prop": "DotDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DotHealthPercent"
+      "modelStatus": "curated",
+      "modelNotes": "Bullets build a meter (falloff-reduced, no melee, no headshot effect); at 100% the target bleeds a % of max health per second as spirit damage. The data (1.9%/s for 4 s in 0.5 s ticks: 8 ticks, 7.6% total) is used, not the page's older 6 x 1.2% figures. Build-up per shot is BuildUpPerShot (hero scale 1, A42); the shots to trigger are approximate. Later shots refresh the bleed (page, \"Buildup Per Shot\"), so while firing it stays up: the build-up row is the per-second damage of the bleed itself (M37). The healing reduction and the half damage on troopers are not damage."
     },
     {
       "id": 3791587546,
@@ -59321,12 +60895,31 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "resist_ignore",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [
+            "A27"
+          ],
+          "approximate": true,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "const": 0
+          },
+          "scope": "bullet",
+          "resistIgnoreChance": {
+            "prop": "ProcChance"
+          }
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Each bullet has a chance to ignore the target's bullet resist; when it does, every bullet-resist reduction is added instead of combined (page). The calculator reports the expected value at ProcChance (A27) on all bullet damage. Bypassing evasion and barriers is not damage. The innate bullet speed and weapon damage % are automatic modifiers."
     },
     {
       "id": 710436191,
@@ -59557,10 +61150,63 @@
           "scope": "bullet"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A41"
+          ],
+          "approximate": true,
+          "label": "Shock",
+          "damageType": "spirit",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "prop": "DamagePerChain"
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": {
+            "prop": "ProcCooldown"
+          },
+          "extraTargets": {
+            "prop": "ChainCount"
+          },
+          "rateModel": "page_chain"
+        },
+        {
+          "id": "active",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Capacitor projectile",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "Damage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerChain, BonusPerChain, Damage"
+      "modelStatus": "curated",
+      "modelNotes": "Tesla-style passive shocks on the page rate formula (A41 for the jump count) plus an active projectile of flat spirit damage, counted once in the combo. The slow, stamina lock and movement silence are not damage. The innate fire rate is an automatic modifier."
     },
     {
       "id": 3884003354,
@@ -59701,12 +61347,42 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletResistReduction"
+          },
+          "scope": "weapon",
+          "requires": "headshots"
+        },
+        {
+          "id": "spirit_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "MagicResistReduction"
+          },
+          "scope": "spirit",
+          "requires": "headshots"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Needs headshots, so both reductions are off when the headshot rate is 0. The headshot lands before the debuff, so the first one is not reduced (ignored in steady state); it does not stack with a teammate's copy. The healing reduction is not damage and is not modelled; DiminishingMultiplier is unexplained and unused."
     },
     {
       "id": 800008313,
@@ -59816,7 +61492,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "melee_damage",
           "conditional": false
@@ -59927,12 +61603,54 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "heavy_melee",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A23"
+          ],
+          "approximate": true,
+          "stat": "heavy_melee_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusHeavyMeleeDamage"
+          },
+          "scope": "melee"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": "item.upgrade_crushing_fists.stacks",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [
+            "A100"
+          ],
+          "approximate": true,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletResistReduction"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusHeavyMeleeDamage"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_crushing_fists.stacks",
+          "label": "Crushing Fists debuff stacks on the target",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 6
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Heavy melee bonus counts once per combo (PA6). Each stack of the bullet-resist debuff is the data value; stacks are built by your own melee, so they default to the cap. Heavy melee adding two stacks (HeavyMeleeMultiplier) only changes how fast the cap is reached and is not modelled. The ammo restored by melee and the stun are not damage and are not modelled."
     },
     {
       "id": 339443430,
@@ -60009,7 +61727,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -60064,7 +61782,7 @@
             "base": 40,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -60123,12 +61841,33 @@
             "prop": "BulletLifestealPercent"
           },
           "scope": "all"
+        },
+        {
+          "id": "frenzy_fire_rate",
+          "condition": "item.upgrade_fervor.low_health",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "FervorFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_fervor.low_health",
+          "label": "Below the health threshold (assumes inactive)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "You need to be hurt by an enemy to reach the threshold, so the default is off. Innate fire rate, health and lifesteal are automatic modifiers; move speed and status resist are not damage."
     },
     {
       "id": 365620721,
@@ -60212,7 +61951,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -60287,12 +62026,36 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "glass_cannon_fire_rate",
+          "condition": "item.upgrade_glass_cannon.kill_stacks",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "FireRatePerKill"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_glass_cannon.kill_stacks",
+          "label": "Hero kill stacks",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 0
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Kills are not part of a single fight, so stacks default to 0 (Task 10 ruling). BonusClipPerKill is unused: it is not in the tooltip and it is unclear whether it is permanent max ammo or a refill. The max health loss and the slow are not damage. The innate weapon damage % is an automatic modifier."
     },
     {
       "id": 1396247347,
@@ -60398,10 +62161,41 @@
           "scope": "bullet"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [
+            "A11",
+            "A30"
+          ],
+          "approximate": true,
+          "label": "Lucky bonus",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": {
+            "prop": "ProcChance"
+          },
+          "cooldown": null,
+          "extraTargets": null,
+          "amountPctOfHit": {
+            "prop": "CritDamagePercent"
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CritDamagePercent"
+      "modelStatus": "curated",
+      "modelNotes": "Each bullet has a chance to deal a bonus equal to its own damage after modifiers (before the crit multiplier); the bonus cannot crit. On average this multiplies weapon DPS by 1.25, as the page says. Expected-value rate (A11)."
     },
     {
       "id": 2480592370,
@@ -60508,10 +62302,43 @@
           "scope": "bullet"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11",
+            "A30",
+            "A44"
+          ],
+          "approximate": true,
+          "label": "Ricochet bounce",
+          "damageType": "bullet",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": null,
+          "extraTargets": {
+            "prop": "RicochetTargets"
+          },
+          "amountPctOfHit": {
+            "prop": "RicochetDamagePercent"
+          },
+          "extraTargetsOnly": true
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: RicochetDamagePercent"
+      "modelStatus": "curated",
+      "modelNotes": "Bullets bounce to nearby enemies for a % of the original damage; the main target is unchanged, so the damage is only in the extra-target row (not in procDps or the combo). Bounces cannot headshot, so the non-crit hit is used (A44). The page says internal cooldowns stop other bullet procs from triggering twice off bounces; that is not modelled."
     },
     {
       "id": 1113837674,
@@ -60662,8 +62489,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechDamageReduction"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: a bullet build-up silences the target and a debuff lowers the target's outgoing spirit damage. Neither changes your damage (survivability is for later). The innate spirit resist is applied automatically."
     },
     {
       "id": 2221211450,
@@ -60716,7 +62543,7 @@
             "base": 5,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -60738,7 +62565,7 @@
             "base": -10,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "reload_speed",
           "conditional": false
@@ -60780,12 +62607,51 @@
             "prop": "CooldownReduction"
           },
           "scope": "all"
+        },
+        {
+          "id": "spellslinger_fire_rate",
+          "condition": "item.upgrade_enchanted_holsters.spell_stacks",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
+        },
+        {
+          "id": "spellslinger_reload",
+          "condition": "item.upgrade_enchanted_holsters.spell_stacks",
+          "minTier": 0,
+          "citation": "stack",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "reload_time_pct",
+          "target": "self",
+          "value": {
+            "prop": "ReloadSpeedMultipler",
+            "negate": true
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate"
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_enchanted_holsters.spell_stacks",
+          "label": "Spell stacks (assumes full stacks)",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 6
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Stacks are built by your own casts, so they default to full (6). ReloadSpeedMultipler is -10 per stack (\"Reload Time %\"); the stat reload_time_pct is positive for a shorter reload, so the modifier negates the prop (ValueRef negate). The page notes the in-game stat pop-up wrongly shows the bonuses without stacks, which confirms they are per stack and conditional. Innate cooldown reduction is an automatic modifier."
     },
     {
       "id": 2226497419,
@@ -61016,12 +62882,51 @@
             "prop": "TechPower"
           },
           "scope": "all"
+        },
+        {
+          "id": "overflow_fire_rate",
+          "condition": "item.upgrade_tech_overflow.overflowing",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A67"
+          ],
+          "approximate": true,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
+        },
+        {
+          "id": "overflow_spirit_power",
+          "condition": "item.upgrade_tech_overflow.overflowing",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A67"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "BonusSpirit"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate, BonusSpirit"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_tech_overflow.overflowing",
+          "label": "Overflowing (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Your own shots fill the build-up, so the buff is on by default; the time to fill it is ignored (A67). Build-up differs per hero, falls off with range, counts a melee as one shot and does not re-trigger while active (page); AbilityDuration stays in the props. The innate spirit power, health, duration and lifesteal are automatic modifiers."
     },
     {
       "id": 3776945997,
@@ -61075,7 +62980,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "flat",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -61095,12 +63000,29 @@
             "prop": "BonusAbilityCharges"
           },
           "scope": "all"
+        },
+        {
+          "id": "charged_spirit_power",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "BonusSpiritForChargedAbilities"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "charged"
+          }
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "The extra charge is applied automatically as an innate stat. The flat spirit power applies only to abilities that already have charges (the page: others are unaffected until an upgrade gives them charges). The prop has no unit label in the data and is not in the tooltip text, so it is read as flat spirit power from its label."
     },
     {
       "id": 968099481,
@@ -61403,10 +63325,40 @@
         }
       },
       "modifiers": [],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A25"
+          ],
+          "approximate": true,
+          "label": "Mystic Burst",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "Damage"
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "minTriggerDamage": {
+            "prop": "MinimumDamage"
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: Damage"
+      "modelStatus": "curated",
+      "modelNotes": "Charges up (14 s, not cut by cooldown reduction); the next spirit ability hit of at least MinimumDamage adds flat spirit damage, dealt after the hit. One proc per charge-up per combo (A25). The page says it procs on every hero a cast hits; the calculator has one target."
     },
     {
       "id": 754480263,
@@ -61468,8 +63420,8 @@
       "modifiers": [],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechRangeMultiplier"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: the imbued ability gets more range and effect radius. Range and radius enter no damage value the engine computes."
     },
     {
       "id": 1439347412,
@@ -61718,12 +63670,33 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": "item.upgrade_withering_whip.active",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_withering_whip.active",
+          "label": "Rusted Barrel is on the target",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "You cast it yourself, so it is on by default (PA4). The fire rate slow is an enemy stat and does not change your damage."
     },
     {
       "id": 465043967,
@@ -61823,11 +63796,58 @@
           "conditional": true
         }
       },
-      "modifiers": [],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpiritDamage"
+      "modifiers": [
+        {
+          "id": "spirit_resist_debuff",
+          "condition": "item.upgrade_acolytes_glove.debuff",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "TechArmorDamageReduction"
+          },
+          "scope": "spirit"
+        }
+      ],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Spirit Strike",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "melee",
+          "amount": {
+            "prop": "SpiritDamage"
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_acolytes_glove.debuff",
+          "label": "Spirit Strike debuff active (melee hit landed)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A melee hit on a hero adds spirit damage and a spirit-resist reduction, once per cooldown. Counted once, as the heavy melee in the combo (PA6); the longer cooldown after a light melee (LightMeleeCooldownMult) is not used. The debuff is a toggle, default on, and lowers all your spirit damage on the target."
     },
     {
       "id": 1150006784,
@@ -61955,11 +63975,65 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "spirit_power",
+          "condition": "item.upgrade_arcane_surge.dash_jumped",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A107"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "SpiritPower"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_arcane_surge.slot"
+          }
+        },
+        {
+          "id": "duration",
+          "condition": "item.upgrade_arcane_surge.dash_jumped",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A107"
+          ],
+          "approximate": true,
+          "stat": "ability_duration_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusAbilityDurationPercent"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_arcane_surge.slot"
+          }
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusAbilityDurationPercent, SpiritPower"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_arcane_surge.dash_jumped",
+          "label": "You dash-jumped before the cast (buff ready)",
+          "default": true
+        },
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_arcane_surge.slot",
+          "label": "Ability that receives the buff (slot)",
+          "default": 1
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The spirit power and duration go to the first ability cast after a dash-jump and are snapshot on cast; items and passive abilities never receive them. The range bonus is not applied: its raw unit is unclear and it changes no damage number. Self-triggered, so the buff is on by default (PA4)."
     },
     {
       "id": 2971868509,
@@ -62078,12 +64152,27 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon",
+          "requires": "spirit_damage"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Not stacking: repeat hits only refresh the duration, and teammates can use it too. It triggers on spirit damage, so a build with no spirit damage source never applies it (derived gate, M20). The innate weapon damage % and bullet resist are applied automatically."
     },
     {
       "id": 1976391348,
@@ -62263,10 +64352,32 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "wave",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "Damage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: Damage, NPCDamageMult"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of Damage when the ice wave reaches the target (page: the damage lands on contact). The slow is not modelled. NPCDamageMult applies to non-heroes only."
     },
     {
       "id": 380806748,
@@ -62308,17 +64419,43 @@
             "base": 18,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "CooldownReduction"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_magic_tempo.slot"
+          }
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CooldownReduction"
+      "conditions": [
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_magic_tempo.slot",
+          "label": "Imbued ability (slot)",
+          "default": 1
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The value is a percentage (not seconds) and applies to the imbued slot only (default slot 1). Imbued on a copy ability, it does not shorten copied ultimates, only the ability's own cooldown."
     },
     {
       "id": 2951612397,
@@ -62366,11 +64503,37 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "duration",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_duration_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusAbilityDurationPercent"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_arcane_extension.slot"
+          }
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusAbilityDurationPercent"
+      "conditions": [
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_arcane_extension.slot",
+          "label": "Imbued ability (slot)",
+          "default": 1
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The page has no notes beyond the infobox; the tooltip says the imbued ability lasts longer. Applies to the imbued slot only (default slot 1)."
     },
     {
       "id": 7409189,
@@ -62472,8 +64635,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusHealth"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page is empty; tooltip read: only innate stats. The flat spirit power is applied automatically; the rest is health and movement."
     },
     {
       "id": 1102081447,
@@ -62688,12 +64851,26 @@
             "prop": "TechResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "spirit_shred",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "TechArmorDamageReduction"
+          },
+          "scope": "spirit"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Not stacking: more spirit hits refresh the duration. If a teammate has Escalating Exposure, that debuff takes priority and they do not stack; the calculator cannot see teammates."
     },
     {
       "id": 84321454,
@@ -62804,11 +64981,60 @@
           "conditional": false
         }
       },
-      "modifiers": [],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate, Damage"
+      "modifiers": [
+        {
+          "id": "fire_rate",
+          "condition": "item.upgrade_quick_silver.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A101"
+          ],
+          "approximate": true,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
+        }
+      ],
+      "damage": [
+        {
+          "id": "damage",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A101"
+          ],
+          "approximate": true,
+          "label": "Charged spirit damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "Damage"
+          },
+          "procChancePct": null,
+          "cooldown": null,
+          "extraTargets": null
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_quick_silver.buff",
+          "label": "Quicksilver fire rate buff active",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A charge-up item: it is not shortened by cooldown reduction. The bonus spirit damage is counted once per combo. The instant reload and the fixed 12 s buff window are not modelled; the fire rate buff is on by default (self-triggered, PA4)."
     },
     {
       "id": 1813726886,
@@ -63076,12 +65302,33 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "spirit_shred",
+          "condition": "item.upgrade_spirit_sap.active",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "MagicResistReduction"
+          },
+          "scope": "spirit"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_spirit_sap.active",
+          "label": "Spirit Sap is on the target",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "You cast it yourself, so it is on by default (PA4). The cut to the target's spirit power does not change your damage and is not modelled."
     },
     {
       "id": 1925087134,
@@ -63407,10 +65654,39 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "bleed",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A28"
+          ],
+          "approximate": true,
+          "label": "Bleed",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "DotHealthPercent"
+          },
+          "of": "current",
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          },
+          "compounding": true
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DotHealthPercent"
+      "modelStatus": "curated",
+      "modelNotes": "Compounding current-health spirit DoT: each TickRate takes DotHealthPercent of the health left; the page gives total = 1 - (1 - rate)^duration. The damage is non-lethal; the floor is ignored (A28). The page says Decay applies no item procs except Spirit Burn, which the engine cannot filter; the heal reduction is a defensive effect and is not modelled."
     },
     {
       "id": 2061878743,
@@ -63552,12 +65828,33 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "bullet_shred",
+          "condition": "item.upgrade_greater_withering_whip.active",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "bullet_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "BulletArmorReduction"
+          },
+          "scope": "weapon"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_greater_withering_whip.active",
+          "label": "Disarming Hex is on the target",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "You cast it yourself, so it is on by default (PA4). The disarm does not change your damage and is not modelled."
     },
     {
       "id": 1193964439,
@@ -63655,8 +65952,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechRangeMultiplier"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: more range and radius for abilities and items. Range and radius enter no damage value the engine computes, so the range stat is not applied. The innate spirit resist is applied automatically."
     },
     {
       "id": 1254091416,
@@ -64070,7 +66367,7 @@
             "base": 30,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -64092,7 +66389,7 @@
             "base": 14,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -64103,7 +66400,7 @@
             "base": 14,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "flat",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -64123,12 +66420,46 @@
             "prop": "BonusAbilityCharges"
           },
           "scope": "all"
+        },
+        {
+          "id": "charged_spirit_power",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "BonusSpiritForChargedAbilities"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "charged"
+          }
+        },
+        {
+          "id": "charged_cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "CooldownReductionOnChargedAbilities"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "charged"
+          }
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "The extra charges are applied automatically as an innate stat. The spirit power (flat) and cooldown reduction (percent) apply only to abilities that already have charges. CooldownBetweenChargeReduction (faster time between charges) affects only the gap between charges, which the engine does not use, so it is not applied."
     },
     {
       "id": 619484391,
@@ -64307,10 +66638,32 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "wave",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "Damage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: Damage"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of Damage on impact. The silence is not modelled, and CooldownOnMiss is not used."
     },
     {
       "id": 3190916303,
@@ -64505,12 +66858,76 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "spirit_resist_steal",
+          "condition": "item.upgrade_spirit_snatch.steal",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "TechArmorDamageReduction"
+          },
+          "scope": "spirit"
+        },
+        {
+          "id": "spirit_power_steal",
+          "condition": "item.upgrade_spirit_snatch.steal",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A47"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "TechPowerGain"
+          },
+          "scope": "all"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpiritDamage, TechPowerReduction, TechPowerGain"
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A47"
+          ],
+          "approximate": true,
+          "label": "Spirit Snatch",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "melee",
+          "amount": {
+            "prop": "SpiritDamage"
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_spirit_snatch.steal",
+          "label": "Spirit Snatch steal active (heavy melee landed)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A melee hit on a hero adds spirit damage, takes spirit resist from the target and gives you spirit power, once per cooldown. Counted once as the heavy melee in the combo (PA6); the 30% reduction for light melee (LightMeleeReduction) is not used. The steal is a toggle, default on. The spirit resist you gain (TechArmorGain, unit unknown) and the target's lost spirit power (TechPowerReduction) are defensive and not modelled. Innate melee damage and health are automatic modifiers."
     },
     {
       "id": 3261353684,
@@ -64562,7 +66979,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -64579,11 +66996,26 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "CooldownReduction"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CooldownReduction"
+      "modelStatus": "curated",
+      "modelNotes": "The value is a percentage (not seconds). The page says it also applies to cooldowns already running; the calculator only uses the steady-state cooldown."
     },
     {
       "id": 2717651715,
@@ -64666,12 +67098,26 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "duration",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_duration_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusAbilityDurationPercent"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusAbilityDurationPercent"
+      "modelStatus": "curated",
+      "modelNotes": "Ability duration lengthens ability, item, buff and debuff durations (item damage profiles are scaled by the engine, M29), except heals that restore a fixed amount."
     },
     {
       "id": 1292979587,
@@ -64740,7 +67186,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -64790,11 +67236,57 @@
           "conditional": true
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "imbued_spirit_power",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "ImbuedTechPower"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_magic_storm.slot"
+          }
+        },
+        {
+          "id": "fire_rate",
+          "condition": "item.upgrade_magic_storm.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "FireRateBonus"
+          },
+          "scope": "bullet"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ImbuedTechPower"
+      "conditions": [
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_magic_storm.slot",
+          "label": "Imbued ability (slot)",
+          "default": 1
+        },
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_magic_storm.buff",
+          "label": "Surge of Power buff active (after casting the imbued ability)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The spirit power is permanent on the imbued slot only (default slot 1). The fire rate bonus follows a cast of that ability, so it is on by default (self-triggered, PA4). The item cooldown and the move speed part are not damage and are not modelled."
     },
     {
       "id": 2121044373,
@@ -64891,7 +67383,7 @@
             "base": 7.5,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": false
@@ -64946,10 +67438,73 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A25"
+          ],
+          "approximate": true,
+          "label": "Tankbuster",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "ignoresResist": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "Damage"
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "onTrigger": [
+            "current_health"
+          ],
+          "minTriggerDamage": {
+            "prop": "MinimumDamage"
+          }
+        },
+        {
+          "id": "current_health",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A5"
+          ],
+          "approximate": true,
+          "label": "Current health damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "ignoresResist": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "CurrentHealthDamage"
+          },
+          "of": "current",
+          "duration": {
+            "const": 1
+          },
+          "tickInterval": {
+            "const": 1
+          },
+          "afterTrigger": true
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CurrentHealthDamage, Damage"
+      "modelStatus": "curated",
+      "modelNotes": "Charges up (14 s, not cut by cooldown reduction); the next spirit ability hit of at least MinimumDamage (counting amps, not positive resist) adds flat spirit damage plus a % of the target's current health, both ignoring spirit resist. Once per combo (A25); the 5 s ReProcLockoutTime is shorter than the 14 s charge-up, so the charge-up sets how often it can fire. The % is taken of the health left after the triggering hit (M33): current health minus the final damage of the ability hit that triggers it. Procs on every hero a cast hits; one target here."
     },
     {
       "id": 395944548,
@@ -65087,10 +67642,46 @@
           "scope": "all"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePulseAmount"
+      "damage": [
+        {
+          "id": "pulse",
+          "condition": "item.upgrade_tech_damage_pulse.in_radius",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A80"
+          ],
+          "approximate": true,
+          "label": "Pulse",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "pulse",
+          "perPulse": {
+            "prop": "DamagePulseAmount"
+          },
+          "interval": {
+            "prop": "AbilityCooldown"
+          },
+          "duration": null
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_tech_damage_pulse.in_radius",
+          "label": "Target within the pulse radius",
+          "source": "distance",
+          "op": "lte",
+          "threshold": {
+            "prop": "DamagePulseRadius"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Passive spirit pulse on one target every AbilityCooldown seconds (the item hits the nearest two enemies; the calculator has one target). Sustained = pulse / interval (M30). On only while the input distance is within DamagePulseRadius (A80). The page notes it constantly triggers on-spirit-damage effects; those are not added here."
     },
     {
       "id": 3812615317,
@@ -65282,10 +67873,32 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "blast",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "Damage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: Damage, NPCDamageMult"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of Damage when the ice wave reaches the target. The freeze and slow are not modelled. NPCDamageMult applies to non-heroes only."
     },
     {
       "id": 2519598785,
@@ -65525,11 +68138,35 @@
           "conditional": true
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "outgoing_penalty",
+          "condition": "item.upgrade_glitch.cursed",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A22"
+          ],
+          "approximate": true,
+          "stat": "amp_additive",
+          "target": "enemy",
+          "value": {
+            "prop": "OutgoingDamagePenaltyPercent"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: OutgoingDamagePenaltyPercent"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_glitch.cursed",
+          "label": "Cursed Relic curse active (cuts your damage)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "While the curse lasts the tooltip cuts your own damage output; it is a penalty, so it is off by default (PA4). The curse itself (silence, disarm, buff removal) and its 0.3 s stun are not damage and are not modelled."
     },
     {
       "id": 630839635,
@@ -65624,7 +68261,7 @@
             "base": 100,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -65658,12 +68295,47 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "second_cast",
+          "condition": "item.upgrade_ability_power_shard.used",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A26"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "const": 0
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "slot_condition",
+            "condition": "item.upgrade_ability_power_shard.slot"
+          },
+          "extraCast": true
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_ability_power_shard.used",
+          "label": "Echo Shard used in combo",
+          "default": false
+        },
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_ability_power_shard.slot",
+          "label": "Imbued ability (slot, not the ultimate)",
+          "default": 1,
+          "allowUltimate": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Treated like Refresher for the imbued ability: a toggle adds one more cast of it to the combo, off by default. Sustained adds that cast divided by the item cooldown. The item cooldown also grows by the imbued ability's cooldown (ImbuedCooldownMultiplier is a percent); that growth is not modelled (A26). The tooltip says \"imbued non-ultimate ability\", so the slot condition allows 1-3 only. For charged abilities it restores only one charge, which the single extra cast already matches."
     },
     {
       "id": 3005970438,
@@ -65740,7 +68412,7 @@
             "base": 4.5,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_armor_down",
           "conditional": false
@@ -65793,12 +68465,38 @@
             "prop": "TechResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "spirit_amp",
+          "condition": "item.upgrade_escalating_exposure.stacks",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A22"
+          ],
+          "approximate": true,
+          "stat": "amp_additive",
+          "target": "enemy",
+          "value": {
+            "prop": "MagicIncreasePerStack"
+          },
+          "scope": "spirit"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "stacks",
+          "id": "item.upgrade_escalating_exposure.stacks",
+          "label": "Escalating Exposure stacks on the target",
+          "max": {
+            "prop": "MaxStacks"
+          },
+          "default": 12
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Each stack is the per-stack % from the data; your own spirit damage builds the stacks, so they default to the cap (rate: one stack per proc cooldown, not modelled, so no ramp is stored). The page says the amplified damage is its own instance after the original hit; the ruling models it as an additive amp. A teammate's Mystic Vulnerability would not stack with it (this one takes priority), which the calculator cannot see. The innate conditional spirit-resist reduction prop has no tooltip text and is not applied."
     },
     {
       "id": 2533252781,
@@ -65945,11 +68643,33 @@
           "conditional": true
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "ethereal_shift_spirit_power",
+          "condition": "item.upgrade_self_bubble.buff",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "BonusSpirit"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechResist, BonusSpirit"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_self_bubble.buff",
+          "label": "Ethereal Shift buff (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-triggered by the active, so on by default; the buffs come after the float (tooltip condition \"after proc\"). Spirit resist and move speed are not damage."
     },
     {
       "id": 2142980412,
@@ -66114,12 +68834,49 @@
             "prop": "BonusFireRate"
           },
           "scope": "bullet"
+        },
+        {
+          "id": "lens_amp",
+          "condition": "item.upgrade_focus_lens.active",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A22"
+          ],
+          "approximate": true,
+          "stat": "amp_multiplicative",
+          "target": "enemy",
+          "value": {
+            "prop": "PercentDamage"
+          },
+          "scope": "all"
+        },
+        {
+          "id": "lens_spirit_shred",
+          "condition": "item.upgrade_focus_lens.active",
+          "minTier": 0,
+          "citation": "damage_resistance",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_resist_shred",
+          "target": "enemy",
+          "value": {
+            "prop": "MagicResistReduction"
+          },
+          "scope": "spirit"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_focus_lens.active",
+          "label": "Focus Lens active (target silenced)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "By ruling, not an echo: while the toggle is on (default off) the target takes PercentDamage more damage from all your damage as a multiplicative amp (A22), and its spirit resist is reduced by MagicResistReduction. The spirit power reduction on the target is not modelled."
     },
     {
       "id": 493591231,
@@ -66303,10 +69060,43 @@
           "scope": "all"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: Damage"
+      "damage": [
+        {
+          "id": "damage",
+          "condition": "item.upgrade_ultimate_burst.ult_cast",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A102"
+          ],
+          "approximate": true,
+          "label": "Delayed spirit damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "Damage"
+          },
+          "procChancePct": null,
+          "cooldown": null,
+          "extraTargets": null,
+          "ultimateOnly": true
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_ultimate_burst.ult_cast",
+          "label": "Your ultimate is cast in the combo",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Bonus spirit damage fires once per target per ultimate, so the combo counts it once, and only when an unlocked ultimate deals damage (M36). It has no sustained figure (the engine gives ability-damage procs none). Assassinate-style ultimates where every shot is its own ultimate are not counted per shot. The stun and slow are not damage and are not modelled."
     },
     {
       "id": 2800629741,
@@ -66659,7 +69449,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": false
@@ -66704,12 +69494,90 @@
             "prop": "TechPower"
           },
           "scope": "all"
+        },
+        {
+          "id": "fire_rate",
+          "condition": "item.upgrade_ethereal_bullets.buff",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A101"
+          ],
+          "approximate": true,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate, Damage, BulletsBonusMagicDamage"
+      "damage": [
+        {
+          "id": "damage",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A101"
+          ],
+          "approximate": true,
+          "label": "Charged spirit damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "Damage"
+          },
+          "procChancePct": null,
+          "cooldown": null,
+          "extraTargets": null
+        },
+        {
+          "id": "bullets",
+          "condition": "item.upgrade_ethereal_bullets.buff",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A30",
+            "A103"
+          ],
+          "approximate": true,
+          "label": "Bonus spirit damage on bullets",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "prop": "BulletsBonusMagicDamage"
+          },
+          "procChancePct": null,
+          "cooldown": null,
+          "extraTargets": null,
+          "amountPctOfHit": {
+            "prop": "BulletsBonusMagicDamage"
+          },
+          "amountPctOf": "base_bullet",
+          "magazineLimited": true
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_ethereal_bullets.buff",
+          "label": "Mercurial Magnum buff active (until your next reload)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A charge-up item: not shortened by cooldown reduction. The bullet bonus is a % (growing with spirit power) of the hero base bullet damage, always at full value regardless of charge. The page ends it at your next reload, so per use it covers one magazine (M35): sustained = one magazine of bonus / the 15 s cooldown, while firing it is per bullet (A103: a full magazine, every bullet hits, the 12 s buff window is not applied). Base bullet damage ignores the spirit-scaled bullet damage of three heroes, as the page says. The instant reload is not modelled."
     },
     {
       "id": 3577481646,
@@ -66851,7 +69719,7 @@
             "base": 10,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": true
@@ -66873,10 +69741,53 @@
           "scope": "all"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxHealthDamage"
+      "damage": [
+        {
+          "id": "reverb",
+          "condition": null,
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A25",
+            "A30",
+            "A105"
+          ],
+          "approximate": true,
+          "label": "Delayed explosion",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "prop": "TechDamagePercent"
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "AbilityCooldown"
+          },
+          "extraTargets": null,
+          "amountPctOfHit": {
+            "prop": "TechDamagePercent"
+          },
+          "amountPctOf": "hit",
+          "minTriggerDamage": {
+            "prop": "MinimumDamage"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "ability_slot",
+          "id": "item.upgrade_mystic_reverb.slot",
+          "label": "Imbued ability (slot)",
+          "default": 1
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The explosion is a % of the imbued ability's first hit, measured before mitigation and then mitigated by spirit resist. It uses only the first damage instance and ignores pure damage. MinimumDamage is read as the trigger threshold (A105, not on the page). MaxHealthDamage is not used: neither the page nor the tooltip explains it. Damage to enemies around the target, the imbued lifesteal and the slow are not modelled. Approximate."
     },
     {
       "id": 677738769,
@@ -66955,11 +69866,36 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "second_cast",
+          "condition": "item.upgrade_ability_refresher.used",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A26"
+          ],
+          "approximate": true,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "const": 0
+          },
+          "scope": "all",
+          "extraCast": true
+        }
+      ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechResist, BulletResist"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_ability_refresher.used",
+          "label": "Refresher used in combo",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "A toggle adds one more cast of each ability to the combo, off by default. Sustained adds that sum divided by the item cooldown. The 0.6 s delay before cooldowns reset is not modelled. The item's resist stats are not applied by this curation."
     },
     {
       "id": 2417568017,
@@ -67141,10 +70077,49 @@
           "scope": "all"
         }
       ],
-      "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxHealthPercentAsDPS, TechResist"
+      "damage": [
+        {
+          "id": "aura",
+          "condition": "item.upgrade_discord.in_aura",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A80"
+          ],
+          "approximate": true,
+          "label": "Aura",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "MaxHealthPercentAsDPS"
+          },
+          "of": "max",
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "context",
+          "id": "item.upgrade_discord.in_aura",
+          "label": "Target inside the aura (self-cast)",
+          "source": "distance",
+          "op": "lte",
+          "threshold": {
+            "prop": "AuraRadius"
+          }
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-cast aura: MaxHealthPercentAsDPS of the target's max health per second for AbilityDuration, in ticks of TickRate, while the target is within AuraRadius (A80). Casting on an ally, the spirit resist and debuff resist it grants, and the debuff reduction are not modelled. Only one instance can be active and effects do not stack (page)."
     },
     {
       "id": 343572757,
@@ -67359,10 +70334,96 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A120"
+          ],
+          "approximate": true,
+          "label": "Spirit Burn trigger",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "on_hit_proc",
+          "trigger": "ability_damage",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "ImmunityDuration"
+          },
+          "extraTargets": null,
+          "onTrigger": [
+            "explosion",
+            "burn"
+          ],
+          "minTriggerDamage": {
+            "prop": "DamageThreshold"
+          },
+          "accumulate": {
+            "windowSeconds": {
+              "prop": "DamageThresholdDuration"
+            }
+          }
+        },
+        {
+          "id": "explosion",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Explosion",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "ExplosionDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        },
+        {
+          "id": "burn",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A5"
+          ],
+          "approximate": true,
+          "label": "Burn",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "DebuffDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ExplosionDamage, DPS, DebuffDuration"
+      "modelStatus": "curated",
+      "modelNotes": "The explosion and the burn fire once per combo, when the combined spirit damage of your abilities (after amps; item damage is not counted) reaches DamageThreshold. ASSUMPTION(A120): the whole combo lands within the 5 s window. The 20 s per-target immunity is longer than any combo, so it procs once. Half damage against non-heroes, the reduced-healing debuff and the explosion radius are not modelled (one hero target). The innate ability range bonus is an automatic modifier."
     },
     {
       "id": 915014646,
@@ -67415,7 +70476,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -67426,7 +70487,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -67443,11 +70504,40 @@
           "conditional": false
         }
       },
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "ability_cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "CooldownReduction"
+          },
+          "scope": "all"
+        },
+        {
+          "id": "item_cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "item_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "ItemCooldownReduction"
+          },
+          "scope": "all"
+        }
+      ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CooldownReduction"
+      "modelStatus": "curated",
+      "modelNotes": "Both values are percentages. The item cooldown cut applies to passive and active item cooldowns but not to charge-up items (those with a charge-up time), as the page says (M18)."
     },
     {
       "id": 1152158042,
@@ -68318,12 +71408,36 @@
             "prop": "BonusHealth"
           },
           "scope": "all"
+        },
+        {
+          "id": "rebuttal_damage_amp",
+          "condition": "item.upgrade_melee_rebuttal.parry_buff",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A22",
+            "A66"
+          ],
+          "approximate": true,
+          "stat": "amp_additive",
+          "target": "enemy",
+          "value": {
+            "prop": "BonusDamagePercent"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_melee_rebuttal.parry_buff",
+          "label": "Parried an attack (assumes inactive)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Needs a parry of an enemy attack, so the default is off. +30% on all outgoing damage (Task 10 ruling), modelled as an additive amp on the A22 pool; cites Damage Amplification rev 246656, \"Outgoing Amplifiers\". The parried damage returned to the attacker depends on incoming damage and is out of scope (as Return Fire). The heal is not damage."
     },
     {
       "id": 3399065363,
@@ -68461,7 +71575,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -68503,12 +71617,40 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "battle_vest_weapon_damage",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "weapon_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BaseAttackDamagePercent"
+          },
+          "scope": "weapon"
+        },
+        {
+          "id": "battle_vest_fire_rate",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BaseAttackDamagePercent, BonusFireRate"
+      "modelStatus": "curated",
+      "modelNotes": "Uses the shared global.self_health_high toggle (default on): the tooltip is about your own health. The page has only rename trivia. Innate bullet resist is an automatic modifier."
     },
     {
       "id": 499683006,
@@ -68798,7 +71940,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -68809,7 +71951,7 @@
             "base": 5,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -68829,12 +71971,40 @@
             "prop": "TechResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "emblem_spirit_power",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "TechPower"
+          },
+          "scope": "all"
+        },
+        {
+          "id": "emblem_cooldown_reduction",
+          "condition": "global.self_health_high",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "CooldownReduction"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechPower, CooldownReduction"
+      "modelStatus": "curated",
+      "modelNotes": "Uses the shared global.self_health_high toggle (default on): the tooltip is about your own health. The page has only rename trivia. Innate spirit resist is an automatic modifier."
     },
     {
       "id": 2447176615,
@@ -69702,7 +72872,7 @@
       "damage": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletDamageReflectedPct, SpiritDamageReflectedPct"
+      "modelNotes": "damage depends on incoming damage; project 2"
     },
     {
       "id": 876563814,
@@ -69969,8 +73139,8 @@
       "modifiers": [],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechResist"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: a barrier and spirit resist after you take heavy spirit damage. Defensive only."
     },
     {
       "id": 3074274290,
@@ -70262,8 +73432,8 @@
       "modifiers": [],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletResist"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: a barrier and bullet resist after you take heavy weapon damage (melee counts toward the threshold). Defensive only."
     },
     {
       "id": 3140772621,
@@ -70541,12 +73711,33 @@
             "prop": "SpiritPowerInnate"
           },
           "scope": "all"
+        },
+        {
+          "id": "counterspell_spirit_power",
+          "condition": "item.upgrade_counterspell.parried",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "SpiritPower"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpiritPower"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_counterspell.parried",
+          "label": "Parried a spell (assumes inactive)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Needs an enemy ability to parry, so the default is off. The cooldown starts only on a successful spell parry (page). The innate SpiritPowerInnate and health are automatic modifiers; the heal and move speed are not damage."
     },
     {
       "id": 3731635960,
@@ -70887,7 +74078,7 @@
             "base": 32,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": false
@@ -70990,12 +74181,33 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "fury_trance_fire_rate",
+          "condition": "item.upgrade_fury_trance.active",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "ActiveBonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechResist"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_fury_trance.active",
+          "label": "Fury Trance active (silences you; assumes inactive)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Default off per the gate ruling: while it runs your abilities cannot be cast. It does not interrupt abilities already cast (page). Duration and cooldown stay in the props. Innate lifesteal, health and weapon damage % are automatic modifiers."
     },
     {
       "id": 2956256701,
@@ -72421,8 +75633,8 @@
       "modifiers": [],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletResist"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: a short teleport plus bullet resist. Movement and defence only."
     },
     {
       "id": 3361811174,
@@ -72519,7 +75731,7 @@
             "base": -60,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "damage",
           "conditional": true
@@ -72586,12 +75798,35 @@
             "prop": "BulletResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "outgoing_penalty",
+          "condition": "item.upgrade_cheat_death.immune",
+          "minTier": 0,
+          "citation": "damage_amplification",
+          "assumptions": [
+            "A22"
+          ],
+          "approximate": true,
+          "stat": "amp_additive",
+          "target": "enemy",
+          "value": {
+            "prop": "DeathImmunityDamageReduction"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_cheat_death.immune",
+          "label": "Cheat Death death immunity active (cuts your damage)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "It needs a lethal hit and is a penalty to your damage, so it is off by default (PA4). The value is a percentage. The healing reduction and the immunity itself are not damage and are not modelled."
     },
     {
       "id": 2407781327,
@@ -72805,12 +76040,33 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "colossus_melee_damage",
+          "condition": "item.upgrade_colossus.active",
+          "minTier": 0,
+          "citation": "weapon_damage",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "melee_damage_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusMeleeDamagePercent"
+          },
+          "scope": "melee"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusMeleeDamagePercent"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_colossus.active",
+          "label": "Colossus active (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-triggered by the active, so on by default. The melee % multiplies the melee hit (A17); melee-scaling abilities benefit (page). Resists, the slow and the model growth are not damage. Innate base health and weapon damage % are automatic modifiers."
     },
     {
       "id": 1662311306,
@@ -73098,7 +76354,7 @@
             "base": 10,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -73118,12 +76374,51 @@
             "prop": "BonusAbilityDurationPercent"
           },
           "scope": "all"
+        },
+        {
+          "id": "ultimate_cooldown",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "ability_cooldown_pct",
+          "target": "self",
+          "value": {
+            "prop": "UltimateCooldownReduction"
+          },
+          "scope": "all",
+          "appliesTo": {
+            "kind": "ultimate"
+          }
+        },
+        {
+          "id": "spirit_power",
+          "condition": "item.upgrade_diviners_kevlar.after_ult",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "TechPower"
+          },
+          "scope": "all",
+          "exceptUltimate": true
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TechPower"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_diviners_kevlar.after_ult",
+          "label": "Spirit power buff active (after casting your ultimate)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Innate ultimate cooldown reduction applies to the ultimate slot only. The spirit power is flat and independent of the barrier. It is self-triggered, so on by default (PA4). It does not apply to the ultimate that triggers it: the buff stays global (shown spirit power, items, weapon) but the ultimate's own resolution leaves it out (exceptUltimate). The barrier is not modelled."
     },
     {
       "id": 1427630806,
@@ -73299,12 +76594,33 @@
             "prop": "TechResist"
           },
           "scope": "all"
+        },
+        {
+          "id": "healing_tempo_fire_rate",
+          "condition": "item.upgrade_healbuff.healed",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "BonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusFireRate"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_healbuff.healed",
+          "label": "Healed recently (assumes inactive)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Needs a heal, which is not a self-triggered action, so the default is off. The ally part is out of scope. Innate spirit resist is an automatic modifier."
     },
     {
       "id": 951866250,
@@ -73677,12 +76993,33 @@
             "prop": "TechPower"
           },
           "scope": "all"
+        },
+        {
+          "id": "infuser_spirit_power",
+          "condition": "item.upgrade_infuser.active",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "spirit_power",
+          "target": "self",
+          "value": {
+            "prop": "BonusSpirit"
+          },
+          "scope": "all"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusSpirit, AbilityLifestealPercentHero"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_infuser.active",
+          "label": "Infuser active (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "Self-triggered by the active, so on by default. The big spirit lifesteal is not damage. The innate spirit power, lifesteal, resist and health are automatic modifiers. The page is empty."
     },
     {
       "id": 2037039379,
@@ -73851,8 +77188,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: OutgoingDamagePenaltyPercent"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: a bullet build-up lowers the target's outgoing damage and healing. That cuts the enemy's damage, not yours. The innate weapon damage % and health are applied automatically."
     },
     {
       "id": 1250307611,
@@ -74347,10 +77684,32 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "slam",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "label": "Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "ImpactDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ImpactDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of ImpactDamage when the teleport lands. The slow and disarm are not modelled. The page only describes the cast delay and teleport, which are ignored (A13)."
     },
     {
       "id": 3491236900,
@@ -74610,7 +77969,7 @@
             "base": 2.5,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "health",
           "conditional": false
@@ -74657,10 +78016,71 @@
           "scope": "all"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "proc",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A11",
+            "A45"
+          ],
+          "approximate": true,
+          "label": "Siphon proc",
+          "damageType": "pure",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": false,
+          "kind": "on_hit_proc",
+          "trigger": "bullet",
+          "amount": {
+            "const": 0
+          },
+          "procChancePct": null,
+          "cooldown": {
+            "prop": "ProcCooldown"
+          },
+          "extraTargets": null,
+          "onTrigger": [
+            "steal"
+          ]
+        },
+        {
+          "id": "steal",
+          "condition": null,
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [
+            "A45",
+            "A5"
+          ],
+          "approximate": true,
+          "label": "Max health damage",
+          "damageType": "pure",
+          "falloff": true,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": false,
+          "ignoresResist": true,
+          "ignoresAmps": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "HealthStealPctHero"
+          },
+          "of": "max",
+          "duration": {
+            "const": 1
+          },
+          "tickInterval": {
+            "const": 1
+          }
+        }
+      ],
       "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Shooting an enemy hero deals HealthStealPctHero % of its max health, at most once per ProcCooldown; the damage ignores bullet and spirit resist and every amp, is reduced by falloff, and does not trigger item procs. Modelled with the page's reading (max-health damage) rather than the tooltip label \"Hero Lifesteal %\". The max health you steal, the healing and the decay of repeated procs (A45) are not modelled; the innate weapon damage % and bullet resist are automatic modifiers."
     },
     {
       "id": 1955841979,
@@ -74808,8 +78228,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamageThreshold"
+      "modelStatus": "no_damage",
+      "modelNotes": "Page and tooltip read: the next big spirit hit you take is reduced, and stun durations shorten. Defensive only."
     },
     {
       "id": 3357231760,
@@ -75000,7 +78420,7 @@
             "base": 34,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": false
@@ -75128,12 +78548,33 @@
             "prop": "BaseAttackDamagePercent"
           },
           "scope": "weapon"
+        },
+        {
+          "id": "vampiric_burst_fire_rate",
+          "condition": "item.upgrade_surging_power.active",
+          "minTier": 0,
+          "citation": "items",
+          "assumptions": [],
+          "approximate": false,
+          "stat": "fire_rate_pct",
+          "target": "self",
+          "value": {
+            "prop": "ActiveBonusFireRate"
+          },
+          "scope": "bullet"
         }
       ],
       "damage": [],
-      "conditions": [],
-      "modelStatus": "no_damage",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "item.upgrade_surging_power.active",
+          "label": "Vampiric Burst active (assumes active)",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The extra ammo (ActiveReloadPercent) is not modelled. Using it mid-reload stops the reload and does not trigger Active Reload (page). Lifesteal is not damage. Innate weapon damage %, resist, health and lifesteal are automatic modifiers."
     },
     {
       "id": 3028234315,
@@ -75229,7 +78670,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -75278,8 +78719,8 @@
       ],
       "damage": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CooldownReduction, DamageThreshold"
+      "modelStatus": "curated",
+      "modelNotes": "Spirit power and spirit resist are applied automatically as innate stats. The cooldown cut per heavy hit depends on incoming damage, which the calculator does not model, so it is deferred (as Return Fire). CooldownReduction (7) is not applied: no tooltip section or page text supports it as a passive cooldown reduction."
     }
   ],
   "levels": [
@@ -75682,6 +79123,12 @@
       "id": "global.target_parried",
       "label": "Target parried (+25% damage)",
       "default": false
+    },
+    {
+      "kind": "toggle",
+      "id": "global.self_health_high",
+      "label": "Your health is above the item thresholds",
+      "default": true
     }
   ]
 }

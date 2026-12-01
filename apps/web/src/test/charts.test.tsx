@@ -11,7 +11,7 @@ import { renderWithData } from './utils';
 
 const pt = (x: number, bySource: Record<string, number>): SweepPoint => ({
   x,
-  summary: { weaponDps: x, weaponSustainedDps: x / 2, fullComboDamage: x * 10 },
+  summary: { weaponDps: x, weaponSustainedDps: x / 2, fullComboDamage: x * 10, procDps: 0, procSustainedDps: 0 },
   bySource,
 });
 const draft: BuildInputDraft = { heroKey: 'hero_haze', boons: 4, abilities: ['locked', 'locked', 'locked', 'locked'], items: [], combat: { distanceMeters: 10, headshotRate: 0 } };

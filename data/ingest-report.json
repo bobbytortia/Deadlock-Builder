@@ -469,10 +469,6 @@
       "key": "TargetingConeAngle"
     },
     {
-      "owner": "ability_unicorn_luminousstrike",
-      "key": "MagicIncreasePerStack"
-    },
-    {
       "owner": "ability_unicorn_dazzlingorb",
       "key": "BounceGrace"
     },
@@ -1993,10 +1989,6 @@
       "key": "PowerUpStages"
     },
     {
-      "owner": "upgrade_absorbing_armor",
-      "key": "CooldownReduction"
-    },
-    {
       "owner": "upgrade_acolytes_glove",
       "key": "LightMeleeCooldownMult"
     },
@@ -2030,15 +2022,7 @@
     },
     {
       "owner": "upgrade_burst_fire",
-      "key": "ActivatedFireRate"
-    },
-    {
-      "owner": "upgrade_burst_fire",
       "key": "SlideScale"
-    },
-    {
-      "owner": "upgrade_cheat_death",
-      "key": "DeathImmunityDamageReduction"
     },
     {
       "owner": "upgrade_chonky",
@@ -2093,28 +2077,8 @@
       "key": "NonHeroMult"
     },
     {
-      "owner": "upgrade_enchanted_holsters",
-      "key": "ReloadSpeedMultipler"
-    },
-    {
-      "owner": "upgrade_escalating_exposure",
-      "key": "MagicIncreasePerStack"
-    },
-    {
       "owner": "upgrade_express_shot",
       "key": "ProcAmmoConsumed"
-    },
-    {
-      "owner": "upgrade_extra_charge",
-      "key": "BonusSpiritForChargedAbilities"
-    },
-    {
-      "owner": "upgrade_fervor",
-      "key": "LowHealthThreshold"
-    },
-    {
-      "owner": "upgrade_fervor",
-      "key": "FervorFireRate"
     },
     {
       "owner": "upgrade_fleetfoot_boots",
@@ -2125,16 +2089,8 @@
       "key": "TechPowerReduction"
     },
     {
-      "owner": "upgrade_fury_trance",
-      "key": "ActiveBonusFireRate"
-    },
-    {
       "owner": "upgrade_glass_cannon",
       "key": "BonusClipPerKill"
-    },
-    {
-      "owner": "upgrade_glass_cannon",
-      "key": "FireRatePerKill"
     },
     {
       "owner": "upgrade_glitch",
@@ -2169,10 +2125,6 @@
       "key": "NonHeroAbilityLifestealTooltipOnly"
     },
     {
-      "owner": "upgrade_hollow_point_rounds",
-      "key": "LifeThreshold"
-    },
-    {
       "owner": "upgrade_improved_bullet_armor",
       "key": "HealthThreshold"
     },
@@ -2187,10 +2139,6 @@
     {
       "owner": "upgrade_infuser",
       "key": "NonHeroAbilityLifestealTooltipOnly"
-    },
-    {
-      "owner": "upgrade_intensifying_clip",
-      "key": "ShootDurationForMax"
     },
     {
       "owner": "upgrade_kinetic_sash",
@@ -2209,16 +2157,8 @@
       "key": "GravityScale"
     },
     {
-      "owner": "upgrade_magic_shield",
-      "key": "LifeThreshold"
-    },
-    {
       "owner": "upgrade_magic_slow",
       "key": "MovementSpeedSlow"
-    },
-    {
-      "owner": "upgrade_magic_storm",
-      "key": "FireRateBonus"
     },
     {
       "owner": "upgrade_melee_charge",
@@ -2233,28 +2173,12 @@
       "key": "MovementSpeedSlow"
     },
     {
-      "owner": "upgrade_pristine_emblem",
-      "key": "EnemyLifeThreshold"
-    },
-    {
-      "owner": "upgrade_rapid_recharge",
-      "key": "CooldownReductionOnChargedAbilities"
-    },
-    {
-      "owner": "upgrade_rapid_recharge",
-      "key": "BonusSpiritForChargedAbilities"
-    },
-    {
       "owner": "upgrade_rechargingbullets",
       "key": "DamageThreshold"
     },
     {
       "owner": "upgrade_rechargingbullets",
       "key": "DamageWindow"
-    },
-    {
-      "owner": "upgrade_regenerating_bullet_shield",
-      "key": "LifeThreshold"
     },
     {
       "owner": "upgrade_reinforcing_casings",
@@ -2327,10 +2251,6 @@
     {
       "owner": "upgrade_superior_stamina",
       "key": "StaminaCooldownReduction"
-    },
-    {
-      "owner": "upgrade_surging_power",
-      "key": "ActiveBonusFireRate"
     },
     {
       "owner": "upgrade_targeted_silence",
@@ -2495,14 +2415,15 @@
     },
     "missing": [],
     "stale": [],
-    "bytesDownloaded": 0
+    "bytesDownloaded": 0,
+    "resolvedThisRun": false
   },
   "modelStatus": {
     "counts": {
-      "curated": 0,
-      "auto": 68,
-      "unmodelled": 151,
-      "no_damage": 113
+      "curated": 90,
+      "auto": 69,
+      "unmodelled": 73,
+      "no_damage": 100
     },
     "unmodelled": [
       "ability_artist_homingbrush",
@@ -2576,85 +2497,7 @@
       "citadel_ability_wraith_rapidfire",
       "drifter_blood_blast",
       "mirage_sand_phantom",
-      "synth_affliction",
-      "upgrade_ability_refresher",
-      "upgrade_absorbing_armor",
-      "upgrade_acolytes_glove",
-      "upgrade_active_reload",
-      "upgrade_arcane_extension",
-      "upgrade_arcane_surge",
-      "upgrade_arctic_blast",
-      "upgrade_berserker",
-      "upgrade_blood_tribute",
-      "upgrade_bulletshredimbue",
-      "upgrade_capacitor",
-      "upgrade_chain_lightning",
-      "upgrade_cloaking_device_active",
-      "upgrade_close_quarter_combat",
-      "upgrade_close_range",
-      "upgrade_cold_front",
-      "upgrade_colossus",
-      "upgrade_cooldown_reduction",
-      "upgrade_counterspell",
-      "upgrade_crackshot",
-      "upgrade_critshot",
-      "upgrade_crushing_fists",
-      "upgrade_discord",
-      "upgrade_diviners_kevlar",
-      "upgrade_dps_aura",
-      "upgrade_enchanted_holsters",
-      "upgrade_ethereal_bullets",
-      "upgrade_express_shot",
-      "upgrade_fury_trance",
-      "upgrade_glitch",
-      "upgrade_headhunter",
-      "upgrade_headshot_booster",
-      "upgrade_healbuff",
-      "upgrade_hollow_point_rounds",
-      "upgrade_imbued_duration_extender",
-      "upgrade_infuser",
-      "upgrade_inhibitor",
-      "upgrade_intensifying_clip",
-      "upgrade_kinetic_sash",
-      "upgrade_long_range",
-      "upgrade_magic_burst",
-      "upgrade_magic_reach",
-      "upgrade_magic_shield",
-      "upgrade_magic_shock",
-      "upgrade_magic_storm",
-      "upgrade_magic_tempo",
-      "upgrade_melee_charge",
-      "upgrade_mystic_reverb",
-      "upgrade_non_player_bonus_sacrifice",
-      "upgrade_phantom_strike",
-      "upgrade_pristine_emblem",
-      "upgrade_proc_silence",
-      "upgrade_quick_silver",
-      "upgrade_regenerating_bullet_shield",
       "upgrade_return_fire",
-      "upgrade_ricochet",
-      "upgrade_rupture",
-      "upgrade_self_bubble",
-      "upgrade_sharpshooter",
-      "upgrade_soaring_spirit",
-      "upgrade_spellbreaker",
-      "upgrade_spellslinger_headshots",
-      "upgrade_spirit_bubble",
-      "upgrade_spirit_burn",
-      "upgrade_spirit_snatch",
-      "upgrade_split_shot",
-      "upgrade_targeted_silence",
-      "upgrade_tech_damage_pulse",
-      "upgrade_tech_defense_shredders",
-      "upgrade_tech_overflow",
-      "upgrade_tech_range",
-      "upgrade_thermal_detonator",
-      "upgrade_toxic_bullets",
-      "upgrade_transcendent_cooldown",
-      "upgrade_ultimate_burst",
-      "upgrade_warp_stone",
-      "upgrade_weapon_backstabber",
-      "upgrade_weapon_shielding",
       "viscous_telepunch"
     ]
   },
@@ -3599,6 +3442,7 @@
     }
   ],
   "warnings": [
+    "--offline: images were not resolved; existing manifest kept",
     "mixed Deadbot builds: {\"Data:HeroData.json\":6889,\"Data:AbilityData.json\":6889,\"Data:AbilityCards.json\":6889,\"Data:ItemData.json\":6871,\"Data:ItemCards.json\":6871}",
     "Damage Amplification changed since mechanics.md was pinned (218863 → 246656): architect must re-read"
   ]

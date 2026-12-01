@@ -29,7 +29,7 @@ export const ENEMY_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
 
 const PERCENT_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
   'weapon_damage_pct', 'fire_rate_pct', 'clip_size_pct', 'bullet_speed_pct', 'falloff_range_pct', 'crit_bonus_scale_pct',
-  'melee_damage_pct', 'spirit_power_pct', 'ability_duration_pct', 'ability_range_pct', 'ability_cooldown_pct',
+  'melee_damage_pct', 'heavy_melee_damage_pct', 'reload_time_pct', 'item_cooldown_pct', 'spirit_power_pct', 'ability_duration_pct', 'ability_range_pct', 'ability_cooldown_pct',
   'bullet_resist_shred', 'spirit_resist_shred', 'amp_additive', 'amp_multiplicative', 'amp_instance',
   'spirit_damage_reduction', 'max_health_pct', 'bullet_resist', 'spirit_resist', 'melee_resist',
   'bullet_lifesteal_pct', 'spirit_lifesteal_pct',
@@ -44,7 +44,7 @@ function defaultCitation(stat: StatKey): CitationId {
   if (stat.startsWith('spirit_power') || stat.startsWith('ability_')) return 'spirit_power';
   if (stat.includes('shred') || stat.endsWith('resist')) return 'damage_resistance';
   if (stat.startsWith('amp_') || stat === 'spirit_damage_reduction') return 'damage_amplification';
-  if (stat.startsWith('max_health')) return 'items';
+  if (stat.startsWith('max_health') || stat === 'item_cooldown_pct') return 'items';
   return 'weapon_damage';
 }
 
@@ -350,15 +350,27 @@ export function weaponStats(
   };
 }
 
-/** Which modifiers are active given gating (tier, condition). */
+/** Derived inputs for `requires` gates (E18). */
+export interface Gates {
+  /** `combat.headshotRate > 0`. */
+  headshots: boolean;
+  /** The build has any active spirit-damage source (decided by presence, not magnitude). */
+  spiritDamage: boolean;
+}
+
+/** Which modifiers are active given gating (tier, condition, derived `requires` gate). */
 export function collectActive(
   owners: Owner[],
   condValue: (id: string, owner: Owner) => { on: boolean; stacks: number; isStacks: boolean },
+  gates: Gates = { headshots: true, spiritDamage: true },
 ): ActiveMod[] {
   const out: ActiveMod[] = [];
   for (const o of owners) {
     for (const mod of o.modifiers as Modifier[]) {
       if (mod.minTier > o.state) continue;
+      // M20: requires: headshots / spirit_damage
+      if (mod.requires === 'headshots' && !gates.headshots) continue;
+      if (mod.requires === 'spirit_damage' && !gates.spiritDamage) continue;
       let mult = 1;
       if (mod.condition !== null) {
         const c = condValue(mod.condition, o);

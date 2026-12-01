@@ -8,7 +8,8 @@ export function meleeSources(env: Env): DamageSourceResult[] {
   const { hero, input, stats } = env;
   const out: DamageSourceResult[] = [];
   const wd = stats.weapon_damage_pct.value;
-  const md = stats.melee_damage_pct.value;
+  const md0 = stats.melee_damage_pct.value;
+  const hm = stats.heavy_melee_damage_pct.value;
   const sp = stats.spirit_power.value;
   for (const kind of ['light', 'heavy'] as const) {
     const assumptions: AssumptionId[] = ['A17'];
@@ -22,6 +23,9 @@ export function meleeSources(env: Env): DamageSourceResult[] {
     }
     // M5: melee scales with weapon damage % at 50%. ASSUMPTION(A17): melee % multiplies separately.
     t.mul(`Weapon damage ${wd}% at 50%`, 1 + (0.5 * wd) / 100, { citation: 'weapon_damage', assumption: 'A17' });
+    // ASSUMPTION(A23): heavy_melee_damage_pct adds to melee_damage_pct for heavy melee only (M17).
+    const md = kind === 'heavy' ? md0 + hm : md0;
+    if (kind === 'heavy' && hm !== 0) assumptions.push('A23');
     if (md !== 0) t.mul(`Melee damage ${md}%`, 1 + md / 100, { assumption: 'A17' });
     const hit = mitigate(
       { damageType: 'melee', scaled: t.value, flat: 0, falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true },

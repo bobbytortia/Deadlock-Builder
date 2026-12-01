@@ -26,6 +26,8 @@ export const StatKey = z.enum([
   'falloff_range_pct', //        BonusAttackRangePercent
   'crit_bonus_scale_pct', //     Crit Bonus Scale (Weapon Damage § Crit Multiplier)
   'melee_damage_pct', //         BonusMeleeDamagePercent
+  'heavy_melee_damage_pct', //   heavy melee only; adds to melee_damage_pct (A23)
+  'reload_time_pct', //          positive shortens reload time (M4 reload, M16)
   // spirit
   'spirit_power', //             flat: TechPower / SpiritPower + Spirit investment
   'spirit_power_pct', //         TechPowerPercent; % sources multiply together (Spirit Power § Bonus Spirit Power)
@@ -33,6 +35,7 @@ export const StatKey = z.enum([
   'ability_range_pct',
   'ability_cooldown_pct', //     reduction, as a positive percent
   'ability_charges',
+  'item_cooldown_pct', //        reduction of item cooldowns, positive percent (Transcendent Cooldown)
   // offence vs target (applied with target: 'enemy')
   'bullet_resist_shred', //      Damage Resistance § Resistance Reduction (percent)
   'spirit_resist_shred',
@@ -69,7 +72,38 @@ export const ConditionDef = z.discriminatedUnion('kind', [
     label: z.string().min(1),
     max: ValueRef,
     default: z.number().int().nonnegative(),
+    /**
+     * How the stacks build while you fight. Stored only: the engine does not use it yet.
+     * Exactly one of `perSecond` and `secondsToMax`.
+     */
+    ramp: z
+      .object({ perSecond: ValueRef.optional(), secondsToMax: ValueRef.optional(), cap: ValueRef })
+      .refine((r) => (r.perSecond === undefined) !== (r.secondsToMax === undefined), {
+        message: 'ramp needs exactly one of perSecond and secondsToMax',
+      })
+      .optional(),
   }),
+  /**
+   * Derived from the build input, never from user input (a share-link value is ignored).
+   * On when the input's distance or target health percentage `op` the resolved threshold. Never stacks.
+   */
+  z.object({
+    kind: z.literal('context'),
+    id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
+    label: z.string().min(1),
+    source: z.enum(['distance', 'targetHealthPct']),
+    op: z.enum(['lt', 'lte', 'gt', 'gte']),
+    threshold: ValueRef,
+  }),
+  /** The ability slot (1-4) a `slot_condition` modifier filter applies to. The value lives in the conditions record. */
+  z.object({
+    kind: z.literal('ability_slot'),
+    id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
+    label: z.string().min(1),
+    default: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    /** `false`: the slot may be 1-3 only (Echo Shard imbues a non-ultimate ability); a value of 4 falls back to the default. */
+    allowUltimate: z.literal(false).optional(),
+  }).refine((c) => c.allowUltimate !== false || c.default !== 4, { message: 'allowUltimate: false needs a default of 1-3' }),
 ]);
 export type ConditionDef = z.infer<typeof ConditionDef>;
 
@@ -86,14 +120,54 @@ const EffectCommon = {
   approximate: z.boolean(),
 };
 
-export const Modifier = z.object({
+export const Modifier = z
+  .object({
   ...EffectCommon,
   stat: StatKey,
   /** `self` buffs the build's hero; `enemy` debuffs the target (shred, amps). */
   target: z.enum(['self', 'enemy']),
   value: ValueRef,
   scope: DamageScope,
-});
+  /**
+   * Limits the modifier to one ability's damage and stats. Absent = applies as before.
+   * `ultimate` = slot 4; `slot_condition` = the slot held by an `ability_slot` condition;
+   * `charged` = abilities with charges (AbilityCharges above 0).
+   */
+  appliesTo: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('ultimate') }),
+      /** Slots 1-3 (every ability except the ultimate). */
+      z.object({ kind: z.literal('not_ultimate') }),
+      z.object({ kind: z.literal('slot_condition'), condition: z.string().min(1) }),
+      z.object({ kind: z.literal('charged') }),
+    ])
+    .optional(),
+  /** Derived gate: active only with a headshot rate above 0, or when the build has a spirit-damage source. */
+  requires: z.enum(['headshots', 'spirit_damage']).optional(),
+  /**
+   * Combo second cast (M31): when this modifier is active, one more cast of each matching ability is added to
+   * fullComboDamage. `appliesTo` filters the abilities (absent = all). The modifier's stat and value are not used.
+   */
+  extraCast: z.boolean().optional(),
+  /**
+   * Armor Piercer (M32): chance, in percent, that a bullet ignores the target's bullet resist and uses −(sum of shred).
+   * The modifier's stat and value are not used.
+   */
+  resistIgnoreChance: ValueRef.optional(),
+  /**
+   * M35, for `clip_size_flat`: the extra rounds last for one magazine per trigger (Kinetic Dash). The shown clip and
+   * the first magazine include them; the sustained reload cycle does not.
+   */
+  magazineLimited: z.boolean().optional(),
+  /**
+   * M19 note: the modifier stays build-wide (shown stat, items, weapon, other abilities) but the ultimate's own resolution
+   * leaves it out (Diviner's Kevlar: the buff comes after the ultimate is cast). Not combined with `appliesTo`.
+   */
+  exceptUltimate: z.boolean().optional(),
+})
+  .refine((m) => !(m.exceptUltimate === true && m.appliesTo !== undefined), {
+    message: 'a modifier cannot have both exceptUltimate and appliesTo',
+  });
 export type Modifier = z.infer<typeof Modifier>;
 
 const DamageCommon = {
@@ -108,6 +182,10 @@ const DamageCommon = {
   critBonusPct: ValueRef.nullable(),
   /** Additive amps don't apply to flat values or bonus-weapon-scaling abilities (Damage Amplification § Bugs). */
   additiveAmpsApply: z.boolean(),
+  /** Skips the target's resist and the shred against it (M28). Falloff still applies. */
+  ignoresResist: z.boolean().optional(),
+  /** Skips additive and multiplicative amps (M28). */
+  ignoresAmps: z.boolean().optional(),
 };
 
 /**
@@ -125,6 +203,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     duration: ValueRef,
     /** Seconds between ticks; null means continuous (total = dps × duration). Tick rounding is assumption A5. */
     tickInterval: ValueRef.nullable(),
+    /** Ramping DoT (M24, Alchemical Fire): tick k (from 0, first on contact) deals min(dps + k × increasePerTick, cap) × interval. */
+    ramp: z.object({ increasePerTick: ValueRef, cap: ValueRef }).optional(),
   }),
   /** Fixed damage every `interval` seconds while active (e.g. Torment Pulse). */
   z.object({
@@ -132,7 +212,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     kind: z.literal('pulse'),
     perPulse: ValueRef,
     interval: ValueRef,
-    duration: ValueRef,
+    /** Null or absent: a passive pulse with no end (M30); perSecond = sustained = perPulse ÷ interval, one pulse per use. */
+    duration: ValueRef.nullable().optional(),
   }),
   /** Percentage-of-health damage (e.g. Toxic Bullets bleed). */
   z.object({
@@ -142,6 +223,13 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     of: z.enum(['max', 'current']),
     duration: ValueRef,
     tickInterval: ValueRef.nullable(),
+    /** With `of: 'current'` (M25, Decay): each tick takes the rate of the health left. Ignored with `of: 'max'`. */
+    compounding: z.boolean().optional(),
+    /**
+     * With `of: 'current'` (M33, Tankbuster): the health base is the target's current health minus the triggering hit's
+     * final damage (the % is taken after that hit lands).
+     */
+    afterTrigger: z.boolean().optional(),
   }),
   /** Extra damage triggered by another hit (e.g. Tesla Bullets, Mystic Shot, Spirit Strike, Headshot Booster). */
   z.object({
@@ -153,6 +241,37 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     cooldown: ValueRef.nullable(), // seconds; null = none
     /** Extra hits from chaining or jumping; null = only the main target. Reported separately from main-target damage. */
     extraTargets: ValueRef.nullable(),
+    /**
+     * M22: the amount is this % of the triggering hit's damage after amps, before mitigation (replaces `amount`).
+     * The proc's own amps are then skipped; falloff, crit (if allowed), resist and shred apply.
+     */
+    amountPctOfHit: ValueRef.nullable().optional(),
+    /** M22: what `amountPctOfHit` is a % of: the triggering hit after amps (default) or the hero's base bullet damage. */
+    amountPctOf: z.enum(['hit', 'base_bullet']).optional(),
+    /** M22: the main target takes nothing; the damage goes only to `extraTargets` (Ricochet bounces). */
+    extraTargetsOnly: z.boolean().optional(),
+    /** M23: `expected` (A11, the default) or `page_chain`: rate = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance). */
+    rateModel: z.enum(['expected', 'page_chain']).optional(),
+    /** M26: ids of other profiles on the same owner that this proc fires (a DoT, a nested hit). */
+    onTrigger: z.array(z.string().min(1)).optional(),
+    /** M27: for `ability_damage`, the proc fires only when one ability hit's damage reaches this threshold. */
+    minTriggerDamage: ValueRef.nullable().optional(),
+    /**
+     * M34 (Spirit Burn): for `ability_damage` with `minTriggerDamage`, the proc fires once per combo when the SUM of the combo's
+     * spirit ability damage (after amps) reaches the threshold within `windowSeconds`, instead of one hit reaching it.
+     */
+    accumulate: z.object({ windowSeconds: ValueRef }).strict().optional(),
+    /**
+     * M35 (Mercurial Magnum): per use the effect covers at most one magazine (clip after clip modifiers); sustained = that
+     * magazine's bonus ÷ the item's cooldown (else charge-up). `perSecond` while firing stays per bullet.
+     */
+    magazineLimited: z.boolean().optional(),
+    /**
+     * M36 (Lightning Scroll): for `ability_damage`, the proc fires only when the build has an unlocked ability in slot 4 that
+     * deals damage (the item's damage is the ultimate's). Without one it fires 0 times. With `minTriggerDamage` only slot 4's
+     * hit can reach the threshold.
+     */
+    ultimateOnly: z.boolean().optional(),
   }),
   /**
    * Build-up meter: each hit fills `perHitPct` and the status fires at 100%.
@@ -165,6 +284,11 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     perHitPct: ValueRef,
     trigger: z.enum(['bullet', 'bullet_or_melee']),
     onTrigger: z.string().min(1), // id of another DamageProfile on the same owner
+    /**
+     * M37 (Toxic Bullets): while you keep firing, later shots on the affected target refresh the triggered effect, so after the
+     * first trigger it stays up: the row's `perSecond` is the triggered row's per-second damage (A24's cap does not apply).
+     */
+    refreshOnHit: z.boolean().optional(),
   }),
 ]);
 export type DamageProfile = z.infer<typeof DamageProfile>;

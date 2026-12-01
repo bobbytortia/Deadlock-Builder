@@ -8,3 +8,7 @@ Tests that should follow every patch keep reading the live `data/dataset.json`: 
 `Dataset.parse`, and the counts.
 
 Licence: same as `data/` (CC BY-NC-SA 4.0, derived from https://deadlock.wiki). See `data/LICENSE`.
+
+`dataset-2026-11-30.json` is a frozen pre-curation copy of `data/dataset.json` (post-patch 2026-11-30, no item curation
+applied). Item-curation tests (`packages/ingest/test/curation/`) read it through `loadSnapshot1130()` and layer curations
+on with `withCuration()`, so later patches or other batches can't change their expected numbers.

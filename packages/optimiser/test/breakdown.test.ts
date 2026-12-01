@@ -255,6 +255,29 @@ describe('describe', () => {
     expect(describeItem(none).length).toBeGreaterThan(0);
   });
 
+  it('names conditions by their labels, global ones included, never by raw id (UI review E3)', () => {
+    const shield = ds.items.find((i) => i.key === 'upgrade_regenerating_bullet_shield')!; // weapon damage while global.self_health_high
+    const lines = describeItem(shield, ds.globalConditions);
+    expect(lines.some((l) => l.includes('while Your health is above the item thresholds'))).toBe(true);
+    // every condition-bearing line of every item reads a label, never an id
+    for (const i of ds.items) for (const l of describeItem(i, ds.globalConditions)) expect(l).not.toMatch(/\b(global|item|ability)\.[a-z0-9_]+/);
+    // an id the data has no definition for falls back to a prettified id
+    const m = { ...shield.modifiers.find((x) => x.condition !== null)!, condition: 'item.upgrade_regenerating_bullet_shield.some_missing_state' };
+    const orphan = { ...shield, modifiers: [m] };
+    expect(describeItem(orphan, ds.globalConditions).join(' ')).toContain('while some missing state');
+  });
+
+  it('breakdown describes items with the global condition labels', () => {
+    const p = buildProblem(ds, req({ souls: 9000, locks: ['upgrade_regenerating_bullet_shield'] }));
+    if ('status' in p) throw new Error(p.reason);
+    const build: Scored = { items: ['upgrade_regenerating_bullet_shield'], abilities: ['locked', 'locked', 'locked', 'locked'], value: 0, ehp: 0 };
+    const order = buyOrder(ds, p, build);
+    if ('status' in order) throw new Error(order.reason);
+    const rows = breakdown(ds, p, build, order);
+    expect(rows[0]!.describes.join(' ')).toContain('Your health is above the item thresholds');
+    expect(rows[0]!.describes.join(' ')).not.toContain('global.');
+  });
+
   it('every item with modifiers or damage yields a line for each', () => {
     for (const i of ds.items) if (i.modifiers.length + i.damage.length > 0) expect(describeItem(i).length).toBeGreaterThanOrEqual(i.modifiers.length + i.damage.length);
   });

@@ -1,4 +1,4 @@
-import type { Dataset, DamageProfile, Modifier, StatKey, ValueRef } from '@dbm/schema';
+import type { ConditionDef, Dataset, DamageProfile, Modifier, StatKey, ValueRef } from '@dbm/schema';
 
 type Item = Dataset['items'][number];
 
@@ -74,7 +74,18 @@ function valueText(item: Item): Val {
   };
 }
 
-function modifierText(item: Item, m: Modifier): string {
+/**
+ * A condition's human-readable label: the item's own definition, else the dataset's global one (both are what the Build tab's
+ * Conditions panel shows), else the id made readable ("item.upgrade_x.some_state" → "some state").
+ */
+function conditionLabel(item: Item, id: string, globals: ReadonlyArray<ConditionDef>): string {
+  const def = item.conditions.find((c) => c.id === id) ?? globals.find((c) => c.id === id);
+  if (def) return def.label;
+  const rest = id.replace(/^global\./, '').replace(/^(item|ability)\.[a-z0-9_]+\./, '');
+  return rest.replace(/[._]+/g, ' ').trim();
+}
+
+function modifierText(item: Item, m: Modifier, globals: ReadonlyArray<ConditionDef>): string {
   const t = STAT[m.stat];
   const raw = 'const' in m.value ? m.value.const : (item.props[m.value.prop]?.value.base ?? NaN);
   const n = 'prop' in m.value && m.value.negate ? -raw : raw;
@@ -82,23 +93,26 @@ function modifierText(item: Item, m: Modifier): string {
   let s = `${m.target === 'enemy' ? 'Enemy: ' : ''}${num}${t.unit} ${t.text}`;
   if (m.scope !== 'all' && /amp|shred/.test(m.stat)) s += ` (${m.scope} damage)`;
   if (m.appliesTo) s += m.appliesTo.kind === 'ultimate' ? ' (ultimate only)' : m.appliesTo.kind === 'not_ultimate' ? ' (abilities 1-3)' : ' (selected ability)';
-  if (m.condition) s += ` while ${item.conditions.find((c) => c.id === m.condition)?.label ?? m.condition}`;
+  if (m.condition) s += ` while ${conditionLabel(item, m.condition, globals)}`;
   return s;
 }
 
-function profileText(item: Item, p: DamageProfile): string {
+function profileText(item: Item, p: DamageProfile, globals: ReadonlyArray<ConditionDef>): string {
   const v = valueText(item);
   const body = (KINDS[p.kind] as (p: DamageProfile, v: Val) => string)(p, v);
-  const cond = p.condition ? ` while ${item.conditions.find((c) => c.id === p.condition)?.label ?? p.condition}` : '';
+  const cond = p.condition ? ` while ${conditionLabel(item, p.condition, globals)}` : '';
   return `${p.label}: ${body}${cond}`;
 }
 
-/** What an item does, as plain text: its own description first (when the data has one), then one line per modifier and damage profile. */
-export function describeItem(item: Item): string[] {
+/**
+ * What an item does, as plain text: its own description first (when the data has one), then one line per modifier and damage
+ * profile. `globals` (the dataset's `globalConditions`) names the global conditions an item reads.
+ */
+export function describeItem(item: Item, globals: ReadonlyArray<ConditionDef> = []): string[] {
   const out: string[] = [];
   if (item.description) out.push(item.description);
-  for (const m of item.modifiers) out.push(modifierText(item, m));
-  for (const p of item.damage) out.push(profileText(item, p));
+  for (const m of item.modifiers) out.push(modifierText(item, m, globals));
+  for (const p of item.damage) out.push(profileText(item, p, globals));
   return out;
 }
 

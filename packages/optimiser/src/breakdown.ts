@@ -83,7 +83,7 @@ export function breakdown(dataset: Dataset, problem: Problem, final: Scored, ord
         abilities.push({ slot, name: dataset.abilities.find((x) => x.key === a.name)?.name ?? a.name, perUseDeltaPct, perSecondDeltaPct, newDamage, cooldownDeltaS });
     }
 
-    return { key, stage: stageOf(key, order), describes: describeItem(item), added: { value, pct }, abilities, thresholds: thresholds(dataset, key, order, deep) };
+    return { key, stage: stageOf(key, order), describes: describeItem(item, dataset.globalConditions), added: { value, pct }, abilities, thresholds: thresholds(dataset, key, order, deep) };
   });
 }
 

@@ -294,6 +294,28 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.7)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15))
 
+  packages/optimiser:
+    dependencies:
+      '@dbm/builds':
+        specifier: workspace:*
+        version: link:../builds
+      '@dbm/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@dbm/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.7
+        version: 26.6.7
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@26.6.7)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15))
+
   packages/schema:
     dependencies:
       zod:

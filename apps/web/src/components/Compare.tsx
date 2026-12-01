@@ -25,7 +25,15 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
     const l = new Map(left.sources.map((x) => [x.id, x]));
     const r = new Map(right.sources.map((x) => [x.id, x]));
     const ids = [...new Set([...l.keys(), ...r.keys()])];
-    const row = (id: string, label: string, a: number, b: number) => ({ id, label, a, b, delta: b - a, pct: a === 0 ? null : ((b - a) / a) * 100 });
+    // The difference of the shown values (1 decimal), so a tiny difference is "0.0" and never coloured "+0.0".
+    const row = (id: string, label: string, a: number, b: number) => ({
+      id,
+      label,
+      a,
+      b,
+      delta: roundTo(roundTo(b, 1) - roundTo(a, 1), 1),
+      pct: a === 0 ? null : roundTo(((b - a) / a) * 100, 1),
+    });
     const summary = [
       row('summary.weaponDps', 'Weapon DPS', left.summary.weaponDps, right.summary.weaponDps),
       row('summary.weaponSustainedDps', 'Sustained weapon DPS', left.summary.weaponSustainedDps, right.summary.weaponSustainedDps),
@@ -58,6 +66,12 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
   );
 }
 
+/** `n` rounded to `decimals` places, with −0 folded into 0. */
+function roundTo(n: number, decimals: number): number {
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f || 0;
+}
+
 const SUMMARY: { key: 'weaponDps' | 'weaponSustainedDps' | 'fullComboDamage'; label: string; decimals: number }[] = [
   { key: 'weaponDps', label: 'Weapon DPS', decimals: 1 },
   { key: 'weaponSustainedDps', label: 'Sustained weapon DPS', decimals: 1 },
@@ -85,7 +99,7 @@ export function CompareSummary({ left, right }: { left: BuildReport; right: Buil
             value={right.summary[key]}
             format={(n) => fmt(n, decimals)}
             hint="Right"
-            delta={right.summary[key] - left.summary[key]}
+            delta={roundTo(roundTo(right.summary[key], decimals) - roundTo(left.summary[key], decimals), decimals)}
             formatDelta={(n) => fmtSigned(n, decimals)}
             approximate={reportApprox(right)}
             assumptions={reportAssumptions(right)}
@@ -124,8 +138,11 @@ function Column({ build, dispatch, title, report }: { build: BuildState; dispatc
 }
 
 export function Compare({ app, dispatch }: { app: AppState; dispatch: (a: AppAction) => void }) {
-  const left = useReport(toDraft(app.left));
-  const right = useReport(toDraft(app.right));
+  // Memoised so an unchanged build keeps the same draft object (a fresh one each render restarts the debounce forever).
+  const leftDraft = useMemo(() => toDraft(app.left), [app.left]);
+  const rightDraft = useMemo(() => toDraft(app.right), [app.right]);
+  const left = useReport(leftDraft);
+  const right = useReport(rightDraft);
   const share = <ShareButton app={app} />;
   const dl = (action: BuildAction) => dispatch({ type: 'build', side: 'left', action });
   const dr = (action: BuildAction) => dispatch({ type: 'build', side: 'right', action });

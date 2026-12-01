@@ -1,0 +1,145 @@
+/*
+ * Results (docs/specs/ui-overhaul.md §4): the stat cards and top sources of the results column, the phone results bar,
+ * and the full-width breakdown below the columns.
+ */
+
+/* ───────── results column ───────── */
+
+.body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* Two cards a row: firing beside sustained, combo beside EHP. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.subTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.subTitle::after { content: ''; flex: 1; border-bottom: 3px double var(--c-hairline); transform: translateY(-3px); }
+
+/* ───────── top sources ───────── */
+
+.topList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.topRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-areas: 'icon name value' 'icon bar bar';
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--c-hairline);
+}
+.topRow:last-child { border-bottom: 0; }
+.topIcon { grid-area: icon; display: flex; align-items: center; justify-content: center; }
+.topName { grid-area: name; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-sm); }
+.topLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topValue {
+  grid-area: value;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  color: var(--c-text);
+}
+.topUnit { margin-left: 2px; font-family: var(--font-body); font-size: var(--fs-xs); color: var(--c-text-muted); }
+.topBar { grid-area: bar; height: 3px; border-radius: 2px; background: var(--c-raised); overflow: hidden; }
+.topFill { display: block; height: 100%; background: var(--c-gold); opacity: 0.75; transition: width var(--dur) var(--ease); }
+.topFill[data-type='spirit'] { background: var(--c-spirit); }
+.topFill[data-type='bullet'] { background: var(--c-weapon); }
+.showAll { margin-top: var(--space-2); width: 100%; justify-content: center; }
+
+/* ───────── phone results bar (below 768 px) ───────── */
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  /* Solid, no backdrop-filter: that would trap the fixed-position phone tooltips inside the bar. */
+  background: var(--c-panel);
+  border: 1px solid var(--c-hairline);
+  border-top-color: var(--c-gold);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+}
+.bar .barCard { flex: 1; min-width: 0; padding: 6px var(--space-3); }
+.barOpen { flex: none; align-self: center; }
+
+/* ───────── full-width breakdown ───────── */
+
+.breakdown { scroll-margin-top: calc(var(--topbar-h) + var(--space-3)); }
+.breakdownTitle:focus { outline: none; }
+.breakdownTitle:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 4px; }
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-raised);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+
+/* Scrolls sideways only when it must (narrow screens); from 1200 px the table fits, so its tooltips are never clipped. */
+.tableWrap { overflow-x: auto; }
+@media (min-width: 1200px) {
+  .tableWrap { overflow-x: visible; }
+}
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th,
+.table td { padding: 7px var(--space-2); text-align: right; vertical-align: middle; border-bottom: 1px solid var(--c-hairline); }
+.table th:first-child,
+.table td:first-child { text-align: left; }
+.table thead th { border-bottom: 3px double var(--c-hairline); white-space: nowrap; }
+.table th button {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+  transition: color var(--dur) var(--ease);
+}
+.table th button:hover,
+.table th[aria-sort='ascending'] button,
+.table th[aria-sort='descending'] button { color: var(--c-gold); }
+.table tbody tr:not(.traceRow) { transition: background-color var(--dur) var(--ease); }
+.table tbody tr:not(.traceRow):hover { background: color-mix(in srgb, var(--c-raised) 70%, transparent); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sourceCell { display: flex; align-items: center; gap: var(--space-2); min-width: 180px; }
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--c-text-muted);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.expandBtn:hover,
+.expandBtn[aria-expanded='true'] { color: var(--c-gold); border-color: var(--c-hairline); }
+.traceRow > td { background: var(--c-raised); border-left: 2px solid var(--c-gold); }

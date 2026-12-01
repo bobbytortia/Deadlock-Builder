@@ -5,6 +5,8 @@ import type { BuildInputDraft, BuildReport, SweepParam, SweepPoint } from '@dbm/
 import { useData } from '../data/dataset';
 import { fmt } from '../format';
 import { useDebounced } from '../hooks';
+import { Panel, PanelHeader } from '../ui/Panel';
+import css from './Charts.module.css';
 import s from '../styles/ui.module.css';
 
 export interface ChartPreset {
@@ -26,7 +28,9 @@ export const CHART_PRESETS: ChartPreset[] = [
   { id: 'sr', label: 'Target spirit resist', param: { kind: 'targetSpiritResistPct' }, from: -20, to: 80, step: 5, unit: '%', current: (d) => d.target?.spiritResistPct ?? 0 },
 ];
 
-const COLORS = ['#e8932c', '#d6b46a', '#a974e0', '#6fbf4f', '#4aa8d8', '#e5645b', '#c9c9c9', '#e079b8'];
+// Palette (docs/specs/ui-overhaul.md §3): weapon orange, gold, spirit purple, vitality green, then distinct extras.
+const COLORS = ['#e08a3c', '#c8a463', '#a070e0', '#62b35a', '#4aa8d8', '#d4574a', '#efe6d2', '#e079b8'];
+const AXIS_TICK = { fill: 'var(--c-text-muted)', fontSize: 12 };
 
 export function presetValues(p: ChartPreset): number[] {
   const out: number[] = [];
@@ -90,26 +94,35 @@ export function Charts({ draft, report }: { draft: BuildInputDraft; report: Buil
   const allPerSecond = series.every((x) => x.perSecond);
 
   return (
-    <section className={s.panel} aria-label="Charts">
-      <h2>
-        Charts
-        <label className={s.row} style={{ fontWeight: 400 }}>
-          <span className={`${s.muted} ${s.small}`}>X axis</span>
-          <select className={s.input} value={presetId} onChange={(e) => setPresetId(e.target.value)} aria-label="Chart x-axis">
-            {CHART_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-          </select>
-        </label>
-      </h2>
-      {result.error ? <p className={s.muted}>Chart unavailable: {result.error}</p> : null}
-      <div className={s.chartBox} data-testid="chart">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 700, height: 320 }}>
-          <LineChart data={data} margin={{ top: 8, right: 16, bottom: 16, left: 8 }}>
-            <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="x" type="number" domain={[preset.from, preset.to]} tickFormatter={(v: number) => `${v}${preset.unit}`} stroke="var(--muted)" label={{ value: preset.label, position: 'insideBottom', offset: -8, fill: 'var(--muted)' }} />
-            <YAxis stroke="var(--muted)" tickFormatter={(v: number) => fmt(v, 0)} label={{ value: allPerSecond ? 'damage per second' : 'damage', angle: -90, position: 'insideLeft', fill: 'var(--muted)' }} />
-            <RTooltip formatter={(v) => fmt(Number(v))} labelFormatter={(l) => `${preset.label}: ${l}${preset.unit}`} contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--border)' }} />
-            <Legend />
-            <ReferenceLine x={currentX} stroke="var(--accent)" strokeDasharray="4 4" />
+    <Panel label="Charts">
+      <PanelHeader
+        title="Charts"
+        meta="how the numbers move"
+        actions={
+          <label className={css.axis}>
+            <span className={css.axisLabel}>X axis</span>
+            <select className={css.select} value={presetId} onChange={(e) => setPresetId(e.target.value)} aria-label="Chart x-axis">
+              {CHART_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </label>
+        }
+      />
+      {result.error ? <p className={css.error}>Chart unavailable: {result.error}</p> : null}
+      <div className={css.chartBox} data-testid="chart">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 700, height: 300 }}>
+          <LineChart data={data} margin={{ top: 8, right: 20, bottom: 18, left: 8 }}>
+            <CartesianGrid stroke="var(--c-hairline)" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="x" type="number" domain={[preset.from, preset.to]} tickFormatter={(v: number) => `${v}${preset.unit}`} stroke="var(--c-text-muted)" tick={AXIS_TICK} label={{ value: preset.label, position: 'insideBottom', offset: -10, fill: 'var(--c-text-muted)', fontSize: 12 }} />
+            <YAxis stroke="var(--c-text-muted)" tick={AXIS_TICK} tickFormatter={(v: number) => fmt(v, 0)} label={{ value: allPerSecond ? 'damage per second' : 'damage', angle: -90, position: 'insideLeft', fill: 'var(--c-text-muted)', fontSize: 12 }} />
+            <RTooltip
+              formatter={(v) => fmt(Number(v))}
+              labelFormatter={(l) => `${preset.label}: ${l}${preset.unit}`}
+              contentStyle={{ background: 'var(--c-raised)', border: '1px solid var(--c-gold)', borderRadius: 6, fontSize: 12 }}
+              labelStyle={{ color: 'var(--c-text)', fontFamily: 'var(--font-display)', letterSpacing: '0.06em', textTransform: 'uppercase' }}
+              cursor={{ stroke: 'var(--c-hairline)' }}
+            />
+            <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
+            <ReferenceLine x={currentX} stroke="var(--c-gold)" strokeDasharray="4 4" label={{ value: 'now', position: 'top', fill: 'var(--c-gold)', fontSize: 11 }} />
             {series.map((sr, i) => (
               <Line key={sr.key} type="monotone" dataKey={`s${i}`} name={`${sr.name} (${sr.perSecond ? 'per second' : 'per use'})`} stroke={COLORS[i % COLORS.length]} dot={false} strokeWidth={2} isAnimationActive={false} />
             ))}
@@ -129,11 +142,11 @@ export function Charts({ draft, report }: { draft: BuildInputDraft; report: Buil
           ))}
         </tbody>
       </table>
-      <ul className={s.legendNote} aria-label="Chart series">
+      <ul className={css.legendNote} aria-label="Chart series">
         {series.map((sr) => (
           <li key={sr.key}>{sr.name}: {sr.perSecond ? 'damage per second' : 'damage per use'}</li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

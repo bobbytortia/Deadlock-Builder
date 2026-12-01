@@ -121,19 +121,13 @@
 
 /* results */
 .placeholder { text-align: center; padding: 28px 12px; border: 1px dashed var(--border); border-radius: var(--radius); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.card { background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; min-height: 62px; }
 .cardLabel { font-family: var(--font-display); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-display); text-transform: uppercase; color: var(--muted); }
-.cardValue { font-family: var(--font-display); font-size: 22px; font-weight: 500; }
 .tableWrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .table th, .table td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table th:first-child, .table td:first-child { text-align: left; }
 .table th button { background: none; border: 0; padding: 0; font-weight: 700; color: var(--muted); }
 .table th button:hover { color: var(--accent); }
-.sourceCell { display: flex; align-items: center; gap: 6px; }
-.expandBtn { background: none; border: 0; padding: 0 4px; }
-.trace { text-align: left; background: var(--panel-2); }
 .traceList { list-style: none; margin: 0; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; text-align: left; }
 .traceStep { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .warnBanner { background: color-mix(in srgb, var(--danger) 18%, var(--panel)); border: 1px solid var(--danger); border-radius: var(--radius); padding: 8px 12px; margin-bottom: 10px; }
@@ -164,13 +158,7 @@
 }
 
 /* phase B */
-.statsStrip { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; padding: 8px 10px; background: var(--panel-2); border-radius: var(--radius); }
 .statChip { display: inline-flex; gap: 4px; align-items: baseline; cursor: help; }
-.traceTip { min-width: 280px; }
-.chartBox { width: 100%; height: 320px; }
-.legendNote { font-size: 12px; color: var(--muted); margin-top: 6px; }
-
-.fullWidth { margin-top: 14px; }
 
 /* community builds */
 .originLabel { flex-basis: 100%; font-size: 13px; }

@@ -1,9 +1,11 @@
 /*
  * Build tab layout (docs/specs/ui-overhaul.md §4). Mobile first:
- * - base (< 768 px): one column, build then results; the shop is a drawer;
+ * - base (< 768 px): one column; the shop is a drawer and the results are a sticky bottom bar that opens a sheet;
  * - 768–1199 px: build and results side by side, results sticky; the shop is still a drawer;
- * - ≥ 1200 px: shop, build, results. Shop and results are sticky and scroll on their own.
- * src/test/build-layout.test.tsx reads this file to check the breakpoints.
+ * - ≥ 1200 px: shop, build, results. The shop is sticky and scrolls on its own; the results are sticky.
+ * The breakdown and charts sit under the columns, full width.
+ * src/test/build-layout.test.tsx and src/test/results.test.tsx read this file to check the breakpoints and the results
+ * column's no-scroll rule.
  */
 
 .layout {
@@ -23,22 +25,32 @@
   min-width: 0;
 }
 
-/* Sticky columns sit under the sticky top bar and scroll inside themselves when taller than the screen. */
-.shopCol,
-.resultsCol {
+/* The shop column scrolls inside itself when taller than the screen. */
+.shopCol {
   scrollbar-width: thin;
   scrollbar-color: var(--c-hairline) transparent;
   overscroll-behavior: contain;
 }
 
+.below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  min-width: 0;
+}
+
 @media (min-width: 768px) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+  /*
+   * Sticky, but never its own scroll box, so the tooltips and popovers inside can't be clipped (U4). When the column
+   * is taller than the window, Builder sets data-fits="false" and it scrolls with the page instead.
+   */
   .resultsCol {
     position: sticky;
     top: calc(var(--topbar-h) + var(--space-3));
-    max-height: calc(100vh - var(--topbar-h) - var(--space-5));
-    overflow-y: auto;
   }
+  .resultsCol[data-fits='false'] { position: static; }
 }
 
 @media (min-width: 1200px) {

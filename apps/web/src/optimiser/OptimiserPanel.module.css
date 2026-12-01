@@ -209,7 +209,9 @@
 .altItems { grid-area: items; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .altMeta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-3); min-width: 0; }
 .altValue { font-family: var(--font-display); font-size: var(--fs-md); font-variant-numeric: tabular-nums lining-nums; }
-.altDiff { font-variant-numeric: tabular-nums; color: var(--c-danger); font-size: var(--fs-sm); }
+.altDiff { font-variant-numeric: tabular-nums; color: var(--c-text-muted); font-size: var(--fs-sm); }
+.altDiff[data-sign='down'] { color: var(--c-danger); }
+.altDiff[data-sign='up'] { color: var(--c-ok); }
 .alt > :last-child { grid-area: open; }
 
 @media (min-width: 768px) {
@@ -223,4 +225,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
+}
+.tiersNote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--c-approx);
+  background: color-mix(in srgb, var(--c-approx) 8%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
 }

@@ -30,6 +30,19 @@ export function abilityText(a: AbilityEffect): string {
   return parts.join(', ');
 }
 
+/**
+ * The build's measure without and with the item, as `breakdown` measured it: each side with its own best (exhaustive)
+ * ability tiers, so `after` can differ from the result's value (the search's tiers, which Open applies). Derived from the
+ * breakdown alone (pct = added / without × 100), never mixed with the result's value. null when there is no baseline.
+ */
+export function beforeAfter(added: ItemBreakdown['added']): { before: number; after: number } | null {
+  if (added.pct !== 0 && Number.isFinite(added.pct)) {
+    const before = added.value / (added.pct / 100);
+    return { before, after: before + added.value };
+  }
+  return added.value !== 0 ? { before: 0, after: added.value } : null;
+}
+
 interface Props {
   req: OptimiseRequest;
   /** The best build's measure. */
@@ -47,14 +60,26 @@ export function ItemCards({ req, value, items, approx }: Props) {
   );
   const decimals = measureDecimals(req.measure);
   const noun = measureNoun(req.measure);
+  // every card shares the "with the item" side: the whole build with its best tiers
+  const full = items.map((b) => beforeAfter(b.added)).find((x) => x !== null)?.after ?? null;
+  const differs = full !== null && fmt(full, decimals) !== fmt(value, decimals);
 
   return (
+    <>
+      {differs ? (
+        <p className={css.tiersNote} role="note" data-testid="items-tiers-note">
+          These figures compare the build with and without each item, each side with its best ability tiers. With its best
+          tiers this build scores {fmt(full, decimals)}; the result above (and Open in calculator) uses the tiers the search
+          stopped at, which score {fmt(value, decimals)}.
+        </p>
+      ) : null}
     <ul className={css.cards} aria-label="Item breakdown">
       {sorted.map((b) => {
         const it = itemByKey.get(b.key);
         const name = it?.name ?? b.key;
         const stage = STAGES.find((s) => s.id === b.stage);
         const flat = Math.abs(b.added.value) < 10 ** -decimals / 2 && Math.abs(b.added.pct) < NOISE_PCT;
+        const ba = beforeAfter(b.added);
         return (
           <li key={b.key} className={css.card} data-testid={`item-card-${b.key}`}>
             <div className={css.cardHead}>
@@ -73,9 +98,11 @@ export function ItemCards({ req, value, items, approx }: Props) {
               ) : (
                 <>
                   <span className={css.addedValue}>{fmtSigned(b.added.pct, 1)}%</span> {noun}{' '}
-                  <span className={css.muted}>
-                    ({fmt(value - b.added.value, decimals)} &rarr; {fmt(value, decimals)})
-                  </span>
+                  {ba ? (
+                    <span className={css.muted}>
+                      ({fmt(ba.before, decimals)} &rarr; {fmt(ba.after, decimals)})
+                    </span>
+                  ) : null}
                   {approx.approximate ? <ApproxDot assumptions={approx.assumptions} /> : null}
                 </>
               )}
@@ -119,5 +146,6 @@ export function ItemCards({ req, value, items, approx }: Props) {
         );
       })}
     </ul>
+    </>
   );
 }

@@ -235,7 +235,14 @@ describe('Best build: progress, infeasible and alternatives', () => {
     render(<Harness initial={{ ...DEFAULT_OPT, souls: 9000, measure: 'weapon' }} factory={m.factory} />);
     fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
     m.emit({ type: 'progress', id: 1, evaluated: 41_200, best: null, phase: 1 });
-    expect(screen.getByRole('status', { name: 'Search progress' })).toHaveTextContent(/41\s?200 builds/);
+    // fix round 1: only the phase is live; the ticking counter is visible but outside the live region
+    const live = screen.getByRole('status', { name: 'Search progress' });
+    expect(live).toHaveTextContent(/^Searching…$/);
+    const counter = screen.getByTestId('opt-counter');
+    expect(counter).toHaveTextContent(/41\s?200 builds/);
+    expect(counter).toHaveAttribute('aria-hidden', 'true');
+    expect(live).not.toContainElement(counter);
+    expect(live).not.toContainElement(screen.getByRole('button', { name: 'Cancel' }));
     m.emit({ type: 'progress', id: 1, evaluated: 50_000, best: scored(baseReq()), phase: 2 });
     expect(screen.getByTestId('opt-result')).toHaveTextContent(/searching for proof/i);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -341,6 +348,68 @@ describe('Best build: item cards and buy order', () => {
     m.emit({ type: 'details', id: 1, details: { status: 'error', message: 'boom' } });
     expect(screen.getByTestId('opt-result')).toBeInTheDocument();
     expect(screen.getByText(/couldn.t work out the buy order/i)).toBeInTheDocument();
+  });
+});
+
+describe('Best build: fix round 1', () => {
+  const stage = (id: BuyStage['stage'], souls: number): BuyStage => ({ stage: id, souls, items: ITEMS, bought: ITEMS, abilities: ABILITIES, value: 1, greens: 3, complete: true });
+
+  it('before → after comes from the breakdown, not the result value, and says which build it describes', async () => {
+    const r = doneFor(baseReq());
+    const bestValue = (r as Extract<OptimiseResult, { status: 'done' | 'partial' }>).best.value;
+    // the breakdown's exhaustive tiers score 250 with the item and 200 without: not best.value (about 149)
+    const items: ItemBreakdown[] = [{ key: 'upgrade_toxic_bullets', stage: 'early', describes: [], added: { value: 50, pct: 25 }, abilities: [], thresholds: [] }];
+    const m = await runWith(r);
+    m.emit({ type: 'details', id: 1, details: { status: 'ok', order: [stage('early', 9000)], items } });
+    const card = screen.getByTestId('item-card-upgrade_toxic_bullets');
+    expect(card).toHaveTextContent('+25.0% weapon DPS');
+    expect(card).toHaveTextContent('(200.0 → 250.0)');
+    expect(card).not.toHaveTextContent(fmt(bestValue, 1));
+    const note = screen.getByTestId('items-tiers-note');
+    expect(note).toHaveTextContent(/best ability tiers/);
+    expect(note).toHaveTextContent('250.0');
+    expect(note).toHaveTextContent(fmt(bestValue, 1));
+  });
+
+  it('no tiers note when the breakdown agrees with the result', async () => {
+    const r = doneFor(baseReq());
+    const v = (r as Extract<OptimiseResult, { status: 'done' | 'partial' }>).best.value;
+    const items: ItemBreakdown[] = [{ key: 'upgrade_toxic_bullets', stage: 'early', describes: [], added: { value: v / 5, pct: 25 }, abilities: [], thresholds: [] }];
+    const m = await runWith(r);
+    m.emit({ type: 'details', id: 1, details: { status: 'ok', order: [stage('early', 9000)], items } });
+    expect(screen.getByTestId('item-card-upgrade_toxic_bullets')).toHaveTextContent(`(${fmt(v * 0.8, 1)} → ${fmt(v, 1)})`);
+    expect(screen.queryByTestId('items-tiers-note')).toBeNull();
+  });
+
+  it('the live region says the phase, then Done', async () => {
+    const m = mockWorker();
+    render(<Harness initial={{ ...DEFAULT_OPT, souls: 9000, measure: 'weapon' }} factory={m.factory} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+    m.emit({ type: 'progress', id: 1, evaluated: 9, best: scored(baseReq()), phase: 2 });
+    expect(screen.getByRole('status', { name: 'Search progress' })).toHaveTextContent(/^Proving…$/);
+    m.emit({ type: 'result', id: 1, result: doneFor(baseReq()) });
+    expect(screen.getByRole('status', { name: 'Search progress' })).toHaveTextContent(/^Done$/);
+  });
+
+  it('Keep proving names the next total, and the time-limit note keeps the shown run\'s own budget', async () => {
+    const m = await runWith(doneFor(baseReq(), { proven: false, status: 'partial', gapPct: 40 }));
+    expect(screen.getByTestId('opt-label')).toHaveTextContent(/cut short at the 10 s time limit/);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep proving (up to 40 s)' }));
+    // still the 10 s result on screen while the 40 s run goes
+    expect(screen.getByTestId('opt-label')).toHaveTextContent(/cut short at the 10 s time limit/);
+    m.emit({ type: 'result', id: 1, result: doneFor(baseReq(), { proven: false, status: 'partial', gapPct: 30 }) });
+    expect(screen.getByTestId('opt-label')).toHaveTextContent(/cut short at its 40 s time limit/);
+    expect(screen.getByRole('button', { name: 'Keep proving (up to 70 s)' })).toBeInTheDocument();
+  });
+
+  it('a 0.0% tie is not coloured as a loss', async () => {
+    const r = doneFor(baseReq()) as Extract<OptimiseResult, { status: 'done' | 'partial' }>;
+    const tie = { ...r.best, items: ITEMS.slice(1) };
+    await runWith({ ...r, alternatives: [tie, ...r.alternatives] });
+    const diff = within(screen.getByTestId('alt-1')).getByTestId('alt-diff');
+    expect(diff).toHaveTextContent(/^0\.0%$/);
+    expect(diff).toHaveAttribute('data-sign', 'zero');
+    expect(within(screen.getByTestId('alt-2')).getByTestId('alt-diff')).toHaveAttribute('data-sign', 'down');
   });
 });
 

@@ -105,16 +105,18 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
           <Button variant="primary" onClick={find} disabled={infeasible !== null || running}>
             Find best build
           </Button>
-          <div className={css.progress} role="status" aria-label="Search progress">
-            {running ? (
-              <>
-                <span className={css.spinner} aria-hidden="true">&#10227;</span>
-                <span>{phaseText}&hellip; {meta}</span>
-                <Button size="sm" onClick={o.cancel}>Cancel</Button>
-              </>
-            ) : found ? (
-              <span className={css.muted}>{meta}</span>
+          <div className={css.progress}>
+            {running ? <span className={css.spinner} aria-hidden="true">&#10227;</span> : null}
+            {/* Only the phase and the outcome are live: the counter and timer change four times a second. */}
+            <span role="status" aria-label="Search progress">
+              {running ? `${phaseText}…` : found ? 'Done' : ''}
+            </span>
+            {running || found ? (
+              <span className={running ? undefined : css.muted} aria-hidden="true" data-testid="opt-counter">
+                {meta}
+              </span>
             ) : null}
+            {running ? <Button size="sm" onClick={o.cancel}>Cancel</Button> : null}
           </div>
         </div>
         {infeasible && !running ? (
@@ -144,13 +146,14 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
           hero={hero}
           req={runReq}
           best={best}
-          label={found ? resultLabel(found, o.totalMs) : null}
+          label={found ? resultLabel(found, o.resultMs, o.resultExtended) : null}
           noGreenEhp={found ? found.noGreenEhp : null}
           searchPhase={found ? null : (o.progress?.phase ?? 1)}
           conditionsRelied={found ? found.conditionsRelied : null}
           meta={meta}
           shareApp={shareApp}
           canExtend={o.canExtend}
+          nextTotalMs={o.nextTotalMs}
           onExtend={o.extend}
           onOpen={() => open(best)}
           stale={stale}

@@ -32,13 +32,15 @@ interface Props {
   /** Link for Copy link: the best build and the optimiser settings. */
   shareApp: AppState | null;
   canExtend: boolean;
+  /** The proof-time total Keep proving would run to (the next run gets all of it). */
+  nextTotalMs: number;
   onExtend(): void;
   onOpen(): void;
   stale: boolean;
 }
 
 /** The result hero card: the honest label, the measure and EHP, the build, and Open / Copy link / Keep proving. */
-export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, conditionsRelied, meta, shareApp, canExtend, onExtend, onOpen, stale }: Props) {
+export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, conditionsRelied, meta, shareApp, canExtend, nextTotalMs, onExtend, onOpen, stale }: Props) {
   const { dataset, itemByKey } = useData();
   const approx = useMemo(() => measureApprox(dataset, req, draftFor(dataset, req, best)), [dataset, req, best]);
   const decimals = measureDecimals(req.measure);
@@ -121,8 +123,8 @@ export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, co
           <Button variant="primary" onClick={onOpen}>Open in calculator</Button>
           {shareApp ? <ShareButton app={shareApp} label="Copy link" variant="default" /> : null}
           {canExtend ? (
-            <Button onClick={onExtend} title="Run the proof for 30 s more, starting from this build">
-              Keep proving (+30 s)
+            <Button onClick={onExtend} title="Run the proof again from this build, with the time so far plus 30 s (2 minutes at most)">
+              Keep proving (up to {fmt(nextTotalMs / 1000, 0)} s)
             </Button>
           ) : null}
         </div>

@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import type { OptimiseRequest, OptimiseResult, Scored } from '@dbm/optimiser';
 import type { Dataset } from '@dbm/schema';
-import { loadDataset } from '../data/dataset';
+import { loadDataset } from '../data/load';
 import { DEFAULT_MS, MAX_TOTAL_MS } from './limits';
 import { details as realDetails, optimise as realOptimise, type Details, type DetailsFn, type OptimiseFn } from './engine';
 
@@ -32,7 +32,10 @@ interface Job {
 /** Progress messages are posted at most this often (a phase change always goes through). */
 const PROGRESS_MS = 100;
 
-const scoredKey = (s: Scored) => `${[...s.items].sort().join(',')}|${s.abilities.join(',')}`;
+const itemsKey = (s: Scored) => [...s.items].sort().join(',');
+const scoredKey = (s: Scored) => `${itemsKey(s)}|${s.abilities.join(',')}`;
+/** As many alternatives as the optimiser returns (spec 5.4). */
+const MAX_ALTERNATIVES = 5;
 
 /** An upper bound on the optimum implied by a result: best × (1 + gap), or the best itself when proven. */
 function boundOf(r: Found): number {
@@ -55,8 +58,20 @@ export function mergeResults(prev: Found, r: Found): Found {
     if (Number.isFinite(bound) && b > 0) gapPct = Math.max(0, Math.ceil(((bound - b) / b) * 1000 - 1e-9) / 10);
     else gapPct = chosen.gapPct;
   }
+  // alternatives from both runs, plus the best that wasn't kept: distinct item sets, the kept best left out, top five
+  const seen = new Set([itemsKey(chosen.best)]);
+  const alternatives: Scored[] = [];
+  const pool = [prev.best, r.best, ...prev.alternatives, ...r.alternatives].sort((a, b) => b.value - a.value);
+  for (const s of pool) {
+    const k = itemsKey(s);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    alternatives.push(s);
+    if (alternatives.length >= MAX_ALTERNATIVES) break;
+  }
   return {
     ...chosen,
+    alternatives,
     status: proven ? 'done' : r.status,
     evaluated: prev.evaluated + r.evaluated,
     elapsedMs: prev.elapsedMs + r.elapsedMs,

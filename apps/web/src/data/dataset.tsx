@@ -30,13 +30,5 @@ export function useData(): DatasetIndex {
   return v;
 }
 
-/** Loads the dataset as its own chunk. Validated with zod in dev only. */
-export async function loadDataset(): Promise<Dataset> {
-  const mod = await import('@data/dataset.json');
-  const raw = mod.default;
-  if (import.meta.env.DEV) {
-    const { Dataset: DatasetSchema } = await import('@dbm/schema');
-    return DatasetSchema.parse(raw);
-  }
-  return raw as Dataset;
-}
+// Kept in a plain .ts module so the optimiser worker can import it without React (see load.ts).
+export { loadDataset } from './load';

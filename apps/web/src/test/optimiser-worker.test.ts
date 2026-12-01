@@ -314,6 +314,36 @@ describe('cancelling Keep proving', () => {
   });
 });
 
+describe('fix round 1', () => {
+  it('an extension merges both alternatives lists: deduped by item set, without the best, top 5', async () => {
+    const s = (items: string[], value: number) => ({ items, abilities: [] as never, value, ehp: 1 });
+    const prev = { ...done(10), best: s(['a'], 10), alternatives: [s(['b'], 9), s(['c'], 7), s(['d'], 5)] } as OptimiseResult;
+    const next = { ...done(11), best: s(['e'], 11), alternatives: [s(['c'], 7), s(['f'], 8), s(['g'], 6), s(['e'], 11)] } as OptimiseResult;
+    const rs = [prev, next];
+    const out: OutMsg[] = [];
+    const h = createHandler((m) => out.push(m), { load: async () => ({}) as never, optimise: async () => rs.shift()! });
+    h({ type: 'run', id: 1, req });
+    await vi.waitFor(() => expect(out.some((o) => o.type === 'result')).toBe(true));
+    h({ type: 'extend', id: 1, addMs: 30_000 });
+    await vi.waitFor(() => expect(out.filter((o) => o.type === 'result')).toHaveLength(2));
+    const last = (out.at(-1) as Extract<OutMsg, { type: 'result' }>).result as Extract<OptimiseResult, { status: 'done' | 'partial' }>;
+    expect(last.best.items).toEqual(['e']);
+    // the old best (a) joins the alternatives; c is listed once; e (the new best) is dropped; five kept
+    expect(last.alternatives.map((a) => a.items[0])).toEqual(['a', 'b', 'f', 'c', 'g']);
+  });
+
+  it('a worker crash names the error', () => {
+    const m = mock();
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = renderHook(() => useOptimiser(() => m.w));
+    act(() => result.current.run(req));
+    act(() => m.w.onerror?.({ message: 'Uncaught ReferenceError: $RefreshSig$ is not defined', filename: 'dataset.tsx', lineno: 2 }));
+    expect(result.current.error).toMatch(/crashed.*\$RefreshSig\$ is not defined.*dataset\.tsx:2/);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});
+
 describe('engine adapter', () => {
   it('calls the real optimiser directly (no feature detection)', async () => {
     const { optimise } = await import('../optimiser/engine');

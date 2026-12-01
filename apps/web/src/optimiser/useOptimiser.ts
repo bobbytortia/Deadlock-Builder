@@ -27,6 +27,9 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
   const [request, setRequest] = useState<OptimiseRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [totalMs, setTotalMs] = useState(DEFAULT_MS);
+  /** The time limit of the run that produced `result` (it lags `totalMs` while an extension runs). */
+  const [resultMs, setResultMs] = useState(DEFAULT_MS);
+  const firstMsRef = useRef(DEFAULT_MS);
   /** When the current run or extension started (Date.now()), for the elapsed-time display. */
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const worker = useRef<WorkerLike | null>(null);
@@ -51,6 +54,7 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
         if (m.type === 'progress') setProgress({ evaluated: m.evaluated, best: m.best, phase: m.phase });
         else if (m.type === 'result') {
           setResult(m.result);
+          setResultMs(totalRef.current);
           setProgress(null);
           setDetails(m.result.status === 'infeasible' ? null : { status: 'loading' });
           setState('done');
@@ -64,7 +68,13 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
         setError(msg);
         setState('error');
       };
-      w.onerror = () => fail('The optimiser worker crashed.');
+      w.onerror = (e) => {
+        // name the error (an ErrorEvent: message, file, line), so a crash is diagnosable
+        console.error('Optimiser worker error', e);
+        const ev = (e ?? {}) as { message?: unknown; filename?: unknown; lineno?: unknown };
+        const where = typeof ev.filename === 'string' && ev.filename ? ` (${ev.filename}${typeof ev.lineno === 'number' ? `:${ev.lineno}` : ''})` : '';
+        fail(typeof ev.message === 'string' && ev.message ? `The optimiser worker crashed: ${ev.message}${where}` : 'The optimiser worker crashed.');
+      };
       w.onmessageerror = () => fail('The optimiser sent an unreadable message.');
       worker.current = w;
     }
@@ -76,6 +86,7 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
   const run = useCallback((req: OptimiseRequest) => {
     const id = ++idRef.current;
     totalRef.current = Math.min(req.timeLimitMs ?? DEFAULT_MS, MAX_TOTAL_MS);
+    firstMsRef.current = totalRef.current;
     setTotalMs(totalRef.current);
     setProgress(null); setResult(null); setDetails(null); setError(null); setState('running');
     setRequest(req);
@@ -118,5 +129,9 @@ export function useOptimiser(makeWorker: () => WorkerLike = defaultFactory) {
   const extending = state === 'running' && result !== null && result.status !== 'infeasible';
   stateRef.current = { canExtend, extending, doneTotal: extending ? stateRef.current.doneTotal : totalMs };
 
-  return { state, progress, result, details, request, error, totalMs, startedAt, canExtend, run, cancel, extend };
+  /** The total "Keep proving" would extend to. */
+  const nextTotalMs = Math.min(totalMs + EXTEND_MS, MAX_TOTAL_MS);
+  const resultExtended = resultMs > firstMsRef.current;
+
+  return { state, progress, result, details, request, error, totalMs, resultMs, resultExtended, nextTotalMs, startedAt, canExtend, run, cancel, extend };
 }

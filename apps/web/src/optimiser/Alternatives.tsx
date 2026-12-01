@@ -26,8 +26,11 @@ export function Alternatives({ req, best, alternatives, onOpen }: Props) {
     <ol className={css.alts} aria-label="Alternatives">
       {alternatives.map((a, i) => {
         const diff = best.value !== 0 ? ((a.value - best.value) / Math.abs(best.value)) * 100 : 0;
+        // a difference that rounds to 0.0% is a tie, not a loss: no sign, no danger colour
+        const zero = fmt(Math.abs(diff), 1) === fmt(0, 1);
+        const sign = zero ? 'zero' : diff < 0 ? 'down' : 'up';
         return (
-          <li key={i} className={css.alt} data-testid={`alt-${i + 1}`}>
+          <li key={[...a.items].sort().join(',')} className={css.alt} data-testid={`alt-${i + 1}`}>
             <span className={css.altRank} aria-hidden="true">{i + 1}</span>
             <span className={css.altItems}>
               {a.items.map((k) => {
@@ -40,7 +43,9 @@ export function Alternatives({ req, best, alternatives, onOpen }: Props) {
                 {fmt(a.value, decimals)}
                 {approx[i]!.approximate ? <ApproxDot assumptions={approx[i]!.assumptions} /> : null}
               </span>
-              <span className={css.altDiff}>{fmt(diff, 1)}%</span>
+              <span className={css.altDiff} data-sign={sign} data-testid="alt-diff">
+                {zero ? fmt(0, 1) : fmt(diff, 1)}%
+              </span>
               <span className={css.muted}>EHP {fmt(a.ehp, 0)} &middot; abilities {tiersText(a.abilities)}</span>
             </span>
             <Button size="sm" aria-label={`Open alternative ${i + 1}`} onClick={() => onOpen(a)}>

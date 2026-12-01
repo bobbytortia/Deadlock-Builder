@@ -82,8 +82,16 @@ export const GAP_SHOWN_BELOW = 10;
  * Honest result labels: "Proven best" only when the optimiser proved it; otherwise "Best found · not proven", with the gap
  * only when it is known and under 10%. Local optimality is never claimed (phase 1 doesn't certify it).
  */
-export function resultLabel(r: Found, totalMs: number): Label {
-  const cutShort = r.status === 'partial' ? `The search was cut short at the ${fmt(totalMs / 1000, 0)} s time limit.` : null;
+export function resultLabel(r: Found, budgetMs: number, extended = false): Label {
+  // `budgetMs` is the limit of the run that produced this result. After "Keep proving" that run restarted the proof from the
+  // best build with the whole budget so far, so the elapsed total (all runs) is longer than its own limit.
+  const s = fmt(budgetMs / 1000, 0);
+  const cutShort =
+    r.status !== 'partial'
+      ? null
+      : extended
+        ? `The latest proof run was cut short at its ${s} s time limit (each Keep proving restarts the proof from this build with the whole time so far).`
+        : `The search was cut short at the ${s} s time limit.`;
   if (r.proven) return { proven: true, title: 'Proven best', detail: 'for these settings', cutShort: null };
   const gap = r.gapPct;
   const detail = gap !== null && Number.isFinite(gap) && gap < GAP_SHOWN_BELOW ? `within ${fmt(gap, 1)}% of the best possible` : null;

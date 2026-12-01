@@ -76,7 +76,7 @@ Don't add runtime dependencies. `@dbm/schema` (types and zod) is the only one.
    - **weapon:** M4 for `perSecond` and `sustainedPerSecond`; `perUse` = one magazine; `hitsPerUse = clipSize × bulletsPerShot`.
 9. `summary`:
    - `weaponDps` / `weaponSustainedDps` from the weapon source;
-   - `fullComboDamage` = Σ `perUse` of every ability source + Σ one proc (`final` amount) of each item `on_hit_proc` source.
+   - `fullComboDamage` = Σ `perUse` of every ability source + Σ one proc (`final` amount) of each item `on_hit_proc` source + Σ `perUse` of item `instant`, `dot`, `pulse` and `percent_health` rows. Rows reached through an `onTrigger` are not added on their own, and build-ups add nothing (M15, Task 13).
 10. `unmodelled`: for each non-locked ability and owned item with `modelStatus: 'unmodelled'`, list its props resolved at the current state (value per §3.4).
 11. `approximate` = any source approximate, or any `auto` / `unmodelled` status among sources.
     **Which assumptions set a source's `approximate` flag (architect ruling 2026-11-27):** only those that change `perHit` or `perUse`.

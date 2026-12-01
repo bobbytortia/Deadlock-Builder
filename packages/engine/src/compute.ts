@@ -427,22 +427,65 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     unmodelled.push({ origin: { kind: o.kind, key: o.key }, name: o.name, notes: o.modelNotes, values });
   }
 
-  // Assumptions propagate: an active modifier's own assumptions / approximate flag reach the rows whose numbers it changes.
-  // Scope-matched by damage type; `appliesTo` restricts to the matching abilities. Cooldown and charge stats don't change
-  // damage numbers; extraCast modifiers carry their own A26 row.
-  const NOT_DAMAGE = new Set<string>(['ability_cooldown_pct', 'item_cooldown_pct', 'ability_charges']);
+  // Assumptions propagate: an active modifier's own assumptions / approximate flag reach the rows whose numbers its STAT
+  // changes, intersected with its `scope` (damage type) and `appliesTo` (matching abilities only).
+  // Cooldown and charge stats change sustained values and cast counts, not perHit or perUse (spec 3.11): their
+  // assumptions are listed on the affected rows without setting `approximate`. Defensive and sustain stats touch no row.
+  // extraCast modifiers carry their own A26 row.
+  const ownerByKey = new Map<string, Owner>(owners.map((o) => [o.key, o]));
+  const triggerOf = new Map<string, string>();
+  for (const o of itemOwners) for (const p of o.damage as DamageProfile[]) if (p.kind === 'on_hit_proc') triggerOf.set(`${o.key}.${p.id}`, p.trigger);
+  const isWeaponRow = (s: DamageSourceResult) => s.origin.kind === 'weapon' || s.origin.kind === 'alt_fire';
+  const isMeleeRow = (s: DamageSourceResult) => s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy';
+  const isBulletProc = (s: DamageSourceResult) => { const t = triggerOf.get(s.id); return t === 'bullet' || t === 'headshot'; };
+  const isAbilityOrItem = (s: DamageSourceResult) => s.origin.kind === 'ability' || s.origin.kind === 'item';
+  /** Does this stat change the numbers of this row? `taints` = false means list only. */
+  const statAffects = (stat: StatKey, s: DamageSourceResult): { hit: boolean; taints: boolean } => {
+    const yes = { hit: true, taints: true };
+    const no = { hit: false, taints: false };
+    switch (stat) {
+      case 'weapon_damage_pct': case 'flat_weapon_damage': case 'headshot_flat_damage': case 'fire_rate_pct':
+      case 'clip_size_pct': case 'clip_size_flat': case 'bullet_speed_pct': case 'falloff_range_pct':
+      case 'crit_bonus_scale_pct': case 'reload_time_pct':
+        return isWeaponRow(s) || isBulletProc(s) ? yes : no;
+      case 'melee_damage_pct': case 'heavy_melee_damage_pct':
+        return isMeleeRow(s) ? yes : no;
+      case 'spirit_power': case 'spirit_power_pct':
+        return isAbilityOrItem(s) && s.damageType === 'spirit' ? yes : no;
+      case 'ability_duration_pct': case 'ability_range_pct':
+        return isAbilityOrItem(s) ? yes : no;
+      case 'bullet_resist_shred':
+        return s.damageType === 'bullet' || s.damageType === 'melee' ? yes : no;
+      case 'spirit_resist_shred': case 'spirit_damage_reduction':
+        return s.damageType === 'spirit' ? yes : no;
+      case 'amp_additive': case 'amp_multiplicative': case 'amp_instance':
+        return s.damageType === 'pure' ? no : yes;
+      case 'ability_cooldown_pct': case 'item_cooldown_pct': {
+        if (s.cooldownSeconds === null || !isAbilityOrItem(s)) return no;
+        if ((stat === 'ability_cooldown_pct') !== (s.origin.kind === 'ability')) return no;
+        return { hit: true, taints: false };
+      }
+      case 'ability_charges': {
+        const o = isAbilityOrItem(s) ? ownerByKey.get(s.origin.key) : undefined;
+        return o && 'AbilityCharges' in o.props ? { hit: true, taints: false } : no;
+      }
+      default:
+        return no; // max_health, resists, lifesteal: not used in outgoing damage
+    }
+  };
   for (const m of allActive) {
     if (m.mod.assumptions.length === 0 && !m.mod.approximate) continue;
-    if (NOT_DAMAGE.has(m.mod.stat)) continue;
-    const taints = m.mod.approximate || m.mod.assumptions.some((a) => !NON_APPROX.has(a));
+    const modTaints = m.mod.approximate || m.mod.assumptions.some((a) => !NON_APPROX.has(a));
     for (const s of sources) {
       if (!scopeMatches(m.mod.scope, s.damageType)) continue;
+      const aff = statAffects(m.mod.stat, s);
+      if (!aff.hit) continue;
       if (m.mod.appliesTo !== undefined) {
         const ab = s.origin.kind === 'ability' ? abilityOwners.find((a) => a.key === s.origin.key) : undefined;
         if (!ab || !matchesAbility(m.mod.appliesTo, ab, condValue)) continue;
       }
       s.assumptions = uniq([...s.assumptions, ...m.mod.assumptions]);
-      if (taints) s.approximate = true;
+      if (aff.taints && modTaints) s.approximate = true;
     }
   }
 

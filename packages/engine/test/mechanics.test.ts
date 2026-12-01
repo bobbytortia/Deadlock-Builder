@@ -790,4 +790,34 @@ describe('Task 13: item actives in the combo, honest assumptions', () => {
     // no amp item: no A22 anywhere
     expect(computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).sources.some((s) => s.assumptions.includes('A22'))).toBe(false);
   });
+  it('(c) a self spirit_power modifier (scope all, A7) marks spirit ability rows only, not weapon or melee rows', () => {
+    const { ds } = withItem('upgrade_t13g', { modifiers: [mod('sp', 'spirit_power', 10, { assumptions: ['A7'], approximate: true })] });
+    const r = run1(ds, 'upgrade_t13g');
+    const dagger = r.sources.find((s) => s.origin.kind === 'ability')!;
+    expect(dagger.assumptions).toContain('A7');
+    expect(dagger.approximate).toBe(true);
+    for (const s of r.sources.filter((x) => x.origin.kind !== 'ability')) {
+      expect(s.assumptions).not.toContain('A7');
+    }
+  });
+  it('(c) a max_health modifier with an assumption marks no damage row', () => {
+    const { ds } = withItem('upgrade_t13h', { modifiers: [mod('hp', 'max_health', 100, { assumptions: ['A7'], approximate: true })] });
+    expect(run1(ds, 'upgrade_t13h').sources.some((s) => s.assumptions.includes('A7'))).toBe(false);
+  });
+  it('(c) a weapon stat marks the weapon row only', () => {
+    const { ds } = withItem('upgrade_t13i', { modifiers: [mod('fr', 'fire_rate_pct', 10, { assumptions: ['A8'] })] });
+    const r = run1(ds, 'upgrade_t13i');
+    expect(r.sources[0]!.assumptions).toContain('A8');
+    expect(r.sources.find((s) => s.origin.kind === 'ability')!.assumptions).not.toContain('A8');
+  });
+  it('(c) a cooldown modifier lists its assumption on rows with a cooldown without setting approximate', () => {
+    const { ds } = withItem('upgrade_t13j', { modifiers: [mod('cd', 'ability_cooldown_pct', 10, { assumptions: ['A22'], approximate: true })] });
+    const r = run1(ds, 'upgrade_t13j');
+    const dagger = r.sources.find((s) => s.origin.kind === 'ability')!;
+    const plain = computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).sources.find((s) => s.origin.kind === 'ability')!;
+    expect(dagger.cooldownSeconds).not.toBeNull();
+    expect(dagger.assumptions).toContain('A22');
+    expect(dagger.approximate).toBe(plain.approximate);
+    expect(r.sources[0]!.assumptions).not.toContain('A22');
+  });
 });

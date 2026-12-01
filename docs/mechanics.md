@@ -174,9 +174,13 @@ triggered damage is therefore not part of the combo. Extra-target damage stays e
 **Assumption propagation (Task 13).** A row's `assumptions` come from its profile's own list plus the engine behaviour
 applied to that row (A5 tick rounding, A11, A13, A14, A24, A28, A29, A30 ...). The engine never adds a curation choice
 such as A2 (max vs current health) itself. An active modifier that carries `assumptions` or `approximate: true` (self or
-enemy, any stat except cooldown and charge stats) adds them to every damage row whose type matches its `scope`
-(`spirit`, `bullet`/`weapon`, `melee`, `all`; `appliesTo` restricts to the matching abilities) and marks the row
-approximate, except that A3 and A13 alone do not (the `NON_APPROX` rule).
+enemy) adds them to the rows its **stat** changes, intersected with its `scope` (`spirit`, `bullet`/`weapon`, `melee`,
+`all`) and `appliesTo` (matching abilities only), and marks them approximate (A3 and A13 alone do not). Stat to rows:
+weapon stats to weapon, alt-fire and bullet/headshot-proc rows; melee stats to melee rows; `spirit_power(_pct)` to
+spirit ability and item rows; duration and range to ability and item rows; amps to every non-pure row; shred and
+spirit damage reduction to the matching type. Cooldown and charge stats only **list** their assumptions, on ability or
+item rows with a cooldown (or an `AbilityCharges` prop), without setting approximate. Health, resist and lifesteal
+stats touch no row.
 
 ## M16. `reload_time_pct` (E5) (`weapon_damage`; Spellslinger rev 246606)
 `reload = baseReload × (1 − pct/100)` inside the M4 sustained formula. A **positive** pct shortens the reload, like

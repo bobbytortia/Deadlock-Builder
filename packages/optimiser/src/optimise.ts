@@ -1,0 +1,166 @@
+import { measure } from '@dbm/engine';
+import type { ConditionDef, Dataset } from '@dbm/schema';
+import { prepareBound } from './bound.ts';
+import { isSearchFeasible, toInput } from './feasible.ts';
+import { phase1 } from './phase1.ts';
+import { phase2 } from './phase2.ts';
+import { buildProblem } from './problem.ts';
+import type { OptimiseRequest, OptimiseResult, Problem, Scored } from './types.ts';
+
+type Item = Dataset['items'][number];
+
+export interface OptimiseOptions {
+  onProgress?(evaluated: number, best: Scored, phase: 1 | 2): void;
+  /** Checked between phase-2 nodes (and before each phase): an aborted run returns its best so far, not proven. */
+  signal?: AbortSignal;
+  /**
+   * A best-so-far from an earlier call ("Keep proving"): phase 1 is skipped and phase 2 starts from it. `timeLimitMs` is then
+   * the budget of this whole call.
+   */
+  incumbent?: Scored;
+}
+
+const DEFAULT_LIMIT_MS = 10_000;
+/** Phase 1's share of the budget: it normally finishes far sooner (spec 2: the first good result within about 1 s). */
+const PHASE1_SHARE = 0.4;
+const OUT_ALTERNATIVES = 5;
+/** A condition is "relied on" when flipping it moves the best build's value by at least this fraction. */
+const RELIED_REL = 0.005;
+/** Kept back from phase 2's deadline for its open-node bounds and the result's condition lines. */
+const RESERVE_MS = 250;
+
+/**
+ * Spec 4 and 5.4: phase 1 (or the given incumbent), then phase 2 within the time limit. `gapPct` = (bound − best) / best × 100,
+ * rounded up to 0.1, null when proven. Infeasible constraints come back as `{ status: 'infeasible', reason }`.
+ */
+export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseOptions = {}): OptimiseResult {
+  const t0 = performance.now();
+  const limit = req.timeLimitMs ?? DEFAULT_LIMIT_MS;
+  const left = (): number => Math.max(0, limit - (performance.now() - t0));
+  const problem = buildProblem(dataset, req);
+  if ('status' in problem) return problem;
+
+  let incumbent: Scored;
+  let top: Scored[] = [];
+  let evaluated = 0;
+  if (opts.incumbent !== undefined && isSearchFeasible(problem, opts.incumbent.items, opts.incumbent.ehp)) {
+    incumbent = opts.incumbent;
+  } else {
+    const aborted = opts.signal?.aborted === true;
+    const p1 = phase1(dataset, problem, {
+      deadlineMs: aborted ? 0 : left() * PHASE1_SHARE,
+      ...(aborted ? { greedyOnly: true } : {}),
+      onProgress: (n, b) => opts.onProgress?.(n, b, 1),
+    });
+    if ('status' in p1) return p1;
+    incumbent = p1.best;
+    top = p1.top;
+    evaluated += p1.evaluated;
+  }
+
+  const ehpNoGreen = noGreenEhp(dataset, req);
+  const prep = prepareBound(dataset, problem);
+  const p2 = phase2(dataset, problem, incumbent, {
+    // phase 2 may spend REFINE_MS after its deadline bounding open nodes; the reserve keeps the whole call inside the limit
+    deadlineMs: opts.signal?.aborted === true ? 0 : Math.max(0, left() - RESERVE_MS),
+    prep,
+    ...(opts.signal ? { signal: opts.signal } : {}),
+    onProgress: (n, b) => opts.onProgress?.(evaluated + n, b, 2),
+  });
+  evaluated += p2.evaluated;
+  const best = p2.best;
+
+  const seen = new Set<string>([key(best.items)]);
+  const alternatives: Scored[] = [];
+  for (const s of [...p2.top, ...top].sort((a, b) => b.value - a.value)) {
+    const k = key(s.items);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    alternatives.push(s);
+    if (alternatives.length >= OUT_ALTERNATIVES) break;
+  }
+
+  const gapPct = p2.proven ? null : gap(p2.bound, best.value);
+  return {
+    status: p2.proven ? 'done' : 'partial',
+    best,
+    alternatives,
+    proven: p2.proven,
+    gapPct,
+    evaluated,
+    elapsedMs: performance.now() - t0,
+    noGreenEhp: ehpNoGreen,
+    conditionsRelied: conditionsRelied(dataset, problem, best),
+  };
+}
+
+const key = (items: string[]): string => [...items].sort().join(',');
+
+/** (bound − best) / best × 100, rounded up to 0.1; Infinity when there is no finite bound. */
+export function gap(bound: number, best: number): number {
+  if (!Number.isFinite(bound)) return Infinity;
+  if (best <= 0) return bound <= best ? 0 : Infinity;
+  const g = ((bound - best) / best) * 100;
+  return Math.max(0, Math.ceil(g * 10 - 1e-9) / 10);
+}
+
+/** Spec 2 / 6.4: the EHP of the best build with no green minimum at the same souls (a fast, greedy phase 1). */
+function noGreenEhp(dataset: Dataset, req: OptimiseRequest): number {
+  const p = buildProblem(dataset, { ...req, minGreen: 0, minEhp: undefined });
+  if ('status' in p) return 0;
+  const r = phase1(dataset, p, { greedyOnly: true });
+  return 'status' in r ? 0 : r.best.ehp;
+}
+
+/**
+ * Spec 6.2: the conditions and context states the best build's value rests on. Each condition an owned item reads (and the
+ * global ones) is flipped in turn; a state whose flip lowers the value by at least 0.5% is listed with the setting behind it.
+ */
+export function conditionsRelied(dataset: Dataset, problem: Problem, best: Scored): string[] {
+  const req = problem.req;
+  const s = req.settings;
+  const input = toInput(problem, best.items, best.abilities);
+  const base = measure(dataset, input, req.measure);
+  const owned = best.items.map((k) => dataset.items.find((i) => i.key === k)).filter((i): i is Item => i !== undefined);
+  const defs: Array<{ def: ConditionDef; owner: Item | null }> = [
+    ...dataset.globalConditions.map((def) => ({ def, owner: null })),
+    ...owned.flatMap((o) => o.conditions.map((def) => ({ def, owner: o }))),
+  ];
+  const out: string[] = [];
+  // relied on = the current state is favourable: flipping it would lower the value (a state whose flip would raise it is not
+  // something the result rests on)
+  const moved = (v: number): boolean => base - v >= RELIED_REL * Math.max(1e-9, Math.abs(base));
+  for (const { def, owner } of defs) {
+    if (def.kind === 'ability_slot') continue;
+    if (def.kind === 'context') {
+      const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveAtZero(owner, def.threshold.prop, problem.boons) : NaN;
+      const x = def.source === 'distance' ? s.combat.distanceMeters : s.target.currentHealthPct;
+      const on = def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
+      // flip it by replacing the definition with a toggle in the opposite state (the settings themselves stay unchanged)
+      const flipped: ConditionDef = { kind: 'toggle', id: def.id, label: def.label, default: !on };
+      const ds = owner ? { ...dataset, items: dataset.items.map((i) => (i.key === owner.key ? { ...i, conditions: i.conditions.map((c) => (c.id === def.id ? flipped : c)) } : i)) } : dataset;
+      if (!moved(measure(ds, input, req.measure))) continue;
+      const near = def.op === 'lt' || def.op === 'lte';
+      const r = Math.round(t * 100) / 100;
+      if (def.source === 'distance') out.push(`assumes target ${on ? '' : 'not '}${near ? 'within' : 'beyond'} ${r} m (your distance setting: ${x} m)`);
+      else out.push(`assumes target health ${on ? '' : 'not '}${near ? 'below' : 'above'} ${r}% (your setting: ${x}%)`);
+      continue;
+    }
+    const raw = s.conditions[def.id];
+    const n = raw === undefined ? (def.kind === 'toggle' ? (def.default ? 1 : 0) : def.default) : typeof raw === 'boolean' ? (raw ? 1 : 0) : raw;
+    const flip = n > 0 ? 0 : def.kind === 'toggle' ? 1 : def.kind === 'stacks' && 'const' in def.max ? def.max.const : 1;
+    const v = measure(dataset, { ...input, conditions: { ...input.conditions, [def.id]: def.kind === 'toggle' ? flip > 0 : flip } }, req.measure);
+    if (!moved(v)) continue;
+    if (def.kind === 'stacks' && n > 0) out.push(`assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
+    else out.push(`assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
+  }
+  return out;
+}
+
+function resolveAtZero(item: Item, prop: string, boons: number): number {
+  const p = item.props[prop];
+  if (!p) return NaN;
+  let v = p.value.base;
+  for (const sc of p.value.scales) if (sc.type === 'power_increase') v += sc.coef * boons;
+  return v;
+}

@@ -513,3 +513,131 @@ new damage formula: it only decides how often each existing figure is counted in
 from the build's resolved stats (M8 combines item resist; hero scaling per A8) and w = the share of enemy damage taken as bullets (default 0.5,
 clamped to 0 to 1). A resist above 99% counts as 99% so the figure stays finite. Example: 2500 HP, 20% bullet, 0% spirit, w 0.5 gives
 2500 × (0.5 ÷ 0.8 + 0.5 ÷ 1) = 2812.5. **A122**: healing, lifesteal, barrier and shields are not counted (the data has no flat barrier stat).
+
+## M40. Phase-2 upper bound (`upperBound`, `boundWith`, `tangentBound`; spec build-optimiser §5.3, §6.6.1–3)
+Not a game formula: the proof device behind "Proven best". It adds no mechanic and no assumption; every step below is an
+inequality about the engine's own formulas (M1–M39). Code: `packages/optimiser/src/bound.ts`, comments name the step.
+
+**Claim.** Let P be a partial build (locks included), R the candidates that may still join it, B the souls left and K the slots
+left. For every search-feasible completion C (P ⊆ C, C ∖ P ⊆ R, cost ≤ souls, |C| ≤ slots, the green minimum, `minEhp`) and every
+valid ability-tier set τ (spec 5.2), `boundWith(P, R)` ≥ measure(C, τ). Phase 2 prunes a node only when its bound is at most
+the incumbent (plus a relative 1e-9 for float noise), so "proven" means no feasible build beats the incumbent by more than that,
+under the engine's model and the current settings.
+
+**M40.1 Data preconditions** (checked once per problem; if any fails the bound is +∞, so nothing is ever proven; none fails for
+any hero in today's dataset):
+- hero spirit scaling of bullet damage, rounds per second, fire rate % and clip size is ≥ 0;
+- every prop a damage profile reads (abilities at every upgrade tier, A6, and items): spirit, duration, range, radius and
+  max-charges coefficients are ≥ 0 on damage inputs (amount, hits, DPS, per-pulse, percent, extra targets, % of hit, ramp, crit
+  bonus, chance, build-up per hit, duration); tick and pulse intervals do not scale; cooldowns (a profile's cooldown,
+  `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit coefficients ≤ 0, no other scale);
+  item props scale only with spirit power and boons;
+- no item has a magazine-limited clip modifier (M35), stack caps (`max`, `ramp.cap`) do not scale with spirit power, and no
+  ability carries a stat modifier (so an ability's rows depend only on its own tier, M40.5).
+
+**M40.2 Ingredients.** Every item i becomes a vector aᵢ ≥ 0 of additive "ingredients", one per (stat, target, damage scope,
+ability filter), plus its listed cost on its category's spend (M11):
+1. A modifier counts when the engine would count it under the settings. Toggles, stack counts, context conditions (distance,
+   target health, M14) and ability slots are functions of the settings alone, identical for every build, so they are taken
+   exactly. (Spec 6.6.3 says "conditions count as on"; the exact state is tighter and equally valid because it does not vary
+   between builds. Close Quarters at 20 m adds nothing to any build, real or bound.) The two build-dependent states are taken
+   optimistically: `requires: 'spirit_damage'` (M20) counts as met, and in a fight a stored ramp (M38) counts at min(cap, max),
+   at least its time average.
+2. Values are affine in spirit power (M1, A15), so the largest value over [0, SP̄] is at an end; SP̄ is the spirit power with
+   every pooled item at once. Shred strength is |value| (M8).
+3. **Penalties count as 0** (spec 6.6.3): a negative contribution to a higher-is-better stat is dropped (Cursed Relic's and
+   Cheat Death's −amp), spirit damage reduction is dropped, and self-target amps (which the engine ignores) are ignored.
+4. Combination: additive stats sum. Spirit power % and multiplicative/instance amps multiply, so their ingredient is
+   Σ ln(1 + v/100). Shred combines to 1 − Π(1 − rᵢ) ≤ Σ rᵢ, so its ingredient is Σ|v|. Armor Piercer chances combine as independent
+   events (M32), so the ingredient is Σ −ln(1 − p).
+So for every completion, each stat the engine resolves is at most a fixed non-decreasing function of x(C) = Σ_{i∈C} aᵢ.
+
+**M40.3 Ingredient ceilings.** X = x(P) + LP(R), per ingredient, where LP is the smaller of two relaxations of
+max Σ vᵢzᵢ (Σ cᵢzᵢ ≤ B, Σ zᵢ ≤ K, zᵢ ∈ {0, 1}): Dantzig's fractional knapsack on the souls alone, and the top-K values on the slots
+alone. Each drops a constraint and relaxes integrality, so each is ≥ the integer maximum, and X ≥ x(C) for every completion.
+**Green split:** while P still needs n greens, every completion owns at least n greens of R, which cost at least G = the n
+cheapest greens' costs, so its non-green items fit in B − G souls and K − n slots. Its value is then at most LP(greens of R; B, K)
++ LP(non-greens of R; B − G, K − n), and the bound takes the smaller of that and the plain LP. (With the default minimum of 3
+greens the plain LP lets the whole budget go to damage items, so without the split no node can be bounded below the
+unconstrained optimum.) Component exclusions only shrink the set of completions and are ignored. Every knapsack below (the row
+knapsack of M40.9 and the LPs of M40.10, where an item's rows are bounded with the item bought and n, G recomputed) uses this.
+
+**M40.4 One optimistic engine pass.** A transformed dataset D⁺ scores one build: three synthetic "booster" items whose constant
+modifiers are X (multiplicative ingredients as e^X − 1; shred as pieces of at most 100 whose sum is Σ, which combine to at least
+the real M8 value; the chance as 1 − e^−X) and whose costs are the spend ceilings (so M11 gives at least the real investment),
+plus each row item reduced to its damage rows (cost 0, stat modifiers removed, extra casts kept). Counted triggers are relaxed:
+M27/M34/M36 procs fire once (the real count is 0 or 1 for every limited proc; an unlimited counted proc is multiplied by
+min(unlocks, 4) in M40.8), and M33's health base is the full current health (larger than the base after the triggering hit).
+Every engine step is non-decreasing in the booster values: M2; M3 (base, weapon %, additive amps); M4 (sustained =
+c·h·p/(c/r + R) rises with r, and with c because R is constant or d + t·c); M7 (crit reduction ≤ 100, so the blend rises with crit
+bonus scale); M8 (damage taken rises with shred; with Armor Piercer and a resist ≥ 0 the A27 blend rises with the chance since
+the proc form 1 + Σshred is at least the normal form; with a negative resist the chance is dropped and one shred piece makes
+the normal form at least both forms, and past 100 shred there is no bound); M9; M11 (steps); M18; A14 and A15 (by M40.1);
+M19; M22 (linear in a non-decreasing triggering hit); M24–M26; and every row kind (ticks = floor(duration/interval) rise with
+duration). The engine steps that are not monotone are replaced by envelopes in M40.6–M40.8.
+
+**M40.5 Ability tiers.** With no ability modifiers (M40.1), an ability's rows depend only on its own tier and the stats, so the
+engine runs once per uniform tier vector [t, t, t, t] and reads each ability's rows at each tier it can reach alone. A sum that
+separates by ability (the combo's ability per-use, the fight's ability casts) is maximised exactly over the problem's valid tier
+sets: tighter than spec 6.6.1's "each ability at its best tier on its own", and valid. Terms that couple abilities (extra casts,
+ability-triggered procs, the largest triggering hit) use each ability's best reachable tier on its own, summed over the best
+`unlocks` abilities (spec 6.6.1). The weapon measure does not read ability rows (the M20 gate already counts as met).
+
+**M40.6 Weapon measure** (`weaponSustainedDps + procSustainedDps`). The weapon row is the engine's (M40.4). Per item:
+- bullet/headshot proc: r₀ × (main hit + nested per-use), r₀ = min(hits per second × c′, 1/cooldown) with c′ the chance (A11), or
+  for M23 page_chain c′ = c/(1 − c) (c = 1: c′ = 1). Derivation: floor(h·cd + 1/c + δ) > h·cd + 1/c − 1, so the page rate
+  h/floor(…) < h/(h·cd + 1/c − 1) ≤ min(h·c/(1 − c), 1/cd); with c = 1 the floor is ≥ max(1, h·cd), so the rate ≤ min(h, 1/cd).
+  A24's cap (rate ≤ 1/nested duration) is dropped: with a nested DoT it is not monotone in duration %.
+- magazine-limited proc: the engine's sustained value (clip × chance × hit ÷ cooldown, monotone).
+- build-up: with `refreshOnHit` (M37) the triggered row's per-second damage (uptime ≤ 1; the uptime term is not monotone in fire
+  rate); otherwise bullets per second over the reload cycle ÷ shots × the triggered per-use damage (A24's cap dropped).
+
+**M40.7 Fight measure** (M38). Weapon: hit × pellets × A, where A is the rounds fired in [0, T). The time to fire amount a is
+a/r + (reloads before a) × reload, non-increasing in the fire rate r and, when the reload does not depend on the clip, in the clip;
+so A is largest at the ceilings. For reload-single heroes (reload = delay + time × clip) A is maximised over every whole clip
+between the base clip and the ceiling. Rate rows (procs, build-ups): rate × firing seconds = min(chance × pellets × A,
+firing seconds ÷ cooldown) × damage, with firing seconds ≤ min(T, A_max ÷ base fire rate) (firing time can fall as r rises, so it
+gets its own ceiling); magazine-limited rows also ≤ per-use × uses; refresh build-ups per-second × firing seconds; others
+pellets × A ÷ shots × triggered per-use. Casts: each cast at t adds perUse × min(1, (T − t)/duration), not monotone in duration
+(ticks are floored); it is bounded by min(perUse, ρ × (T − t)) with ρ the row's steady per-second damage (DoT without ramp, pulse,
+non-compounding percent of health, where perUse ≤ ρ × duration), else perUse; a passive endless pulse adds perSecond × T.
+Ability-triggered procs: fires ≤ min(the best `unlocks` abilities' cast counts, 1 + floor(T ÷ the proc's period)) × the per-fire
+damage (M38's greedy firing is not monotone in cooldowns, its count is). Extra casts: the item's cast count × the extra per-use.
+
+**M40.8 Combo measure** (`fullComboDamage`). Abilities as M40.5. Item rows: a proc adds its hit and its nested rows once (M15,
+M26), times the count ceiling of M40.4; an ability-triggered %-of-hit proc (M22, Mystic Reverb) is scaled from the engine's
+first triggering hit to the largest hit any reachable tier gives, in the imbued slot when the item has one (the proc is linear
+in that hit); instant, DoT, pulse and percent rows add their per-use; build-ups add nothing; an extra cast (M31) adds the
+per-use of the best `unlocks` matching abilities at their best tiers.
+
+**M40.9 Assembly.** U = base (weapon row, or the tier maximum of M40.5) + Σ over P's row items + the M40.3 knapsack over R's row
+items with values wᵢ. Each wᵢ is at least item i's row contribution in any completion that owns it (it is evaluated at X ≥ x(C)
+and every envelope is monotone), and R's row items in a completion satisfy the souls and slots, so the knapsack covers them.
+A node is infeasible (−∞) when the slots, the souls or the cheapest greens still needed do not fit, or when the boosters'
+effective health (M39 is non-decreasing in max health and resists) is below `minEhp`.
+
+**M40.10 Tangent bound (weapon measure).** Each row of the weapon measure is at most exp(ℓ(x)) with ℓ concave in the ingredient
+vector x:
+- weapon: ℓ = log B₀ + log(1 + (W + h_w(spend_w))/100) + log(1 + A⁺/100) + Σ ln(1 + mᵢ) + log crit(CB) + log taken + log S + const,
+  where B₀ = base + boons + spirit scaling × SP(x), SP(x) = P̄ (boons + flat SP + h_s(spend_s)), h = the upper concave hull of the
+  investment table (≥ every step), P̄ = the node's ceiling of Π(1 + spirit power %); crit is affine in crit bonus scale; taken ≤
+  1 + S_h/100 − ρ e^(−Y) for resist ρ ≥ 0 (since (1 − p)(1 − ρ + C) + p(1 + Σ) ≤ 1 + S_h − ρ(1 − p), C ≤ Σ ≤ S_h, p = 1 − e^(−Y)) and
+  ≤ 1 − ρ + S_h/100 for ρ < 0; S = rounds per second over the reload cycle = 1 / (1/r + R/c), so log S = −log(e^(−u) + d̄ e^(−v) + t̄)
+  with u = log r(x), v = log c(x) concave (clip without its floor; with spirit clip scaling c̃(1 + CP) + CF ≤ c̃(1 + CP)(1 + CF/c₀)),
+  and −log-sum-exp is concave and non-decreasing in u and v. Reload %, item cooldown % and spirit power % are held at the node's
+  ceiling (the model is non-decreasing in each; they are not log-concave). Each piece is the log of a positive concave function,
+  a linear function, or −log-sum-exp of concave arguments, so ℓ is concave.
+- procs: log(rate) = min(u + log(pellets × c′), −log cooldown) (a minimum of concave functions), plus the log of the damage built
+  the same way (amount affine in SP; % of the weapon hit after amps; DoT ≤ DPS × duration × (1 + duration %); one magazine for
+  M35). A proc's hit and each nested row are separate rows, because a sum of log-concave functions need not be log-concave.
+For a concave ℓ, ℓ(x) ≤ ℓ(x₀) + g·(x − x₀) for any x₀ and supergradient g. With x(C) = x(P) + Σ aᵢ, the largest right-hand side over
+the completions is at most ℓ(x₀) + g·(x(P) − x₀) + LP(g·aᵢ) (M40.3). Any x₀ is valid; four Frank-Wolfe steps (x₀ := the relaxed
+optimum of the last linearisation) pick x₀ and the smallest bound is kept. An item's rows are bounded with the item bought
+(its ingredients added, its cost and slot taken), and a knapsack chooses which of R's row items are bought. `boundWith` returns
+min(M40.9, M40.10): both are valid.
+
+**Evidence** (`packages/optimiser/test/phase2.test.ts`): the bound is at least the brute-force optimum of every completion of 200
+random partial builds (budgets ≤ 9,000, six candidates, all three measures, Cursed Relic with its curse on, Escalating Exposure,
+Close Quarters at 0 m and 20 m, Tesla Bullets, completions crossing the 4,800 weapon investment step); the tangent bound alone
+on 60 more (reload-single, spin-up and clip-scaling heroes, headshots, negative resist, Armor Piercer, procs); phase 2 proves and
+equals brute force on 20 small problems, and under a `minEhp` floor.

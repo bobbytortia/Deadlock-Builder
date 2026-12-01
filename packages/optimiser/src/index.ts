@@ -8,3 +8,6 @@ export * from './phase1.ts';
 export * from './describe.ts';
 export * from './buyOrder.ts';
 export * from './breakdown.ts';
+export * from './bound.ts';
+export * from './phase2.ts';
+export * from './optimise.ts';

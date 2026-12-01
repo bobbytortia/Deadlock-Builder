@@ -50,7 +50,7 @@ function mount(hash = '') {
 }
 async function openCommunity() {
   mount(encodeHash(idx, { mode: 'build', left: inferno(), right: emptyBuild() }));
-  fireEvent.click(await screen.findByRole('tab', { name: 'Community builds' }, { timeout: 15000 }));
+  fireEvent.click(await screen.findByRole('tab', { name: 'Community' }, { timeout: 15000 }));
 }
 
 beforeEach(() => {
@@ -66,7 +66,7 @@ describe('community builds UI', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     await openCommunity();
     expect(await screen.findByText(/Snapshot from/, {}, { timeout: 15000 })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'My build' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Build' }));
     expect(await screen.findByText('Weapon DPS', {}, { timeout: 15000 })).toBeInTheDocument();
   }, 40000);
 

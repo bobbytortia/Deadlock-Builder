@@ -1,0 +1,19 @@
+.bar {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--c-raised) 0%, color-mix(in srgb, var(--c-hairline) 70%, var(--c-raised)) 50%, var(--c-raised) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.round { border-radius: 50%; }
+.stack { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { animation: none; }
+}

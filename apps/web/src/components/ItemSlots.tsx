@@ -7,7 +7,7 @@ import { Img } from './Img';
 import s from '../styles/ui.module.css';
 
 export const CATEGORY_LABEL: Record<Category, string> = { weapon: 'Weapon', spirit: 'Spirit', vitality: 'Vitality' };
-export const CATEGORY_COLOR: Record<Category, string> = { weapon: '#e8932c', spirit: '#a974e0', vitality: '#6fbf4f' };
+export const CATEGORY_COLOR: Record<Category, string> = { weapon: '#e08a3c', spirit: '#a070e0', vitality: '#62b35a' };
 const BONUS_UNIT: Record<Category, string> = { weapon: '% weapon damage', spirit: ' spirit power', vitality: '% max health' };
 
 export function ItemSlots({ build, dispatch }: { build: BuildState; dispatch: (a: BuildAction) => void }) {

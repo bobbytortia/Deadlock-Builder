@@ -1,0 +1,270 @@
+/*
+ * App shell: top bar, hero banner, level slider. Mobile first: the base rules are the phone layout and
+ * `@media (min-width: …)` blocks add the wider layouts (src/test/shell.test.tsx checks the base rules at 375 px).
+ */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-3);
+  min-width: 0;
+}
+
+/* ───────── top bar ───────── */
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: rgba(15, 13, 11, 0.92);
+  border-bottom: 1px solid var(--c-hairline);
+  backdrop-filter: blur(8px);
+}
+.topBar::after {
+  /* second hairline, inset: the deco double rule */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 164, 99, 0.35) 30%, rgba(200, 164, 99, 0.35) 70%, transparent);
+  pointer-events: none;
+}
+.topBarInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: var(--container);
+  min-height: var(--topbar-h);
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wordA { font-size: 16px; letter-spacing: 0.14em; color: var(--c-text); }
+.wordB { font-size: 10px; letter-spacing: 0.28em; color: var(--c-gold); margin-top: 3px; }
+
+.topCenter { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px var(--space-2) 3px 3px;
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+  background: var(--c-panel);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.switcher:hover { border-color: var(--c-gold); background: var(--c-raised); }
+.switcherArt { flex: none; display: block; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; line-height: 0; background: var(--c-raised); }
+.switcherArt > * { width: 32px; height: 32px; object-fit: cover; }
+.switcherName {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-base);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+.switcherCaret { font-size: 10px; color: var(--c-text-muted); }
+
+.topActions { flex: none; display: flex; gap: var(--space-2); align-items: center; }
+.topActions > button { min-height: 34px; }
+
+/* ───────── hero banner ───────── */
+
+.banner {
+  position: relative;
+  z-index: 2; /* above the page content, so tooltips in the banner can overlap it */
+  isolation: isolate;
+  width: 100%;
+  border-bottom: 1px solid var(--c-hairline);
+  background: radial-gradient(80% 120% at 20% 0%, #2a2218, var(--c-page) 70%);
+}
+/* The art layer clips the scaled, blurred image; the banner itself doesn't clip, so tooltips can escape it. */
+.bannerBg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bannerArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: blur(28px) brightness(0.42) saturate(1.15);
+  transform: scale(1.25);
+}
+.bannerPortrait { display: none; }
+.bannerScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(15, 13, 11, 0.85) 0%, rgba(15, 13, 11, 0.45) 55%, rgba(15, 13, 11, 0.2) 100%),
+    linear-gradient(180deg, transparent 50%, var(--c-page) 100%);
+}
+.bannerInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3) 0;
+}
+.bannerTop { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.identity { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.heroName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+  overflow-wrap: anywhere;
+}
+.nameRule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 120px;
+  max-width: 100%;
+}
+.nameRule::before,
+.nameRule::after { content: ''; flex: 1; height: 3px; border-top: 1px solid var(--c-gold); border-bottom: 1px solid var(--c-gold); opacity: 0.7; }
+.dot { color: var(--c-gold); font-size: 9px; line-height: 1; }
+.bannerTabs { margin: 0 calc(-1 * var(--space-3)); min-width: 0; }
+.bannerTabs > [role='tablist'] { padding: 0 var(--space-1); }
+
+/* ───────── level slider ───────── */
+
+.boonBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  background: rgba(23, 20, 15, 0.72);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.boonCompact { padding: var(--space-2) var(--space-3); background: var(--c-raised); }
+.boonHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); min-width: 0; }
+.boonLevel {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.boonNum { font-size: var(--fs-lg); font-weight: 600; color: var(--c-text); margin: 0 2px; font-variant-numeric: tabular-nums; }
+.boonOf { color: var(--c-text-muted); }
+.boonMeta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--fs-sm); color: var(--c-text-muted); min-width: 0; }
+.boonMeta strong { color: var(--c-text); }
+
+.range {
+  --fill: 0%;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.range:focus-visible { outline-offset: 4px; }
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--c-gold) 0 var(--fill), var(--c-hairline) var(--fill) 100%);
+}
+.range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--c-hairline); }
+.range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--c-gold); }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: var(--c-gold);
+  border: 2px solid var(--c-page);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px var(--c-gold);
+  transition: background-color var(--dur) var(--ease);
+}
+.range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--c-gold);
+  border: 2px solid var(--c-page);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px var(--c-gold);
+}
+.range:hover::-webkit-slider-thumb { background: var(--c-gold-hover); }
+.range:hover::-moz-range-thumb { background: var(--c-gold-hover); }
+
+/* ───────── best build placeholder ───────── */
+
+.placeholder { max-width: 720px; margin: var(--space-6) auto; padding: var(--space-6) var(--space-5); text-align: left; }
+.placeholderLead { margin: 0; font-size: var(--fs-md); line-height: 1.6; color: var(--c-text); }
+.placeholderNote { margin: 0; color: var(--c-text-muted); }
+
+/* ───────── wider screens ───────── */
+
+@media (min-width: 640px) {
+  .switcherName { display: inline; }
+  .wordmark { flex-direction: row; align-items: baseline; gap: 0.45em; }
+  .wordA { font-size: 18px; }
+  .wordB { font-size: 18px; letter-spacing: 0.14em; margin-top: 0; }
+}
+
+@media (min-width: 768px) {
+  .container { padding: var(--space-4); }
+  .topBarInner { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 var(--space-4); gap: var(--space-4); }
+  .topActions { justify-self: end; }
+  .bannerInner { padding: var(--space-6) var(--space-4) 0; }
+  .bannerTabs { margin: 0 calc(-1 * var(--space-4)); }
+  .bannerTop { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: var(--space-5); }
+  .heroName { font-size: 48px; }
+  .boonBox { max-width: 460px; }
+}
+
+@media (min-width: 1000px) {
+  .heroName { font-size: 56px; }
+  .bannerPortrait {
+    display: block;
+    position: absolute;
+    right: max(0px, calc((100% - var(--container)) / 2));
+    bottom: 0;
+    height: 112%;
+    width: auto;
+    opacity: 0.55;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+    pointer-events: none;
+  }
+  .boonBox { margin-right: 220px; }
+}

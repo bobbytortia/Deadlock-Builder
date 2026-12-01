@@ -1,0 +1,41 @@
+/* Art-deco details shared by SectionTitle and Divider. Restrained: hairlines and a small diamond. */
+.diamond {
+  flex: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--c-gold);
+  transform: rotate(45deg);
+}
+
+.section { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-bottom: var(--space-3); }
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.sectionRow { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-lg);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+.rule { flex: 1; min-width: 24px; height: 4px; border-top: 1px solid var(--c-hairline); border-bottom: 1px solid var(--c-hairline); }
+
+.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0; color: var(--c-gold); }
+.line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--c-hairline) 20%, var(--c-hairline) 80%, transparent); }
+.dividerLabel {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.chevrons { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1; }

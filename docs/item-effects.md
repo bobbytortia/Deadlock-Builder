@@ -94,6 +94,40 @@ Spec: [specs/item-effects.md](specs/item-effects.md), §2, §6 and §6.1.
 **Exceptions:** Return Fire and the incoming-damage part of Witchmail are the only documented exceptions to "curated
 or no_damage".
 
+### Task 10 gate rulings (2026-12-01)
+
+**Engine additions**
+- **E18 accepted:** `requires: 'headshots' | 'spirit_damage'` on a modifier.
+  - `headshots` is on when `combat.headshotRate > 0`, as the headshot-stack ruling has it.
+  - `spirit_damage` is on when the build has any spirit-damage source.
+- **E19, E20 and E21 accepted.** E21 generalises E13 into the flags `ignoresResist` and `ignoresAmps`.
+- **E22 accepted (Armor Piercer):**
+  - A proc bullet uses an effective bullet resist of −(sum of shred): positive resist is ignored and shred still
+    applies.
+  - Non-proc bullets are unchanged.
+  - The expected value at the proc chance is a new assumption.
+- **E23 rejected.** Focus Lens is modelled as below instead.
+
+**Escalations**
+1. **Armor Piercer:** as in E22.
+2. **Focus Lens:** a toggle ("Focus Lens active"), default off. While on:
+   - a +35% post-mitigation damage amp on all your damage, modelled as `amp_multiplicative` under A22;
+   - its spirit-resist reduction applies.
+
+   Cite Damage Amplification rev 246656, "Post-Mitigation Amplifiers". This isn't an echo.
+3. **Rebuttal:** +30% on all outgoing damage, as `amp_additive` under A22, behind a toggle, default off (it needs a
+   parry, an enemy action). Cite Damage Amplification rev 246656, "Outgoing Amplifiers". The parried-damage return is
+   out of scope.
+4. **Recharging Rush:** a toggle, default off, through E20 with the charged filter (E19), as with Refresher.
+
+**Judgement calls**
+- **Glass Cannon:** overruled. Kill stacks default to **0**: kills aren't part of a single fight. `BonusClipPerKill`
+  stays unused.
+- **Escalating Exposure:** overruled. It's `amp_additive` (A22), scope spirit, with stacks defaulting to full (you
+  build them with your own spirit damage). The amp page lists it as an incoming amp, not an instance amp.
+- **Accepted:** Echo Shard (as Refresher), Siphon Bullets (the page wins: max-health damage), unused
+  `DiminishingMultiplier` (with a modelNote), Hunter's Aura's radius not scaling, Cheat Death.
+
 ## How this table was made
 
 - **Pages:** each item's wiki page at the revid in `data/item-pages.json` (fetched 2026-11-30T23:49Z), read from the

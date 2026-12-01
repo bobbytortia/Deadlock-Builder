@@ -484,3 +484,32 @@ abilities): a toggle (default off) with `extraCast: true`.
 
 **no_damage** (`Curation.modelStatus`): Silencer, Mystic Expansion, Improved Spirit, Greater Expansion, Spirit Shielding, Weapon
 Shielding, Warp Stone, Inhibitor, Spellbreaker. The page and tooltip of each were read; none changes your damage.
+
+## Build optimiser (2026-12-01)
+
+## M38. Damage over a fight window (`fightDamage`; spec build-optimiser §6.1)
+Built on one `computeBuild` report (its sources: `perUse`, `perSecond`, `sustainedPerSecond`, `durationSeconds`, `cooldownSeconds`). No
+new damage formula: it only decides how often each existing figure is counted inside `[0, T)`. **A121** (ideal rotation) covers all of it.
+- **Weapon (primary):** the exact magazine timeline. It fires from t = 0 at the firing rate (max-spin rate for spin-up weapons, M4): the
+  first magazine holds the shown clip (M35 limited rounds included), then a reload (M16 applies), then magazines of the cycle clip (M35)
+  with a reload between. Damage = the weapon's `perSecond` × seconds of firing inside T. For a long window this tends to
+  `sustainedPerSecond` × T; a short window is higher because it starts with a full magazine. Alt fire and melee are excluded.
+- **Casts:** an ability, an item active or an extra cast (M31) is cast at t = 0 and again every `cooldownSeconds` while t < T (no cooldown: once).
+  Each cast adds `perUse`; a cast with a `durationSeconds` (DoT, pulse) adds `perUse` × min(1, (T − t) / duration), the ticks landing before T.
+  Overlapping casts of one DoT stack. A passive endless pulse (M30) adds `perSecond` × T. Extra targets are excluded.
+- **Bullet and headshot procs, build-ups** (M15 `procIds`): `perSecond` × seconds of firing. A magazine-limited proc (M35) is capped at
+  `perUse` per use, a use every `perUse ÷ sustainedPerSecond` seconds. Rows an `onTrigger` reaches are counted through their parent.
+- **Ability-damage procs** (M25, M27, M34, M36): one fire per qualifying cast inside T (the qualifying abilities are the ones M27/M36
+  select; M34 fires per combo, the casts of the qualifying ability with the longest cooldown), at most once per the proc's cooldown (M18
+  applies) or the item's charge-up time. Fire damage = the report's per-fire figure, nested profiles included. Melee-triggered procs are excluded.
+- **Stacks with a stored `ramp`:** a stacks condition the build's conditions do not set takes the time-averaged stack value instead of its
+  default: from 0 at t = 0, rising linearly to `cap` (at `perSecond`, or `cap ÷ secondsToMax`), average = `cap × (1 − tMax ÷ 2T)` when
+  T > tMax = `cap ÷ rate`, else `rate × T ÷ 2`. The build is evaluated again with that (fractional) stack count. A value the build sets
+  wins. `cap` is limited to the condition's `max`.
+- `measure` kinds: `fight` = this total (window 3 to 30 s), `weapon` = `weaponSustainedDps + procSustainedDps`, `combo` = `fullComboDamage`.
+
+## M39. Effective health (`effectiveHp`; spec build-optimiser §6.4)
+`EHP = maxHealth × (w ÷ (1 − bulletResist%/100) + (1 − w) ÷ (1 − spiritResist%/100))`, with `maxHealth`, `bullet_resist` and `spirit_resist`
+from the build's resolved stats (M8 combines item resist; hero scaling per A8) and w = the share of enemy damage taken as bullets (default 0.5,
+clamped to 0 to 1). A resist above 99% counts as 99% so the figure stays finite. Example: 2500 HP, 20% bullet, 0% spirit, w 0.5 gives
+2500 × (0.5 ÷ 0.8 + 0.5 ÷ 1) = 2812.5. **A122**: healing, lifesteal, barrier and shields are not counted (the data has no flat barrier stat).

@@ -194,6 +194,27 @@ export interface SweepPoint {
 }
 
 /** Signatures the engine package must export. */
+/* ───────────────────────────── measures (build optimiser) ───────────────────────────── */
+
+export type MeasureKind = 'fight' | 'weapon' | 'combo';
+/** `fight` requires `windowSeconds` in [3, 30]. */
+export interface MeasureSpec {
+  kind: MeasureKind;
+  windowSeconds?: number;
+}
+/** Damage dealt over a fight window (M38): the total and each source's share, keyed by source id. */
+export interface FightResult {
+  total: number;
+  bySource: Record<string, number>;
+}
+/** Effective health (M39): damage the hero absorbs, given the share of enemy damage that is bullets. */
+export interface EhpResult {
+  ehp: number;
+  maxHealth: number;
+  bulletResistPct: number;
+  spiritResistPct: number;
+}
+
 export interface EngineApi {
   computeBuild(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): BuildReport;
   sweep(
@@ -202,4 +223,19 @@ export interface EngineApi {
     param: SweepParam,
     values: number[],
   ): SweepPoint[];
+  /** Damage over a fight window of `windowSeconds` seconds (M38). */
+  fightDamage(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, windowSeconds: number): FightResult;
+  /** One number for a build: a fight window, sustained weapon DPS (with procs), or the full combo. */
+  measure(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, spec: MeasureSpec): number;
+  /** Effective health (M39). `bulletShare` is the share of enemy damage taken as bullets (default 0.5). */
+  effectiveHp(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, bulletShare?: number): EhpResult;
+  /**
+   * `computeBuild` for one item set under many ability-tier sets, sharing the item-dependent work.
+   * `result[i]` is deep-equal to `computeBuild(dataset, { ...base, abilities: tierSets[i] })`.
+   */
+  computeTierVariants(
+    dataset: import('./dataset.ts').Dataset,
+    base: BuildInputDraft,
+    tierSets: ReadonlyArray<BuildInput['abilities']>,
+  ): BuildReport[];
 }

@@ -14,7 +14,7 @@ export interface ItemPagesResult {
 export async function runItemPagesOnly(
   paths: Paths,
   log: (m: string) => void,
-  opts: { offline: boolean; force: boolean },
+  opts: { offline: boolean; force: boolean; keys?: string[] },
   http: HttpClient = new HttpClient({ cacheDir: paths.cacheDir, offline: opts.offline, force: opts.force, log }),
 ): Promise<ItemPagesResult> {
   const datasetPath = path.join(paths.dataDir, 'dataset.json');
@@ -22,8 +22,14 @@ export async function runItemPagesOnly(
   const items = (ds as { items?: unknown } | null)?.items;
   if (!Array.isArray(items)) throw new IngestError(`item pages need an existing ${datasetPath} with items[]; run a full ingest first`);
 
-  const wanted = (items as { key: string; name: string; modelStatus: string }[])
-    .filter((i) => i.modelStatus === 'unmodelled')
+  const all = items as { key: string; name: string; modelStatus: string }[];
+  const explicit = opts.keys && opts.keys.length > 0 ? opts.keys : null;
+  if (explicit) {
+    const unknown = explicit.filter((k) => !all.some((i) => i.key === k));
+    if (unknown.length) throw new IngestError(`--item-pages: unknown item key(s): ${unknown.join(', ')}`);
+  }
+  const wanted = all
+    .filter((i) => (explicit ? explicit.includes(i.key) : i.modelStatus === 'unmodelled'))
     .map((i) => ({ key: i.key, name: i.name, page: i.name.replaceAll(' ', '_') }));
 
   const titles = wanted.map((w) => w.page);
@@ -40,9 +46,15 @@ export async function runItemPagesOnly(
     await getRawPage(http, w.name, rev.revid); // the API reports the normalised (spaced) title
     pages.push({ key: w.key, name: w.name, page: w.page, revid: rev.revid });
   }
-  await writeAll([
-    { path: path.join(paths.dataDir, 'item-pages.json'), content: toJson({ fetchedAt: new Date().toISOString(), pages }) },
-  ]);
+  // Explicit keys merge into the existing index (new entries replace same-key ones); the default run rewrites it.
+  const indexPath = path.join(paths.dataDir, 'item-pages.json');
+  let merged = pages;
+  if (explicit) {
+    const prev = (await readJsonIfExists(indexPath)) as { pages?: typeof pages } | null;
+    const fresh = new Set(pages.map((p) => p.key));
+    merged = [...(prev?.pages ?? []).filter((p) => !fresh.has(p.key)), ...pages];
+  }
+  await writeAll([{ path: indexPath, content: toJson({ fetchedAt: new Date().toISOString(), pages: merged }) }]);
   log(`item pages: ${pages.length} fetched, ${missing.length} missing`);
   return { fetched: pages.length, missing };
 }

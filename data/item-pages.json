@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T23:49:40.804Z",
+  "fetchedAt": "2026-12-01T00:11:14.969Z",
   "pages": [
     {
       "key": "upgrade_close_range",
@@ -468,6 +468,210 @@
       "name": "Witchmail",
       "page": "Witchmail",
       "revid": 214635
+    },
+    {
+      "key": "upgrade_non_player_bonus",
+      "name": "Monster Rounds",
+      "page": "Monster_Rounds",
+      "revid": 218116
+    },
+    {
+      "key": "upgrade_rechargingbullets",
+      "name": "Recharging Rush",
+      "page": "Recharging_Rush",
+      "revid": 214692
+    },
+    {
+      "key": "upgrade_headshot_booster2",
+      "name": "Weakening Headshot",
+      "page": "Weakening_Headshot",
+      "revid": 204579
+    },
+    {
+      "key": "upgrade_burst_fire",
+      "name": "Burst Fire",
+      "page": "Burst_Fire",
+      "revid": 204423
+    },
+    {
+      "key": "upgrade_reinforcing_casings",
+      "name": "Escalating Resilience",
+      "page": "Escalating_Resilience",
+      "revid": 204447
+    },
+    {
+      "key": "upgrade_bullet_armor_reduction_aura",
+      "name": "Hunter's Aura",
+      "page": "Hunter's_Aura",
+      "revid": 205020
+    },
+    {
+      "key": "upgrade_weighted_shots",
+      "name": "Weighted Shots",
+      "page": "Weighted_Shots",
+      "revid": 204582
+    },
+    {
+      "key": "upgrade_aprounds",
+      "name": "Armor Piercer",
+      "page": "Armor_Piercer",
+      "revid": 204412
+    },
+    {
+      "key": "upgrade_banshee_slugs",
+      "name": "Crippling Headshot",
+      "page": "Crippling_Headshot",
+      "revid": 205024
+    },
+    {
+      "key": "upgrade_fervor",
+      "name": "Frenzy",
+      "page": "Frenzy",
+      "revid": 204459
+    },
+    {
+      "key": "upgrade_glass_cannon",
+      "name": "Glass Cannon",
+      "page": "Glass_Cannon",
+      "revid": 204464
+    },
+    {
+      "key": "upgrade_extra_charge",
+      "name": "Extra Charge",
+      "page": "Extra_Charge",
+      "revid": 204452
+    },
+    {
+      "key": "upgrade_goose_egg",
+      "name": "Golden Goose Egg",
+      "page": "Golden_Goose_Egg",
+      "revid": 245025
+    },
+    {
+      "key": "upgrade_withering_whip",
+      "name": "Rusted Barrel",
+      "page": "Rusted_Barrel",
+      "revid": 221876
+    },
+    {
+      "key": "upgrade_bullet_resist_shredder",
+      "name": "Bullet Resist Shredder",
+      "page": "Bullet_Resist_Shredder",
+      "revid": 204422
+    },
+    {
+      "key": "upgrade_magic_vulnerability",
+      "name": "Mystic Vulnerability",
+      "page": "Mystic_Vulnerability",
+      "revid": 204508
+    },
+    {
+      "key": "upgrade_spirit_sap",
+      "name": "Spirit Sap",
+      "page": "Spirit_Sap",
+      "revid": 204551
+    },
+    {
+      "key": "upgrade_suppressor",
+      "name": "Suppressor",
+      "page": "Suppressor",
+      "revid": 204562
+    },
+    {
+      "key": "upgrade_greater_withering_whip",
+      "name": "Disarming Hex",
+      "page": "Disarming_Hex",
+      "revid": 221877
+    },
+    {
+      "key": "upgrade_rapid_recharge",
+      "name": "Rapid Recharge",
+      "page": "Rapid_Recharge",
+      "revid": 204521
+    },
+    {
+      "key": "upgrade_ability_power_shard",
+      "name": "Echo Shard",
+      "page": "Echo_Shard",
+      "revid": 204443
+    },
+    {
+      "key": "upgrade_escalating_exposure",
+      "name": "Escalating Exposure",
+      "page": "Escalating_Exposure",
+      "revid": 204445
+    },
+    {
+      "key": "upgrade_focus_lens",
+      "name": "Focus Lens",
+      "page": "Focus_Lens",
+      "revid": 221882
+    },
+    {
+      "key": "upgrade_lifestrike_gauntlets",
+      "name": "Melee Lifesteal",
+      "page": "Melee_Lifesteal",
+      "revid": 214693
+    },
+    {
+      "key": "upgrade_melee_rebuttal",
+      "name": "Rebuttal",
+      "page": "Rebuttal",
+      "revid": 245294
+    },
+    {
+      "key": "upgrade_healbane",
+      "name": "Healbane",
+      "page": "Healbane",
+      "revid": 238837
+    },
+    {
+      "key": "upgrade_restorative_locket",
+      "name": "Restorative Locket",
+      "page": "Restorative_Locket",
+      "revid": 244336
+    },
+    {
+      "key": "upgrade_trophy_collector",
+      "name": "Trophy Collector",
+      "page": "Trophy_Collector",
+      "revid": 214712
+    },
+    {
+      "key": "upgrade_boxing_glove",
+      "name": "Lifestrike",
+      "page": "Lifestrike",
+      "revid": 214675
+    },
+    {
+      "key": "upgrade_veil_walker",
+      "name": "Veil Walker",
+      "page": "Veil_Walker",
+      "revid": 214667
+    },
+    {
+      "key": "upgrade_cheat_death",
+      "name": "Cheat Death",
+      "page": "Cheat_Death",
+      "revid": 214664
+    },
+    {
+      "key": "upgrade_juggernaut",
+      "name": "Juggernaut",
+      "page": "Juggernaut",
+      "revid": 214640
+    },
+    {
+      "key": "upgrade_siphon_bullets",
+      "name": "Siphon Bullets",
+      "page": "Siphon_Bullets",
+      "revid": 246734
+    },
+    {
+      "key": "upgrade_surging_power",
+      "name": "Vampiric Burst",
+      "page": "Vampiric_Burst",
+      "revid": 204576
     }
   ]
 }

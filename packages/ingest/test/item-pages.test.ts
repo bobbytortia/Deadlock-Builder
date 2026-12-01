@@ -84,4 +84,22 @@ describe('runItemPagesOnly', () => {
     expect(r.fetched).toBe(2);
     expect(none).not.toHaveBeenCalled();
   });
+
+  it('explicit keys are fetched and merged', async () => {
+    const f = fakeWiki({ Close_Quarters: 11, Ghost_Item: 12, Basic_Magazine: 13 });
+    await runItemPagesOnly(defaultPaths(root), () => {}, { offline: false, force: false }, client(f));
+    // upgrade_b is 'curated': only an explicit key fetches it, and the existing two entries survive
+    const r = await runItemPagesOnly(defaultPaths(root), () => {}, { offline: false, force: false, keys: ['upgrade_b'] }, client(f));
+    expect(r).toEqual({ fetched: 1, missing: [] });
+    const idx = JSON.parse(await readFile(path.join(root, 'data/item-pages.json'), 'utf8'));
+    expect(idx.pages.map((p: { key: string }) => p.key).sort()).toEqual(['upgrade_a', 'upgrade_b', 'upgrade_c']);
+    expect(idx.pages.find((p: { key: string }) => p.key === 'upgrade_b').revid).toBe(13);
+  });
+
+  it('an unknown explicit key fails', async () => {
+    const f = fakeWiki({});
+    await expect(
+      runItemPagesOnly(defaultPaths(root), () => {}, { offline: false, force: false, keys: ['nope'] }, client(f)),
+    ).rejects.toThrow(/unknown item key/);
+  });
 });

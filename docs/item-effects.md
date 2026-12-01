@@ -1,4 +1,4 @@
-# Item effects: classification of the 78 unmodelled items
+# Item effects: classification of the 78 unmodelled items, plus 34 damage-relevant `no_damage` items (Task 10)
 
 Status: **draft for the architect gate (Task 2 of [the plan](plans/2026-12-01-item-effects.md)).** Written 2026-12-01.
 Spec: [specs/item-effects.md](specs/item-effects.md), §2, §6 and §6.1.
@@ -154,11 +154,18 @@ the gate:
   - Seconds, though the dataset says `unknown`: `ShootDurationForMax`.
   - One outside damage: Colossus `BonusBaseHealth` is `%` in Lang, but it's applied today as flat `max_health`.
 - **Intensifying Magazine:** its innate section lists `BaseAttackDamagePercent`, but the prop isn't in the item's data.
-- **Outside these 78 rows:** the other 78 items were auto-classified `no_damage`, and several of them change your
-  damage. Examples: Escalating Exposure (one of the spec's own amp examples), Bullet Resist Shredder, Mystic
-  Vulnerability, Spirit Sap, Weakening Headshot, Crippling Headshot, Hunter's Aura, Rusted Barrel, Disarming Hex, Burst
-  Fire, Frenzy, Vampiric Burst, Glass Cannon, Rebuttal, Focus Lens, Echo Shard, Rapid Recharge and Trophy Collector.
-  Their pages weren't fetched, so they aren't classified here.
+- **Outside these 78 rows (Task 10):** the other 78 items were auto-classified `no_damage`. Task 10 listed the ones
+  with damage-looking props that no modifier uses (`packages/ingest/scripts/list-damage-candidates.ts`: 39 items),
+  fetched 34 of them (the 39 minus the 9 with only radius, stamina or cooldown-on-others props that the tooltips show
+  to be non-damage, plus Armor Piercer, Lifestrike, Melee Lifesteal and Golden Goose Egg), and added them as rows
+  (Task 10). The 9 candidates not fetched are Knockdown, Vortex Web, Extra Stamina, Stamina Mastery, Healing Nova,
+  Guardian Ward, Divine Barrier, Indomitable and Rescue Beam: their props are radius multipliers, stamina, heals,
+  barriers or cooldown-on-others, and their Lang descriptions confirm no damage.
+- **More unit fixes (Task 10), for `UNIT_BY_KEY`:** `%` in Lang though the dataset says unknown: `MagicIncreasePerStack`,
+  `ActivatedFireRate`, `FervorFireRate`, `LowHealthThreshold`, `ActiveBonusFireRate`, `FireRatePerKill`,
+  `DeathImmunityDamageReduction`, `CooldownReductionOnChargedAbilities`, `CooldownBetweenChargeReduction`. `%`, though
+  the dataset says flat: `HealthStealPctHero` (Siphon Bullets). `%`, though the dataset says seconds:
+  `ImbuedCooldownMultiplier`. Flat spirit power (no postfix in Lang): `BonusSpiritForChargedAbilities`.
 
 ## Classification table
 
@@ -249,6 +256,40 @@ Columns:
 | upgrade_phantom_strike | Phantom Strike | 214637 | active_instant | ImpactDamage, AbilityCooldown | Teleports to an enemy and slams them for spirit damage (and slows and disarms them). | none | — | Page: cast delay and teleport behaviour only. | 7 |
 | upgrade_spellbreaker | Spellbreaker | 221900 | no_damage | — | The next big spirit hit you take is reduced. | none | — | **Reason:** defensive only. | 8 |
 | upgrade_absorbing_armor | Witchmail | 214635 | escalate, cooldown_duration | CooldownReductionPerHit, DamageThreshold, CooldownReduction | Heavy spirit hits you take cut a random ability's cooldown; the data also carries a flat cooldown reduction % prop. | other:incoming_damage_model | — | **Question:** (1) The per-hit cooldown cut depends on incoming damage: defer to project 2 like Return Fire? (2) `CooldownReduction` 7 (Lang "Ability Cooldown Reduction %") is in the data but in no tooltip section, and the page doesn't mention it. Is it a real passive stat to apply as `ability_cooldown_pct`? | 8 |
+| upgrade_escalating_exposure | Escalating Exposure | 204445 | amp, ramping_stacks | MagicIncreasePerStack, MaxStacks, ProcCooldown, AbilityDuration | Dealing spirit damage puts stacking spirit-amp on the target. Each stack adds a % to your spirit damage against it, up to a cap. | none (ramp stored, E2) | A22 (the old amp model). PA10: full stacks (12 × 4.5%). Proposed: modelled as `amp_instance` (stat) with `scope: spirit`, `target: enemy`, value per stack through a `stacks` condition, because the page says the amplified damage is its own instance applied after the original hit. `MagicIncreasePerStack` is `%` (Lang), though the dataset says unknown. Stack rate is 1 per `ProcCooldown`. If a teammate has Mystic Vulnerability too, this one wins (page), which the calculator can't see. | Page: the amplified damage is a separate damage instance after the original spirit damage. Tooltip: stacking spirit amp on your spirit damage to the target. | 8 |
+| upgrade_bullet_resist_shredder | Bullet Resist Shredder | 204422 | shred | BulletArmorReduction, AbilityDuration | Your spirit damage puts a bullet-resist reduction on the target, refreshed by each hit. | derived gate (E18: `spirit_damage`) | PA3 (always on while you deal spirit damage). Innate weapon damage % and bullet resist already apply. | Page: not stacking; repeat hits refresh the duration; teammates benefit too. Tooltip: triggers on dealing spirit damage, so a build with no spirit damage never applies it. | 8 |
+| upgrade_magic_vulnerability | Mystic Vulnerability | 204508 | shred | TechArmorDamageReduction, AbilityDuration | An enemy that takes spirit damage has its spirit resist reduced. | none | PA3. | Page: not stacking; extra hits refresh the duration; Escalating Exposure takes priority if both are on the target. The only effect on your damage is a spirit-resist reduction on spirit damage, so no gate is needed. | 8 |
+| upgrade_spirit_sap | Spirit Sap | 204551 | shred, toggle_buff | MagicResistReduction, AbilityDuration, AbilityCooldown | The active lowers a target's spirit resist (and their spirit power, which doesn't change your damage). | none | PA4 (on: you cast it yourself). `TechPowerReduction` is an enemy stat; unused. | The page has no notes. Tooltip: reduces the target's spirit resist and spirit power for the duration. | 8 |
+| upgrade_headshot_booster2 | Weakening Headshot | 204579 | shred | BulletResistReduction, DebuffDuration | Landing a headshot lowers the target's bullet resist for a while. | derived gate (E18: `headshots`) | PA3 with the E18 gate (off when the headshot rate is 0, per the headshot-stack ruling). `DiminishingMultiplier` (0.5, no label) isn't explained by the page or Lang; it is unused and the modelNote says so. | Page: only that Graves and Deadman Danny can't buy it (no crits). The first headshot itself isn't reduced (Crippling Headshot's page says so for its twin). | 8 |
+| upgrade_banshee_slugs | Crippling Headshot | 205024 | shred | BulletResistReduction, MagicResistReduction, DebuffDuration | Landing a headshot lowers both the bullet resist and the spirit resist of the target. | derived gate (E18: `headshots`) | As Weakening Headshot. The healing-reduction props are out of scope. Two modifiers (bullet and spirit). | Page: the headshot damage lands before the debuff, so the first headshot doesn't benefit; it doesn't stack with itself. | 8 |
+| upgrade_bullet_armor_reduction_aura | Hunter's Aura | 205020 | shred, context_distance | BulletArmorReduction, Radius, SingleTargetPlayerMultiplier | An aura that lowers bullet resist (and fire rate) of enemies within a radius; with only one enemy hero nearby the effect doubles. | context (E1) | PA2. Proposed: the calculator has one target, so the doubled case is the default. It uses a `stacks` condition (1 or 2, max from `SingleTargetPlayerMultiplier`, default 2) that multiplies the value, so it needs no new engine feature. The page says doubling means -20%, not two -10% stacking to -19%, so one modifier with a x2 value is right. Proposed: the radius isn't scaled by ability range (as the Stalker ruling), though the page says it is. Default distance 0, so on. | Page: radius is affected by ability range; doubled means -20% bullet resist and -30% fire rate additively; several copies on a team don't stack. | 8 |
+| upgrade_withering_whip | Rusted Barrel | 221876 | shred, toggle_buff | BulletArmorReduction, AbilityDuration, AbilityCooldown | The active lowers the target's bullet resist (and fire rate) for a few seconds. | none | PA4 (on). The fire-rate slow is an enemy stat; unused. | Tooltip: reduces the target's fire rate and bullet resistance. The page notes only projectile speed. | 8 |
+| upgrade_greater_withering_whip | Disarming Hex | 221877 | shred, toggle_buff | BulletArmorReduction, AbilityDuration, AbilityCooldown | The active disarms the target and lowers its bullet resist. | none | PA4 (on). The disarm doesn't change your damage. | Tooltip: disarms and reduces bullet resist. The page covers disarm interactions only. | 8 |
+| upgrade_extra_charge | Extra Charge | 204452 | ability_bonus | BonusSpiritForChargedAbilities, BonusAbilityCharges | Adds a charge to abilities that have charges (already a modifier), and gives them flat spirit power. | ability_filter (E19: charged abilities) | `BonusSpiritForChargedAbilities` has no postfix in Lang, so it is flat spirit power, applied to abilities that have charges only. It isn't in the tooltip text, so the modelNote cites the data and the label. | Page: abilities that start without charges are not affected until an upgrade gives them charges. | 8 |
+| upgrade_rapid_recharge | Rapid Recharge | 204521 | ability_bonus, cooldown_duration | BonusSpiritForChargedAbilities, CooldownReductionOnChargedAbilities, CooldownBetweenChargeReduction, BonusAbilityCharges | Adds two charges (already a modifier), flat spirit power and a cooldown reduction % for abilities that have charges, and a faster time between charges. | ability_filter (E19: charged abilities) | Both values are as in Extra Charge; the cooldown reduction is `%` (Lang). `CooldownBetweenChargeReduction` (30%, "Faster Time Between Charges") affects only the time between charges, which the engine doesn't use; stored in a modelNote, not applied. | Page: abilities that don't start charged are unaffected until they gain charges. | 8 |
+| upgrade_ability_power_shard | Echo Shard | 204443 | cooldown_duration, ability_bonus | AbilityCooldown, ImbuedCooldownMultiplier | Imbue: the active resets the cooldown of the imbued non-ultimate ability, and this item's cooldown grows by that ability's cooldown. | ability_filter (E3); other:combo_second_cast (E20) | Proposed, by analogy with the Refresher ruling: a toggle "Echo Shard used in combo", default off. It adds a second cast of the imbued ability to `fullComboDamage`; sustained adds one extra cast per (`AbilityCooldown` + the imbued ability's cooldown × `ImbuedCooldownMultiplier`/100). `ImbuedCooldownMultiplier` is `%` (Lang), though the dataset says seconds. PA9. | Page: resets only one charge for charged abilities; the cooldown is based on the human form of Silver's ability. The tooltip says the item's cooldown increases by the imbued ability's cooldown. | 8 |
+| upgrade_cheat_death | Cheat Death | 214664 | toggle_buff | DeathImmunityDamageReduction, DeathImmunityDuration, AbilityCooldown | After a lethal hit you become death-immune for a few seconds, but you deal less damage while it lasts. | none (an `amp_additive` negative on your outgoing damage, as Cursed Relic) | A22; PA4 (off: it is a penalty and needs lethal damage). `DeathImmunityDamageReduction` is `%` (Lang), though the dataset says unknown. | Tooltip: while death-immune you deal reduced damage and have reduced healing. The page has only interaction notes. | 8 |
+| upgrade_burst_fire | Burst Fire | 204423 | toggle_buff | ActivatedFireRate, AbilityDuration, AbilityCooldown | A bullet that hits a hero gives a short fire-rate buff (and speed), with a cooldown. The innate fire rate is already a modifier. | none | PA4 (on: your own bullet triggers it). `ActivatedFireRate` is `%` (Lang), though the dataset says unknown. | The page has no notes. Tooltip: triggers when one of your bullets hits a hero. | 6 |
+| upgrade_fervor | Frenzy | 204459 | toggle_buff | FervorFireRate, LowHealthThreshold, AbilityDuration, AbilityCooldown | Below a health threshold you gain a fire-rate buff for a while. The innate fire rate, health and lifesteal are already modifiers. | none | PA4 (off: you need to be hurt by an enemy to reach the threshold). `FervorFireRate` and `LowHealthThreshold` are `%` (Lang). | Tooltip (Lang passive text): below the health threshold, stat bonuses for a duration. The page has only a quotation. | 6 |
+| upgrade_glass_cannon | Glass Cannon | 204464 | ramping_stacks | FireRatePerKill, MaxStacks | Each hero kill gives permanent fire rate, up to a cap; death loses a stack. The innate weapon damage % is already a modifier. | none (stacks) | PA10 and the stack ruling: default full (8 × 7%), because kills come from your own attacks. `FireRatePerKill` is `%` (Lang). `BonusClipPerKill` (Lang "Bonus Ammo Per Kill", 2) isn't in the tooltip, and it isn't clear whether it is permanent max ammo or a refill on kill; unused, modelNote says so. | Tooltip: permanent fire rate per hero kill, up to the cap; death removes one stack. The page is empty. | 6 |
+| upgrade_surging_power | Vampiric Burst | 204576 | toggle_buff | ActiveBonusFireRate, AbilityDuration, AbilityCooldown | The active gives fire rate (and lifesteal and extra ammo) for a few seconds. Innate weapon damage %, lifesteal and resist are already modifiers. | none | PA4 (on). `ActiveBonusFireRate` is `%` (Lang). The ammo (`ActiveReloadPercent`) isn't modelled. | Page: using it mid-reload stops the reload and doesn't trigger Active Reload; added ammo scales with bonus ammo. | 6 |
+| upgrade_siphon_bullets | Siphon Bullets | 246734 | on_hit_proc, percent_health | HealthStealPctHero, ProcCooldown, StealDuration | Shooting an enemy hero deals a % of its max health as damage (and steals max health), at most once per short cooldown. Falls off with distance. The innate weapon damage % and resist are already modifiers. | other:instant_pct_max_health_ignoring_amps (E21) | Proposed: `HealthStealPctHero` (Lang "Hero Lifesteal %", but the page says it is the max-health damage) is the % of the target's original max health per proc; the max-health reduction from earlier procs isn't tracked. Falloff applies (page). The cooldown is an item cooldown, so `item_cooldown_pct` applies. The steal duration doesn't change your damage. | Page: the damage ignores bullet resist, spirit resist and every amp; it doesn't trigger item procs; it needs the initial bullet to do damage; the amount is reduced by falloff. | 5 |
+| upgrade_aprounds | Armor Piercer | 204412 | escalate, on_hit_proc | ProcChance | Each bullet has a chance to become unavoidable and ignore the target's bullet resist; the innate bullet speed and weapon damage % are already modifiers. | other:bullet_resist_ignore_chance (E22) | none yet | **Question:** the page says that when the proc fires, bullet resist is bypassed and all bullet-resist reduction on the target becomes additive instead of diminishing. How should the calculator combine this with enemy bullet resist and shred? Proposed: a proc bullet uses an effective resist of minus the sum of all shred (no positive resist, shred added, not multiplied); a non-proc bullet is as normal; the result is the expected value at `ProcChance` 60%. Is that the intended reading, or does ignoring resist also ignore the shred? | 5 |
+| upgrade_focus_lens | Focus Lens | 221882 | escalate, active_instant | PercentDamage, AbilityDuration, AbilityCooldown, MagicResistReduction, ResistReductionDuration | The active silences a target; when the silence ends, the target takes a % of the damage that was dealt to it during the silence. It also lowers spirit resist for a while. Innate fire rate is already a modifier. | other:window_damage_echo (E23) | none yet | **Question:** (1) What damage type is the echo, and do resist and amps apply to it? The tooltip and page don't say. (2) Is the base all damage the target took from every source (page: "damage taken by all enemies", credited fully to the caster), or only your own? Proposed: your own damage only (the only damage the calculator knows), as pure damage unaffected by resist, with the amount = `PercentDamage` × your damage to the target within `AbilityDuration` (combo: your combo damage inside that window). The spirit-resist reduction (`MagicResistReduction`, 12 s) is then a toggle default on (PA4: you cast it). | 7 |
+| upgrade_melee_rebuttal | Rebuttal | 245294 | escalate, toggle_buff | BonusDamagePercent, BuffDuration | A successful parry heals you, returns the parried damage and gives you a temporary bonus to damage. | none (if resolved) | PA4 (off: needs a parry of an enemy attack) | **Question:** which damage does `BonusDamagePercent` (30%, Lang "Bonus Damage %") scale: all your outgoing damage, weapon damage only, or melee only? Neither the tooltip nor the page says. Proposed: your outgoing damage of all types, as an `amp_additive` on the A22 pool (like Cursed Relic's inverse), default off. The returned parry damage depends on incoming damage and is out of scope (as Return Fire). | 6 |
+| upgrade_rechargingbullets | Recharging Rush | 214692 | escalate, cooldown_duration | DamageThreshold, DamageWindow, AbilityCooldown | Dealing enough weapon damage in a short window gives back one charge for each of your charged abilities, with a cooldown. Innate ammo and weapon damage % are already modifiers. | other:combo_second_cast (E20) | none yet | **Question:** it increases burst damage the way Refresher does (extra casts of abilities that have charges), but it needs 200 damage in 3.5 s and is limited to charged abilities. Should it be a toggle "Recharging Rush triggered in combo", default off, adding one more cast of each charged ability to `fullComboDamage` (and sustained adding one per `AbilityCooldown`), as the Refresher ruling does? Or `no_damage`? | 8 |
+| upgrade_non_player_bonus | Monster Rounds | 218116 | no_damage | — | More weapon damage and bullet resist against non-player units only. | none | — | **Reason:** the bonus works on troopers, neutrals and structures; the calculator targets heroes. Page lists them. | 8 |
+| upgrade_reinforcing_casings | Escalating Resilience | 204447 | no_damage | — | Hits on heroes grant stacking bullet resist. Innate weapon damage %, ammo and health are already modifiers. | none | — | **Reason:** the stacks are defensive. Page: one stack per shot. | 8 |
+| upgrade_weighted_shots | Weighted Shots | 204582 | no_damage | — | Your bullets build up a movement slow. Innate weapon damage % is already a modifier. | none | — | **Reason:** a slow doesn't change your damage. Page: per-hero build-up and crowd-control shortening. | 8 |
+| upgrade_suppressor | Suppressor | 204562 | no_damage | — | Your spirit damage slows the enemy's fire rate. Innate spirit power is already a modifier. | none | — | **Reason:** a cut to the enemy's fire rate is survivability (project 2). | 8 |
+| upgrade_juggernaut | Juggernaut | 214640 | no_damage | — | Enemies that shoot you lose fire rate. | none | — | **Reason:** defensive. | 8 |
+| upgrade_boxing_glove | Lifestrike | 214675 | no_damage | — | A melee attack slows and heals; the melee damage % is already a modifier. | none | — | **Reason:** the only damage prop is the innate melee damage %, already applied. The heal and slow don't change your damage. | 8 |
+| upgrade_lifestrike_gauntlets | Melee Lifesteal | 214693 | no_damage | — | A melee attack heals; the melee damage % is already a modifier. | none | — | **Reason:** as Lifestrike. | 8 |
+| upgrade_goose_egg | Golden Goose Egg | 245025 | no_damage | — | Hatching gives souls and permanent buffs, with an outgoing damage penalty that is already a modifier. | none | — | **Reason:** the permanent buffs depend on the match clock. The penalty is already `amp_additive`. | 8 |
+| upgrade_healbane | Healbane | 238837 | no_damage | — | Your spirit damage cuts the enemy's healing. Innate spirit power is already a modifier. | none | — | **Reason:** healing reduction doesn't change your damage. | 8 |
+| upgrade_restorative_locket | Restorative Locket | 244336 | no_damage | — | An active heals you from stacks stored when enemies cast nearby. | none | — | **Reason:** healing and stamina only. | 8 |
+| upgrade_trophy_collector | Trophy Collector | 214712 | no_damage | — | Kills and assists give stacking sprint, ability range and souls, and reduce damage to NPCs. | none | — | **Reason:** the range stacks have no damage effect and the NPC penalty doesn't apply to heroes. Page: the in-game UI numbers are rounded wrongly. | 8 |
+| upgrade_veil_walker | Veil Walker | 214667 | no_damage | — | Cosmic veils give stealth, a heal and speed. Innate spirit power and health are already modifiers. | none | — | **Reason:** movement and healing; the spirit power is already applied. | 8 |
 
 ## Engine additions required
 
@@ -322,6 +363,30 @@ Each entry gives the semantics, the items that need it and the reason. The gate 
     Stalker).
 - **E17 passive periodic pulse:** an always-on pulse with no duration. Per second = per-pulse ÷ interval, with one
   pulse in the combo (or pulses over a combo window; ruling). Torment Pulse.
+- **E18 derived gates (Task 10):** an optional `requires: 'headshots' | 'spirit_damage'` on a modifier, evaluated by
+  the engine from the inputs: `headshots` is true when the headshot rate is above 0; `spirit_damage` is true when the
+  build has any spirit-damage row. The modifier is off otherwise. Same rule as the headshot-stack ruling.
+  - Items: Weakening Headshot and Crippling Headshot (`headshots`), Bullet Resist Shredder (`spirit_damage`).
+  - Spirit Rend (Task 6) fits the same gate for its base debuff if the architect wants it; the gate rulings left it
+    ungated.
+- **E19 charged-ability filter (Task 10):** extends E3's `appliesTo` with `{ kind: 'charged' }`: the modifier applies
+  to abilities that have charges (an `AbilityCharges` prop, or `AbilityChargesConditionally` once its condition is met).
+  - Items: Extra Charge (flat spirit power), Rapid Recharge (flat spirit power and ability cooldown %).
+  - Rapid Recharge's "Faster Time Between Charges" (`CooldownBetweenChargeReduction`) acts on `AbilityCooldownBetweenCharge`,
+    which the engine doesn't use today; Task 8 records it in a modelNote only.
+- **E20 combo second cast, optional slot filter (Task 10):** the Refresher ruling (a toggle that adds a second cast of
+  each ability to `fullComboDamage`; sustained adds the per-use sum ÷ cooldown) gets an optional filter:
+  - Echo Shard: one chosen non-ultimate ability (E3 slot), sustained per (item cooldown + imbued cooldown ×
+    `ImbuedCooldownMultiplier`/100).
+  - Recharging Rush (if allowed): every ability that has charges (E19 filter), one extra cast.
+- **E21 instant % of max health, ignoring resist and amps (Task 10):** E13 generalised. A hit-proc profile amount of
+  `pct` of the target's original max health, with flags `ignoresResist` and `ignoresAmps`, falloff on. Siphon Bullets:
+  `HealthStealPctHero` per proc, at most once per `ProcCooldown`. The "reduce max health" part isn't tracked.
+- **E22 chance-weighted bullet-resist ignore (Task 10, only if Armor Piercer is allowed):** a weapon modifier
+  `resistIgnoreChance: ValueRef`: the expected bullet multiplier is (1 − p) × normal + p × the proc form (the form is
+  the open question on that row).
+- **E23 window damage echo (Task 10, only if Focus Lens is allowed):** an active whose damage is a % of the damage
+  dealt to the target during a window; for the combo, the engine sums the damage of rows that land inside the window.
 - Not needed: Cursed Relic's self penalty can be an `amp_additive` −% with `target: 'enemy'`, which is the same thing
   under A22's single additive pool. A true "self outgoing" amp only matters once the 2026-11-26 amp model lands.
 
@@ -329,7 +394,7 @@ Each entry gives the semantics, the items that need it and the reason. The gate 
 
 Every item is in exactly one batch.
 
-- **Task 5: on-hit procs, build-ups and percent-health (13):** upgrade_crackshot, upgrade_weapon_backstabber,
+- **Task 5: on-hit procs, build-ups and percent-health (13, plus 2 from Task 10, see below):** upgrade_crackshot, upgrade_weapon_backstabber,
   upgrade_express_shot, upgrade_chain_lightning, upgrade_toxic_bullets, upgrade_capacitor, upgrade_critshot,
   upgrade_ricochet, upgrade_magic_burst, upgrade_acolytes_glove, upgrade_spirit_snatch, upgrade_magic_shock,
   upgrade_spirit_burn.
@@ -354,3 +419,21 @@ Every item is in exactly one batch.
   - escalated: upgrade_mystic_reverb, upgrade_ability_refresher, upgrade_return_fire, upgrade_absorbing_armor;
   - no_damage: upgrade_proc_silence, upgrade_magic_reach, upgrade_soaring_spirit, upgrade_tech_range,
     upgrade_spirit_bubble, upgrade_weapon_shielding, upgrade_warp_stone, upgrade_inhibitor, upgrade_spellbreaker.
+
+### Task 10 additions (34 items, each in exactly one batch)
+
+- **Task 5 (2):** upgrade_siphon_bullets (curated, E21); upgrade_aprounds (escalated, E22).
+- **Task 6 (5):** curated: upgrade_burst_fire, upgrade_fervor, upgrade_glass_cannon, upgrade_surging_power; escalated:
+  upgrade_melee_rebuttal.
+- **Task 7 (1):** upgrade_focus_lens (escalated, E23).
+- **Task 8 (26):**
+  - curated, amps and shred: upgrade_escalating_exposure, upgrade_bullet_resist_shredder,
+    upgrade_magic_vulnerability, upgrade_spirit_sap, upgrade_headshot_booster2, upgrade_banshee_slugs,
+    upgrade_bullet_armor_reduction_aura, upgrade_withering_whip, upgrade_greater_withering_whip;
+  - curated, ability and cooldown: upgrade_extra_charge, upgrade_rapid_recharge, upgrade_ability_power_shard,
+    upgrade_cheat_death;
+  - escalated: upgrade_rechargingbullets;
+  - no_damage (confirm the auto status): upgrade_non_player_bonus, upgrade_reinforcing_casings,
+    upgrade_weighted_shots, upgrade_suppressor, upgrade_juggernaut, upgrade_boxing_glove,
+    upgrade_lifestrike_gauntlets, upgrade_goose_egg, upgrade_healbane, upgrade_restorative_locket,
+    upgrade_trophy_collector, upgrade_veil_walker.

@@ -210,7 +210,10 @@ All new schema fields are optional: absent, a profile behaves exactly as before.
 `on_hit_proc.amountPctOfHit` replaces `amount`: amount = pct/100 × the triggering hit's damage **after amps, before
 mitigation** (the page wording for Lucky Shot: its bonus equals the bullet's damage after modifiers, except the crit
 multiplier). The proc's own amps are skipped, since they are already in the hit; falloff (if the profile has it), crit (if
-it can), resist and shred then apply as for any hit. Which hit triggers is **A30**.
+it can), resist and shred then apply as for any hit. `amountPctOf: 'base_bullet'` takes the % of base bullet damage
+instead (Mercurial Magnum), with the proc's own amps applied. `extraTargetsOnly` (Ricochet): the main-target `perHit`, `perUse`,
+`perSecond` and the combo share are 0; the damage is only in `extraTargets` (count × perTarget), which `procDps` and
+`fullComboDamage` exclude. Which hit triggers is **A30**.
 
 ## M23. `page_chain` proc rate (E8) (`items`; Tesla Bullets rev 245434, Capacitor rev 241876)
 `rateModel: 'page_chain'` on a bullet or headshot proc with a cooldown: procs per second =
@@ -226,7 +229,8 @@ at 10 SP, start 47, +7.4, cap 99, 5 s at 0.5 s gives 390.6. The tick model is **
 in the damage, so the mitigated total is the ramp's Σ dps × interval × the mitigation of one unit.
 
 ## M25. Compounding current-health DoT (E10) (`items`; Decay rev 238812)
-`percent_health.compounding` with `of: 'current'`: total = health × (1 − (1 − p)^T), p = `percentPerSecond`/100, T the
+`percent_health.compounding` with `of: 'current'`: total = health × (1 − (1 − f × p)^T), f = the mitigation factor of one unit of damage (health falls by the damage actually
+dealt; f = 1 with no resist), p = `percentPerSecond`/100, T the
 duration (with a `tickInterval`, T = floor(duration ÷ interval) × interval). The page: "total = 1 − (1 − rate)^duration of
 current health". The non-lethal floor is ignored: **A28**.
 

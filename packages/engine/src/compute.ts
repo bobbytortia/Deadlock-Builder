@@ -195,7 +195,8 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     spiritDamage: owners.some((o) => o.damage.some((p) => p.damageType === 'spirit' && p.minTier <= o.state && isOn(p.condition))),
   };
   const everyActive = collectActive(owners, (id) => condValue(id), gates);
-  // M31 / M32: marker modifiers carry no stat of their own; they leave the stat pipeline.
+  // M31: `extraCast` modifiers carry no stat of their own, so they leave the stat pipeline. (M32's resistIgnoreChance
+  // modifiers stay in it harmlessly: value 0, read separately below.)
   const extraCasts = everyActive.filter((m) => m.mod.extraCast === true);
   const allActive = everyActive.filter((m) => m.mod.extraCast !== true);
   // M19: modifiers with `appliesTo` leave the build-wide stats and apply per matching ability.
@@ -261,17 +262,27 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     if (condValue('global.target_parried').on) enemy2.push(parryMod);
     sources.push(...profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn));
   }
-  // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, first ability hit (all after amps)
-  const firstAbility = sources.find((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
-  const itemEnv: Env = {
-    ...env,
-    triggerHit: {
-      bullet: sources[0]?.perHit.afterAmps ?? 0,
-      melee: sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null,
-      ability: firstAbility?.perHit.afterAmps ?? null,
-    },
+  // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, and the ability hit. An item with an
+  // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
+  const baseBullet = hero.weapon.bulletDamage + hero.perBoon.bulletDamage * input.boons; // M3 baseBullet
+  const itemEnvFor = (o: Owner): Env => {
+    let slotCond: string | null = null;
+    for (const m of o.modifiers as Modifier[]) if (m.appliesTo?.kind === 'slot_condition') { slotCond = m.appliesTo.condition; break; }
+    if (slotCond === null) slotCond = o.conditions.find((c) => c.kind === 'ability_slot')?.id ?? null;
+    const hit = slotCond !== null
+      ? sources.find((x) => x.origin.kind === 'ability' && x.origin.slot === condValue(slotCond!).stacks && x.perHit.afterAmps > 0)
+      : sources.find((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
+    return {
+      ...env,
+      triggerHit: {
+        bullet: sources[0]?.perHit.afterAmps ?? 0,
+        melee: sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null,
+        ability: hit?.perHit.afterAmps ?? null,
+        baseBullet,
+      },
+    };
   };
-  for (const o of itemOwners) sources.push(...profileSources(itemEnv, o, isOn));
+  for (const o of itemOwners) sources.push(...profileSources(itemEnvFor(o), o, isOn));
 
   // M27: an ability_damage proc with a threshold fires once per qualifying ability cast, never per hit
   const procCount = new Map<string, number>();
@@ -330,7 +341,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     const cdRes = 'AbilityCooldown' in o.props ? resolveValue(o, { prop: 'AbilityCooldown' }, ctx) : null;
     const itemCdPct = !('AbilityChargeUpTime' in o.props) ? stats.item_cooldown_pct.value : 0; // M18
     const cooldown = cdRes && cdRes.value > 0 ? cdRes.value * Math.max(0, 1 - itemCdPct / 100) : null;
-    if (matched === 0) continue;
+    if (matched === 0 || extra === 0) continue; // M7: every matching ability locked or damage-free: no row
     combo += extra;
     sources.push({
       id: `${o.key}.extra_cast`,

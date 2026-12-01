@@ -92,5 +92,5 @@ export interface Env {
    * M22: the triggering hit's damage after amps and before mitigation, for `amountPctOfHit`.
    * Set for item profiles only: weapon bullet, light melee, first ability hit.
    */
-  triggerHit?: { bullet: number; melee: number | null; ability: number | null };
+  triggerHit?: { bullet: number; melee: number | null; ability: number | null; baseBullet: number };
 }

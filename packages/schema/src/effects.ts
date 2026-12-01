@@ -205,7 +205,7 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     of: z.enum(['max', 'current']),
     duration: ValueRef,
     tickInterval: ValueRef.nullable(),
-    /** With `of: 'current'` (M25, Decay): each tick takes the rate of the health left, total = 1 − (1 − p)^duration. */
+    /** With `of: 'current'` (M25, Decay): each tick takes the rate of the health left. Ignored with `of: 'max'`. */
     compounding: z.boolean().optional(),
   }),
   /** Extra damage triggered by another hit (e.g. Tesla Bullets, Mystic Shot, Spirit Strike, Headshot Booster). */
@@ -223,6 +223,10 @@ export const DamageProfile = z.discriminatedUnion('kind', [
      * The proc's own amps are then skipped; falloff, crit (if allowed), resist and shred apply.
      */
     amountPctOfHit: ValueRef.nullable().optional(),
+    /** M22: what `amountPctOfHit` is a % of: the triggering hit after amps (default) or the hero's base bullet damage. */
+    amountPctOf: z.enum(['hit', 'base_bullet']).optional(),
+    /** M22: the main target takes nothing; the damage goes only to `extraTargets` (Ricochet bounces). */
+    extraTargetsOnly: z.boolean().optional(),
     /** M23: `expected` (A11, the default) or `page_chain`: rate = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance). */
     rateModel: z.enum(['expected', 'page_chain']).optional(),
     /** M26: ids of other profiles on the same owner that this proc fires (a DoT, a nested hit). */

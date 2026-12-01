@@ -644,3 +644,91 @@ describe('M32 Armor Piercer (E22)', () => {
     expect(w(0).perHit.final).toBeCloseTo(BULLET * 0.9, 9);
   });
 });
+
+/* ───────── Task 12 review fixes ───────── */
+
+describe('review fixes (Task 12)', () => {
+  it('I1: extraTargetsOnly leaves procDps, perUse and the combo alone; bounces sit in extraTargets', () => {
+    // 65% of the 5.26 bullet = 3.419 per bounce, 2 bounces; the main target takes nothing.
+    const { ds } = withItem('upgrade_ric', {
+      damage: [proc({ damageType: 'bullet', amountPctOfHit: { const: 65 }, amount: { const: 0 }, extraTargets: { const: 2 }, extraTargetsOnly: true })],
+    });
+    const r = run1(ds, 'upgrade_ric');
+    const bare = run1(withItem('upgrade_none', {}).ds, 'upgrade_none');
+    const s = src(r, 'upgrade_ric.p');
+    expect(s.perHit.final).toBe(0);
+    expect(s.perUse).toBe(0);
+    expect(s.perSecond).toBe(0);
+    expect(s.extraTargets!.count).toBe(2);
+    expect(s.extraTargets!.perTarget).toBeCloseTo(BULLET * 0.65, 9);
+    expect(r.summary.procDps).toBe(0);
+    expect(r.summary.fullComboDamage).toBe(bare.summary.fullComboDamage);
+  });
+  it('I2: compounding puts the mitigation factor inside the exponent: p 1.95%/s, T 12, 30% resist -> 0.15205 x H', () => {
+    // f = 0.7; 1 - (1 - 0.7 x 0.0195)^12 = 1 - 0.98635^12 = 0.15205; H = 2500 -> 380.1 (not 0.7 x 2500 x (1 - 0.9805^12) = 0.7 x 0.2113 x 2500).
+    const ds = withItem('upgrade_e10r', {
+      props: { AbilityCooldown: P('AbilityCooldown', 40) },
+      damage: [{ ...common, kind: 'percent_health', id: 'rot', label: 'rot', damageType: 'spirit', percentPerSecond: { const: 1.95 }, of: 'current', duration: { const: 12 }, tickInterval: null, compounding: true } as never],
+    }).ds;
+    const r = run1(ds, 'upgrade_e10r', { target: { spiritResistPct: 30 } as never });
+    const s = src(r, 'upgrade_e10r.rot');
+    expect(s.perUse).toBeCloseTo(2500 * (1 - (1 - 0.7 * 0.0195) ** 12), 9);
+    expect(s.perUse! / 2500).toBeCloseTo(0.1521, 3);
+    expect(s.trace.at(-1)!.result).toBeCloseTo(s.perUse!, 9);
+  });
+  it('M1: compounding with no whole tick (interval longer than duration) gives a finite perSecond', () => {
+    const ds = withItem('upgrade_e10z', {
+      damage: [{ ...common, kind: 'percent_health', id: 'rot', label: 'rot', damageType: 'spirit', percentPerSecond: { const: 2 }, of: 'current', duration: { const: 5 }, tickInterval: { const: 10 }, compounding: true } as never],
+    }).ds;
+    const s = src(run1(ds, 'upgrade_e10z'), 'upgrade_e10z.rot');
+    expect(Number.isFinite(s.perSecond!)).toBe(true);
+    expect(s.perUse).toBe(0);
+  });
+  it('I3: a proc owned by an item with an ability_slot condition triggers on the imbued ability\'s hit', () => {
+    const slot: ConditionDef = { kind: 'ability_slot', id: 'item.upgrade_rev.slot', label: 'Imbued', default: 1 };
+    const mk = () => {
+      const ds = makeFixture();
+      const ult = ds.abilities[3]!;
+      ult.props = { Damage: P('Damage', 100) };
+      ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+      ult.modelStatus = 'curated';
+      ds.items.push({
+        ...ds.items[2]!, key: 'upgrade_rev', name: 'rev', id: 4300000000, cost: 500, props: {}, conditions: [slot], modifiers: [],
+        damage: [proc({ trigger: 'ability_damage', amountPctOfHit: { const: 50 }, amount: { const: 0 } })],
+      } as unknown as Item);
+      return ds;
+    };
+    const at = (conds: Record<string, number>) => src(computeBuild(mk(), build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_rev'], conditions: conds })), 'upgrade_rev.p').perHit.final;
+    expect(at({ [slot.id]: 4 })).toBeCloseTo(50, 9); // 50% of the ultimate's 100
+    expect(at({})).toBeCloseTo(32.5, 9); // default slot 1: 50% of Sleep Dagger's 65
+  });
+  it('M5: amountPctOf base_bullet is a % of the base bullet, not of the weapon-% bullet, and amps still apply', () => {
+    // weapon damage +50% leaves the base at 5.26; 200% = 10.52; +20% additive amp -> 12.624.
+    const { ds } = withItem('upgrade_mm', {
+      modifiers: [mod('w', 'weapon_damage_pct', 50, { scope: 'weapon' }), enemyMod('amp', 'amp_additive', 20)],
+      damage: [proc({ damageType: 'spirit', amountPctOfHit: { const: 200 }, amountPctOf: 'base_bullet', amount: { const: 0 } })],
+    });
+    const r = run1(ds, 'upgrade_mm');
+    expect(src(r, 'weapon').perHit.final).toBeCloseTo(BULLET * 1.5 * 1.2, 9);
+    expect(src(r, 'upgrade_mm.p').perHit.final).toBeCloseTo(BULLET * 2 * 1.2, 9);
+  });
+  it('M7: no extra_cast row when every matching ability is locked', () => {
+    const { ds } = withItem('upgrade_e20z', {
+      conditions: [{ kind: 'toggle', id: 'item.upgrade_e20z.on', label: 'x', default: true }],
+      modifiers: [mod('x', 'ability_charges', 0, { condition: 'item.upgrade_e20z.on', extraCast: true })],
+    });
+    const r = run1(ds, 'upgrade_e20z', { abilities: ['locked', 'locked', 'locked', 'locked'] });
+    expect(r.sources.find((x) => x.id === 'upgrade_e20z.extra_cast')).toBeUndefined();
+    expect(r.summary.fullComboDamage).toBe(0);
+  });
+  it('M2: the ramp trace ends on perUse after mitigation (spirit resist 50%)', () => {
+    const { ds } = withItem('upgrade_e9m', {
+      props: { AbilityCooldown: P('AbilityCooldown', 30) },
+      damage: [dotP({ duration: { const: 5 }, tickInterval: { const: 0.5 }, dps: { const: 40 }, ramp: { increasePerTick: { const: 10 }, cap: { const: 60 } } })],
+    });
+    const s = src(run1(ds, 'upgrade_e9m', { target: { spiritResistPct: 50 } as never }), 'upgrade_e9m.d');
+    // 10 ticks: 40, 50, then 60 x 8 = 570 dps-sum x 0.5 = 285, x 0.5 resist = 142.5
+    expect(s.perUse).toBeCloseTo(142.5, 9);
+    expect(s.trace.at(-1)!.result).toBeCloseTo(142.5, 9);
+  });
+});

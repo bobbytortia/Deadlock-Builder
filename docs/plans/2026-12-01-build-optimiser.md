@@ -350,3 +350,111 @@ bruteForce(dataset: Dataset, problem: Problem): Scored; // exhaustive over items
   - docs/progress.md;
   - assumptions A121–A123 and mechanics M38–M40 confirmed.
 - [ ] **Step 5: Commit:** `"docs: build optimiser"`. Ask the user before merging or pushing.
+
+## Amendment: UI overhaul (user request, 2026-12-01; design docs/specs/ui-overhaul.md)
+
+Task 7 (Best build tab) is replaced by U6, which is built on the new design system. Execution order:
+U1 → {U2, U3, U5 in parallel} → U4 → U6 → Task 8.
+
+Every task:
+- keeps all existing tests green, updating selectors only where the markup changes, never weakening assertions;
+- keeps share links unchanged;
+- adds no new UI framework;
+- ends with a controller browser check on desktop and at 375 px.
+
+### Task U1: Design system and app shell
+
+**Owner:** ui.
+
+**Create:**
+- `apps/web/src/ui/*`: the components in spec §5, each with a small test of its rendering, ARIA and states;
+- `styles/tokens.css`, rewritten with the spec §3 palette and type scale;
+- `@fontsource/oswald` and `@fontsource/inter`, latin subset, the weights actually used.
+
+**Shell:** the top bar, the hero banner (blurred card art), the primary ARIA tabs (Build, Community, Best build, with
+Best build as a placeholder until U6), and the souls/boons slider moved into the banner.
+
+**Tests:**
+- tab keyboard navigation (arrow keys);
+- banner shows the hero name;
+- the shell renders on mobile without horizontal overflow (jsdom width check of key containers);
+- main chunk growth ≤ 15%: compare `apps/web/dist` sizes before and after, and report them.
+
+**Commit:** `"web: design system and app shell"`.
+
+### Task U2: Hero picker
+
+**Owner:** ui.
+
+- Full-width tall card grid with art, name and release date.
+- Search by name, and A–Z order.
+- Hover lift and gold glow.
+- Keyboard selectable.
+
+**Tests:** search filters; Enter selects; cards lazy-load images.
+
+**Commit:** `"web: hero picker redesign"`.
+
+### Task U3: Build tab layout
+
+**Owner:** ui.
+
+- Three columns at ≥ 1200 px:
+  - **shop:** category tabs coloured by category, tier rows of `ItemTile`, search, sticky scroll;
+  - **build:** 12 `ItemTile` slots with category frames, the spend/investment line, 4 `AbilityCard`s with tier pips,
+    and Conditions and Target in folds;
+  - **results column:** a placeholder until U4.
+- Two columns with a shop drawer below 1200 px, and one column below 768 px.
+
+**Tests:**
+- add and remove an item from the shop and from the slots;
+- category colours applied;
+- ability tier change via the pips;
+- responsive structure: the drawer is present below 1200 px.
+
+**Commit:** `"web: build tab layout"`.
+
+### Task U4: Results
+
+**Owner:** ui.
+
+- A sticky results column: `StatCard`s for Weapon DPS, Sustained, Weapon DPS incl. procs (when > 0), Sustained incl.
+  procs (when > 0), Full combo and EHP (from the engine's `effectiveHp`).
+- Deltas shown for 2 s after a change.
+- The top 5 sources, with "show all" opening the full breakdown.
+- The full breakdown table and charts restyled, full width under the columns.
+- Mobile: a sticky bottom bar (Weapon DPS and Combo) that opens a results sheet.
+
+**Tests:**
+- stat values equal the engine summary;
+- the delta appears after adding an item and clears;
+- the approximate dot shows when the report is approximate;
+- the mobile bar opens the sheet.
+
+**Commit:** `"web: results redesign"`.
+
+### Task U5: Community tab and Compare
+
+**Owner:** ui.
+
+- Community build rows: name, language chip, matches, win-rate bar, late DPS and combo, and an expand button showing
+  the stage strip restyled with `StatCard`s.
+- Compare uses side-by-side `StatCard`s with deltas.
+- Existing community tests are kept and only adapted.
+
+**Commit:** `"web: community and compare redesign"`.
+
+### Task U6: Best build tab (replaces Task 7)
+
+**Owner:** ui.
+
+- Everything Task 7 specified, plus the Task 6 follow-ups:
+  - extend uses the cumulative budget plus `incumbent` (optimise now accepts `opts.incumbent`);
+  - terminate and recreate the worker after `onerror`;
+  - a static import of `optimise` in engine.ts.
+- Built from U1's components: the settings bar, a result hero card with the proven/gap badge, the stage strip, item
+  cards and alternatives.
+- **Tests:** Task 7's tests (the opened build's numbers are identical; badge; infeasible; the `o` share field; cards),
+  plus the worker follow-ups.
+
+**Commit:** `"web: Best build tab"`.

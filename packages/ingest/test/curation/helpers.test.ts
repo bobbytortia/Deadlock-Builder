@@ -31,4 +31,38 @@ describe('withCuration', () => {
   it('throws when a key has no curation', () => {
     expect(() => withCuration(snap, ['nope'], { items: {} })).toThrow(/no item curation/);
   });
+
+  it('throws when the item is already curated', () => {
+    const once = withCuration(snap, [target.key], { items: { [target.key]: fake } });
+    expect(() => withCuration(once, [target.key], { items: { [target.key]: fake } })).toThrow(/already curated/);
+  });
+
+  it('concatenates modifiers after the innate ones and assigns damage and conditions', () => {
+    const t = snap.items.find((i) => i.modifiers.length > 0 && Object.keys(i.props).length > 0 && i.modelStatus !== 'curated')!;
+    const prop = Object.keys(t.props)[0]!;
+    const full: Curation = {
+      ...fake,
+      modifiers: [
+        {
+          id: 'cur_mod', stat: 'spirit_power', target: 'self', value: { prop }, scope: 'all', condition: null,
+          minTier: 0, citation: null, assumptions: [], approximate: false,
+        },
+      ],
+      damage: [
+        {
+          id: 'cur_dmg', kind: 'instant', amount: { prop }, hits: { const: 1 }, label: 'Cur', damageType: 'spirit',
+          falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true, condition: null, minTier: 0,
+          citation: null, assumptions: [], approximate: false,
+        },
+      ],
+      conditions: [{ kind: 'toggle', id: `item.${t.key}.cur`, label: 'Cur', default: false }],
+    };
+    const before = JSON.stringify(snap);
+    const out = withCuration(snap, [t.key], { items: { [t.key]: full } });
+    const item = out.items.find((i) => i.key === t.key)!;
+    expect(item.modifiers.map((m) => m.id)).toEqual([...t.modifiers.map((m) => m.id), 'cur_mod']);
+    expect(item.damage.map((d) => d.id)).toEqual(['cur_dmg']);
+    expect(item.conditions.map((c) => c.id)).toEqual([`item.${t.key}.cur`]);
+    expect(JSON.stringify(snap)).toBe(before);
+  });
 });

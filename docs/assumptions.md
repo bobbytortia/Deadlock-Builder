@@ -44,8 +44,3 @@ Batch 5 assumptions use A40–A59.
 Batch 6 assumptions use A60–A79.
 Batch 7 assumptions use A80–A99.
 Batch 8 assumptions use A100–A119.
-
-Batch 5 assumptions use A40–A59.
-Batch 6 assumptions use A60–A79.
-Batch 7 assumptions use A80–A99.
-Batch 8 assumptions use A100–A119.

@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { screen, within, fireEvent } from '@testing-library/react';
+import type { BuildReport, ConditionDef } from '@dbm/schema';
+import { ConditionsPanel, contextActive } from '../components/ConditionsPanel';
+import { BreakdownTable, SummaryCards } from '../components/Results';
+import { emptyBuild } from '../state/build';
+import type { BuildState } from '../state/build';
+import { fixtureIndex, renderWithData } from './utils';
+import { makeSampleReport } from './sample-report';
+
+type Ctx = Extract<ConditionDef, { kind: 'context' }>;
+
+const noop = () => {};
+const build = (patch: Partial<BuildState> = {}): BuildState => ({ ...emptyBuild(), heroKey: 'hero_haze', ...patch });
+
+const closeQuarters: Ctx = {
+  kind: 'context', id: 'global.close_quarters', label: 'Close Quarters', source: 'distance', op: 'lt', threshold: { const: 15 },
+};
+
+function indexWithContext(def: ConditionDef) {
+  const idx = fixtureIndex();
+  idx.dataset.globalConditions.push(def);
+  return idx;
+}
+
+describe('context conditions', () => {
+  it('contextActive compares like the engine', () => {
+    const at = (op: Ctx['op']) => contextActive({ ...closeQuarters, op }, 15, {});
+    expect(at('lt')).toBe(false);
+    expect(at('lte')).toBe(true);
+    expect(at('gte')).toBe(true);
+    expect(at('gt')).toBe(false);
+  });
+
+  it('context condition renders read-only with reason', () => {
+    const { unmount } = renderWithData(
+      <ConditionsPanel build={build({ combat: { distanceMeters: 10, headshotRate: 0 } })} dispatch={noop} />,
+      indexWithContext(closeQuarters),
+    );
+    const row = screen.getByTestId('cond-global.close_quarters');
+    expect(within(row).queryByRole('checkbox')).toBeNull();
+    expect(row).toHaveTextContent(/Close Quarters/);
+    expect(row).toHaveTextContent(/Close Quarters: active/);
+    expect(row).toHaveTextContent(/target within 15 m/);
+    unmount();
+    renderWithData(
+      <ConditionsPanel build={build({ combat: { distanceMeters: 30, headshotRate: 0 } })} dispatch={noop} />,
+      indexWithContext(closeQuarters),
+    );
+    expect(screen.getByTestId('cond-global.close_quarters')).toHaveTextContent(/Close Quarters: inactive/);
+  });
+
+  it('health-sourced context shows percent', () => {
+    const def: Ctx = { kind: 'context', id: 'global.execute', label: 'Execute', source: 'targetHealthPct', op: 'lte', threshold: { const: 30 } };
+    renderWithData(
+      <ConditionsPanel build={build({ target: { ...emptyBuild().target, currentHealthPct: 20 } })} dispatch={noop} />,
+      indexWithContext(def),
+    );
+    const row = screen.getByTestId('cond-global.execute');
+    expect(row).toHaveTextContent(/target health at or below 30%/);
+    expect(row).toHaveTextContent(/Execute: active/);
+  });
+});
+
+describe('procs card', () => {
+  const withProc = (procDps: number): BuildReport => {
+    const r = makeSampleReport();
+    return { ...r, summary: { ...r.summary, procDps } };
+  };
+  it('appears only when procDps > 0', () => {
+    const { unmount } = renderWithData(<SummaryCards report={withProc(0)} />);
+    expect(screen.queryByText('Weapon DPS incl. procs')).not.toBeInTheDocument();
+    unmount();
+    renderWithData(<SummaryCards report={withProc(10)} />);
+    const label = screen.getByText('Weapon DPS incl. procs');
+    expect(label.parentElement).toHaveTextContent('65.6'); // 55.6 + 10
+  });
+});
+
+describe('item source rows', () => {
+  it('show trace ending in the item citation and an approximate badge iff assumptions', () => {
+    const r = makeSampleReport();
+    const base = r.sources[2]!;
+    r.sources = [
+      {
+        ...base, id: 'upgrade_x.proc', label: 'X proc', assumptions: ['A2'], approximate: true,
+        trace: [
+          { label: 'Base', op: 'base', operand: 10, result: 10, sourceKey: 'upgrade_x', citation: null, assumption: null },
+          { label: 'Item effect', op: 'mul', operand: 2, result: 20, sourceKey: 'upgrade_x', citation: 'spirit_power', assumption: null },
+        ],
+      },
+      { ...base, id: 'upgrade_y.proc', label: 'Y proc', assumptions: [], approximate: false, modelStatus: 'curated', trace: [] },
+    ];
+    renderWithData(<BreakdownTable report={r} />);
+    expect(within(screen.getByTestId('row-upgrade_x.proc')).getByText('approximate')).toBeInTheDocument();
+    expect(within(screen.getByTestId('row-upgrade_y.proc')).queryByText('approximate')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show trace for X proc/ }));
+    const steps = within(screen.getByTestId('trace-upgrade_x.proc')).getAllByRole('listitem');
+    const last = steps[steps.length - 1]!;
+    expect(last).toHaveTextContent('Item effect');
+    expect(within(last).getByRole('link')).toBeInTheDocument();
+  });
+});

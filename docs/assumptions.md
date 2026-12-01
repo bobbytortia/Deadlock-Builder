@@ -39,3 +39,13 @@ When the wiki clarifies one, move it into [mechanics.md](mechanics.md) with a ci
 | A28 | Decay-style compounding ignores the non-lethal floor, and the base is the target's health when the DoT starts. | The page says the DoT can't kill; the calculator has one target with a fixed health. | Decay |
 | A29 | Ramping DoT: ticks = floor(duration ÷ interval), the first on contact, tick k deals `min(dps + k × increase, cap) × interval`. | The Alchemical Fire page's own totals (384, 50% start, cap from 3.0 s) don't reproduce from the data (390.6); gate ruling: page tick model, data values. | Alchemical Fire |
 | A30 | The triggering hit for a % proc is the weapon bullet (bullet and headshot triggers), the light melee hit (melee), or the first ability hit (ability_damage), each after amps and before mitigation, with no crit. | The pages say "the hit" without choosing one when several could trigger. | `amountPctOfHit` procs (Lucky Shot, Ricochet, Mystic Reverb, Mercurial Magnum) |
+
+Batch 5 assumptions use A40–A59.
+Batch 6 assumptions use A60–A79.
+Batch 7 assumptions use A80–A99.
+Batch 8 assumptions use A100–A119.
+
+Batch 5 assumptions use A40–A59.
+Batch 6 assumptions use A60–A79.
+Batch 7 assumptions use A80–A99.
+Batch 8 assumptions use A100–A119.

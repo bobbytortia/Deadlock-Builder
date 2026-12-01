@@ -18,6 +18,12 @@ import { createHandler, type InMsg, type OutMsg } from '../optimiser/worker';
 import { emptyBuild, toDraft, type BuildState } from '../state/build';
 import { encodeHash, fromBase64Url, parseHash, toBase64Url } from '../state/share';
 
+// computeBuild passes through to the real engine; final review 8 counts its calls
+vi.mock('@dbm/engine', async (orig) => {
+  const m = await orig<typeof import('@dbm/engine')>();
+  return { ...m, computeBuild: vi.fn(m.computeBuild) };
+});
+
 const dataset = rawDataset as unknown as Dataset;
 const idx = indexDataset(dataset);
 const HERO = 'hero_inferno';
@@ -123,6 +129,17 @@ describe('Best build: open in calculator', () => {
       expect(cards.length).toBeGreaterThan(0);
       for (const c of cards) expect(c.querySelector('[data-stat-value]')!.textContent).toBe(shown);
     }, { timeout: 15000 });
+  }, 40000);
+
+  it('Open in calculator hands focus to the Build tab, not <body> (final review 7)', async () => {
+    stubWorker((req) => doneFor(req));
+    mountApp({ ...DEFAULT_OPT, souls: 9000, measure: 'weapon' });
+    const card = await findBest();
+    const open = within(card).getByRole('button', { name: 'Open in calculator' });
+    open.focus();
+    fireEvent.click(open);
+    const buildTab = screen.getByRole('tab', { name: 'Build' });
+    await waitFor(() => expect(document.activeElement).toBe(buildTab));
   }, 40000);
 
   it('open in calculator shows identical numbers (full combo)', async () => {
@@ -275,6 +292,21 @@ describe('Best build: progress, infeasible and alternatives', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(m.made[0]!.terminate).toHaveBeenCalled();
     expect(screen.queryByTestId('opt-result')).toBeNull();
+  });
+
+  it('progress messages for the same build do not re-run the engine on the main thread (final review 8)', () => {
+    const m = mockWorker();
+    render(<Harness initial={{ ...DEFAULT_OPT, souls: 9000, measure: 'weapon' }} factory={m.factory} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+    const b = scored(baseReq());
+    m.emit({ type: 'progress', id: 1, evaluated: 100, best: { ...b }, phase: 2 });
+    const calls = vi.mocked(computeBuild).mock.calls.length;
+    // phase 2 re-sends its best at least every 200 ms: a new object each time, same items and tiers
+    for (let i = 0; i < 5; i++) m.emit({ type: 'progress', id: 1, evaluated: 200 + i, best: { ...b, items: [...b.items], abilities: [...b.abilities] as Scored['abilities'] }, phase: 2 });
+    expect(vi.mocked(computeBuild).mock.calls.length).toBe(calls);
+    // a different build is worked out again
+    m.emit({ type: 'progress', id: 1, evaluated: 300, best: scored(baseReq(), ITEMS.slice(0, 6)), phase: 2 });
+    expect(vi.mocked(computeBuild).mock.calls.length).toBeGreaterThan(calls);
   });
 
   it('a phase 1 best shows as still searching, without its (not yet known) EHP', () => {

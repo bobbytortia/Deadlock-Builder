@@ -7,6 +7,7 @@ import { Dataset } from '@dbm/schema';
 import type { BuildInputDraft } from '@dbm/schema';
 import { Charts } from '../components/Charts';
 import { indexDataset } from '../data/dataset';
+import { fmt } from '../format';
 import { renderWithData } from './utils';
 
 const dataPath = resolve(process.cwd(), '../../testdata/dataset-2026-11-26.json');
@@ -26,14 +27,15 @@ describe.skipIf(!existsSync(dataPath))('Charts with the real engine (R3 build)',
     const report = computeBuild(dataset, draft);
     renderWithData(<Charts draft={draft} report={report} />, indexDataset(dataset));
     const table = await screen.findByRole('table', { name: 'Chart data' }, { timeout: 15000 });
+    // the table shows the numbers as the chart's tooltip does (fmt, final review 9)
     const cell = (x: number, col: number) => {
       const row = table.querySelector(`tr[data-x="${x}"]`) as HTMLElement;
-      return Number(within(row).getAllByRole('cell')[col]!.textContent);
+      return within(row).getAllByRole('cell')[col]!.textContent;
     };
-    await waitFor(() => expect(cell(10, 1)).toBeCloseTo(report.summary.weaponSustainedDps, 6), { timeout: 15000 });
-    expect(cell(10, 2)).toBeCloseTo(report.summary.fullComboDamage, 6); // 357.9, not 0
+    await waitFor(() => expect(cell(10, 1)).toBe(fmt(report.summary.weaponSustainedDps)), { timeout: 15000 });
+    expect(cell(10, 2)).toBe(fmt(report.summary.fullComboDamage)); // 357.9, not 0
     const at13 = computeBuild(dataset, { ...draft, boons: 13 }).summary;
-    expect(cell(13, 1)).toBeCloseTo(at13.weaponSustainedDps, 6);
-    expect(cell(13, 2)).toBeCloseTo(at13.fullComboDamage, 6); // 370.0
+    expect(cell(13, 1)).toBe(fmt(at13.weaponSustainedDps));
+    expect(cell(13, 2)).toBe(fmt(at13.fullComboDamage)); // 370.0
   });
 });

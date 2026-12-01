@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Img } from '../components/Img';
 import { HeroPicker } from '../components/HeroPicker';
 import { fixtureIndex, renderWithData } from './utils';
 
@@ -23,6 +24,21 @@ describe('HeroPicker', () => {
     fireEvent.change(box, { target: { value: 'zzzzqq' } });
     expect(cards()).toHaveLength(0);
     expect(screen.getByText(/No heroes match/)).toBeInTheDocument();
+  });
+
+  it('a card is named once: its image is decorative, with or without a picture (final review 10)', () => {
+    renderWithData(<HeroPicker onPick={() => {}} />);
+    for (const card of cards()) {
+      const name = card.getAttribute('data-hero-name')!;
+      expect(card).toHaveAccessibleName(new RegExp(`^${name} Released `));
+    }
+    const { container } = render(<Img src="/img/heroes/haze_card.png" name="Haze" alt="" />);
+    const img = container.querySelector('img')!;
+    expect(img).toHaveAttribute('alt', '');
+    expect(img).not.toHaveAttribute('title');
+    const fallback = render(<Img src={null} name="Haze" alt="" />).container.firstElementChild!;
+    expect(fallback).toHaveAttribute('aria-hidden', 'true');
+    expect(fallback).not.toHaveAttribute('role');
   });
 
   it('Enter on a focused card selects it', () => {

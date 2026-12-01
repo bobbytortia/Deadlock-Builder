@@ -9,7 +9,7 @@ import { DEFAULT_OPT } from '../optimiser/settings';
 import { HeroBanner } from '../shell/HeroBanner';
 import shell from '../shell/Shell.module.css';
 import { Drawer, Sheet } from '../ui/Drawer';
-import { TabPanel, Tabs } from '../ui/Tabs';
+import { TabPanel, tabId, Tabs } from '../ui/Tabs';
 import { TWO_COLUMN_QUERY, useMediaQuery, WIDE_QUERY } from './useMediaQuery';
 import { useFitsWindow } from './useFitsWindow';
 import css from './Builder.module.css';
@@ -105,6 +105,19 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
     }
   };
 
+  // "Open" on the Community or Best build tab hides the panel holding the button, so focus would drop to <body>: hand it to
+  // the Build tab once that tab is showing (final review 7).
+  const focusBuildTab = useRef(false);
+  const openInBuild = useCallback(() => {
+    focusBuildTab.current = true;
+    setTab('build');
+  }, []);
+  useEffect(() => {
+    if (tab !== 'build' || !focusBuildTab.current) return;
+    focusBuildTab.current = false;
+    document.getElementById(tabId(TABS_ID, 'build'))?.focus();
+  }, [tab]);
+
   if (!hero) return null;
   return (
     <>
@@ -118,7 +131,7 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
       <div className={shell.container}>
         {notice}
         <TabPanel idBase={TABS_ID} id="community" active={tab === 'community'}>
-          <CommunityPanel heroId={hero.id} left={build} dispatch={dispatch} onOpened={() => setTab('build')} />
+          <CommunityPanel heroId={hero.id} left={build} dispatch={dispatch} onOpened={openInBuild} />
         </TabPanel>
         <TabPanel idBase={TABS_ID} id="best" active={tab === 'best'} mount="always">
           {bestOpened || tab === 'best' ? (
@@ -130,7 +143,7 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
               onOptChange={(opt) => dispatch({ type: 'setOpt', opt })}
               onOpen={(state) => {
                 dispatch({ type: 'build', side: 'left', action: { type: 'load', state } });
-                setTab('build');
+                openInBuild();
               }}
             />
           ) : null}

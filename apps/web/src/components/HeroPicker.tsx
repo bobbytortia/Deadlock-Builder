@@ -32,9 +32,9 @@ export function HeroPicker({ onPick }: { onPick: (heroKey: string) => void }) {
       <div className={h.grid}>
         {heroes.map((x) => (
           <button key={x.key} type="button" className={h.card} data-hero={x.key} data-hero-name={x.name} onClick={() => onPick(x.key)}>
-            <Img src={x.images.card} name={x.name} className={h.art} />
+            <Img src={x.images.card} name={x.name} alt="" className={h.art} />
             <span className={h.meta}>
-              <span className={h.name}>{x.name}</span>
+              <span className={h.name}>{x.name}</span>{' '}
               <span className={h.date}>Released {x.releaseDate}</span>
             </span>
           </button>

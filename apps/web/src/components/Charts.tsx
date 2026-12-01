@@ -138,7 +138,7 @@ export function Charts({ draft, report }: { draft: BuildInputDraft; report: Buil
           {result.points.map((pt) => (
             <tr key={pt.x} data-x={pt.x}>
               <td>{pt.x}</td>
-              {series.map((sr) => <td key={sr.key}>{sr.pick(pt)}</td>)}
+              {series.map((sr) => <td key={sr.key}>{fmt(sr.pick(pt))}</td>)}
             </tr>
           ))}
         </tbody>

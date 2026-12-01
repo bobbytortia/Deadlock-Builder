@@ -42,7 +42,13 @@ interface Props {
 /** The result hero card: the honest label, the measure and EHP, the build, and Open / Copy link / Keep proving. */
 export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, conditionsRelied, meta, shareApp, canExtend, nextTotalMs, onExtend, onOpen, stale }: Props) {
   const { dataset, itemByKey } = useData();
-  const approx = useMemo(() => measureApprox(dataset, req, draftFor(dataset, req, best)), [dataset, req, best]);
+  // Keyed on the build, not the `best` object: phase 2 re-sends its best (a new object) up to 5 times a second, and the
+  // engine pass behind the badge must not re-run on the main thread for each (final review 8).
+  const items = best.items;
+  const abilities = best.abilities;
+  const buildKey = `${items.join(',')}|${abilities.join(',')}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `buildKey` stands for items and abilities
+  const approx = useMemo(() => measureApprox(dataset, req, draftFor(dataset, req, { items, abilities })), [dataset, req, buildKey]);
   const decimals = measureDecimals(req.measure);
   const share = Math.round((req.bulletShare ?? 0.5) * 100);
   // phase 1's progress builds carry no EHP yet (the optimiser reports 0 for them)

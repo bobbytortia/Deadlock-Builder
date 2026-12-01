@@ -6,6 +6,7 @@ const sweepMock = vi.fn();
 vi.mock('@dbm/engine', async (orig) => ({ ...(await orig<typeof import('@dbm/engine')>()), sweep: (...a: unknown[]) => sweepMock(...a) }));
 
 import { Charts, chooseSeries, CHART_PRESETS, presetValues } from '../components/Charts';
+import { fmt } from '../format';
 import { makeSampleReport } from './sample-report';
 import { renderWithData } from './utils';
 
@@ -56,6 +57,20 @@ describe('Charts', () => {
     expect(list).toHaveTextContent('Dagger hit: damage per use'); // perSecond null in sample
     fireEvent.change(screen.getByLabelText('Chart x-axis'), { target: { value: 'dist' } });
     await waitFor(() => expect(sweepMock.mock.calls.at(-1)![2]).toEqual({ kind: 'distanceMeters' }));
+  });
+
+  it('the screen-reader table formats its numbers like the visible chart (final review 9)', async () => {
+    sweepMock.mockImplementation((_d: unknown, _i: unknown, _p: unknown, values: number[]) =>
+      values.map((x) => ({ ...pt(x, { weapon: 617.963602813567 }), summary: { ...pt(x, {}).summary, weaponSustainedDps: 1234.5678 } })),
+    );
+    renderWithData(<Charts draft={draft} report={makeSampleReport()} />);
+    const table = await screen.findByRole('table', { name: 'Chart data' });
+    await waitFor(() => expect(table.querySelector('tbody tr')).not.toBeNull());
+    expect(table).not.toHaveTextContent('617.963602813567');
+    expect(table).not.toHaveTextContent('1234.5678');
+    const cells = [...table.querySelectorAll('tbody tr:first-child td')].map((c) => c.textContent);
+    expect(cells).toContain(fmt(617.963602813567)); // "618.0"
+    expect(cells).toContain(fmt(1234.5678)); // "1 234.6"
   });
 
   it('survives a throwing sweep', async () => {

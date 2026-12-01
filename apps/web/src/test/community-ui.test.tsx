@@ -91,6 +91,8 @@ describe('community builds UI', () => {
     const dps = await within(row).findByTestId('stage-late-dps', {}, { timeout: 15000 });
     const shown = within(dps).getAllByText(/^[\d\s.\u2212-]+$/)[0]!.textContent;
     fireEvent.click(within(row).getByRole('button', { name: 'Open Late stage' }));
+    // final review 7: the Open button's panel is hidden, so focus moves to the Build tab instead of dropping to <body>
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Build' })));
     const card = (await screen.findByText('Weapon DPS', {}, { timeout: 15000 })).parentElement!;
     await waitFor(() => expect(card).toHaveTextContent(shown!), { timeout: 15000 });
     expect(screen.getByText(/Loaded/)).toBeInTheDocument();

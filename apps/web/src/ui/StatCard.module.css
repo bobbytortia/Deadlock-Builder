@@ -27,7 +27,7 @@
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--c-text);
   animation: fadeIn var(--dur) var(--ease);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .unit { font-size: 0.6em; margin-left: 2px; color: var(--c-text-muted); }
 .lg .value { font-size: var(--fs-stat); }

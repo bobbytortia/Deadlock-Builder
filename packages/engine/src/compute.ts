@@ -17,11 +17,12 @@ import type {
   UnmodelledSource,
 } from '@dbm/schema';
 import { StatKey as StatKeyEnum } from '@dbm/schema';
+import { scopeMatches } from './mitigation.ts';
 import type { MitEnv } from './mitigation.ts';
 import { resolveValue } from './resolve/index.ts';
 import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
-import { effectivePellets, weaponSource } from './sources/weapon.ts';
+import { NON_APPROX, effectivePellets, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates } from './stats.ts';
 import { uniq } from './trace.ts';
@@ -315,9 +316,20 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const w = sources[0];
   const byIdEarly = new Map(sources.map((x) => [x.id, x]));
   let combo = 0;
+  // M15: rows reached through an `onTrigger` (a proc's nested profile or a build-up's triggered profile) are never
+  // counted on their own: M26 adds a proc's nested rows once per proc; a build-up's triggered damage is not in the combo.
+  const viaTrigger = new Set<string>();
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.kind === 'on_hit_proc') for (const id of p.onTrigger ?? []) viaTrigger.add(`${o.key}.${id}`);
+      else if (p.kind === 'build_up') viaTrigger.add(`${o.key}.${p.onTrigger}`);
+    }
+  }
   for (const s of sources) {
     if (s.origin.kind === 'ability') combo += s.perUse ?? 0;
     else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += procCount.has(s.id) ? s.perUse ?? 0 : s.perHit.final;
+    // M15: item damage rows (instant, dot, pulse, percent_health) add their perUse once; build-ups add nothing
+    else if (s.origin.kind === 'item' && !viaTrigger.has(s.id) && (s.profileKind === 'instant' || s.profileKind === 'dot' || s.profileKind === 'pulse' || s.profileKind === 'percent_health')) combo += s.perUse ?? 0;
   }
   // M26: nested profiles a proc fires join the combo once per proc
   for (const o of itemOwners) {
@@ -413,6 +425,25 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       values.push({ key, label: prop?.label ?? null, value: r.value, unit: prop?.unit ?? 'unknown' });
     }
     unmodelled.push({ origin: { kind: o.kind, key: o.key }, name: o.name, notes: o.modelNotes, values });
+  }
+
+  // Assumptions propagate: an active modifier's own assumptions / approximate flag reach the rows whose numbers it changes.
+  // Scope-matched by damage type; `appliesTo` restricts to the matching abilities. Cooldown and charge stats don't change
+  // damage numbers; extraCast modifiers carry their own A26 row.
+  const NOT_DAMAGE = new Set<string>(['ability_cooldown_pct', 'item_cooldown_pct', 'ability_charges']);
+  for (const m of allActive) {
+    if (m.mod.assumptions.length === 0 && !m.mod.approximate) continue;
+    if (NOT_DAMAGE.has(m.mod.stat)) continue;
+    const taints = m.mod.approximate || m.mod.assumptions.some((a) => !NON_APPROX.has(a));
+    for (const s of sources) {
+      if (!scopeMatches(m.mod.scope, s.damageType)) continue;
+      if (m.mod.appliesTo !== undefined) {
+        const ab = s.origin.kind === 'ability' ? abilityOwners.find((a) => a.key === s.origin.key) : undefined;
+        if (!ab || !matchesAbility(m.mod.appliesTo, ab, condValue)) continue;
+      }
+      s.assumptions = uniq([...s.assumptions, ...m.mod.assumptions]);
+      if (taints) s.approximate = true;
+    }
   }
 
   const approximate = sources.some((s) => s.approximate || s.modelStatus === 'auto' || s.modelStatus === 'unmodelled') || unmodelled.length > 0;

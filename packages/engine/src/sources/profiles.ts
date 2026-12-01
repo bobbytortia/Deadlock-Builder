@@ -218,8 +218,8 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         break;
       }
       const dps = (pct / 100) * base;
-      trace = new Trace(`${pct}%/s of ${p.of} health (${base})`, dps, { sourceKey: o.key, citation: 'spirit_power', assumption: p.of === 'max' ? 'A2' : null });
-      if (p.of === 'max') assumptions.push('A2'); // ASSUMPTION(A2)
+      trace = new Trace(`${pct}%/s of ${p.of} health (${base})`, dps, { sourceKey: o.key, citation: 'spirit_power', assumption: null });
+      // A2 (max vs current health) is a curation choice: it comes from the profile's own `assumptions` list, never added here
       const hit = finish(dps, trace);
       assumptions.push(...hit.assumptions);
       if (interval !== null && interval > 0) {

@@ -165,6 +165,19 @@ spirit power and no ability stats, because those depend on which conditions are 
 
 Extra-target damage (chains) is not included. Active items, melee and ability-damage procs and abilities are excluded.
 
+**`fullComboDamage` and item damage (Task 13).** The combo is one cast of each ability plus one trigger of each on-hit
+proc. Item rows with profile kind `instant`, `dot`, `pulse` or `percent_health` add their `perUse` once (a passive pulse
+with no duration adds one pulse). `build_up` rows add nothing, and a row reached through any `onTrigger` (a build-up's
+triggered profile, or a proc's nested profile, which M26 adds once per proc) is never added on its own. A build-up's
+triggered damage is therefore not part of the combo. Extra-target damage stays excluded.
+
+**Assumption propagation (Task 13).** A row's `assumptions` come from its profile's own list plus the engine behaviour
+applied to that row (A5 tick rounding, A11, A13, A14, A24, A28, A29, A30 ...). The engine never adds a curation choice
+such as A2 (max vs current health) itself. An active modifier that carries `assumptions` or `approximate: true` (self or
+enemy, any stat except cooldown and charge stats) adds them to every damage row whose type matches its `scope`
+(`spirit`, `bullet`/`weapon`, `melee`, `all`; `appliesTo` restricts to the matching abilities) and marks the row
+approximate, except that A3 and A13 alone do not (the `NON_APPROX` rule).
+
 ## M16. `reload_time_pct` (E5) (`weapon_damage`; Spellslinger rev 246606)
 `reload = baseReload × (1 − pct/100)` inside the M4 sustained formula. A **positive** pct shortens the reload, like
 `ability_cooldown_pct`. Only sustained DPS changes; `dps` while firing doesn't. The Spellslinger page says its stacks

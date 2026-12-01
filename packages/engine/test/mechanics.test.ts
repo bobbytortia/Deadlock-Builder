@@ -732,3 +732,62 @@ describe('review fixes (Task 12)', () => {
     expect(s.trace.at(-1)!.result).toBeCloseTo(142.5, 9);
   });
 });
+
+describe('Task 13: item actives in the combo, honest assumptions', () => {
+  const instantP = (o: Record<string, unknown> = {}) => ({
+    ...common, kind: 'instant' as const, id: 'i', label: 'i', damageType: 'spirit' as const,
+    amount: { const: 80 }, hits: { const: 1 }, ...o,
+  }) as never;
+  const baseCombo = (ds: Dataset) => computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).summary.fullComboDamage;
+
+  it('(a) an instant active and a dot each add their perUse to fullComboDamage once', () => {
+    const { ds } = withItem('upgrade_t13a', { damage: [instantP(), dotP()] });
+    const r = run1(ds, 'upgrade_t13a');
+    expect(src(r, 'upgrade_t13a.i').perUse).toBeCloseTo(80, 9);
+    expect(src(r, 'upgrade_t13a.d').perUse).toBeCloseTo(50, 9);
+    expect(r.summary.fullComboDamage).toBeCloseTo(baseCombo(ds) + 130, 6);
+  });
+  it('(a) a passive no-duration pulse adds one pulse; a percent_health row adds its perUse', () => {
+    const { ds } = withItem('upgrade_t13b', {
+      damage: [
+        { ...common, kind: 'pulse', id: 'pl', label: 'pl', damageType: 'spirit', perPulse: { const: 50 }, interval: { const: 1.4 }, duration: null } as never,
+        { ...common, kind: 'percent_health', id: 'ph', label: 'ph', damageType: 'spirit', percentPerSecond: { const: 1 }, of: 'max', duration: { const: 4 }, tickInterval: null } as never,
+      ],
+    });
+    const r = run1(ds, 'upgrade_t13b');
+    expect(r.summary.fullComboDamage).toBeCloseTo(baseCombo(ds) + 50 + (src(r, 'upgrade_t13b.ph').perUse ?? 0), 6);
+  });
+  it('(a) a build-up counts nothing, and its onTrigger row is not added to the combo', () => {
+    const { ds } = withItem('upgrade_t13c', {
+      damage: [
+        { ...common, kind: 'build_up', id: 'meter', label: 'meter', perHitPct: { const: 20 }, trigger: 'bullet', onTrigger: 'boom' } as never,
+        instantP({ id: 'boom' }),
+      ],
+    });
+    expect(run1(ds, 'upgrade_t13c').summary.fullComboDamage).toBeCloseTo(baseCombo(ds), 6);
+  });
+  it('(a) a proc onTrigger row is counted once (M26), not again as an instant', () => {
+    const { ds } = withItem('upgrade_t13d', { damage: [proc({ onTrigger: ['n'] }), instantP({ id: 'n' })] });
+    const r = run1(ds, 'upgrade_t13d');
+    expect(r.summary.fullComboDamage).toBeCloseTo(baseCombo(ds) + 100 + 80, 6);
+  });
+  it('(b) a max-health percent_health profile without A2 in its list reports no A2', () => {
+    const { ds } = withItem('upgrade_t13e', {
+      damage: [{ ...common, kind: 'percent_health', id: 'ph', label: 'ph', damageType: 'spirit', percentPerSecond: { const: 1 }, of: 'max', duration: { const: 4 }, tickInterval: null } as never],
+    });
+    expect(src(run1(ds, 'upgrade_t13e'), 'upgrade_t13e.ph').assumptions).not.toContain('A2');
+  });
+  it('(c) an enemy amp carrying A22 taints spirit rows of its scope only, and filtered amps only their ability', () => {
+    const { ds } = withItem('upgrade_t13f', {
+      modifiers: [enemyMod('amp', 'amp_additive', 10, { scope: 'spirit', assumptions: ['A22'] })],
+    });
+    const r = run1(ds, 'upgrade_t13f');
+    const dagger = r.sources.find((s) => s.origin.kind === 'ability')!;
+    expect(dagger.assumptions).toContain('A22');
+    expect(dagger.approximate).toBe(true);
+    const weapon = r.sources[0]!;
+    expect(weapon.assumptions).not.toContain('A22');
+    // no amp item: no A22 anywhere
+    expect(computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).sources.some((s) => s.assumptions.includes('A22'))).toBe(false);
+  });
+});

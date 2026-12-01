@@ -13,13 +13,15 @@ Resume here. Most recent at the top.
 | 5. UI | ui (sonnet) | Phase A and Phase B done, verified in the browser. Images and descriptions wait for the live ingest |
 | 6. Share URLs, polish, Netlify | deploy (haiku) | Done. `pnpm release` passes; `_redirects` in place |
 | 7. Final review and README | architect | Done for the offline data. A live ingest, curation and engine Phase B follow when the network allows |
+| 8. Build optimiser (`packages/optimiser`, Best build tab) | architect, optimiser, ui | Done on branch `build-optimiser`, final review fixes applied; not merged. Proof target met for Lane only (see the 2026-12-01 log) |
+| 9. UI overhaul (design system, U1–U6) | architect, ui | Done on branch `build-optimiser`; not merged |
 
 ## Log
 
 ### 2026-12-01: Build optimiser and UI overhaul (branch `build-optimiser`)
 - **Shipped:**
   - `packages/optimiser`: two-phase search (greedy with exhaustive tiers, then branch-and-bound with a proof bound, M40),
-    measures Fight T s, Weapon DPS and Full combo, min green items, locks and excludes, EHP (M39), buy order, item
+    measures Fight T s, Sustained DPS incl. procs (named Weapon DPS until the final review) and Full combo, min green items, locks and excludes, EHP (M39), buy order, item
     cards, Keep proving. Assumptions A121–A123, mechanics M38–M40.
   - Best build tab in the web app, run in a worker, built on the new design system (U1–U6).
   - Bound soundness fixes with a randomised property test (700 problems, 0 violations).

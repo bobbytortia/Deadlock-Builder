@@ -251,6 +251,8 @@ describe('Best build: honest labels', () => {
     const m = screen.getByTestId('opt-measure');
     expect(within(m).getByRole('img', { name: 'approximate' })).toBeInTheDocument();
     expect(m).toHaveTextContent('A121');
+    // spec 6.6.6 (final review I2): the fight assumption states what it leaves out
+    expect(m).toHaveTextContent('Melee, alt fire and extra targets (chains, bounces) are not counted; spin-up weapons fire at full spin from t = 0.');
   });
 });
 

@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { makeFixture } from '@fixture';
 import { AbilitiesPanel } from '../components/AbilitiesPanel';
 import { ApproximateBadge, BreakdownTable, ResultsBoundary, ResultsView } from '../components/Results';
-import { Compare, DiffTable } from '../components/Compare';
+import { Compare, CompareSummary, DiffTable } from '../components/Compare';
 import { ConditionsPanel } from '../components/ConditionsPanel';
 import { Footer } from '../components/Footer';
 import { Img } from '../components/Img';
@@ -170,6 +170,19 @@ describe('Compare', () => {
     renderWithData(<Compare app={app} dispatch={noop} />);
     expect(screen.getAllByRole('region', { name: 'Abilities' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Swap sides' })).toBeInTheDocument();
+  });
+});
+
+describe('Compare summary cards', () => {
+  it('shows left and right StatCards with the right-minus-left delta on the right', () => {
+    const l = makeSampleReport();
+    const r = makeSampleReport();
+    r.summary.weaponDps = l.summary.weaponDps + 55.6;
+    renderWithData(<CompareSummary left={l} right={r} />);
+    const row = screen.getByTestId('compare-weaponDps');
+    expect(within(row).getByText('+55.6')).toBeInTheDocument();
+    expect(within(row).getAllByTestId('stat-delta')).toHaveLength(1);
+    expect(within(screen.getByTestId('compare-fullComboDamage')).queryByTestId('stat-delta')).toBeNull();
   });
 });
 

@@ -10,6 +10,8 @@ import { buildName, rememberBuilds, stageState } from './open';
 import { useCommunityBuilds } from './source';
 import { stageSettings, useLateSummary } from './useStages';
 import s from '../styles/ui.module.css';
+import { Button, Panel, PanelHeader, Skeleton } from '../ui';
+import css from './CommunityPanel.module.css';
 
 interface Props {
   heroId: number;
@@ -94,26 +96,27 @@ export default function CommunityPanel({ heroId, left, dispatch, onOpened }: Pro
   };
 
   const useDays = (
-    <button className={s.btn} onClick={() => setSincePatch(false)}>Use last 14 days</button>
+    <Button size="sm" onClick={() => setSincePatch(false)}>Use last 14 days</Button>
+  );
+
+  const status = (
+    <span className={css.status}>
+      {ready && state.source.kind === 'live' ? <span>Live &middot; updated {minutesAgo(state.source.fetchedAt)} min ago</span> : null}
+      {ready && state.source.kind === 'snapshot' ? <span>Snapshot from {state.source.fetchedAt.slice(0, 10)}</span> : null}
+      {ready && state.source.kind === 'error' ? (
+        <span role="alert">
+          Couldn&apos;t load community builds. <Button size="sm" onClick={state.retry}>Retry</Button>
+        </span>
+      ) : null}
+      {!ready ? <span>Loading&hellip;</span> : null}
+    </span>
   );
 
   return (
-    <section className={s.panel} aria-label="Community builds">
-      <div className={s.row}>
-        <h2 className={s.grow} style={{ margin: 0 }}>Community builds &middot; {heroName}</h2>
-        {ready && state.source.kind === 'live' ? <span>Live &middot; updated {minutesAgo(state.source.fetchedAt)} min ago</span> : null}
-        {ready && state.source.kind === 'snapshot' ? (
-          <span>Snapshot from {state.source.fetchedAt.slice(0, 10)}</span>
-        ) : null}
-        {ready && state.source.kind === 'error' ? (
-          <span role="alert">
-            Couldn&apos;t load community builds. <button className={s.btn} onClick={state.retry}>Retry</button>
-          </span>
-        ) : null}
-        {!ready ? <span className={s.muted}>Loading&hellip;</span> : null}
-      </div>
-      <div className={`${s.row} ${s.small}`} style={{ margin: '8px 0 12px' }}>
-        <label>
+    <Panel label="Community builds">
+      <PanelHeader title={<>Community builds &middot; {heroName}</>} actions={status} />
+      <div className={css.controls}>
+        <label className={css.window}>
           Window{' '}
           <select
             className={s.input}
@@ -125,35 +128,35 @@ export default function CommunityPanel({ heroId, left, dispatch, onOpened }: Pro
             <option value="patch">Since patch</option>
           </select>
         </label>
-        {snapshot ? <span className={s.muted}>The snapshot only covers the last 14 days.</span> : null}
-        <span className={`${s.grow} ${s.muted}`} style={{ textAlign: 'right' }}>
+        {snapshot ? <span className={css.muted}>The snapshot only covers the last 14 days.</span> : null}
+        <span className={`${css.grow} ${css.muted}`}>
           Community builds and win rates from <a href="https://deadlock-api.com" target="_blank" rel="noreferrer">deadlock-api.com</a> (in-game build browser and match data).
         </span>
       </div>
 
       {sincePatch && ready && state.builds.length < 3 ? (
-        <div className={s.notice} role="status">
+        <div className={css.notice} role="status">
           <span>Few builds have enough matches since the patch ({dataset.meta.gameUpdate}).</span>
           {useDays}
         </div>
       ) : null}
 
       {picking ? (
-        <div className={s.notice} role="status">
+        <div className={css.notice} role="status">
           <span>Pick two stages, from any builds ({picks.length} of 2).</span>
-          <span className={s.row}>
-            <button className={`${s.btn} ${s.btnPrimary}`} disabled={picks.length < 2} onClick={compare}>Compare these two</button>
-            <button className={s.btn} onClick={stopPicking}>Cancel</button>
+          <span className={css.noticeActions}>
+            <Button size="sm" variant="primary" disabled={picks.length < 2} onClick={compare}>Compare these two</Button>
+            <Button size="sm" onClick={stopPicking}>Cancel</Button>
           </span>
         </div>
       ) : null}
 
       {!ready ? (
-        <ul className={s.buildList} aria-busy="true">
-          {[0, 1, 2].map((i) => <li key={i} className={`${s.buildRow} ${s.skeleton}`} />)}
+        <ul className={css.list} aria-busy="true">
+          {[0, 1, 2].map((i) => <li key={i} className={css.skeletonRow}><Skeleton lines={2} height={14} /></li>)}
         </ul>
       ) : (
-        <ul className={s.buildList}>
+        <ul className={css.list}>
           {shownBuilds.map((b) => (
             <BuildCard
               key={b.id}
@@ -167,15 +170,15 @@ export default function CommunityPanel({ heroId, left, dispatch, onOpened }: Pro
             </BuildCard>
           ))}
           {state.failedIds.map((id) => (
-            <li key={`f${id}`} className={`${s.buildRow} ${s.muted}`}>couldn&apos;t load this build</li>
+            <li key={`f${id}`} className={css.failed}>couldn&apos;t load this build</li>
           ))}
         </ul>
       )}
       {ready && shownBuilds.length === 0 && state.failedIds.length === 0 && state.source.kind !== 'error' ? (
-        <p className={s.muted}>
+        <p className={css.muted}>
           No builds with enough matches for {heroName} in this window. {sincePatch ? useDays : null}
         </p>
       ) : null}
-    </section>
+    </Panel>
   );
 }

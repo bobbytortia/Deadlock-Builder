@@ -4,6 +4,7 @@ import type { StageId } from '@dbm/schema';
 import type { ReportState } from '../engine';
 import { fmt } from '../format';
 import s from '../styles/ui.module.css';
+import css from './StageStrip.module.css';
 
 /** Small line chart of weapon DPS and full combo damage across the five stages. */
 export default function StageChart({ reports }: { reports: Record<StageId, ReportState> }) {
@@ -15,8 +16,8 @@ export default function StageChart({ reports }: { reports: Record<StageId, Repor
   });
   if (data.length < 2) return null;
   return (
-    <figure className={s.stageChart} aria-label="Weapon DPS and full combo damage across stages">
-      <div className={s.stageChartBox}>
+    <figure className={css.chart} aria-label="Weapon DPS and full combo damage across stages">
+      <div className={css.chartBox}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 6, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />

@@ -130,6 +130,15 @@ export async function runPipeline(
   addCurated('ability', reg.abilities);
   addCurated('item', reg.items);
   if (opts.offline) {
+    // Synthesise each curated page's revision from the curation's `source.revid`, so offline and online runs list the same
+    // wikiPages when nothing is stale. The timestamp is not in the curation: reuse the previous dataset's when it holds the same
+    // revision (an earlier online run), else the epoch as a placeholder.
+    const prev = (await readJsonIfExists(path.join(paths.dataDir, 'dataset.json'))) as { meta?: { wikiPages?: Array<{ title: string; revid: number; timestamp: string }> } } | null;
+    const known = new Map((prev?.meta?.wikiPages ?? []).map((w) => [`${w.title}#${w.revid}`, w.timestamp]));
+    for (const [page, e] of curatedPages) {
+      if (revs.has(page)) continue;
+      revs.set(page, { title: page, revid: e.revid, timestamp: known.get(`${page}#${e.revid}`) ?? '1970-01-01T00:00:00Z', comment: '' });
+    }
     log(`revisions for ${revs.size} pages; ${curatedPages.size} curated source pages taken from the curation (offline)`);
   } else {
     const wanted = [...curatedPages.keys()].filter((t) => !revs.has(t));

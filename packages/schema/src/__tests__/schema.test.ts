@@ -236,6 +236,9 @@ describe('Task 14 schema additions', () => {
     id: 'm', stat: 'spirit_power', target: 'self', value: { const: 1 }, scope: 'all', condition: null, minTier: 0,
     citation: null, assumptions: [], approximate: false,
   };
+  it('modifier exceptUltimate parses', () => {
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: true }).success).toBe(true);
+  });
   it('appliesTo not_ultimate parses', () => {
     expect(Modifier.safeParse({ ...baseMod, appliesTo: { kind: 'not_ultimate' } }).success).toBe(true);
   });

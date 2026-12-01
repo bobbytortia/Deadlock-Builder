@@ -229,12 +229,29 @@ describe('batch 8: cooldown, duration and the ability filter', () => {
     // slot 1 cooldown is not reduced: only the ultimate is
     expect(src(r, 'ability_incendiary_projectile.damage').cooldownSeconds).toBe(25);
     const mod = registry.items['upgrade_diviners_kevlar']!.modifiers.find((m) => m.stat === 'spirit_power')!;
-    expect(mod.appliesTo).toEqual({ kind: 'not_ultimate' });
+    expect(mod.exceptUltimate).toBe(true); // build-wide, but the ult's own cast is left out
+    expect(mod.appliesTo).toBeUndefined();
     expect(mod.assumptions).not.toContain('A104');
+    expect(r.stats.spirit_power.value).toBe(40);
     const off = run(['upgrade_diviners_kevlar'], 'hero_inferno', { conditions: { 'item.upgrade_diviners_kevlar.after_ult': false } });
     // no buff: Incendiary 40, Fire Bomb 125 / 171 = 0.73099415
     close(src(off, 'ability_incendiary_projectile.damage').perHit.final, 40);
     close(src(off, 'ability_fire_bomb.damage').sustainedPerSecond, 0.7309941520467836);
+  });
+
+  it("Diviner's Kevlar: the +40 spirit power still reaches items, the shown stat and spirit-scaled weapons", () => {
+    // Spirit Burn (6400 spirit = 45 SP): burn dps 24 + 0.06 x SP, 14 ticks of 0.5 s -> per tick (24 + 0.06 x 85) x 0.5 = 14.55 with Kevlar's +40
+    const both = ['upgrade_diviners_kevlar', 'upgrade_spirit_burn'];
+    const on = run(both, 'hero_inferno');
+    expect(on.stats.spirit_power.value).toBe(85);
+    close(src(on, 'upgrade_spirit_burn.burn').perHit.final, 14.55);
+    const off = run(both, 'hero_inferno', { conditions: { 'item.upgrade_diviners_kevlar.after_ult': false } });
+    close(src(off, 'upgrade_spirit_burn.burn').perHit.final, 13.35); // (24 + 0.06 x 45) x 0.5
+    // Orion's weapon scales with spirit power: bullet 24.45 + 0.08 x 40 = 27.65 (vitality item: no weapon investment)
+    const orion = run(['upgrade_diviners_kevlar'], 'hero_orion');
+    close(orion.stats.bulletDamage.value, 24.45 + 0.08 * 40);
+    // the ult itself stays without it
+    close(src(on, 'ability_fire_bomb.damage').perHit.final, 125 + 0.974938 * 45);
   });
 
   it('Extra Charge: spirit power on abilities that have charges only (rev 204452, E19)', () => {

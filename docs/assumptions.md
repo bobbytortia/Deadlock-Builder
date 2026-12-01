@@ -58,7 +58,7 @@ Batch 6 assumptions use A60–A79.
 | Id | Assumption | Why | Affects |
 |---|---|---|---|
 | A60 | A headshot bonus (Headshot Booster, Headhunter) is flat bullet damage: it follows falloff, can't crit, and isn't scaled by weapon damage % or additive amps. | The pages say it follows falloff; the gate ruled `canCrit: false`; no page says how it meets weapon % or amps (flat values are skipped by additive amps, Damage Amplification § Bugs). | Headshot Booster, Headhunter |
-| A61 | Kinetic Dash's extra rounds last one magazine per trigger. They show in the clip size and the first magazine (M35 `magazineLimited`), and the sustained cycle leaves them out; the item has no cooldown, so a refresh per stamina or per cooldown is not modelled and sustained DPS is slightly under-stated if you chain dashes. | Gate ruling; the page says the item has no cooldown and can be refreshed while you have stamina. | Kinetic Dash |
+| A61 | Kinetic Dash assumes a dash before each magazine, so both the +25% fire rate and the +6 rounds count in every magazine and in every sustained cycle. | The page says the item has no cooldown and can be refreshed while you have stamina; in reality the rounds last one magazine and the fire rate `AbilityDuration` per trigger, so sustained DPS is slightly over-stated if you do not dash every magazine. | Kinetic Dash |
 | A62 | Intensifying Magazine is shown at its full ramp (one full stack by default). The bonus isn't lost on reload while Fire is held. The ramp seconds are stored only. | The page says holding Fire keeps it charging; the ramp's time isn't modelled. | Intensifying Magazine |
 | A63 | Retired: replaced by `{ prop, negate: true }` (M1 note). Spellslinger's reload modifier reads `ReloadSpeedMultipler` negated. | | |
 | A64 | Cultist Sacrifice's `BonusAbilityCharges` is a count of ability charges, although the data unit says seconds. | The tooltip says "+1 ability charge". | Cultist Sacrifice |
@@ -88,4 +88,4 @@ Task 14 assumptions use A120–A139.
 
 | Id | Assumption | Why | Affects |
 |---|---|---|---|
-| A120 | Spirit Burn's accumulated trigger: the whole combo's spirit ability damage lands within `DamageThresholdDuration` (5 s), and the per-target cooldown (`ImmunityDuration`, 20 s) allows one proc per combo. | The page lists only the healing it reduces; the window and cooldown come from the tooltip props, and the calculator has no timeline. | Spirit Burn |
+| A120 | Spirit Burn's accumulated trigger: the whole combo's spirit ability damage lands within `DamageThresholdDuration` (5 s), and the per-target cooldown (`ImmunityDuration`, 20 s) allows one proc per combo. Extra casts (Refresher, Echo Shard) are not included in the accumulated sum. | The page lists only the healing it reduces; the window and cooldown come from the tooltip props, and the calculator has no timeline. | Spirit Burn |

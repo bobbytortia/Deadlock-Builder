@@ -114,6 +114,25 @@ describe.skipIf(!hasCache)('integration on cached data', () => {
     expect(stale[0]).toContain('item upgrade_enchanted_holsters');
   });
 
+  it('offline and online runs list the same wikiPages (curated pages included) when nothing is stale', async () => {
+    const paths = await tmpPaths();
+    await seedIds(paths);
+    const cacheDir = await cacheCopy();
+    const http = new HttpClient({ cacheDir, fetchImpl: fakeWiki(cacheDir, []), minIntervalMs: 0 });
+    await runPipeline({ offline: false, crosscheck: false, images: false, force: false }, paths, { http });
+    const online = Dataset.parse(JSON.parse(await readFile(path.join(paths.dataDir, 'dataset.json'), 'utf8'))).meta.wikiPages;
+    expect(online.length).toBeGreaterThan(22 + 50);
+    await runPipeline({ offline: true, crosscheck: false, images: false, force: false }, paths);
+    const offline = Dataset.parse(JSON.parse(await readFile(path.join(paths.dataDir, 'dataset.json'), 'utf8'))).meta.wikiPages;
+    expect(offline).toEqual(online);
+    // a fresh offline run (no earlier online dataset) still lists every curated page at its curated revision
+    const paths2 = await tmpPaths();
+    await seedIds(paths2);
+    await runPipeline({ offline: true, crosscheck: false, images: false, force: false }, paths2);
+    const fresh = Dataset.parse(JSON.parse(await readFile(path.join(paths2.dataDir, 'dataset.json'), 'utf8'))).meta.wikiPages;
+    expect(fresh.map((w) => [w.title, w.revid])).toEqual(online.map((w) => [w.title, w.revid]));
+  });
+
   it('offline: curated source pages are not requested; their revids come from the curation, and nothing is flagged stale', async () => {
     const paths = await tmpPaths();
     await seedIds(paths);

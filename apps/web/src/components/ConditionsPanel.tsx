@@ -95,7 +95,7 @@ export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispat
               <StackStepper
                 label={def.label}
                 value={typeof current === 'number' ? current : def.default}
-                max={def.kind === 'ability_slot' ? 4 : resolveMax(def.max, props)}
+                max={def.kind === 'ability_slot' ? (def.allowUltimate === false ? 3 : 4) : resolveMax(def.max, props)}
                 onChange={(v) => dispatch({ type: 'setCondition', id: def.id, value: v })}
               />
             )}

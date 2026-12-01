@@ -9,10 +9,12 @@ const hasProp = (o: Owner, key: string): boolean =>
   key in o.props || o.upgrades.some((u) => key in u.deltas);
 
 /**
- * M23: tolerance for the page_chain floor. roundsPerSecond is stored to 4 decimals (Haze 9.5238, true 9.5238095), so a product that is
- * an integer in the game (× 1.05 = 10) arrives as 9.99999; 1e-4 absorbs that rounding, which float noise alone (1e-9) did not.
+ * M23: relative tolerance for the page_chain floor. roundsPerSecond is stored to 3-4 decimals (Haze 9.5238, true 9.5238095;
+ * 13.605 elsewhere), so a product that is a whole number in the game, such as Haze × 1.05 = 10, arrives as 9.99999, and
+ * 13.605 × 1.47 × 0.2 + 5 = 8.99987. A rounded rate is off by up to 5e-5 relative, so the product fire rate × cooldown gets
+ * that much slack (plus 1e-9 for float noise).
  */
-const PAGE_CHAIN_EPS = 1e-4;
+const PAGE_CHAIN_REL_EPS = 5e-5;
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
@@ -290,7 +292,8 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         let rate: number;
         if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) {
           // M23: Tesla Bullets / Capacitor page: procs per second = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance)
-          rate = hps > 0 ? hps / Math.max(1, Math.floor(hps * cd + 100 / chance + PAGE_CHAIN_EPS)) : 0;
+          const hc = hps * cd;
+          rate = hps > 0 ? hps / Math.max(1, Math.floor(hc + 100 / chance + PAGE_CHAIN_REL_EPS * hc + 1e-9)) : 0;
           trace.note(`Page rate: ${round4(hps)} / floor(${round4(hps)} × ${round4(cd)} + ${round4(100 / chance)}) = ${round4(rate)} procs/s`, { citation: 'items' });
         } else {
           // ASSUMPTION(A11): perSecond = min(hitsPerSecond × procChance, 1 / cooldown) × amount

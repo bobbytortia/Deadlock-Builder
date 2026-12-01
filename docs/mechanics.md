@@ -217,6 +217,10 @@ A modifier with `appliesTo` leaves the build-wide stats and applies only to the 
 
 - `{ kind: 'not_ultimate' }` (Task 14): the abilities in slots 1–3 (every ability except the ultimate). Diviner's Kevlar's
   after-ult spirit power uses it, so the ultimate that triggers the buff does not get it (retires A104).
+- `exceptUltimate: true` on a modifier (no `appliesTo`): the modifier stays build-wide (shown stat, items, weapon, other
+  abilities) and only the slot-4 ability's own resolution leaves it out. Diviner's Kevlar's after-ult spirit power uses it:
+  the buff comes after that ultimate is cast, but items and the weapon still see it. (`not_ultimate` would have removed it from the
+  global stats; it stays available for filters that really are per ability.)
 - An `ability_slot` condition with `allowUltimate: false` accepts only 1–3: a value of 4 falls back to the default. Echo
   Shard uses it ("imbued non-ultimate ability").
 
@@ -252,9 +256,10 @@ instead (Mercurial Magnum), with the proc's own amps applied. `extraTargetsOnly`
 per second (times the headshot rate for a headshot trigger). Without a cooldown it falls back to A11, as does
 `rateModel: 'expected'` or no `rateModel` (A11 stays the default).
 
-Task 14: the floor is taken with a tolerance, `floor(x + 1e-4)`. `roundsPerSecond` is stored to 4 decimals (Haze 9.5238, true
-9.5238095), so a product that is a whole number in the game, such as Haze × 1.05 = 10, arrives as 9.99999 and floor(6.999998)
-gave 6 instead of 7. The earlier `1e-9` only absorbed float noise.
+Task 14: the floor is taken with a relative tolerance, `floor(x + 5e-5 × fireRate × cooldown + 1e-9)`. `roundsPerSecond` is stored
+to 3-4 decimals (Haze 9.5238, true 9.5238095), so a product that is a whole number in the game, such as Haze × 1.05 = 10, arrives
+as 9.99999 and floor(6.999998) gave 6 instead of 7; 13.605 × 1.47 × 0.2 + 5 = 8.99987 must floor to 9. The earlier `1e-9` only
+absorbed float noise.
 
 ## M24. Ramping DoT (E9) (`items`; Alchemical Fire rev 221885)
 `dot.ramp = { increasePerTick, cap }` with a `tickInterval`: ticks = floor(duration ÷ interval) (A5), the first on contact;
@@ -331,7 +336,8 @@ multiplicative amps (each row's `perUse` scaled back by its afterAmps ÷ final r
   = perUse ÷ the item's `AbilityCooldown` (M18 applies), else its `AbilityChargeUpTime`; with neither there is no sustained
   value and `procDps` falls back to `perSecond`. `perSecond` while firing stays per bullet (M15 / A11 as before).
   Mercurial Magnum (Inferno, 6400 spent): clip floor(27 × 1.2) = 32, 32 × 2.274272 ÷ 15 s = 4.8518 per second (was 26.42).
-- `Modifier.magazineLimited: true` on a `clip_size_flat` modifier: the rounds count in the shown clip and in the first
+- `Modifier.magazineLimited: true` on a `clip_size_flat` modifier (currently unused by any item: Kinetic Dash assumes a dash
+  before each magazine, A61): the rounds count in the shown clip and in the first
   magazine (`perUse` of the weapon row), but the sustained reload cycle (M4) uses the clip without them, because they last
   one magazine per trigger and the item has no cooldown to say how often it is renewed (Kinetic Dash, A61).
 
@@ -375,7 +381,7 @@ automatic innate modifiers; a conditional prop is added only here, never twice. 
   `requires: 'headshots'`; the two combine as in M8, which is the page's formula (33.76% at 4 stacks). Spellslinger (rev 246606): `BonusFireRate`
   and `reload_time_pct` = the negated `ReloadSpeedMultipler` (M1 note), default 6 stacks (M16). Cited: Stack where the effect is the stack.
 - **Weapon toggles.** Active Reload (rev 204409), Blood Tribute (rev 204419), Heroic Aura (rev 205023), Burst Fire (rev 204423), Vampiric Burst
-  (rev 204576): `fire_rate_pct`, on. Kinetic Dash (rev 204484): fire rate plus `clip_size_flat` with `magazineLimited` (M35, A61), on. Fury Trance (rev 214682), Frenzy
+  (rev 204576): `fire_rate_pct`, on. Kinetic Dash (rev 204484): fire rate plus `clip_size_flat` (A61: a dash before each magazine), on. Fury Trance (rev 214682), Frenzy
   (rev 204459), Healing Tempo (rev 214649): fire rate, off. Cultist Sacrifice (rev 218993): weapon damage % with boon scaling (A15) and
   `ability_charges` (A64), on. Shadow Weave (rev 222386): +50% weapon damage and flat +25 spirit power at full ambush (A65), on. Spiritual
   Overflow (rev 204558): fire rate and flat spirit power (A67), on. Colossus (rev 214661): `melee_damage_pct` (A17), on.
@@ -432,7 +438,7 @@ default off (penalties).
 and `item_cooldown_pct` (M18; charge-up items excluded). Compress Cooldown (rev 204429), Duration Extender (rev 204438), Surge of
 Power (rev 204567): the same stats on the imbued slot (slot), Surge of Power adding `ImbuedTechPower` spirit power and a fire
 rate toggle (default on). Arcane Surge (rev 204410): spirit power and duration on one slot behind a toggle, default on (A107).
-Diviner's Kevlar (rev 214655): ultimate cooldown reduction via `appliesTo: ultimate`, plus a flat spirit power toggle limited to `not_ultimate`.
+Diviner's Kevlar (rev 214655): ultimate cooldown reduction via `appliesTo: ultimate`, plus a flat spirit power toggle with `exceptUltimate` (global, but not for the ultimate's own cast).
 
 **Charged abilities** (M19, E19). Extra Charge (rev 204452): `BonusSpiritForChargedAbilities` as spirit power for `charged`
 abilities. Rapid Recharge (rev 204521): the same, plus `CooldownReductionOnChargedAbilities` as cooldown %;

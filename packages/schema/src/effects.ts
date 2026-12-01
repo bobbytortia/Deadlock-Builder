@@ -158,6 +158,11 @@ export const Modifier = z.object({
    * the first magazine include them; the sustained reload cycle does not.
    */
   magazineLimited: z.boolean().optional(),
+  /**
+   * M19 note: the modifier stays build-wide (shown stat, items, weapon, other abilities) but the ultimate's own resolution
+   * leaves it out (Diviner's Kevlar: the buff comes after the ultimate is cast). Not combined with `appliesTo`.
+   */
+  exceptUltimate: z.boolean().optional(),
 });
 export type Modifier = z.infer<typeof Modifier>;
 

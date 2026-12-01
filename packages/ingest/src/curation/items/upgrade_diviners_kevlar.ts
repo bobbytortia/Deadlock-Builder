@@ -9,12 +9,13 @@ export const curation: Curation = {
   damage: [],
   modifiers: [
     mod('ultimate_cooldown', 'ability_cooldown_pct', prop('UltimateCooldownReduction'), { appliesTo: { kind: 'ultimate' } }),
-    // The ruling: the buff comes after the ultimate is cast, so it does not apply to that ultimate itself (slots 1-3 only).
-    mod('spirit_power', 'spirit_power', prop('TechPower'), { condition: AFTER_ULT, citation: 'spirit_power', appliesTo: { kind: 'not_ultimate' } }),
+    // The ruling: the buff comes after the ultimate is cast, so only that ultimate's own cast leaves it out; it stays build-wide
+    // (shown spirit power, items, spirit-scaled weapons) otherwise.
+    { ...mod('spirit_power', 'spirit_power', prop('TechPower'), { condition: AFTER_ULT, citation: 'spirit_power' }), exceptUltimate: true },
   ],
   conditions: [toggle(AFTER_ULT, 'Spirit power buff active (after casting your ultimate)', true)],
   modelNotes:
     'Innate ultimate cooldown reduction applies to the ultimate slot only. The spirit power is flat and independent of the barrier. ' +
-    'It is self-triggered, so on by default (PA4). It does not apply to the ultimate that triggers it: the buff modifier is limited to ability slots 1-3 (not_ultimate). ' +
+    'It is self-triggered, so on by default (PA4). It does not apply to the ultimate that triggers it: the buff stays global (shown spirit power, items, weapon) but the ultimate\'s own resolution leaves it out (exceptUltimate). ' +
     'The barrier is not modelled.',
 };

@@ -1076,3 +1076,66 @@ describe('Task 14.6 page_chain floor epsilon (M23)', () => {
     expect(src(run1(mk(false), 'upgrade_eps'), 'upgrade_eps.p').perSecond).toBeCloseTo((HPS / 6) * 33, 6);
   });
 });
+
+describe('Task 14 fix round 1', () => {
+  const spP = (base: number) => ({ ...P('Amt', base), value: { base, scales: [{ type: 'spirit' as const, coef: 1, multiply: false }] } }) as never;
+  function two(item: Partial<Item> & { props?: Props }, conds: ConditionDef[] = []) {
+    const ds = makeFixture();
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100, [{ type: 'spirit', coef: 1 }]) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    ds.items.push({ ...ds.items[2]!, key: 'upgrade_fx', name: 'fx', id: 4600000000, cost: 500, props: {}, conditions: conds, modifiers: [], damage: [], ...item } as unknown as Item);
+    return ds;
+  }
+  const go = (ds: Dataset, conditions: Record<string, number | boolean> = {}) =>
+    computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_fx'], conditions }));
+
+  it('exceptUltimate: +10 spirit power stays build-wide (stat, items) and only the slot-4 ability resolves without it', () => {
+    const ds = two({
+      props: { Amt: spP(20) },
+      modifiers: [mod('sp', 'spirit_power', 10, { exceptUltimate: true } as never)],
+      damage: [{ ...common, kind: 'instant', id: 'i', label: 'i', damageType: 'spirit', amount: { prop: 'Amt' }, hits: { const: 1 } } as never],
+    });
+    const r = go(ds);
+    expect(r.stats.spirit_power.value).toBe(10);
+    expect(src(r, 'ability_sleep_dagger.hit').perHit.final).toBeCloseTo(65 + 22, 6); // 2.2 x 10
+    expect(src(r, 'ability_bullet_flurry.hit').perHit.final).toBeCloseTo(100, 6); // the ult's own cast is left out
+    expect(src(r, 'upgrade_fx.i').perHit.final).toBeCloseTo(30, 6); // the item sees 20 + 10
+  });
+
+  it('page_chain floor tolerance is relative: 13.605 rounds/s x 1.47 = 19.99935, x 0.2 + 5 = 8.99987 floors to 9, not 8', () => {
+    const { ds } = withItem('upgrade_eps2', {
+      modifiers: [mod('fr', 'fire_rate_pct', 47, { scope: 'bullet' })],
+      damage: [proc({ amount: { const: 33 }, procChancePct: { const: 20 }, cooldown: { const: 0.2 }, rateModel: 'page_chain' })],
+    });
+    ds.heroes.find((h) => h.key === 'hero_haze')!.weapon.roundsPerSecond = 13.605;
+    const s = src(run1(ds, 'upgrade_eps2'), 'upgrade_eps2.p');
+    expect(s.perSecond).toBeCloseTo(((13.605 * 1.47) / 9) * 33, 6);
+  });
+
+  it('an ability_slot with allowUltimate: false that is given 4 notes the fallback on the extra_cast row', () => {
+    const cond: ConditionDef = { kind: 'ability_slot', id: 'item.upgrade_fx.slot', label: 'slot', default: 1, allowUltimate: false };
+    const on: ConditionDef = { kind: 'toggle', id: 'item.upgrade_fx.on', label: 'on', default: true };
+    const ds = two({ modifiers: [mod('x', 'ability_charges', 0, { condition: on.id, extraCast: true, appliesTo: { kind: 'slot_condition', condition: cond.id } })] }, [cond, on]);
+    const refused = src(go(ds, { [cond.id]: 4 }), 'upgrade_fx.extra_cast');
+    expect(refused.trace.some((t) => /slot 4 not allowed; using slot 1/i.test(t.label))).toBe(true);
+    const fine = src(go(ds, { [cond.id]: 1 }), 'upgrade_fx.extra_cast');
+    expect(fine.trace.some((t) => /not allowed/.test(t.label))).toBe(false);
+  });
+
+  it('the triggering hit ignores a proc whose condition is off: only the active proc picks the hit (65 not 100)', () => {
+    const cond: ConditionDef = { kind: 'toggle', id: 'item.upgrade_fx.on', label: 'on', default: false };
+    const ds = two({
+      props: { Cd: P('Cd', 14) },
+      conditions: [cond],
+      damage: [
+        proc({ id: 'off', trigger: 'ability_damage', amount: { const: 0 }, minTriggerDamage: { const: 80 }, condition: cond.id }),
+        proc({ id: 'on', trigger: 'ability_damage', amount: { const: 0 }, minTriggerDamage: { const: 60 }, cooldown: { prop: 'Cd' }, onTrigger: ['cur'] }),
+        { ...common, kind: 'percent_health', id: 'cur', label: 'cur', damageType: 'spirit', percentPerSecond: { const: 10 }, of: 'current', duration: { const: 1 }, tickInterval: { const: 1 }, ignoresResist: true, afterTrigger: true } as never,
+      ],
+    });
+    // dagger 65 reaches 60 (the active proc): 10% x (2500 - 65) = 243.5. The inactive proc's threshold 80 would pick the ult: 240.
+    expect(src(go(ds), 'upgrade_fx.cur').perUse).toBeCloseTo(243.5, 9);
+  });
+});

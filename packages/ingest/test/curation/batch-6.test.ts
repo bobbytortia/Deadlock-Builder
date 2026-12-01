@@ -228,16 +228,18 @@ describe('batch 6: weapon toggle buffs (hero_haze)', () => {
     expect(run('kinetic_sash', { conditions: toggle('kinetic_sash', 'buff', false) }).stats.clipSize.value).toBe(25);
   });
 
-  it('Kinetic Dash: the +6 rounds last one magazine, so they are in the shown clip and perUse but not the sustained cycle (M35, A61)', () => {
+  it('Kinetic Dash: a dash before each magazine, so the +25% fire rate and the +6 rounds are in every sustained cycle (A61)', () => {
     const r = run('kinetic_sash');
     const w = r.sources.find((x) => x.id === 'weapon')!;
-    // cost 1600 -> +12% weapon damage: 5.26 x 1.12 = 5.8912; fire rate 9.5238 x 1.25 = 11.90475
+    // cost 1600 -> +12% weapon damage: 5.26 x 1.12 = 5.8912; fire rate 9.5238 x 1.25 = 11.90475; clip 25 + 6 = 31
     const bullet = 5.26 * 1.12;
     const rps = 9.5238 * 1.25;
-    expect(near(w.perUse!, 31 * bullet)).toBe(true); // the first magazine holds 31
-    // the steady-state cycle is the bare 25-round magazine at the faster fire rate: 25 x 5.8912 / (25 / 11.90475 + 2.35)
-    expect(near(w.sustainedPerSecond!, (25 * bullet) / (25 / rps + 2.35))).toBe(true);
+    expect(near(w.perUse!, 31 * bullet)).toBe(true);
+    // sustained = 31 x 5.8912 / (31 / 11.90475 + 2.35)
+    expect(near(w.sustainedPerSecond!, (31 * bullet) / (31 / rps + 2.35))).toBe(true);
     expect(w.perSecond!).toBeCloseTo(bullet * rps, 6);
+    const m = batch6.upgrade_kinetic_sash!.modifiers.find((x) => x.stat === 'clip_size_flat')!;
+    expect(m.magazineLimited).toBeUndefined();
   });
 
   it('Blood Tribute: +35% fire rate while toggled on (rev 204419)', () => {

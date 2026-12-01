@@ -12,12 +12,12 @@ export const curation: Curation = {
   damage: [],
   modifiers: [
     modifier({ id: 'kinetic_dash_fire_rate', stat: 'fire_rate_pct', value: prop('BonusFireRate'), scope: 'bullet', condition: cid(K, 'buff'), citation: 'items' }),
-    // ASSUMPTION(A61): the extra rounds last one magazine (M35 magazineLimited): in the shown clip, out of the sustained cycle
-    modifier({ id: 'kinetic_dash_clip', stat: 'clip_size_flat', value: prop('BonusClipSize'), scope: 'bullet', condition: cid(K, 'buff'), citation: 'items', assumptions: ['A61'], magazineLimited: true }),
+    // ASSUMPTION(A61): a dash before each magazine, so the extra rounds are in every magazine
+    modifier({ id: 'kinetic_dash_clip', stat: 'clip_size_flat', value: prop('BonusClipSize'), scope: 'bullet', condition: cid(K, 'buff'), citation: 'items', assumptions: ['A61'] }),
   ],
   conditions: [
     toggle(K, 'buff', 'Kinetic Dash buff (assumes active)', true),
   ],
   modelNotes:
-    'One magazine per trigger (A61): the extra rounds last for the next magazine only, so they show in the clip size and the first magazine, and the sustained reload cycle leaves them out (M35). The item has no cooldown and can be refreshed while you have stamina (page), so a per-cooldown refresh is not modelled and sustained DPS does not include the extra rounds. The fire rate bonus is kept in the sustained cycle.',
+    'Assumes a dash before each magazine (A61): the +25% fire rate and the +6 rounds count in every magazine, so sustained DPS includes both. The extra rounds really last one magazine per trigger and the fire rate buff for AbilityDuration; the item has no cooldown and can be refreshed while you have stamina (page).',
 };

@@ -62,6 +62,24 @@ describe('context conditions', () => {
   });
 });
 
+describe('ability_slot stepper', () => {
+  const slot = (allowUltimate?: false): ConditionDef => ({
+    kind: 'ability_slot', id: 'global.slot_t', label: 'Imbued ability', default: 1, ...(allowUltimate === false ? { allowUltimate: false as const } : {}),
+  });
+  const idxWith = (def: ConditionDef) => {
+    const idx = fixtureIndex();
+    idx.dataset.globalConditions.push(def);
+    return idx;
+  };
+  it('goes up to 3 with allowUltimate: false, and to 4 otherwise', () => {
+    const { unmount } = renderWithData(<ConditionsPanel build={build()} dispatch={noop} />, idxWith(slot(false)));
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    unmount();
+    renderWithData(<ConditionsPanel build={build()} dispatch={noop} />, idxWith(slot()));
+    expect(screen.getByText('1 / 4')).toBeInTheDocument();
+  });
+});
+
 describe('procs card', () => {
   const withProc = (procDps: number): BuildReport => {
     const r = makeSampleReport();

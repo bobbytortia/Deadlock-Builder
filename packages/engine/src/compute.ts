@@ -194,6 +194,16 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     return { on: n > 0, stacks: n, isStacks };
   };
   const isOn = (cond: string | null): boolean => cond === null || condValue(cond).on;
+  /** ability_slot conditions (allowUltimate: false) that were given 4 and fell back to the default: id -> default slot. */
+  const refusedSlot = new Map<string, number>();
+  for (const [id, raw] of Object.entries(input.conditions)) {
+    const def = defs.get(id);
+    if (def?.kind === 'ability_slot' && def.allowUltimate === false && raw === 4) refusedSlot.set(id, def.default);
+  }
+  const fallbackStep = (f: Modifier['appliesTo']) => {
+    if (f?.kind !== 'slot_condition' || !refusedSlot.has(f.condition)) return null;
+    return { label: `Slot 4 not allowed; using slot ${refusedSlot.get(f.condition)}`, op: 'set' as const, operand: refusedSlot.get(f.condition)!, result: refusedSlot.get(f.condition)!, sourceKey: null, citation: 'items' as const, assumption: null };
+  };
 
   // ── stats ──
   // M20: derived gates. Spirit damage is decided from the presence of an active spirit profile, not its size.
@@ -265,15 +275,22 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   sources.push(...meleeSources(env));
   for (const o of abilityOwners) {
     const mine = filtered.filter((m) => matchesAbility(m.mod.appliesTo, o, condValue));
-    if (mine.length === 0) {
+    // M19 note: exceptUltimate modifiers stay build-wide but the ultimate's own resolution leaves them out
+    const dropped = o.slot === 4 ? active.filter((m) => m.mod.exceptUltimate === true) : [];
+    if (mine.length === 0 && dropped.length === 0) {
       sources.push(...profileSources(env, o, isOn));
       continue;
     }
-    // M19: resolve this ability's stats with its filtered modifiers added
-    const r2 = resolveStats({ dataset, hero, input, items, active: [...active, ...mine] });
+    // M19: resolve this ability's stats with its filtered modifiers added (and the excepted ones removed)
+    const r2 = resolveStats({ dataset, hero, input, items, active: [...active.filter((m) => !dropped.includes(m)), ...mine] });
     const enemy2: EnemyMod[] = [...r2.enemyMods];
     if (condValue('global.target_parried').on) enemy2.push(parryMod);
-    sources.push(...profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn));
+    const rows = profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn);
+    for (const m of mine) {
+      const step = fallbackStep(m.mod.appliesTo);
+      if (step) for (const row of rows) row.trace = [...row.trace, step];
+    }
+    sources.push(...rows);
   }
   // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, and the ability hit. An item with an
   // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
@@ -287,7 +304,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     // M33: the hit that triggers an ability_damage proc with a threshold is the first spirit ability hit that reaches it
     let threshold: number | null = null;
     for (const p of o.damage as DamageProfile[]) {
-      if (p.kind === 'on_hit_proc' && p.trigger === 'ability_damage' && p.minTriggerDamage && p.minTier <= o.state) {
+      if (p.kind === 'on_hit_proc' && p.trigger === 'ability_damage' && p.minTriggerDamage && p.minTier <= o.state && isOn(p.condition)) {
         threshold = resolveValue(o, p.minTriggerDamage, ctx).value;
         break;
       }
@@ -414,7 +431,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       approximate: true,
       modelStatus: o.modelStatus,
       assumptions: cooldown !== null ? ['A13', 'A26'] : ['A26'],
-      trace: [{ label: `One more cast of ${matched} matching abilit${matched === 1 ? 'y' : 'ies'}: Σ perUse`, op: 'set', operand: extra, result: extra, sourceKey: o.key, citation: 'items', assumption: 'A26' }],
+      trace: [...(fallbackStep(m.mod.appliesTo) ? [fallbackStep(m.mod.appliesTo)!] : []), { label: `One more cast of ${matched} matching abilit${matched === 1 ? 'y' : 'ies'}: Σ perUse`, op: 'set', operand: extra, result: extra, sourceKey: o.key, citation: 'items', assumption: 'A26' }],
     });
   }
 

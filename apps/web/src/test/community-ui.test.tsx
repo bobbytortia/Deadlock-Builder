@@ -50,7 +50,7 @@ function mount(hash = '') {
 }
 async function openCommunity() {
   mount(encodeHash(idx, { mode: 'build', left: inferno(), right: emptyBuild() }));
-  fireEvent.click(await screen.findByRole('tab', { name: 'Community builds' }, { timeout: 15000 }));
+  fireEvent.click(await screen.findByRole('tab', { name: 'Community' }, { timeout: 15000 }));
 }
 
 beforeEach(() => {
@@ -66,7 +66,7 @@ describe('community builds UI', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     await openCommunity();
     expect(await screen.findByText(/Snapshot from/, {}, { timeout: 15000 })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'My build' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Build' }));
     expect(await screen.findByText('Weapon DPS', {}, { timeout: 15000 })).toBeInTheDocument();
   }, 40000);
 
@@ -76,6 +76,9 @@ describe('community builds UI', () => {
     const row = await screen.findByTestId('build-row-256053', {}, { timeout: 15000 });
     expect(row).toHaveTextContent('249,741 matches');
     expect(row).toHaveTextContent('50.3%');
+    const bar = within(row).getByRole('meter', { name: /win rate/i });
+    expect(bar).toHaveAttribute('aria-valuenow', '50.3');
+    expect(within(row).getByTestId('winrate-fill')).toHaveStyle({ width: '50.3%' });
     await waitFor(() => expect(within(row).getByTestId('late-summary')).toHaveTextContent(/DPS/), { timeout: 15000 });
     expect(screen.getByText(/Live/)).toBeInTheDocument();
   }, 40000);
@@ -86,8 +89,10 @@ describe('community builds UI', () => {
     const row = await screen.findByTestId('build-row-256053', {}, { timeout: 15000 });
     fireEvent.click(within(row).getByRole('button', { name: /stages/ }));
     const dps = await within(row).findByTestId('stage-late-dps', {}, { timeout: 15000 });
-    const shown = dps.textContent;
+    const shown = within(dps).getAllByText(/^[\d\s.\u2212-]+$/)[0]!.textContent;
     fireEvent.click(within(row).getByRole('button', { name: 'Open Late stage' }));
+    // final review 7: the Open button's panel is hidden, so focus moves to the Build tab instead of dropping to <body>
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Build' })));
     const card = (await screen.findByText('Weapon DPS', {}, { timeout: 15000 })).parentElement!;
     await waitFor(() => expect(card).toHaveTextContent(shown!), { timeout: 15000 });
     expect(screen.getByText(/Loaded/)).toBeInTheDocument();

@@ -95,10 +95,17 @@ describe('procs card', () => {
   });
   it('adds a sustained card on the sustained base: weaponSustainedDps 29.4 + procSustainedDps 4 = 33.4, only when > 0', () => {
     const { unmount } = renderWithData(<SummaryCards report={withProc(10, 0)} />);
-    expect(screen.queryByText('Sustained incl. procs')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stat-sustainedInclProcs')).not.toBeInTheDocument();
+    // no sustained procs: the sustained card itself carries the Best build's measure name (final review I1)
+    expect(screen.queryByText('Sustained DPS')).not.toBeInTheDocument();
+    const only = screen.getByText('Sustained DPS incl. procs').parentElement!;
+    expect(only).toHaveTextContent('29.4');
+    expect(only).toHaveTextContent('with reloads · no item procs');
     unmount();
     renderWithData(<SummaryCards report={withProc(10, 4)} />);
-    expect(screen.getByText('Sustained incl. procs').parentElement).toHaveTextContent('33.4');
+    expect(screen.getByText('Sustained DPS').parentElement).toHaveTextContent('29.4');
+    expect(screen.getByText('Sustained DPS incl. procs').parentElement).toHaveTextContent('33.4');
+    expect(screen.getByText('Sustained DPS incl. procs').parentElement).toHaveTextContent('weapon + item procs, with reloads');
     expect(screen.getByText('Weapon DPS incl. procs').parentElement).toHaveTextContent('65.6'); // firing is not mixed with sustained
   });
 });

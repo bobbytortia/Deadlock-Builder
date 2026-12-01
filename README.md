@@ -85,6 +85,30 @@ Full 48.6k. **Open** loads a stage into the calculator, where it shows the same 
   descriptions are shown as plain text.
 
 
+## Best build
+
+The **Best build** tab finds the strongest item set for your hero. You pick:
+- **Souls:** how many you have (Lane 3k, Early 9k, Mid 18k, Late 32k, Full 48.6k, or your own number).
+- **Measure:** *Fight T s* (total damage in a window of T seconds), *Sustained DPS incl. procs* (weapon + item procs,
+  with reloads), or *Full combo damage*. Each of the last two is the name of the Build-tab card that shows the same number.
+- **Min green items:** the fewest vitality items the build must contain (0 to 4).
+
+It then searches the legal item sets (slots, souls, upgrade components) and scores each with the same engine as the
+calculator.
+- **"Proven best"** means the search checked everything and no legal build beats this one.
+- **"Best found · not proven"** means time ran out first. "Within X%" says the best possible build could beat this one
+  by at most X%; it is shown only when X is under 10.
+- **Keep proving** adds search time (up to 2 minutes), starting from the best build so far.
+- **Buy order and item cards:** the result shows what to buy at each stage, and each item card says when to buy it,
+  what it does, the damage it adds and any thresholds it crosses. **Open in calculator** loads the build into the
+  Build tab.
+
+Assumptions (A121 to A123 in [docs/assumptions.md](docs/assumptions.md)):
+- Damage assumes an ideal single-target rotation: everything is used as soon as it is ready, with no misses or gaps.
+- Effective health (EHP) takes the bullet/spirit mix from the Best build tab's bullet-share slider (50/50 by default);
+  the Build tab's EHP card always uses 50/50. Both ignore healing, lifesteal and shields.
+- You get 9 item slots below 18,000 souls and 12 from 18,000.
+
 ## Corporate networks
 
 If `pnpm ingest` fails with **"TLS verification failed"**, your network is probably intercepting HTTPS. Security
@@ -147,7 +171,9 @@ distance and target-health bonuses (Close Quarters, Opening Rounds), stacks, tog
   damage depends on damage you take).
 - **Conditions:** bonuses that depend on distance or target health switch on from your Target settings. Toggles and
   stacks are listed under Conditions, with the defaults explained in [docs/item-effects.md](docs/item-effects.md).
-- **"Weapon DPS incl. procs"** adds bullet-triggered item damage to the gun's DPS.
+- **"Weapon DPS incl. procs"** adds bullet-triggered item damage to the gun's DPS while firing. **"Sustained DPS incl.
+  procs"** does the same with reloads, and is what the Best build's DPS measure maximises. A build with no item procs
+  shows one sustained card under that name.
 - **Full combo damage** counts each ability and each damaging item active once.
 
 ## Licences

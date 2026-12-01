@@ -1,37 +1,83 @@
+/*
+ * Design tokens (docs/specs/ui-overhaul.md §3). Dark only: a light theme is a non-goal.
+ * Every text colour here is checked against the surfaces in src/ui/__tests__/tokens.test.ts (contrast >= 4.5:1).
+ */
 :root {
-  --bg: #121214;
-  --panel: #1c1c20;
-  --panel-2: #26262c;
-  --border: #34343c;
-  --text: #e8e6e3;
-  --muted: #a09d98;
-  --accent: #d6b46a;
-  --accent-ink: #1a1405;
-  --danger: #e5645b;
-  --ok: #6fbf4f;
-  --weapon: #e8932c;
-  --spirit: #a974e0;
-  --vitality: #6fbf4f;
-  --radius: 8px;
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  /* surfaces */
+  --c-page: #0f0d0b;
+  --c-panel: #17140f;
+  --c-raised: #211c15;
+  --c-hairline: #3a3226;
+
+  /* brass accent */
+  --c-gold: #c8a463;
+  --c-gold-hover: #e0bd78;
+  --c-gold-ink: #17120a;
+
+  /* text */
+  --c-text: #efe6d2;
+  --c-text-muted: #a89f8c;
+
+  /* item categories */
+  --c-weapon: #e08a3c;
+  --c-vitality: #62b35a;
+  --c-spirit: #a070e0;
+
+  /* states */
+  --c-danger: #d4574a;
+  --c-approx: #d9a441;
+  --c-ok: #62b35a;
+
+  /* type */
+  --font-display: 'Oswald', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tracking-display: 0.06em;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: 40px;
+  --fs-stat: 32px;
+
+  /* space, shape, motion */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 150ms;
+  --container: 1500px;
+  --topbar-h: 56px;
+
+  /* Old names, kept as aliases so the existing stylesheet keeps working. */
+  --bg: var(--c-page);
+  --panel: var(--c-panel);
+  --panel-2: var(--c-raised);
+  --border: var(--c-hairline);
+  --text: var(--c-text);
+  --muted: var(--c-text-muted);
+  --accent: var(--c-gold);
+  --accent-ink: var(--c-gold-ink);
+  --danger: var(--c-danger);
+  --ok: var(--c-ok);
+  --weapon: var(--c-weapon);
+  --spirit: var(--c-spirit);
+  --vitality: var(--c-vitality);
+  --radius: var(--radius-md);
+  --focus: 0 0 0 2px var(--c-page), 0 0 0 4px var(--c-gold);
+
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --bg: #f4f2ee;
-    --panel: #ffffff;
-    --panel-2: #ece9e3;
-    --border: #d5d0c6;
-    --text: #1d1c1a;
-    --muted: #64615b;
-    --accent: #8a6a1c;
-    --accent-ink: #ffffff;
-    --danger: #b3261e;
-    --ok: #2f7d1e;
-    --weapon: #b86a0c;
-    --spirit: #7a3fc0;
-    --vitality: #3d8a24;
-    color-scheme: light;
+    --dur: 0ms;
   }
 }

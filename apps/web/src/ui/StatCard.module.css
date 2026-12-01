@@ -1,0 +1,68 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-raised);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.label {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+  padding-right: 14px; /* room for the approximate dot */
+}
+.labelTip { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.label [role='tooltip'] { font-family: var(--font-body); text-transform: none; letter-spacing: normal; font-weight: 400; color: var(--c-text); }
+.valueRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px var(--space-2); min-width: 0; }
+.value {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-lg);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--c-text);
+  animation: fadeIn var(--dur) var(--ease);
+  white-space: nowrap;
+}
+.unit { font-size: 0.6em; margin-left: 2px; color: var(--c-text-muted); }
+.lg .value { font-size: var(--fs-stat); }
+.hint { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
+/* corner brackets on headline cards */
+.lg::before,
+.lg::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.lg::before { top: -1px; left: -1px; border-top: 2px solid var(--c-gold); border-left: 2px solid var(--c-gold); }
+.lg::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--c-gold); border-right: 2px solid var(--c-gold); }
+
+.delta { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; animation: fadeIn var(--dur) var(--ease); }
+.up { color: var(--c-ok); }
+.down { color: var(--c-danger); }
+
+.approx { position: absolute; top: var(--space-2); right: var(--space-2); display: flex; font-family: var(--font-body); text-transform: none; letter-spacing: normal; }
+.dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-approx);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-approx) 22%, transparent);
+  cursor: help;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

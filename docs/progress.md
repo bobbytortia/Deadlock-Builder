@@ -13,8 +13,77 @@ Resume here. Most recent at the top.
 | 5. UI | ui (sonnet) | Phase A and Phase B done, verified in the browser. Images and descriptions wait for the live ingest |
 | 6. Share URLs, polish, Netlify | deploy (haiku) | Done. `pnpm release` passes; `_redirects` in place |
 | 7. Final review and README | architect | Done for the offline data. A live ingest, curation and engine Phase B follow when the network allows |
+| 8. Build optimiser (`packages/optimiser`, Best build tab) | architect, optimiser, ui | Done on branch `build-optimiser`, final review fixes applied; not merged. Proof target met for Lane only (see the 2026-12-01 log) |
+| 9. UI overhaul (design system, U1–U6) | architect, ui | Done on branch `build-optimiser`; not merged |
 
 ## Log
+
+### 2026-12-01: Build optimiser and UI overhaul (branch `build-optimiser`)
+- **Shipped:**
+  - `packages/optimiser`: two-phase search (greedy with exhaustive tiers, then branch-and-bound with a proof bound, M40),
+    measures Fight T s, Sustained DPS incl. procs (named Weapon DPS until the final review) and Full combo, min green items, locks and excludes, EHP (M39), buy order, item
+    cards, Keep proving. Assumptions A121–A123, mechanics M38–M40.
+  - Best build tab in the web app, run in a worker, built on the new design system (U1–U6).
+  - Bound soundness fixes with a randomised property test (700 problems, 0 violations).
+- **Acceptance (`packages/optimiser/test/acceptance.test.ts`, run with `DBM_SLOW=1`):** asserts the 9 Lane cases proven
+  within 10 s at min green 3, every result legal and no worse than phase 1, proven = brute force on small problems, and
+  wall time within limit + max(10%, 500 ms). Early to Full are reported, not asserted.
+- **Acceptance target "proven within 10 s for Lane, Early and Mid" NOT MET: 9/27 (Lane only) at min green 3; 15/27 at
+  min green 0** in the final run (21/27 in the Task 4 fix-round run on a quiet machine). The Mid weapon and combo cases sit
+  near the 10 s limit, and the final run was on a machine that stalled (several rows show 200 to 1,000 s wall time, so
+  their gaps are looser than a quiet run gives). Late and Full: 0/18 proven at min green 3.
+- **Min green 3, 10 s limit** (rows with seconds above 11 were stalled by the machine, not by the code; the values and
+  gaps of those rows are pessimistic):
+
+| Hero | Measure | Stage | Proven | Gap % | Seconds | Value |
+|---|---|---|---|---|---|---|
+| Infernus | fight 10 s | Lane | yes | - | 0.23 | 789.1 |
+| Infernus | weapon | Lane | yes | - | 0.13 | 33.3 |
+| Infernus | combo | Lane | yes | - | 0.08 | 450.4 |
+| Haze | fight 10 s | Lane | yes | - | 0.14 | 389.7 |
+| Haze | weapon | Lane | yes | - | 0.15 | 31.3 |
+| Haze | combo | Lane | yes | - | 0.06 | 71.6 |
+| Abrams | fight 10 s | Lane | yes | - | 0.13 | 696.1 |
+| Abrams | weapon | Lane | yes | - | 0.10 | 37.4 |
+| Abrams | combo | Lane | yes | - | 0.07 | 310.3 |
+| Infernus | fight 10 s | Early | no | 598.7 | 9.76 | 2330.2 |
+| Infernus | weapon | Early | no | 22.7 | 9.77 | 150.1 |
+| Infernus | combo | Early | no | 311.9 | 9.76 | 1961.6 |
+| Haze | fight 10 s | Early | no | 862 | stalled | 1631.7 |
+| Haze | weapon | Early | no | 43.8 | stalled | 144.6 |
+| Haze | combo | Early | no | 371.5 | stalled | 944.3 |
+| Abrams | fight 10 s | Early | no | 714 | stalled | 2721.7 |
+| Abrams | weapon | Early | no | 26.3 | 9.77 | 166.5 |
+| Abrams | combo | Early | no | 404.3 | 9.76 | 1849.6 |
+| Infernus | fight 10 s | Mid | no | 1360.3 | 10.05 | 3628.8 |
+| Infernus | weapon | Mid | no | 112.8 | 9.81 | 300.8 |
+| Infernus | combo | Mid | no | 516.3 | stalled | 2913.2 |
+| Haze | fight 10 s | Mid | no | 1858.7 | stalled | 2744.4 |
+| Haze | weapon | Mid | no | 152.6 | stalled | 324.4 |
+| Haze | combo | Mid | no | 683.9 | stalled | 1372.5 |
+| Abrams | fight 10 s | Mid | no | 1070.9 | 9.76 | 4921.4 |
+| Abrams | weapon | Mid | no | 145.6 | 9.79 | 305.3 |
+| Abrams | combo | Mid | no | 586.2 | stalled | 2782.9 |
+
+  Late and Full (min green 3): none proven; gaps 935.6% to 1,670.3% for fight, 77.1% to 235.4% for weapon, 144.5% to 405.4%
+  for combo (full table in `.superpowers/sdd/2026-12-01-build-optimiser/task-8-report.md`).
+- **What would close the gap:** a joint relaxation for the ability rows in combo and fight. Today the bound adds each
+  ability's best tier and each item's best contribution separately; the weapon measure has a tangent bound (M40.10) that
+  couples them, but combo and fight do not. The green quota is the other obstacle for weapon and combo (21/27 with none).
+- **Deferred (ledger "minor" lines):**
+  - Task 1: EHP has no barriers or shields; alt fire excluded from fight (say so in the results text); spin-up starts at max
+    rate; DoT cut-off proportional; extra-cast DoTs counted in full; equality-test gaps; fightDamage computed twice for unset ramps.
+  - Task 4: incumbent re-scored twice on Keep proving; phase 2 can return an unverified incumbent when nothing feasible is
+    found; gap refinement only in a 150 ms window (loose but valid); the worker sums `elapsedMs` across Keep-proving runs.
+  - U4: "Sustained DPS" label lost "weapon"; sticky-column tooltips never flip up; 2 s delta flashes on hero switch;
+    Charts.tsx hex copies of tokens; `useFitsWindow` hard-codes a gap; Results.tsx is 512 lines; a scrollIntoView stub
+    without try/finally; no test for procs cards hidden at procs = 0.
+  - U6: cancelling an extension disables Keep proving; the worker dataset chunk is a second 1 MB copy.
+- **Ideas still open:** a fight (T) card in the Build tab Results so the optimiser's fight number can be checked after Open;
+  the Lane-phase recommender (hero, partner, two enemy laners, with deadlock-api matchup data); the per-item
+  category-threshold jumps beyond the cards now shown.
+- **Not merged or pushed.**
+
 
 ### 2026-11-26: Step 1 discovery
 - Found the wiki is MediaWiki 1.46 with JSON data pages (`Data:HeroData.json`, `Data:AbilityData.json`, `Data:ItemData.json`, `Data:AbilityCards.json`, `Data:ItemCards.json`, `Data:ItemInvestmentData.json`, `Data:SoulUnlockData.json`, `Data:LatestUpdate.json`), written by the Deadbot datamining bot. Ingestion fetches these with `action=raw`; no HTML scraping.

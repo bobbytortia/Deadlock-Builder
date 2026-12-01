@@ -1,0 +1,67 @@
+.row {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-raised);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) minmax(0, 1.4fr) auto;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  margin: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  transition: background var(--dur) var(--ease);
+}
+.head:hover { background: color-mix(in srgb, var(--c-gold) 6%, transparent); }
+.head:hover .name { color: var(--c-gold-hover); }
+.title { display: flex; align-items: center; gap: var(--space-2); min-width: 0; flex-wrap: wrap; }
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+  transition: color var(--dur) var(--ease);
+}
+.meta { font-size: var(--fs-sm); color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
+.win { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.winText { font-size: var(--fs-sm); color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
+.bar {
+  position: relative;
+  height: 6px;
+  background: var(--c-page);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.fill { height: 100%; background: var(--c-gold); transition: width var(--dur) var(--ease); }
+.mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--c-text-muted); }
+.late { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: var(--space-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.desc {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+@media (max-width: 900px) {
+  .head { grid-template-columns: minmax(0, 1fr); }
+  .actions { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head, .name, .fill { transition: none; }
+}

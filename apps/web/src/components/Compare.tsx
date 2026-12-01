@@ -2,11 +2,14 @@ import { useMemo } from 'react';
 import type { BuildReport } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt, fmtSigned } from '../format';
+import { FULL_COMBO, SUSTAINED_DPS, WEAPON_DPS } from '../labels';
 import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction, BuildState } from '../state/build';
 import { useReport } from '../hooks';
 import type { ReportState } from '../engine';
-import { CalcFailed, ResultsBoundary } from './Results';
+import { CalcFailed, isApprox, reportAssumptions, ResultsBoundary } from './Results';
+import { Button, Panel, PanelHeader, StatCard } from '../ui';
+import css from './Compare.module.css';
 import { AbilitiesPanel } from './AbilitiesPanel';
 import { BuilderHeader } from './BuilderHeader';
 import { ConditionsPanel } from './ConditionsPanel';
@@ -23,11 +26,19 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
     const l = new Map(left.sources.map((x) => [x.id, x]));
     const r = new Map(right.sources.map((x) => [x.id, x]));
     const ids = [...new Set([...l.keys(), ...r.keys()])];
-    const row = (id: string, label: string, a: number, b: number) => ({ id, label, a, b, delta: b - a, pct: a === 0 ? null : ((b - a) / a) * 100 });
+    // The difference of the shown values (1 decimal), so a tiny difference is "0.0" and never coloured "+0.0".
+    const row = (id: string, label: string, a: number, b: number) => ({
+      id,
+      label,
+      a,
+      b,
+      delta: roundTo(roundTo(b, 1) - roundTo(a, 1), 1),
+      pct: a === 0 ? null : roundTo(((b - a) / a) * 100, 1),
+    });
     const summary = [
-      row('summary.weaponDps', 'Weapon DPS', left.summary.weaponDps, right.summary.weaponDps),
-      row('summary.weaponSustainedDps', 'Sustained weapon DPS', left.summary.weaponSustainedDps, right.summary.weaponSustainedDps),
-      row('summary.fullComboDamage', 'Full combo damage', left.summary.fullComboDamage, right.summary.fullComboDamage),
+      row('summary.weaponDps', WEAPON_DPS, left.summary.weaponDps, right.summary.weaponDps),
+      row('summary.weaponSustainedDps', SUSTAINED_DPS, left.summary.weaponSustainedDps, right.summary.weaponSustainedDps),
+      row('summary.fullComboDamage', FULL_COMBO, left.summary.fullComboDamage, right.summary.fullComboDamage),
     ];
     return [
       ...summary,
@@ -52,6 +63,50 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** `n` rounded to `decimals` places, with −0 folded into 0. */
+function roundTo(n: number, decimals: number): number {
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f || 0;
+}
+
+const SUMMARY: { key: 'weaponDps' | 'weaponSustainedDps' | 'fullComboDamage'; label: string; decimals: number }[] = [
+  { key: 'weaponDps', label: WEAPON_DPS, decimals: 1 },
+  { key: 'weaponSustainedDps', label: SUSTAINED_DPS, decimals: 1 },
+  { key: 'fullComboDamage', label: FULL_COMBO, decimals: 0 },
+];
+
+const reportApprox = (r: BuildReport) => r.approximate || r.sources.some(isApprox);
+
+/** The headline numbers of both builds side by side; the right card shows right minus left. */
+export function CompareSummary({ left, right }: { left: BuildReport; right: BuildReport }) {
+  return (
+    <div className={css.summary}>
+      {SUMMARY.map(({ key, label, decimals }) => (
+        <div key={key} className={css.pair} data-testid={`compare-${key}`}>
+          <StatCard
+            label={label}
+            value={left.summary[key]}
+            format={(n) => fmt(n, decimals)}
+            hint="Left"
+            approximate={reportApprox(left)}
+            assumptions={reportAssumptions(left)}
+          />
+          <StatCard
+            label={label}
+            value={right.summary[key]}
+            format={(n) => fmt(n, decimals)}
+            hint="Right"
+            delta={roundTo(roundTo(right.summary[key], decimals) - roundTo(left.summary[key], decimals), decimals)}
+            formatDelta={(n) => fmtSigned(n, decimals)}
+            approximate={reportApprox(right)}
+            assumptions={reportAssumptions(right)}
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -84,32 +139,38 @@ function Column({ build, dispatch, title, report }: { build: BuildState; dispatc
 }
 
 export function Compare({ app, dispatch }: { app: AppState; dispatch: (a: AppAction) => void }) {
-  const left = useReport(toDraft(app.left));
-  const right = useReport(toDraft(app.right));
+  // Memoised so an unchanged build keeps the same draft object (a fresh one each render restarts the debounce forever).
+  const leftDraft = useMemo(() => toDraft(app.left), [app.left]);
+  const rightDraft = useMemo(() => toDraft(app.right), [app.right]);
+  const left = useReport(leftDraft);
+  const right = useReport(rightDraft);
   const share = <ShareButton app={app} />;
   const dl = (action: BuildAction) => dispatch({ type: 'build', side: 'left', action });
   const dr = (action: BuildAction) => dispatch({ type: 'build', side: 'right', action });
   return (
     <>
-      <div className={s.row} style={{ marginBottom: 14 }}>
-        <h1 className={s.grow}>Compare builds</h1>
+      <div className={css.top}>
+        <h1 className={css.h1}>Compare builds</h1>
         {share}
-        <button className={s.btn} onClick={() => dispatch({ type: 'swap' })}>Swap sides</button>
-        <button className={s.btn} onClick={() => dispatch({ type: 'exitCompare' })}>Back to builder</button>
+        <Button onClick={() => dispatch({ type: 'swap' })}>Swap sides</Button>
+        <Button onClick={() => dispatch({ type: 'exitCompare' })}>Back to builder</Button>
       </div>
       <div className={s.stack}>
-        <section className={s.panel} aria-label="Difference">
-          <h2>Difference by source <span className={`${s.muted} ${s.small}`} style={{ fontWeight: 400 }}>(right minus left)</span></h2>
+        <Panel label="Difference" brackets>
+          <PanelHeader title="Difference by source" meta="(right minus left)" />
           <ResultsBoundary shareLink={share} resetKey={app}>
             {left.status === 'ok' && right.status === 'ok' ? (
-              <DiffTable left={left.report} right={right.report} />
+              <div className={css.body}>
+                <CompareSummary left={left.report} right={right.report} />
+                <DiffTable left={left.report} right={right.report} />
+              </div>
             ) : left.status === 'error' || right.status === 'error' ? (
               <CalcFailed message={left.status === 'error' ? left.message : right.status === 'error' ? right.message : undefined} shareLink={share} />
             ) : (
-              <p className={s.muted}>Calculating&hellip;</p>
+              <p className={css.muted}>Calculating&hellip;</p>
             )}
           </ResultsBoundary>
-        </section>
+        </Panel>
         <TargetPanel build={app.left} dispatch={dl} note="(shared by both builds)" />
         <div className={s.compareCols}>
           <Column build={app.left} dispatch={dl} title="Left" report={left} />

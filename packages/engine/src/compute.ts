@@ -9,6 +9,7 @@ import type {
   ConditionDef,
   Dataset,
   DamageSourceResult,
+  Hero,
   Item,
   ResolvedStats,
   StatKey,
@@ -25,9 +26,9 @@ import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
 import { NON_APPROX, effectivePellets, reloadSeconds, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
-import type { Gates } from './stats.ts';
+import type { Gates, StatsResult } from './stats.ts';
 import { uniq } from './trace.ts';
-import type { EnemyMod, Env, Owner } from './types.ts';
+import type { ActiveMod, EnemyMod, Env, Owner } from './types.ts';
 import { abilityWarnings } from './validate.ts';
 
 const MAX_ITEMS = 12;
@@ -112,23 +113,106 @@ function matchesAbility(
 }
 
 export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildReport {
-  const { input, tooMany } = normalise(draft);
-  const warnings: BuildWarning[] = [];
-  const hero = dataset.heroes.find((h) => h.key === input.heroKey);
-  if (!hero) {
-    return {
-      heroKey: input.heroKey,
-      stats: emptyStats(),
-      sources: [],
-      unmodelled: [],
-      summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0, procDps: 0, procSustainedDps: 0 },
-      approximate: false,
-      warnings: [{ code: 'unknown_hero', message: `Unknown hero "${input.heroKey}".` }],
-    };
-  }
+  return computeCore(dataset, draft, {}).report;
+}
 
-  // ── validation ──
-  if (tooMany) warnings.push({ code: 'too_many_items', message: `More than ${MAX_ITEMS} items; extra items ignored.` });
+/** How a source row counts in a fight window (M38). Rows with no entry are cast rows (ability, item active, extra cast). */
+export type FightRole =
+  | { kind: 'skip' }
+  | { kind: 'rate'; magazineLimited: boolean }
+  | {
+      kind: 'proc';
+      /** Ability keys whose casts trigger the proc. */
+      keys: string[];
+      /** `cast`: one fire per qualifying cast; `combo`: one per combo (the slowest qualifying ability's casts). */
+      mode: 'cast' | 'combo';
+      /** Minimum seconds between fires (the proc's cooldown or charge-up); Infinity = once; null = none. */
+      period: number | null;
+      /** Damage of one fire, nested profiles excluded. */
+      perFire: number;
+      nested: Array<{ id: string; perFire: number }>;
+    };
+
+export interface RampInfo {
+  id: string;
+  /** Stack cap of the ramp, at most the condition's `max`. */
+  cap: number;
+  perSecond?: number;
+  secondsToMax?: number;
+  /** The build's conditions record gives this id a value: it wins over the ramp. */
+  explicit: boolean;
+}
+
+export interface FightMeta {
+  weapon: { firstFireSeconds: number; cycleFireSeconds: number; firstReloadSeconds: number; reloadSeconds: number } | null;
+  roles: Map<string, FightRole>;
+  ramps: RampInfo[];
+}
+
+export interface CoreResult {
+  report: BuildReport;
+  meta: FightMeta;
+}
+
+/** Everything `computeTierVariants` resolves once for an item set. */
+export interface Shared {
+  input: BuildInput;
+  hero: Hero;
+  items: Item[];
+  heroAbilities: Array<Ability | undefined>;
+  /** too_many_items and the item warnings (they come before the ability warnings). */
+  headWarnings: BuildWarning[];
+  /** unknown_condition warnings (they come after the ability warnings). */
+  condWarnings: BuildWarning[];
+  itemOwners: Owner[];
+  statsCache: Map<string, { id: number; res: StatsResult }>;
+  /** Source rows by their inputs. Rows are shallow-copied out (the later stages reassign fields, never mutate in place). */
+  rowCache: Map<string, DamageSourceResult[]>;
+  r2Cache: Map<string, StatsResult>;
+  /** Scale types of the props a row reads, by owner, tier and row (a function of the data only). */
+  scaleCache: Map<string, Set<string>>;
+  itemProfiles: Map<string, { o: Owner; p: DamageProfile }>;
+  /** The condition ids each item's damage profiles read. */
+  condIds: Map<Owner, string[]>;
+}
+
+export interface CoreOpts {
+  /** Stack counts that replace the default of a `stacks` condition (the fight's time-averaged ramp). */
+  stackOverrides?: ReadonlyMap<string, number>;
+  /** Item-dependent work done once; `abilities` then replaces the input's ability tiers. */
+  shared?: Shared;
+  abilities?: BuildInput['abilities'];
+}
+
+/** Resolves the item-dependent part of `computeBuild` once. Returns null for an unknown hero (use `computeBuild`). */
+export function makeShared(dataset: Dataset, draft: BuildInputDraft): Shared | null {
+  const { input, tooMany } = normalise(draft);
+  const hero = dataset.heroes.find((h) => h.key === input.heroKey);
+  if (!hero) return null;
+  const headWarnings: BuildWarning[] = [];
+  if (tooMany) headWarnings.push({ code: 'too_many_items', message: `More than ${MAX_ITEMS} items; extra items ignored.` });
+  const { items, warnings: itemWarnings } = resolveItems(dataset, input);
+  headWarnings.push(...itemWarnings);
+  const itemOwners = items.map(itemOwner);
+  return {
+    input,
+    hero,
+    items,
+    heroAbilities: hero.abilityKeys.map((k) => dataset.abilities.find((a) => a.key === k)),
+    headWarnings,
+    condWarnings: conditionWarnings(dataset, input),
+    itemOwners,
+    statsCache: new Map(),
+    rowCache: new Map(),
+    r2Cache: new Map(),
+    scaleCache: new Map(),
+    condIds: new Map(itemOwners.map((o) => [o, [...new Set((o.damage as DamageProfile[]).flatMap((p) => (p.condition === null ? [] : [p.condition])))]] as const)),
+    itemProfiles: new Map(itemOwners.flatMap((o) => (o.damage as DamageProfile[]).map((p) => [`${o.key}.${p.id}`, { o, p }] as const))),
+  };
+}
+
+function resolveItems(dataset: Dataset, input: BuildInput): { items: Item[]; warnings: BuildWarning[] } {
+  const warnings: BuildWarning[] = [];
   const items: Item[] = [];
   const seen = new Set<string>();
   for (const key of input.items) {
@@ -141,15 +225,60 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     if (!it) warnings.push({ code: 'unknown_item', message: `Unknown item "${key}".` });
     else items.push(it);
   }
-  const heroAbilities = hero.abilityKeys.map((k) => dataset.abilities.find((a) => a.key === k));
-  warnings.push(...abilityWarnings(dataset, input, heroAbilities));
+  return { items, warnings };
+}
 
+function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] {
+  const warnings: BuildWarning[] = [];
   const allConds = new Set<string>(dataset.globalConditions.map((c) => c.id));
   for (const a of dataset.abilities) for (const c of a.conditions) allConds.add(c.id);
   for (const i of dataset.items) for (const c of i.conditions) allConds.add(c.id);
   for (const id of Object.keys(input.conditions)) {
     if (!allConds.has(id)) warnings.push({ code: 'unknown_condition', message: `Unknown condition "${id}".` });
   }
+  return warnings;
+}
+
+export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
+  const sh = opts.shared;
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [] };
+  let input: BuildInput;
+  let tooMany = false;
+  if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
+  else ({ input, tooMany } = normalise(draft));
+  const warnings: BuildWarning[] = [];
+  const hero = sh ? sh.hero : dataset.heroes.find((h) => h.key === input.heroKey);
+  if (!hero) {
+    return {
+      meta,
+      report: {
+        heroKey: input.heroKey,
+        stats: emptyStats(),
+        sources: [],
+        unmodelled: [],
+        summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0, procDps: 0, procSustainedDps: 0 },
+        approximate: false,
+        warnings: [{ code: 'unknown_hero', message: `Unknown hero "${input.heroKey}".` }],
+      },
+    };
+  }
+
+  // ── validation ──
+  let items: Item[];
+  let heroAbilities: Array<Ability | undefined>;
+  if (sh) {
+    items = sh.items;
+    heroAbilities = sh.heroAbilities;
+    warnings.push(...sh.headWarnings);
+  } else {
+    if (tooMany) warnings.push({ code: 'too_many_items', message: `More than ${MAX_ITEMS} items; extra items ignored.` });
+    const r = resolveItems(dataset, input);
+    items = r.items;
+    warnings.push(...r.warnings);
+    heroAbilities = hero.abilityKeys.map((k) => dataset.abilities.find((a) => a.key === k));
+  }
+  warnings.push(...abilityWarnings(dataset, input, heroAbilities));
+  warnings.push(...(sh ? sh.condWarnings : conditionWarnings(dataset, input)));
 
   // ── owners ──
   const abilityOwners: Owner[] = [];
@@ -157,7 +286,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     const state = input.abilities[i];
     if (a && state !== undefined && state !== 'locked') abilityOwners.push(abilityOwner(a, state));
   });
-  const itemOwners = items.map(itemOwner);
+  const itemOwners = sh ? sh.itemOwners : items.map(itemOwner);
   const owners = [...abilityOwners, ...itemOwners];
 
   // ── conditions ──
@@ -188,7 +317,10 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     }
     const isStacks = def.kind === 'stacks';
     let n: number;
-    if (raw === undefined) n = def.kind === 'toggle' ? (def.default ? 1 : 0) : def.default;
+    if (raw === undefined) {
+      const ov = def.kind === 'stacks' ? opts.stackOverrides?.get(id) : undefined;
+      n = ov !== undefined ? ov : def.kind === 'toggle' ? (def.default ? 1 : 0) : def.default;
+    }
     else if (typeof raw === 'boolean') n = raw ? 1 : 0;
     else n = raw;
     return { on: n > 0, stacks: n, isStacks };
@@ -219,7 +351,20 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   // M19: modifiers with `appliesTo` leave the build-wide stats and apply per matching ability.
   const active = allActive.filter((m) => m.mod.appliesTo === undefined);
   const filtered = allActive.filter((m) => m.mod.appliesTo !== undefined);
-  const res = resolveStats({ dataset, hero, input, items, active });
+  // Tier sets that leave the active modifiers (and the tiers their values read) unchanged resolve the same stats: reuse them.
+  const modSig = (ms: ActiveMod[]) => ms.map((m) => `${m.owner.key}@${m.owner.state}.${m.mod.id}*${m.mult}`).join(',');
+  let statsId = -1;
+  let res: StatsResult;
+  if (sh) {
+    const key = `${gates.headshots ? 1 : 0}${gates.spiritDamage ? 1 : 0}|${modSig(active)}`;
+    const hit = sh.statsCache.get(key);
+    if (hit) ({ id: statsId, res } = hit);
+    else {
+      res = resolveStats({ dataset, hero, input, items, active });
+      statsId = sh.statsCache.size;
+      sh.statsCache.set(key, { id: statsId, res });
+    }
+  } else res = resolveStats({ dataset, hero, input, items, active });
   const { stats, ctx } = res;
 
   // enemy-side modifiers, plus the parry amp (M9: multiplicative +25%, scope all)
@@ -265,27 +410,56 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   };
 
   // ── sources ──
+  // A row is a pure function of the resolved stats (statsId), its owner (and tier), the conditions its profiles read and, for items,
+  // the triggering hit. Tier variants reuse rows by that key; the later stages reassign row fields and never mutate them in place.
+  const cachedRows = (key: string, make: () => DamageSourceResult[]): DamageSourceResult[] => {
+    if (!sh) return make();
+    const full = `${statsId}|${key}`;
+    const hit = sh.rowCache.get(full);
+    if (hit) return hit.map((r) => ({ ...r }));
+    const rows = make();
+    sh.rowCache.set(full, rows.map((r) => ({ ...r })));
+    return rows;
+  };
+  const condIdsOf = (o: Owner): string[] => {
+    const ids = new Set<string>();
+    for (const p of o.damage as DamageProfile[]) if (p.condition !== null) ids.add(p.condition);
+    return [...ids];
+  };
+  const condSig = (o: Owner): string => {
+    const ids = sh?.condIds.get(o) ?? condIdsOf(o);
+    if (ids.length === 0) return '';
+    return ids.map((id) => { const c = condValue(id); return `${id}=${c.on ? 1 : 0}:${c.stacks}`; }).join(',');
+  };
   const sources: DamageSourceResult[] = [];
   const ws = weaponStats(hero, hero.weapon, false, input.boons, res.totalSP, stats);
-  sources.push(weaponSource(env, hero, hero.weapon, false, ws));
+  sources.push(...cachedRows('weapon', () => [weaponSource(env, hero, hero.weapon, false, ws)]));
   if (hero.altFire) {
     const alt = weaponStats(hero, hero.altFire, true, input.boons, res.totalSP, stats);
-    sources.push(weaponSource(env, hero, hero.altFire, true, alt));
+    sources.push(...cachedRows('alt', () => [weaponSource(env, hero, hero.altFire!, true, alt)]));
   }
-  sources.push(...meleeSources(env));
+  sources.push(...cachedRows('melee', () => meleeSources(env)));
   for (const o of abilityOwners) {
     const mine = filtered.filter((m) => matchesAbility(m.mod.appliesTo, o, condValue));
     // M19 note: exceptUltimate modifiers stay build-wide but the ultimate's own resolution leaves them out
     const dropped = o.slot === 4 ? active.filter((m) => m.mod.exceptUltimate === true) : [];
     if (mine.length === 0 && dropped.length === 0) {
-      sources.push(...profileSources(env, o, isOn));
+      sources.push(...cachedRows(`a|${o.key}@${o.state}|${condSig(o)}`, () => profileSources(env, o, isOn)));
       continue;
     }
     // M19: resolve this ability's stats with its filtered modifiers added (and the excepted ones removed)
-    const r2 = resolveStats({ dataset, hero, input, items, active: [...active.filter((m) => !dropped.includes(m)), ...mine] });
+    const r2Sig = `${modSig(dropped)}|${modSig(mine)}`;
+    const resolveR2 = () => resolveStats({ dataset, hero, input, items, active: [...active.filter((m) => !dropped.includes(m)), ...mine] });
+    let r2: StatsResult;
+    if (sh) {
+      const k2 = `${statsId}|${r2Sig}`;
+      const got = sh.r2Cache.get(k2);
+      if (got) r2 = got;
+      else { r2 = resolveR2(); sh.r2Cache.set(k2, r2); }
+    } else r2 = resolveR2();
     const enemy2: EnemyMod[] = [...r2.enemyMods];
     if (condValue('global.target_parried').on) enemy2.push(parryMod);
-    const rows = profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn);
+    const rows = cachedRows(`a2|${o.key}@${o.state}|${condSig(o)}|${r2Sig}`, () => profileSources({ ...env, stats: r2.stats, ctx: r2.ctx, mit: { ...mit, enemyMods: enemy2 } }, o, isOn));
     for (const m of mine) {
       const step = fallbackStep(m.mod.appliesTo);
       if (step) for (const row of rows) row.trace = [...row.trace, step];
@@ -309,11 +483,15 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, and the ability hit. An item with an
   // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
   const baseBullet = hero.weapon.bulletDamage + hero.perBoon.bulletDamage * input.boons; // M3 baseBullet
+  // the ability rows are final before any item row is built: scan them once, not once per item
+  const abilityHits = sources.filter((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
+  const lightMelee = sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null;
   const itemEnvFor = (o: Owner): Env => {
     let slotCond: string | null = null;
     for (const m of o.modifiers as Modifier[]) if (m.appliesTo?.kind === 'slot_condition') { slotCond = m.appliesTo.condition; break; }
     if (slotCond === null) slotCond = o.conditions.find((c) => c.kind === 'ability_slot')?.id ?? null;
-    const pool = sources.filter((x) => x.origin.kind === 'ability' && (slotCond === null || x.origin.slot === condValue(slotCond!).stacks) && x.perHit.afterAmps > 0);
+    const slotWanted = slotCond === null ? null : condValue(slotCond).stacks;
+    const pool = slotWanted === null ? abilityHits : abilityHits.filter((x) => x.origin.kind === 'ability' && x.origin.slot === slotWanted);
     const hit = pool[0];
     // M33: the hit that triggers an ability_damage proc with a threshold is the first spirit ability hit that reaches it
     let threshold: number | null = null;
@@ -328,15 +506,37 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       ...env,
       triggerHit: {
         bullet: sources[0]?.perHit.afterAmps ?? 0,
-        melee: sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null,
+        melee: lightMelee,
         ability: hit?.perHit.afterAmps ?? null,
         baseBullet,
         abilityFinal: (triggering ?? hit)?.perHit.final ?? 0,
       },
     };
   };
-  for (const o of itemOwners) sources.push(...profileSources(itemEnvFor(o), o, isOn));
+  for (const o of itemOwners) {
+    const ie = itemEnvFor(o);
+    const th = ie.triggerHit!;
+    sources.push(...cachedRows(`i|${o.key}|${condSig(o)}|${th.bullet},${th.melee},${th.ability},${th.baseBullet},${th.abilityFinal}`, () => profileSources(ie, o, isOn)));
+  }
 
+  // M38: how often a counted or ability-triggered proc may fire (its own cooldown, else the item's charge-up; Infinity = once)
+  const procPeriod = (o: Owner, p: Extract<DamageProfile, { kind: 'on_hit_proc' }>, limited: boolean): number | null => {
+    const chargeUp = 'AbilityChargeUpTime' in o.props;
+    let period: number | null = null;
+    if (p.cooldown !== null) {
+      const c = resolveValue(o, p.cooldown, ctx).value;
+      const r = chargeUp ? c : c * Math.max(0, 1 - stats.item_cooldown_pct.value / 100); // M18
+      if (r > 0) period = r;
+    }
+    if (period === null && chargeUp) {
+      const c = resolveValue(o, { prop: 'AbilityChargeUpTime' }, ctx).value;
+      if (c > 0) period = c;
+    }
+    return period === null && limited ? Infinity : period;
+  };
+  const abilityKeysOf = (pred: (x: DamageSourceResult) => boolean): string[] =>
+    uniq(sources.filter((x) => x.origin.kind === 'ability' && pred(x)).map((x) => x.origin.key));
+  const procInfo = new Map<string, { keys: string[]; mode: 'cast' | 'combo'; period: number | null }>();
   // M27: an ability_damage proc with a threshold fires once per qualifying ability cast, never per hit
   const procCount = new Map<string, number>();
   for (const o of itemOwners) {
@@ -350,6 +550,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
         const ult = sources.some((x) => x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0);
         const fires = ult ? 1 : 0;
         procCount.set(row.id, fires);
+        procInfo.set(row.id, { keys: abilityKeysOf((x) => x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0), mode: 'cast', period: procPeriod(o, p, false) });
         row.hitsPerUse = fires;
         row.perUse = row.perHit.final * fires;
         row.trace = [...row.trace, { label: ult ? 'An unlocked ultimate deals damage: fires once' : 'No unlocked damaging ultimate: fires 0 times', op: 'set', operand: fires, result: row.perUse, sourceKey: o.key, citation: 'items', assumption: null }];
@@ -369,6 +570,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
         }
         const fires = sum >= threshold ? 1 : 0;
         procCount.set(row.id, fires);
+        procInfo.set(row.id, { keys: abilityKeysOf((x) => x.damageType === 'spirit'), mode: 'combo', period: procPeriod(o, p, false) });
         row.hitsPerUse = fires;
         row.perUse = row.perHit.final * fires;
         row.assumptions = uniq([...row.assumptions, 'A120']);
@@ -386,6 +588,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       const limited = p.cooldown !== null || 'AbilityChargeUpTime' in o.props;
       const count = limited ? Math.min(qualifying.size, 1) : qualifying.size;
       procCount.set(row.id, count);
+      procInfo.set(row.id, { keys: [...qualifying], mode: 'cast', period: procPeriod(o, p, limited) });
       row.hitsPerUse = count;
       row.perUse = row.perHit.final * count;
       row.assumptions = uniq([...row.assumptions, 'A25']);
@@ -489,6 +692,16 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const cycleClip = env.limitedClipFlat !== 0 ? Math.max(0, Math.floor(ws.clipSize.value - env.limitedClipFlat + 1e-9)) : ws.clipSize.value;
   const fireTime = ws.firingRps.value > 0 ? cycleClip / ws.firingRps.value : 0;
   const cycleSeconds = fireTime + reloadSeconds(hero.weapon, cycleClip, stats.reload_time_pct.value);
+  // M38: the weapon's magazine timeline. The first magazine holds the shown clip (M35 rounds included), later ones the cycle clip.
+  const firingRps = ws.firingRps.value;
+  if (firingRps > 0) {
+    meta.weapon = {
+      firstFireSeconds: ws.clipSize.value / firingRps,
+      cycleFireSeconds: cycleClip / firingRps,
+      firstReloadSeconds: reloadSeconds(hero.weapon, ws.clipSize.value, stats.reload_time_pct.value),
+      reloadSeconds: reloadSeconds(hero.weapon, cycleClip, stats.reload_time_pct.value),
+    };
+  }
   const procIds = new Set<string>();
   const viaBuildUp = new Set<string>();
   for (const o of itemOwners) {
@@ -533,6 +746,49 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     }
   }
 
+  // ── M38 fight roles ──
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.minTier > o.state || !isOn(p.condition)) continue;
+      const id = `${o.key}.${p.id}`;
+      if (p.kind === 'build_up') {
+        meta.roles.set(`${o.key}.${p.onTrigger}`, { kind: 'skip' });
+        meta.roles.set(id, { kind: 'rate', magazineLimited: false });
+      } else if (p.kind === 'on_hit_proc') {
+        for (const nid of p.onTrigger ?? []) meta.roles.set(`${o.key}.${nid}`, { kind: 'skip' });
+        if (p.trigger === 'bullet' || p.trigger === 'headshot') {
+          meta.roles.set(id, { kind: 'rate', magazineLimited: p.magazineLimited === true });
+        } else if (p.trigger === 'ability_damage') {
+          const row = byId.get(id);
+          if (!row) continue;
+          const count = procCount.get(id);
+          const info = procInfo.get(id) ?? { keys: abilityKeysOf((x) => x.perHit.afterAmps > 0), mode: 'cast' as const, period: procPeriod(o, p, false) };
+          const nested = (p.onTrigger ?? []).flatMap((nid) => {
+            const nr = byId.get(`${o.key}.${nid}`);
+            if (!nr) return [];
+            return [{ id: nr.id, perFire: count === undefined ? nr.perUse ?? 0 : count === 0 ? 0 : (nr.perUse ?? 0) / count }];
+          });
+          const perFire = count === undefined ? row.perUse ?? 0 : count === 0 ? 0 : (row.perUse ?? 0) / count;
+          meta.roles.set(id, { kind: 'proc', ...info, perFire, nested });
+        } else meta.roles.set(id, { kind: 'skip' }); // melee triggers: no fight model
+      }
+    }
+  }
+  // M38: stacks conditions that store a ramp, and that the build's conditions don't set, follow the ramp during a fight
+  for (const [id, def] of defs) {
+    const owner = defOwner.get(id);
+    if (def.kind !== 'stacks' || def.ramp === undefined || owner === undefined) continue;
+    const max = resolveValue(owner, def.max, ctx).value;
+    const cap = Math.min(resolveValue(owner, def.ramp.cap, ctx).value, max);
+    meta.ramps.push({
+      id,
+      cap,
+      ...(def.ramp.perSecond !== undefined ? { perSecond: resolveValue(owner, def.ramp.perSecond, ctx).value } : {}),
+      ...(def.ramp.secondsToMax !== undefined ? { secondsToMax: resolveValue(owner, def.ramp.secondsToMax, ctx).value } : {}),
+      explicit: input.conditions[id] !== undefined,
+    });
+  }
+
   const unmodelled: UnmodelledSource[] = [];
   for (const o of owners) {
     if (o.modelStatus !== 'unmodelled') continue;
@@ -560,7 +816,11 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const isBulletProc = (s: DamageSourceResult) => { const t = triggerOf.get(s.id); return t === 'bullet' || t === 'headshot'; };
   const isAbilityOrItem = (s: DamageSourceResult) => s.origin.kind === 'ability' || s.origin.kind === 'item';
   const profileOf = new Map<string, { o: Owner; p: DamageProfile }>();
-  for (const o of owners) for (const p of o.damage as DamageProfile[]) profileOf.set(`${o.key}.${p.id}`, { o, p });
+  for (const o of abilityOwners) for (const p of o.damage as DamageProfile[]) profileOf.set(`${o.key}.${p.id}`, { o, p });
+  // the item owners are the same for every tier set: index them once
+  const itemProfiles = sh ? sh.itemProfiles : new Map<string, { o: Owner; p: DamageProfile }>();
+  if (!sh) for (const o of itemOwners) for (const p of o.damage as DamageProfile[]) itemProfiles.set(`${o.key}.${p.id}`, { o, p });
+  const profileFor = (id: string) => profileOf.get(id) ?? itemProfiles.get(id);
   /** Every `{ prop }` the profile reads (nested onTrigger profiles included), skipping its own cooldown. */
   const propsOf = (o: Owner, p: DamageProfile, seen = new Set<string>()): string[] => {
     if (seen.has(p.id)) return [];
@@ -581,13 +841,28 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     return out;
   };
   /** Does a prop the row reads carry one of these scale types at the owner's current tier? */
+  // Memoised per row: the scale types of every prop the row reads, at the owner's tier (the same answer for every stat asked about)
+  const scaleTypesOf = sh ? sh.scaleCache : new Map<string, Set<string>>();
+  const scaleByRow = new Map<DamageSourceResult, Set<string>>();
   const rowScales = (s: DamageSourceResult, ...types: string[]): boolean => {
-    const e = profileOf.get(s.id);
-    return e !== undefined && propsOf(e.o, e.p).some((k) => applyUpgrades(e.o, k).scales.some((sc) => types.includes(sc.type)));
+    let set = scaleByRow.get(s);
+    if (set === undefined) {
+      const e = profileFor(s.id);
+      if (e === undefined) return false;
+      const ck = e.o.kind === 'item' ? s.id : `${e.o.key}@${e.o.state}|${s.id}`; // items have one tier
+      set = scaleTypesOf.get(ck);
+      if (set === undefined) {
+        set = new Set<string>();
+        for (const k of propsOf(e.o, e.p)) for (const sc of applyUpgrades(e.o, k).scales) set.add(sc.type);
+        scaleTypesOf.set(ck, set);
+      }
+      scaleByRow.set(s, set);
+    }
+    return types.some((t) => set.has(t));
   };
   /** Is the row's duration lengthened by ability_duration_pct: a duration-scaled prop (A14), or an item's duration (E16/M29)? */
   const rowDuration = (s: DamageSourceResult): boolean => {
-    const e = profileOf.get(s.id);
+    const e = profileFor(s.id);
     if (!e) return false;
     const d = 'duration' in e.p ? (e.p as { duration?: ValueRef | null }).duration : undefined;
     if (d === undefined || d === null) return false;
@@ -651,19 +926,22 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const approximate = sources.some((s) => s.approximate || s.modelStatus === 'auto' || s.modelStatus === 'unmodelled') || unmodelled.length > 0;
 
   return {
-    heroKey: hero.key,
-    stats,
-    sources,
-    unmodelled,
-    summary: {
-      weaponDps: w?.perSecond ?? 0,
-      weaponSustainedDps: w?.sustainedPerSecond ?? 0,
-      fullComboDamage: combo,
-      procDps,
-      procSustainedDps,
+    meta,
+    report: {
+      heroKey: hero.key,
+      stats,
+      sources,
+      unmodelled,
+      summary: {
+        weaponDps: w?.perSecond ?? 0,
+        weaponSustainedDps: w?.sustainedPerSecond ?? 0,
+        fullComboDamage: combo,
+        procDps,
+        procSustainedDps,
+      },
+      approximate,
+      warnings,
     },
-    approximate,
-    warnings,
   };
 }
 

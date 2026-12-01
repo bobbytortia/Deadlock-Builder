@@ -1,0 +1,69 @@
+import type { BuildInput, MeasureSpec, TargetInput } from '@dbm/schema';
+
+/** The user's My-build settings the optimiser scores under (the same shape as apps/web's BuildState pick). */
+export interface Settings {
+  conditions: Record<string, boolean | number>;
+  combat: { distanceMeters: number; headshotRate: number };
+  target: TargetInput;
+}
+
+export interface OptimiseRequest {
+  heroKey: string;
+  souls: number;
+  measure: MeasureSpec;
+  /** 0..4: the hard minimum of green (vitality) items. */
+  minGreen: number;
+  locks: string[];
+  excludes: string[];
+  settings: Settings;
+  bulletShare?: number;
+  /** Builds with effective health below this are infeasible. */
+  minEhp?: number;
+  /** Default 10000. */
+  timeLimitMs?: number;
+}
+
+export interface Candidate {
+  key: string;
+  slot: 'weapon' | 'spirit' | 'vitality';
+  cost: number;
+  tier: number;
+  /** Transitive closure of the item's components (never includes the item itself). */
+  componentsDeep: string[];
+}
+
+export interface Problem {
+  req: OptimiseRequest;
+  boons: number;
+  abilityPoints: number;
+  unlocks: number;
+  slots: 9 | 12;
+  /** Items the search may add (locked items are not in here). */
+  candidates: Candidate[];
+  locked: Candidate[];
+  /** Lookup of every candidate and locked item by key. */
+  byKey: Record<string, Candidate>;
+  /** Ability-point cost of tiers 1..3 for each ability slot 1..4. */
+  tierCosts: Array<[number, number, number]>;
+  /** Every valid ability-tier set under the boons' points and unlocks (spec 5.2), computed once. */
+  tierSets: BuildInput['abilities'][];
+}
+
+export type BuildChoice = { items: string[]; abilities: BuildInput['abilities'] };
+export type Scored = BuildChoice & { value: number; ehp: number };
+
+export type OptimiseResult =
+  | { status: 'infeasible'; reason: string }
+  | {
+      status: 'done' | 'partial';
+      best: Scored;
+      alternatives: Scored[];
+      proven: boolean;
+      gapPct: number | null;
+      evaluated: number;
+      elapsedMs: number;
+      noGreenEhp: number;
+      conditionsRelied: string[];
+    };
+
+export type Infeasible = { status: 'infeasible'; reason: string };

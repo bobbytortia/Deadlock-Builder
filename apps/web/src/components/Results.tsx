@@ -4,15 +4,24 @@ import { CITATIONS } from '@dbm/schema';
 import type { BuildReport, DamageSourceResult, TraceStep, TracedNumber } from '@dbm/schema';
 import { assumptionInfo } from '../assumptions';
 import { useData } from '../data/dataset';
-import { fmt, fmtHit } from '../format';
+import { fmt, fmtHit, fmtSigned } from '../format';
 import type { ReportState } from '../engine';
+import {
+  FULL_COMBO, FULL_COMBO_HINT, SUSTAINED_DPS, SUSTAINED_DPS_HINT, SUSTAINED_INCL_PROCS, SUSTAINED_INCL_PROCS_HINT, WEAPON_DPS, WEAPON_DPS_HINT, WEAPON_DPS_INCL_PROCS,
+} from '../labels';
+import { Button } from '../ui/Button';
+import { cx } from '../ui/cx';
+import { Panel, PanelHeader } from '../ui/Panel';
+import { StatCard } from '../ui/StatCard';
+import { useTransientDelta } from '../ui/useTransientDelta';
 import { Img } from './Img';
 import { Tip } from './Tip';
+import css from './Results.module.css';
 import s from '../styles/ui.module.css';
 
 /* ───────────── approximate badge ───────────── */
 
-export function ApproximateBadge({ assumptions, status }: { assumptions: string[]; status?: string }) {
+export function ApproximateBadge({ assumptions, status, align = 'left' }: { assumptions: string[]; status?: string; align?: 'left' | 'right' }) {
   const content = (
     <div>
       <strong>Approximate</strong>
@@ -29,7 +38,7 @@ export function ApproximateBadge({ assumptions, status }: { assumptions: string[
     </div>
   );
   return (
-    <Tip content={content}>
+    <Tip content={content} align={align}>
       <span className={`${s.badge} ${s.badgeApprox}`}>approximate</span>
     </Tip>
   );
@@ -37,28 +46,162 @@ export function ApproximateBadge({ assumptions, status }: { assumptions: string[
 
 /* ───────────── summary ───────────── */
 
-export function SummaryCards({ report }: { report: BuildReport }) {
-  const sp = report.stats.spirit_power?.value;
-  const wd = report.stats.weapon_damage_pct?.value;
-  const { weaponDps, weaponSustainedDps, procDps, procSustainedDps } = report.summary;
-  // both procs figures keep their own time base: firing with firing, sustained with sustained
-  const cards: Array<[string, string]> = [
-    ['Weapon DPS', fmt(weaponDps)],
-    ...(procDps > 0 ? [['Weapon DPS incl. procs', fmt(weaponDps + procDps)] as [string, string]] : []),
-    ['Sustained weapon DPS', fmt(weaponSustainedDps)],
-    ...(procSustainedDps > 0 ? [['Sustained incl. procs', fmt(weaponSustainedDps + procSustainedDps)] as [string, string]] : []),
-    ['Full combo damage', fmt(report.summary.fullComboDamage)],
-    ['Spirit power', fmt(sp)],
-    ['Weapon damage', wd === undefined ? '—' : `${fmt(wd)}%`],
-  ];
+/** `n` rounded to `decimals` places (−0 folded into 0). */
+const roundTo = (n: number, decimals: number) => Math.round(n * 10 ** decimals) / 10 ** decimals || 0;
+
+export function isApprox(r: DamageSourceResult): boolean {
+  return r.approximate || r.modelStatus !== 'curated';
+}
+
+/** True when any number in the report is approximate: the report flag, or any source that is. */
+export function reportIsApprox(report: BuildReport): boolean {
+  return report.approximate || report.sources.some(isApprox);
+}
+
+export function reportAssumptions(report: BuildReport): string[] {
+  return [...new Set(report.sources.flatMap((x) => x.assumptions))];
+}
+
+const EHP_TIP =
+  'Effective health: the damage you can take from a 50/50 bullet/spirit mix, after your resists. Healing, lifesteal, barriers and shields are ignored.';
+
+interface LiveStatProps {
+  id: string;
+  label: string;
+  value: number | null;
+  /** Shown precision. The delta is the change in the shown number, so a change that rounds away shows nothing. */
+  decimals: number;
+  size?: 'md' | 'lg';
+  approximate: boolean;
+  assumptions: readonly string[];
+  labelTip?: ReactNode;
+  hint?: ReactNode;
+  className?: string;
+}
+
+/** A StatCard that shows the change ("+38 ▲") for 2 s whenever its shown value changes. */
+function LiveStat({ id, label, value, decimals, size = 'md', approximate, assumptions, labelTip, hint, className }: LiveStatProps) {
+  const shown = value === null || !Number.isFinite(value) ? null : roundTo(value, decimals);
+  const delta = useTransientDelta(shown);
   return (
-    <div className={s.cards}>
-      {cards.map(([label, value]) => (
-        <div className={s.card} key={label}>
-          <div className={s.cardLabel}>{label}</div>
-          <div className={s.cardValue}>{value}</div>
-        </div>
-      ))}
+    <StatCard
+      data-testid={`stat-${id}`}
+      label={label}
+      value={value}
+      format={(n) => fmt(n, decimals)}
+      delta={delta === null ? null : roundTo(delta, decimals)}
+      formatDelta={(n) => fmtSigned(n, decimals)}
+      approximate={approximate}
+      assumptions={assumptions}
+      labelTip={labelTip}
+      hint={hint}
+      size={size}
+      className={className}
+    />
+  );
+}
+
+/**
+ * The headline numbers, read from the engine summary: firing beside sustained, the "incl. procs" pair when an item
+ * procs, then the full combo beside EHP (the engine's effectiveHp; the card shows only when `ehp` is passed).
+ *
+ * The Best build's weapon measure is "Sustained DPS incl. procs" (final review I1), so a card of that name is always here:
+ * its own card when an item procs, otherwise the sustained card itself, whose value then includes procs of 0.
+ */
+export function SummaryCards({ report, ehp }: { report: BuildReport; ehp?: number | null }) {
+  const { weaponDps, weaponSustainedDps, procDps, procSustainedDps, fullComboDamage } = report.summary;
+  const common = { approximate: reportIsApprox(report), assumptions: reportAssumptions(report) };
+  const procs = procSustainedDps > 0;
+  // both procs figures keep their own time base: firing with firing, sustained with sustained
+  return (
+    <div className={css.cards}>
+      <LiveStat id="weaponDps" label={WEAPON_DPS} value={weaponDps} decimals={1} size="lg" hint={WEAPON_DPS_HINT} {...common} />
+      <LiveStat
+        id="weaponSustainedDps"
+        label={procs ? SUSTAINED_DPS : SUSTAINED_INCL_PROCS}
+        value={weaponSustainedDps}
+        decimals={1}
+        size="lg"
+        hint={procs ? SUSTAINED_DPS_HINT : `${SUSTAINED_DPS_HINT} · no item procs`}
+        {...common}
+      />
+      {procDps > 0 ? <LiveStat id="weaponDpsInclProcs" label={WEAPON_DPS_INCL_PROCS} value={weaponDps + procDps} decimals={1} {...common} /> : null}
+      {procs ? (
+        <LiveStat id="sustainedInclProcs" label={SUSTAINED_INCL_PROCS} value={weaponSustainedDps + procSustainedDps} decimals={1} hint={SUSTAINED_INCL_PROCS_HINT} {...common} />
+      ) : null}
+      <LiveStat id="fullComboDamage" label={FULL_COMBO} value={fullComboDamage} decimals={0} size="lg" hint={FULL_COMBO_HINT} {...common} />
+      {ehp !== undefined ? (
+        <LiveStat id="ehp" label="EHP" value={ehp} decimals={0} size="lg" hint="vs 50/50 damage" labelTip={EHP_TIP} approximate assumptions={['A122']} />
+      ) : null}
+    </div>
+  );
+}
+
+/** Weapon DPS and Combo for the phone results bar. */
+export function BarCards({ report }: { report: BuildReport }) {
+  const common = { approximate: reportIsApprox(report), assumptions: reportAssumptions(report), className: css.barCard };
+  return (
+    <>
+      <LiveStat id="weaponDps" label={WEAPON_DPS} value={report.summary.weaponDps} decimals={1} {...common} />
+      <LiveStat id="fullComboDamage" label="Combo" value={report.summary.fullComboDamage} decimals={0} {...common} />
+    </>
+  );
+}
+
+/* ───────────── top sources ───────────── */
+
+/** Highest per second first; sources with no per-second figure follow, by damage per use. */
+function topOrder(a: DamageSourceResult, b: DamageSourceResult): number {
+  if (a.perSecond !== null && b.perSecond !== null) return b.perSecond - a.perSecond;
+  if (a.perSecond !== null) return -1;
+  if (b.perSecond !== null) return 1;
+  return (b.perUse ?? -Infinity) - (a.perUse ?? -Infinity);
+}
+
+/** The biggest sources, with "show all" leading to the full breakdown. Badges open leftwards (results column). */
+export function TopSources({ report, onShowAll, limit = 5 }: { report: BuildReport; onShowAll?: () => void; limit?: number }) {
+  const top = useMemo(() => [...report.sources].sort(topOrder).slice(0, limit), [report.sources, limit]);
+  const max = Math.max(0, ...top.map((r) => r.perSecond ?? 0));
+  return (
+    <div>
+      <h3 className={css.subTitle}>Top sources</h3>
+      {top.length === 0 ? <p className={`${s.muted} ${s.small}`}>No damage sources yet.</p> : null}
+      <ol className={css.topList} aria-label="Top sources">
+        {top.map((r) => (
+          <li key={r.id} className={css.topRow} data-testid={`top-${r.id}`}>
+            <span className={css.topIcon}>
+              <SourceIcon r={r} heroKey={report.heroKey} size={20} />
+            </span>
+            <span className={css.topName}>
+              <span className={css.topLabel}>{r.label}</span>
+              {isApprox(r) ? <ApproximateBadge assumptions={r.assumptions} status={r.modelStatus} align="right" /> : null}
+            </span>
+            <span className={css.topValue}>
+              {r.perSecond !== null ? (
+                <>
+                  {fmt(r.perSecond)}
+                  <span className={css.topUnit}>/s</span>
+                </>
+              ) : (
+                <>
+                  {fmt(r.perUse)}
+                  <span className={css.topUnit}> per use</span>
+                </>
+              )}
+            </span>
+            <span className={css.topBar} aria-hidden="true">
+              {r.perSecond !== null && max > 0 ? (
+                <span className={css.topFill} data-type={r.damageType} style={{ width: `${Math.max(2, (r.perSecond / max) * 100)}%` }} />
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {onShowAll ? (
+        <Button size="sm" variant="ghost" className={css.showAll} onClick={onShowAll}>
+          Show all {report.sources.length} sources <span aria-hidden="true">&darr;</span>
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -89,18 +232,14 @@ const COLUMNS: Array<[SortKey, string]> = [
   ['cooldown', 'Cooldown'],
 ];
 
-export function isApprox(r: DamageSourceResult): boolean {
-  return r.approximate || r.modelStatus !== 'curated';
-}
-
-function SourceIcon({ r, heroKey }: { r: DamageSourceResult; heroKey: string }) {
+function SourceIcon({ r, heroKey, size = 24 }: { r: DamageSourceResult; heroKey: string; size?: number }) {
   const { abilityByKey, itemByKey, heroByKey } = useData();
   let src: string | null = null;
   if (r.origin.kind === 'ability') src = abilityByKey.get(r.origin.key)?.image ?? null;
   else if (r.origin.kind === 'item') src = itemByKey.get(r.origin.key)?.image ?? null;
   else src = heroByKey.get(heroKey)?.images.icon ?? null;
   if (!src) return null;
-  return <Img src={src} name={r.label} width={24} />;
+  return <Img src={src} name={r.label} width={size} />;
 }
 
 export function TraceView({ steps }: { steps: TraceStep[] }) {
@@ -146,8 +285,8 @@ export function BreakdownTable({ report }: { report: BuildReport }) {
       return n;
     });
   return (
-    <div className={s.tableWrap}>
-      <table className={s.table}>
+    <div className={css.tableWrap}>
+      <table className={css.table}>
         <thead>
           <tr>
             {COLUMNS.map(([key, label]) => (
@@ -166,9 +305,9 @@ export function BreakdownTable({ report }: { report: BuildReport }) {
               <Fragment key={r.id}>
                 <tr data-testid={`row-${r.id}`}>
                   <td>
-                    <div className={s.sourceCell}>
-                      <button className={s.expandBtn} aria-expanded={expanded} aria-label={`${expanded ? 'Hide' : 'Show'} trace for ${r.label}`} onClick={() => toggle(r.id)}>
-                        {expanded ? '▾' : '▸'}
+                    <div className={css.sourceCell}>
+                      <button className={css.expandBtn} aria-expanded={expanded} aria-label={`${expanded ? 'Hide' : 'Show'} trace for ${r.label}`} onClick={() => toggle(r.id)}>
+                        <span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
                       </button>
                       <SourceIcon r={r} heroKey={report.heroKey} />
                       <span>{r.label}</span>
@@ -178,16 +317,16 @@ export function BreakdownTable({ report }: { report: BuildReport }) {
                   <td><span className={`${s.chip} ${s[`chip_${r.damageType}`]}`}>{r.damageType}</span></td>
                   <td>
                     <Tip align="right" content={<span>raw {fmtHit(r.perHit.raw)} &rarr; after amps {fmtHit(r.perHit.afterAmps)} &rarr; final {fmtHit(r.perHit.final)}</span>}>
-                      <span className={s.num}>{fmtHit(r.perHit.final)}</span>
+                      <span className={css.num}>{fmtHit(r.perHit.final)}</span>
                     </Tip>
                   </td>
-                  <td className={s.num}>{fmt(r.perUse)}</td>
-                  <td className={s.num}>{fmt(r.perSecond)}</td>
-                  <td className={s.num}>{fmt(r.sustainedPerSecond)}</td>
-                  <td className={s.num}>{r.cooldownSeconds === null ? '—' : `${fmt(r.cooldownSeconds)}s`}</td>
+                  <td className={css.num}>{fmt(r.perUse)}</td>
+                  <td className={css.num}>{fmt(r.perSecond)}</td>
+                  <td className={css.num}>{fmt(r.sustainedPerSecond)}</td>
+                  <td className={css.num}>{r.cooldownSeconds === null ? '—' : `${fmt(r.cooldownSeconds)}s`}</td>
                 </tr>
                 {expanded ? (
-                  <tr className={s.trace} data-testid={`trace-${r.id}`}>
+                  <tr className={css.traceRow} data-testid={`trace-${r.id}`}>
                     <td colSpan={COLUMNS.length}>
                       <TraceView steps={r.trace} />
                     </td>
@@ -219,7 +358,7 @@ export function StatChip({ label, stat, suffix = '', decimals = 1 }: { label: st
 export function StatsStrip({ report }: { report: BuildReport }) {
   const st = report.stats;
   return (
-    <div className={s.statsStrip} aria-label="Resolved stats">
+    <div className={css.stats} aria-label="Resolved stats">
       <StatChip label="Spirit power" stat={st.spirit_power} />
       <StatChip label="Weapon damage" stat={st.weapon_damage_pct} suffix="%" />
       <StatChip label="Fire rate" stat={st.roundsPerSecond} suffix="/s" decimals={2} />
@@ -267,9 +406,7 @@ export function WarningsBanner({ report }: { report: BuildReport }) {
   );
 }
 
-export function reportAssumptions(report: BuildReport): string[] {
-  return [...new Set(report.sources.flatMap((x) => x.assumptions))];
-}
+/* ───────────── assemblies ───────────── */
 
 /** Everything in one block (used by tests and anywhere a single column is wanted). */
 export function ResultsView({ report }: { report: BuildReport }) {
@@ -281,39 +418,87 @@ export function ResultsView({ report }: { report: BuildReport }) {
   );
 }
 
-/** Warnings, summary cards and stats strip: fits the narrow right column. */
-export function ResultsSummary({ report }: { report: BuildReport }) {
+/** Warnings, stat cards and the top sources: what the results column (and the phone sheet) shows. */
+export function ResultsSummary({ report, ehp, onShowAll }: { report: BuildReport; ehp?: number | null; onShowAll?: () => void }) {
   return (
-    <>
+    <div className={css.body}>
       <WarningsBanner report={report} />
-      <SummaryCards report={report} />
-      <StatsStrip report={report} />
-    </>
+      <SummaryCards report={report} ehp={ehp} />
+      <TopSources report={report} onShowAll={onShowAll} />
+    </div>
   );
 }
 
-/** Breakdown table and "Not modelled" list: wants the full page width. */
+/** Resolved stats, the breakdown table and the "Not modelled" list: wants the full page width. */
 export function BreakdownSection({ report }: { report: BuildReport }) {
   return (
     <>
+      <StatsStrip report={report} />
       <BreakdownTable report={report} />
       <UnmodelledList report={report} />
     </>
   );
 }
 
-/** Results card on the builder page (summary part only; the breakdown has its own full-width section). */
-export function ResultsPanel({ state, shareLink }: { state: ReportState; shareLink?: ReactNode }) {
+/** The full-width breakdown panel under the columns. Its heading is the "show all" target. */
+export function BreakdownPanel({ report, headingId, children }: { report: BuildReport; headingId: string; children?: ReactNode }) {
   return (
-    <section className={s.panel} aria-label="Results">
-      <h2>
-        Results
-        {state.status === 'ok' && state.report.approximate ? <ApproximateBadge assumptions={reportAssumptions(state.report)} /> : null}
-      </h2>
-      {state.status === 'ok' ? <ResultsSummary report={state.report} /> : null}
-      {state.status === 'pending' ? <p className={s.muted}>Calculating&hellip;</p> : null}
-      {state.status === 'error' ? <CalcFailed message={state.message} shareLink={shareLink} /> : null}
-    </section>
+    <Panel label="Breakdown" className={css.breakdown}>
+      <PanelHeader
+        id={headingId}
+        tabIndex={-1}
+        titleClassName={css.breakdownTitle}
+        title="Damage breakdown"
+        meta={`${report.sources.length} source${report.sources.length === 1 ? '' : 's'}`}
+      />
+      {children ?? <BreakdownSection report={report} />}
+    </Panel>
+  );
+}
+
+function ResultsState({ state, shareLink, ehp, onShowAll }: { state: ReportState; shareLink?: ReactNode; ehp?: number | null; onShowAll?: () => void }) {
+  if (state.status === 'ok') return <ResultsSummary report={state.report} ehp={ehp} onShowAll={onShowAll} />;
+  if (state.status === 'error') return <CalcFailed message={state.message} shareLink={shareLink} />;
+  return <p className={s.muted}>Calculating&hellip;</p>;
+}
+
+/** The results column. Every tooltip in it opens leftwards, so none can push the page sideways. */
+export function ResultsPanel({ state, shareLink, ehp, onShowAll }: { state: ReportState; shareLink?: ReactNode; ehp?: number | null; onShowAll?: () => void }) {
+  const approx = state.status === 'ok' && reportIsApprox(state.report);
+  return (
+    <Panel label="Results" brackets>
+      <PanelHeader
+        title="Results"
+        meta={approx && state.status === 'ok' ? <ApproximateBadge assumptions={reportAssumptions(state.report)} align="right" /> : undefined}
+      />
+      <ResultsState state={state} shareLink={shareLink} ehp={ehp} onShowAll={onShowAll} />
+    </Panel>
+  );
+}
+
+/** The phone results sheet's content (the sheet supplies the "Results" title). */
+export function ResultsSheetBody({ state, shareLink, ehp, onShowAll }: { state: ReportState; shareLink?: ReactNode; ehp?: number | null; onShowAll?: () => void }) {
+  return (
+    <div className={css.body}>
+      {state.status === 'ok' && reportIsApprox(state.report) ? (
+        <div>
+          <ApproximateBadge assumptions={reportAssumptions(state.report)} />
+        </div>
+      ) : null}
+      <ResultsState state={state} shareLink={shareLink} ehp={ehp} onShowAll={onShowAll} />
+    </div>
+  );
+}
+
+/** Sticky bar on phones: Weapon DPS and Combo, and the button that opens the results sheet. */
+export function ResultsBar({ state, open, onOpen }: { state: ReportState; open: boolean; onOpen: () => void }) {
+  return (
+    <div className={css.bar} role="region" aria-label="Results summary" data-testid="results-bar">
+      {state.status === 'ok' ? <BarCards report={state.report} /> : <span className={cx(s.muted, s.small, css.barCard)}>{state.status === 'error' ? 'Calculation failed' : 'Calculating…'}</span>}
+      <Button variant="primary" size="sm" className={css.barOpen} onClick={onOpen} aria-haspopup="dialog" aria-expanded={open} aria-label="Open results">
+        Results <span aria-hidden="true">&#9650;</span>
+      </Button>
+    </div>
   );
 }
 

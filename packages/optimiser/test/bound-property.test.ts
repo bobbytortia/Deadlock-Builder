@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { dpRoom, lpRoom } from '../src/index.ts';
+import type { Room } from '../src/index.ts';
+import { loadDataset } from './helpers.ts';
+import { rng, runBoundProperty } from './boundProperty.ts';
+
+const ds = loadDataset();
+
+describe('M40.3 exact knapsack (dpRoom)', () => {
+  it('equals the brute-force integer maximum under souls, slots and the green quota, and never exceeds the LP', () => {
+    const r = rng(77);
+    const COSTS = [800, 1600, 3200, 6400];
+    for (let t = 0; t < 400; t++) {
+      const n = 3 + Math.floor(r() * 9);
+      const items = Array.from({ length: n }, (_, i) => ({ key: `i${i}`, c: COSTS[Math.floor(r() * 4)]!, v: r() < 0.25 ? 0 : r() < 0.1 ? -r() : r() * 100, green: r() < 0.4 }));
+      const B = 800 * Math.floor(r() * 16);
+      const K = Math.floor(r() * 7);
+      const need = Math.floor(r() * 3);
+      const greenSet = new Set(items.filter((x) => x.green).map((x) => x.key));
+      const greens = items.filter((x) => x.green).map((x) => ({ key: x.key, v: 0, c: x.c })).sort((a, b) => a.c - b.c);
+      const greenCost = need > greens.length ? Infinity : greens.slice(0, need).reduce((a, e) => a + e.c, 0);
+      const room: Room = { B, K, need, greenCost, green: (k) => greenSet.has(k), greens };
+      let truth = -Infinity;
+      for (let mask = 0; mask < 1 << n; mask++) {
+        const pick = items.filter((_, i) => (mask >> i) & 1);
+        if (pick.length > K || pick.reduce((a, x) => a + x.c, 0) > B || pick.filter((x) => x.green).length < need) continue;
+        truth = Math.max(truth, pick.reduce((a, x) => a + Math.max(0, x.v), 0));
+      }
+      const entries = items.map((x) => ({ key: x.key, v: x.v, c: x.c }));
+      const dp = dpRoom(entries, room);
+      if (truth === -Infinity) { expect(dp).toBe(-Infinity); continue; }
+      expect(dp).toBeCloseTo(truth, 9);
+      const pos = entries.filter((e) => e.v > 0);
+      const lp = lpRoom([...pos].sort((a, b) => b.v / b.c - a.v / a.c), [...pos].sort((a, b) => b.v - a.v), () => true, room);
+      expect(dp).toBeLessThanOrEqual(lp + 1e-9);
+    }
+  });
+});
+
+describe('M40 bound: randomized property (gate finding I4, small seeded version)', () => {
+  it('is at least the brute-force optimum on random problems, settings and partial builds', () => {
+    // the large run is scripts/bound-property.ts; this keeps a fast, deterministic slice of it in the suite
+    const res = runBoundProperty(ds, { seed: 20261201, problems: 16, candidates: 7, partials: 8, soulsMin: 3000, soulsMax: 20000 });
+    expect(res.violations).toEqual([]);
+    expect(res.problems).toBe(16);
+    expect(res.partials).toBeGreaterThan(60);
+    for (const m of ['weapon', 'combo', 'fight']) expect(res.byMeasure[m] ?? 0).toBeGreaterThan(5);
+    expect(res.resist100).toBeGreaterThan(0); // a 100% target resist (C1)
+    expect(res.negativeResist).toBeGreaterThan(0);
+    expect(res.tangentChecks).toBeGreaterThan(5);
+    expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+  });
+});

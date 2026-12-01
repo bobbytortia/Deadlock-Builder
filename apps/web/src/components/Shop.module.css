@@ -1,0 +1,63 @@
+.shop { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* search and category tabs */
+.controls { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  background: var(--c-panel);
+  box-shadow: 0 6px 10px -8px rgba(0, 0, 0, 0.8);
+}
+.search {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  background: var(--c-page);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur) var(--ease);
+}
+.search:hover { border-color: color-mix(in srgb, var(--c-gold) 50%, var(--c-hairline)); }
+.search::placeholder { color: var(--c-text-muted); opacity: 1; }
+.tabIcon { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; object-fit: contain; }
+.count { font-family: var(--font-body); font-size: var(--fs-xs); color: var(--c-text-muted); letter-spacing: 0; }
+
+/* tier rows */
+.tiers { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.tiers[hidden] { display: none; }
+.tierRow { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.tierHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+/* a thin rule in the category colour after the label */
+.tierHead::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 55%, transparent), transparent);
+}
+.tierCost { color: var(--tone); font-family: var(--font-body); font-weight: 600; font-size: var(--fs-xs); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.none { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
+/*
+ * Item tooltips anchor to the whole tier row rather than the tile, so they span the row and never push the shop's
+ * own scroll box wider.
+ */
+.tierRow .tipAnchor { position: static; display: inline-flex; }
+.tierRow [role='tooltip'] { left: 0; right: 0; min-width: 0; max-width: none; }
+@media (max-width: 639px) {
+  .tierRow [role='tooltip'] { left: 12px; right: 12px; }
+}

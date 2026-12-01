@@ -89,3 +89,11 @@ Task 14 assumptions use A120–A139.
 | Id | Assumption | Why | Affects |
 |---|---|---|---|
 | A120 | Spirit Burn's accumulated trigger: the whole combo's spirit ability damage lands within `DamageThresholdDuration` (5 s), and the per-target cooldown (`ImmunityDuration`, 20 s) allows one proc per combo. Extra casts (Refresher, Echo Shard) are not included in the accumulated sum. | The page lists only the healing it reduces; the window and cooldown come from the tooltip props, and the calculator has no timeline. | Spirit Burn |
+
+Build optimiser assumptions use A121–A123.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A121 | Ideal rotation (M38): the weapon fires from t = 0 and every ability, item active and extra cast is used at t = 0 and again as soon as its cooldown allows, with no cast time, travel time, aiming gaps or movement; every cast lands on the target; overlapping casts of a DoT stack; stacks with a stored ramp start at 0 at t = 0 and rise linearly to their cap. Melee, alt fire and extra targets (chains, bounces) are not counted; spin-up weapons fire at full spin from t = 0. | The calculator has no timeline model; the wiki gives cooldowns and durations, not an optimal rotation. | `fightDamage`, fight measure |
+| A122 | Effective health ignores healing, lifesteal, barrier and shields (M39), and treats resist above 99% as 99%. | Sustain depends on fight length and playstyle; the data has no flat barrier stat. | `effectiveHp` |
+| A123 | Buy order and stage slots follow the souls a stage allows (spec build-optimiser §6.3): items are bought greedily by measure gain per soul within each stage's souls, boons and ability points. | The game has no fixed buy order; stage soul totals come from the levels table. | `buyOrder` (packages/optimiser) |

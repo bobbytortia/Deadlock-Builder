@@ -1,0 +1,86 @@
+.list {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.list::-webkit-scrollbar { display: none; }
+
+.tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.tab:focus-visible { outline-offset: -2px; }
+.label { display: inline-block; }
+
+/* primary: display type, gold underline */
+.primary { gap: var(--space-1); }
+.primary .tab {
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-md);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+.primary .tab::after {
+  content: '';
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 0;
+  height: 2px;
+  background: var(--tone);
+  transform: scaleX(0);
+  transition: transform var(--dur) var(--ease);
+}
+.primary .tab:hover { color: var(--c-text); }
+.primary .tab[aria-selected='true'] { color: var(--c-text); }
+.primary .tab[aria-selected='true']::after { transform: scaleX(1); }
+/* a small diamond between primary tabs: BUILD ◆ COMMUNITY ◆ BEST BUILD */
+.primary .tab + .tab::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: var(--c-hairline);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* segmented: pills, coloured by tone */
+.segmented {
+  gap: 2px;
+  padding: 2px;
+  background: var(--c-page);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.segmented .tab {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+.segmented .tab:hover { color: var(--c-text); border-bottom-color: var(--tone); }
+.segmented .tab[aria-selected='true'] {
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--tone) 22%, var(--c-raised));
+  border-bottom-color: var(--tone);
+}

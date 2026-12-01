@@ -3,7 +3,8 @@ import type { LateInfo } from './useStages';
 import { fmt } from '../format';
 import { ApproximateBadge } from '../components/Results';
 import { buildName, languageLabel } from './open';
-import s from '../styles/ui.module.css';
+import { Button, Chip } from '../ui';
+import css from './BuildCard.module.css';
 
 interface Props {
   build: CommunityBuild;
@@ -27,30 +28,44 @@ export function BuildCard({ build, expanded, late, onToggle, onCompare, children
     if ((e.target as HTMLElement).closest('button, a, [role="tooltip"], [data-no-toggle]')) return;
     onToggle();
   };
+  const winNum = st && st.matches > 0 ? Math.round((st.wins / st.matches) * 1000) / 10 : null;
   return (
-    <li className={s.buildRow} data-testid={`build-row-${build.id}`}>
-      <div className={`${s.buildHead} ${s.buildHeadClickable}`} onClick={onHeadClick}>
-        <div className={s.buildTitle}>
-          <strong className={s.buildName}>{buildName(build)}</strong>
-          <span className={s.chip} title="Language">{languageLabel(build.language)}</span>
+    <li className={css.row} data-testid={`build-row-${build.id}`}>
+      <div className={css.head} onClick={onHeadClick}>
+        <div className={css.title}>
+          <strong className={css.name}>{buildName(build)}</strong>
+          <Chip title="Language">{languageLabel(build.language)}</Chip>
         </div>
-        <div className={`${s.small} ${s.muted} ${s.num}`}>
-          {st ? <>{st.matches.toLocaleString('en-US')} matches</> : 'no match data'}
-          {winPct ? <> &middot; {winPct} win</> : null} {build.favorites > 0 ? <> &middot; &#9733; {build.favorites}</> : null} &middot; {shortDate(build.updatedAt)}
+        <div className={css.win}>
+          <span className={css.winText}>
+            {st ? <>{st.matches.toLocaleString('en-US')} matches</> : 'no match data'}
+            {winPct ? <> &middot; {winPct} win</> : null}
+          </span>
+          {winNum !== null ? (
+            <div className={css.bar} role="meter" aria-label="Win rate" aria-valuemin={0} aria-valuemax={100} aria-valuenow={winNum}>
+              <div className={css.fill} data-testid="winrate-fill" style={{ width: `${winNum}%` }} />
+              <span className={css.mid} aria-hidden="true" />
+            </div>
+          ) : null}
+          <span className={css.meta}>
+            {build.favorites > 0 ? <>&#9733; {build.favorites} &middot; </> : null}
+            {shortDate(build.updatedAt)}
+          </span>
         </div>
-        {build.description ? <p className={s.buildDesc}>{build.description}</p> : null}
-        <div className={s.row}>
-          <span className={s.small} data-testid="late-summary">
+        <div className={css.late}>
+          <span data-testid="late-summary">
             Late:{' '}
-            {late === undefined ? '…' : late === null ? '—' : <>{fmt(late.summary.weaponDps, 0)} DPS &middot; {fmt(late.summary.fullComboDamage, 0)} combo</>}
+            {late === undefined ? '…' : late === null ? '—' : <>{fmt(late.summary.weaponDps, 0)} weapon DPS &middot; {fmt(late.summary.fullComboDamage, 0)} combo</>}
           </span>
           {late?.approximate ? <span data-no-toggle><ApproximateBadge assumptions={late.assumptions} /></span> : null}
-          <span className={s.grow} />
-          <button className={s.btn} aria-expanded={expanded} onClick={onToggle}>
-            {expanded ? '▾' : '▸'} stages
-          </button>
-          {expanded ? <button className={s.btn} onClick={onCompare}>Compare…</button> : null}
         </div>
+        <div className={css.actions}>
+          <Button size="sm" aria-expanded={expanded} onClick={onToggle} icon={expanded ? '▾' : '▸'}>
+            stages
+          </Button>
+          {expanded ? <Button size="sm" onClick={onCompare}>Compare…</Button> : null}
+        </div>
+        {build.description ? <p className={css.desc}>{build.description}</p> : null}
       </div>
       {expanded ? children : null}
     </li>

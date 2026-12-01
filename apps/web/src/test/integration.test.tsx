@@ -38,8 +38,9 @@ describe.skipIf(!existsSync(dataPath))('engine integration (frozen snapshot 2026
     await waitFor(() => {
       const row = table.querySelector('tr[data-x="13"]') as HTMLElement;
       const cells = within(row).getAllByRole('cell');
-      expect(Number(cells[2]!.textContent)).toBeCloseTo(370.0256, 3); // full combo at 13 boons
-      expect(Number(cells[1]!.textContent)).toBeCloseTo(45.919, 2);
+      // the table shows the chart's formatted numbers (final review 9)
+      expect(cells[2]!.textContent).toBe('370.0'); // full combo at 13 boons: 370.0256
+      expect(cells[1]!.textContent).toBe('45.9'); // 45.919
     }, { timeout: 15000 });
   });
 });

@@ -1,0 +1,26 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--c-text-muted);
+}
+.approximate { color: var(--c-approx); border-color: color-mix(in srgb, var(--c-approx) 70%, transparent); cursor: help; }
+.proven {
+  color: var(--c-gold);
+  border-color: var(--c-gold);
+  background: color-mix(in srgb, var(--c-gold) 10%, transparent);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+.utility { color: var(--c-text-muted); }
+.mark { font-size: 0.8em; }
+.list { margin: 4px 0 0; padding-left: 16px; }

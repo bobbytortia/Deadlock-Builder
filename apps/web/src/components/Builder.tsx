@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { lazyWithRetry } from './LazyBoundary';
 import { useData } from '../data/dataset';
@@ -8,7 +8,10 @@ import { useReport } from '../hooks';
 import { BestBuildPlaceholder } from '../shell/BestBuildPlaceholder';
 import { HeroBanner } from '../shell/HeroBanner';
 import shell from '../shell/Shell.module.css';
+import { Drawer } from '../ui/Drawer';
 import { TabPanel, Tabs } from '../ui/Tabs';
+import { useMediaQuery, WIDE_QUERY } from './useMediaQuery';
+import css from './Builder.module.css';
 import { AbilitiesPanel } from './AbilitiesPanel';
 import { ConditionsPanel } from './ConditionsPanel';
 import { ItemSlots } from './ItemSlots';
@@ -38,6 +41,12 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
   const build = app.left;
   const { heroByKey } = useData();
   const [tab, setTab] = useState<View>('build');
+  const wide = useMediaQuery(WIDE_QUERY);
+  const [shopOpen, setShopOpen] = useState(false);
+  // Widening the window puts the shop back in its column; don't reopen the drawer if it narrows again.
+  useEffect(() => {
+    if (wide) setShopOpen(false);
+  }, [wide]);
   const hero = build.heroKey ? heroByKey.get(build.heroKey) : undefined;
   const d = (action: BuildAction) => dispatch({ type: 'build', side: 'left', action });
   const draft = toDraft(build);
@@ -63,20 +72,30 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
           <BestBuildPlaceholder />
         </TabPanel>
         <TabPanel idBase={TABS_ID} id="build" active={tab === 'build'} mount="always">
-          <div className={s.layout}>
-            <div className={s.stack}>
+          {/* Three columns from 1200 px; below that the shop moves into a drawer (docs/specs/ui-overhaul.md §4). */}
+          <div className={css.layout} data-testid="build-layout" data-layout={wide ? 'wide' : 'compact'}>
+            {wide ? (
+              <div className={css.shopCol} data-testid="shop-column">
+                <Shop build={build} dispatch={d} stickyControls />
+              </div>
+            ) : null}
+            <div className={css.buildCol} data-testid="build-column">
+              <ItemSlots build={build} dispatch={d} onOpenShop={wide ? undefined : () => setShopOpen(true)} />
               <AbilitiesPanel build={build} dispatch={d} warnings={ok?.warnings} />
-              <ItemSlots build={build} dispatch={d} />
-              <Shop build={build} dispatch={d} />
+              <ConditionsPanel build={build} dispatch={d} defaultOpen={false} />
+              <TargetPanel build={build} dispatch={d} defaultOpen={false} />
             </div>
-            <div className={s.stack}>
+            <div className={css.resultsCol} data-testid="results-column">
               <ResultsBoundary shareLink={share} resetKey={report}>
                 <ResultsPanel state={report} shareLink={share} />
               </ResultsBoundary>
-              <ConditionsPanel build={build} dispatch={d} />
-              <TargetPanel build={build} dispatch={d} />
             </div>
           </div>
+          {wide ? null : (
+            <Drawer open={shopOpen} onClose={() => setShopOpen(false)} title="Shop" keepMounted>
+              <Shop build={build} dispatch={d} variant="bare" stickyControls />
+            </Drawer>
+          )}
           {ok ? (
             <section className={`${s.panel} ${s.fullWidth}`} aria-label="Breakdown">
               <h2>Damage breakdown</h2>

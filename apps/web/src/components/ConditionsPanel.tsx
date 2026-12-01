@@ -2,7 +2,10 @@ import type { ConditionDef, PropMap, ValueRef } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import type { DatasetIndex } from '../data/dataset';
 import type { BuildAction, BuildState } from '../state/build';
-import s from '../styles/ui.module.css';
+import { IconButton } from '../ui/Button';
+import { cx } from '../ui/cx';
+import { Fold } from './Fold';
+import css from './ConditionsPanel.module.css';
 
 export interface ApplicableCondition {
   def: ConditionDef;
@@ -60,60 +63,84 @@ function contextReason(def: ContextDef, props: PropMap): string {
   return def.source === 'distance' ? `target ${OP_WORDS[def.op]} ${n} m` : `target health ${HEALTH_WORDS[def.op]} ${n}%`;
 }
 
-export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispatch: (a: BuildAction) => void }) {
+interface ConditionsPanelProps {
+  build: BuildState;
+  dispatch: (a: BuildAction) => void;
+  /** The panel is a fold; the builder starts it closed. */
+  defaultOpen?: boolean;
+}
+
+export function ConditionsPanel({ build, dispatch, defaultOpen = true }: ConditionsPanelProps) {
   const idx = useData();
   const list = applicableConditions(idx, build);
+  let active = 0;
+  const rows = list.map(({ def, owner, props }) => {
+    const ownerTag = owner ? <span className={css.owner}>{owner}</span> : null;
+    if (def.kind === 'context') {
+      // Derived from the combat distance / target health; never user input, so read-only.
+      const x = def.source === 'distance' ? build.combat.distanceMeters : build.target.currentHealthPct;
+      const on = contextActive(def, x, props);
+      if (on) active++;
+      return (
+        <div key={def.id} className={css.row} data-testid={`cond-${def.id}`}>
+          <span className={css.main}>
+            <span className={cx(css.dot, on && css.dotOn)} aria-hidden="true" />
+            <span>
+              {def.label}: <strong>{on ? 'active' : 'inactive'}</strong> <span className={css.reason}>({contextReason(def, props)})</span>
+            </span>
+          </span>
+          {ownerTag}
+        </div>
+      );
+    }
+    const current = build.conditions[def.id];
+    if (def.kind === 'toggle') {
+      const checked = typeof current === 'boolean' ? current : def.default;
+      if (checked) active++;
+      return (
+        <div key={def.id} className={css.row}>
+          <label className={css.main}>
+            <input
+              className={css.check}
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => dispatch({ type: 'setCondition', id: def.id, value: e.target.checked })}
+            />
+            <span>{def.label}</span>
+          </label>
+          {ownerTag}
+        </div>
+      );
+    }
+    const value = typeof current === 'number' ? current : def.default;
+    if (value > 0) active++;
+    return (
+      <div key={def.id} className={css.row}>
+        <StackStepper
+          label={def.label}
+          value={value}
+          max={def.kind === 'ability_slot' ? (def.allowUltimate === false ? 3 : 4) : resolveMax(def.max, props)}
+          onChange={(v) => dispatch({ type: 'setCondition', id: def.id, value: v })}
+        />
+        {ownerTag}
+      </div>
+    );
+  });
+  const meta = list.length === 0 ? 'none apply' : `${active} of ${list.length} active`;
   return (
-    <section className={s.panel} aria-label="Conditions">
-      <h2>Conditions</h2>
-      {list.length === 0 ? <p className={s.muted}>No conditions apply to this build.</p> : null}
-      {list.map(({ def, owner, props }) => {
-        if (def.kind === 'context') {
-          // Derived from the combat distance / target health; never user input, so read-only.
-          const x = def.source === 'distance' ? build.combat.distanceMeters : build.target.currentHealthPct;
-          const on = contextActive(def, x, props);
-          return (
-            <div key={def.id} className={s.condRow} data-testid={`cond-${def.id}`}>
-              <span>{def.label}: <strong>{on ? 'active' : 'inactive'}</strong> <span className={s.muted}>({contextReason(def, props)})</span></span>
-              {owner ? <span className={`${s.muted} ${s.small}`}>({owner})</span> : null}
-            </div>
-          );
-        }
-        const current = build.conditions[def.id];
-        return (
-          <div key={def.id} className={s.condRow}>
-            {def.kind === 'toggle' ? (
-              <label className={s.row}>
-                <input
-                  type="checkbox"
-                  checked={typeof current === 'boolean' ? current : def.default}
-                  onChange={(e) => dispatch({ type: 'setCondition', id: def.id, value: e.target.checked })}
-                />
-                <span>{def.label}</span>
-              </label>
-            ) : (
-              <StackStepper
-                label={def.label}
-                value={typeof current === 'number' ? current : def.default}
-                max={def.kind === 'ability_slot' ? (def.allowUltimate === false ? 3 : 4) : resolveMax(def.max, props)}
-                onChange={(v) => dispatch({ type: 'setCondition', id: def.id, value: v })}
-              />
-            )}
-            {owner ? <span className={`${s.muted} ${s.small}`}>({owner})</span> : null}
-          </div>
-        );
-      })}
-    </section>
+    <Fold title="Conditions" meta={meta} defaultOpen={defaultOpen}>
+      {list.length === 0 ? <p className={css.empty}>No conditions apply to this build.</p> : <div className={css.list}>{rows}</div>}
+    </Fold>
   );
 }
 
 function StackStepper({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   const set = (v: number) => onChange(Math.min(max, Math.max(0, v)));
   return (
-    <span className={s.stepper}>
-      <button className={s.btn} aria-label={`Decrease ${label}`} onClick={() => set(value - 1)} disabled={value <= 0}>&minus;</button>
-      <span aria-live="polite" className={s.num} style={{ minWidth: 40, textAlign: 'center' }}>{value} / {max}</span>
-      <button className={s.btn} aria-label={`Increase ${label}`} onClick={() => set(value + 1)} disabled={value >= max}>+</button>
+    <span className={css.stepper}>
+      <IconButton label={`Decrease ${label}`} variant="default" size="sm" onClick={() => set(value - 1)} disabled={value <= 0}>&minus;</IconButton>
+      <span aria-live="polite" className={css.value}>{value} / {max}</span>
+      <IconButton label={`Increase ${label}`} variant="default" size="sm" onClick={() => set(value + 1)} disabled={value >= max}>+</IconButton>
       <span>{label}</span>
     </span>
   );

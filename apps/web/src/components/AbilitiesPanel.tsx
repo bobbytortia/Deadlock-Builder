@@ -1,25 +1,23 @@
-import type { Ability, AbilityState, BuildWarning } from '@dbm/schema';
+import type { Ability, BuildWarning } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { abilityPointsUsed, levelInfo } from '../state/build';
 import type { BuildAction, BuildState } from '../state/build';
-import { Img } from './Img';
-import s from '../styles/ui.module.css';
-
-const STATES: Array<{ value: AbilityState; label: string }> = [
-  { value: 'locked', label: 'Locked' },
-  { value: 0, label: 'Base' },
-  { value: 1, label: 'T1' },
-  { value: 2, label: 'T2' },
-  { value: 3, label: 'T3' },
-];
+import { AbilityCard } from '../ui/AbilityCard';
+import { Badge } from '../ui/Badge';
+import badgeCss from '../ui/Badge.module.css';
+import { cx } from '../ui/cx';
+import { Panel, PanelHeader } from '../ui/Panel';
+import { Tooltip } from '../ui/Tooltip';
+import css from './AbilitiesPanel.module.css';
 
 export function StatusBadge({ ability }: { ability: Ability }) {
   if (ability.modelStatus === 'curated') return null;
-  if (ability.modelStatus === 'no_damage') return <span className={`${s.badge} ${s.badgeUtility}`}>utility</span>;
+  if (ability.modelStatus === 'no_damage') return <Badge kind="utility" />;
+  // The approximate pill, with the model notes (why it's approximate) as its tooltip.
   return (
-    <span className={`${s.badge} ${s.badgeApprox}`} title={ability.modelNotes ?? 'Automatically classified; numbers are approximate.'}>
-      approximate
-    </span>
+    <Tooltip content={ability.modelNotes ?? 'Automatically classified; numbers are approximate.'}>
+      <span className={cx(badgeCss.badge, badgeCss.approximate)} data-badge="approximate">approximate</span>
+    </Tooltip>
   );
 }
 
@@ -34,51 +32,49 @@ export function AbilitiesPanel({ build, dispatch, warnings = [] }: { build: Buil
   const pointsOver = warnings.some((w) => w.code === 'ability_points_exceeded');
   const unlocksOver = warnings.some((w) => w.code === 'ability_unlocks_exceeded');
   return (
-    <section className={s.panel} aria-label="Abilities">
-      <h2>
-        Abilities
-        <span className={`${s.muted} ${s.small}`} style={{ fontWeight: 400 }}>
-          Ability points used <span className={pointsOver ? s.diffNeg : ''}>{used.points}</span> / available {availPoints}
-          {' '}&middot; unlocks used <span className={unlocksOver ? s.diffNeg : ''}>{used.unlocks}</span> / available {availUnlocks}
-        </span>
-      </h2>
-      <div className={s.abilityGrid}>
+    <Panel label="Abilities">
+      <PanelHeader
+        title="Abilities"
+        meta={
+          <>
+            Ability points used <span className={cx(css.count, pointsOver && css.over)}>{used.points}</span> / available {availPoints}
+            {' '}&middot; unlocks used <span className={cx(css.count, unlocksOver && css.over)}>{used.unlocks}</span> / available {availUnlocks}
+          </>
+        }
+      />
+      <div className={css.grid}>
         {hero.abilityKeys.map((key, i) => {
           const ab = abilityByKey.get(key);
           if (!ab) return null;
           const st = build.abilities[i] ?? 'locked';
           return (
-            <div key={key} className={s.abilityCard} data-testid={`ability-${key}`}>
-              <div className={s.abilityHead}>
-                {ab.image ? <Img src={ab.image} name={ab.name} width={40} /> : null}
-                <strong className={s.grow}>{ab.name}</strong>
-                {ab.isUltimate ? <span className={s.ultMark}>Ultimate</span> : null}
-                <StatusBadge ability={ab} />
-              </div>
-              <div className={s.seg} role="group" aria-label={`${ab.name} state`}>
-                {STATES.map((o) => (
-                  <button
-                    key={String(o.value)}
-                    aria-pressed={st === o.value}
-                    onClick={() => dispatch({ type: 'setAbility', slot: i as 0 | 1 | 2 | 3, state: o.value })}
-                  >
-                    {o.label}
-                  </button>
-                ))}
-              </div>
-              {ab.description ? <div className={`${s.small} ${s.muted}`}>{ab.description}</div> : null}
-              <ol className={s.tierList}>
+            <AbilityCard
+              key={key}
+              data-testid={`ability-${key}`}
+              name={ab.name}
+              image={ab.image}
+              state={st}
+              ultimate={ab.isUltimate}
+              maxTier={ab.upgrades.length || 3}
+              badges={ab.modelStatus !== 'curated' ? <StatusBadge ability={ab} /> : undefined}
+              onChange={(state) => dispatch({ type: 'setAbility', slot: i as 0 | 1 | 2 | 3, state })}
+            >
+              {ab.description ? <p className={css.desc}>{ab.description}</p> : null}
+              <ol className={css.tierList}>
                 {ab.upgrades.map((u, t) => (
-                  <li key={u.tier} className={st !== 'locked' && st >= t + 1 ? s.tierOn : ''}>
-                    <strong>T{u.tier}</strong> ({u.cost} pt{u.cost > 1 ? 's' : ''}): {u.description ?? summariseDeltas(ab, t)}
+                  <li key={u.tier} className={st !== 'locked' && st >= t + 1 ? css.tierOn : undefined}>
+                    <span className={css.tierTag}>T{u.tier}</span>
+                    <span>
+                      <span className={css.cost}>({u.cost} pt{u.cost > 1 ? 's' : ''})</span> {u.description ?? summariseDeltas(ab, t)}
+                    </span>
                   </li>
                 ))}
               </ol>
-            </div>
+            </AbilityCard>
           );
         })}
       </div>
-    </section>
+    </Panel>
   );
 }
 

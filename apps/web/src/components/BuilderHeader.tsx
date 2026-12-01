@@ -5,6 +5,7 @@ import { STAGES } from '@dbm/builds';
 import { useOriginName } from '../community/useOriginName';
 import type { BuildAction, BuildState } from '../state/build';
 import { BoonSlider } from '../shell/BoonSlider';
+import { Button } from '../ui/Button';
 import { Img } from './Img';
 import s from '../styles/ui.module.css';
 
@@ -39,7 +40,7 @@ export function BuilderHeader({ build, dispatch, onChangeHero, extra, report }: 
       <div className={s.headerHero}>
         {hero.images.icon ? <Img src={hero.images.icon} name={hero.name} width={44} /> : null}
         <h2 className={s.headerName}>{hero.name}</h2>
-        {onChangeHero ? <button className={s.btn} onClick={onChangeHero}>Change hero</button> : null}
+        {onChangeHero ? <Button size="sm" onClick={onChangeHero}>Change hero</Button> : null}
       </div>
       <BoonSlider hero={hero} build={build} dispatch={dispatch} report={report} compact />
       {extra}

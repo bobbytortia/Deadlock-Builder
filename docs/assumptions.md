@@ -41,6 +41,18 @@ When the wiki clarifies one, move it into [mechanics.md](mechanics.md) with a ci
 | A30 | The triggering hit for a % proc is the weapon bullet (bullet and headshot triggers), the light melee hit (melee), or an ability hit (ability_damage): the imbued slot's hit when the item has an `ability_slot` condition (or a `slot_condition` modifier), else the first ability hit. Each is after amps and before mitigation, with no crit. `amountPctOf: 'base_bullet'` takes the % of the hero's base bullet damage (weapon + per-boon, M3) instead, and the proc's own amps then apply. | The pages say "the hit" without choosing one when several could trigger. | `amountPctOfHit` procs (Lucky Shot, Ricochet, Mystic Reverb, Mercurial Magnum) |
 
 Batch 5 assumptions use A40–A59.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A40 | Express Shot adds one extra bullet per cooldown worth a normal hit plus `ProcBaseAttackDamagePercent`% of base bullet damage (so the bonus adds with weapon damage %, as A1). It can't crit. The first bullet's own bonus on burst weapons, the extra ammo cost, and the alt-fire bonus (`ProcBaseAttackDamagePercentAltFire`) aren't modelled: procs follow the primary weapon. | Gate ruling 4. The page describes bursts and a per-hero table from a module we can't read. | Express Shot |
+| A41 | Tesla Bullets / Capacitor `ChainCount` is the most extra targets the shock jumps to; each jump deals the first hit's damage (`BonusPerChain` equals `DamagePerChain` in the data). | Gate ruling ("Max Jumps" label). The engine's extra-target row has one per-target amount. | Tesla Bullets, Capacitor (extra targets) |
+| A42 | Toxic Bullets build-up per shot is `BuildUpPerShot` × the hero's `ProcBuildUpRateScale`. The scale is 1 for every hero and isn't in our data, so `BuildUpPerShot` is used as is; spread shots, bursts and splash weapons are treated like single shots. Shots to trigger is approximate. | Gate ruling 5 (Q2). The page's per-hero table comes from a template we can't read, and its Lash example is far from `BuildUpPerShot`. | Toxic Bullets |
+| A43 | Stalker's `ProcRadius` is used unscaled, though the page says its close range is affected by Ability Range. | A context condition's threshold is resolved without ability stats (M14). | Stalker |
+| A44 | Ricochet: every bullet bounces to the full `RicochetTargets`; each bounce is a non-headshot copy of the main hit at the main hit's distance falloff. Other bullet procs triggering off bounces (and their internal cooldowns) aren't modelled. | The page gives the percentage and the no-headshot rule only. | Ricochet |
+| A45 | Siphon Bullets deals `HealthStealPctHero`% of the target's original max health per proc (page: max-health damage), as `pure` damage with resist and amps ignored and falloff on. The max-health reduction from earlier procs, which makes later procs weaker, isn't tracked. | Page notes and gate ruling ("the page wins"). | Siphon Bullets |
+| A46 | Tankbuster's `CurrentHealthDamage`% is taken of the target's current health before the triggering hit, not after. | The page says the % is of the health left after the hit; the engine doesn't track the hit's damage taken. Slightly overstates. | Tankbuster |
+| A47 | Spirit Snatch's stolen spirit power (`TechPowerGain`) is a build-wide spirit power bonus, so it also raises the item's own spirit damage. | The page says the attack steals spirit power; it doesn't say whether the same hit benefits. | Spirit Snatch |
+
 Batch 6 assumptions use A60–A79.
 Batch 7 assumptions use A80–A99.
 Batch 8 assumptions use A100–A119.

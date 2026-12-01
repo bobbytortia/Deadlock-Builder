@@ -219,11 +219,8 @@ describe('active damage in the combo and per-second summary', () => {
   it('Cold Front sustains 95 / 25 per second', () => {
     expect(src(at(0, ['upgrade_cold_front']), 'upgrade_cold_front.wave').sustainedPerSecond).toBeCloseTo(3.8, 9);
   });
-  // ENGINE GAP (reported, not fixed here: batch 7 may not edit packages/engine). compute.ts adds only ability-origin
-  // sources and item on_hit_proc rows to fullComboDamage, so an item's instant/dot/pulse/percent_health damage is
-  // missing from it. Spec item-effects.md section 2.7 says damaging actives count once. `it.fails` passes while the gap
-  // exists and starts failing once the engine counts them, which is the cue to turn it into a plain `it`.
-  it.fails('Cold Front counts once in fullComboDamage (95)', () => {
+  // Damaging actives count once in fullComboDamage (spec item-effects §6.1.7; engine M15, Task 13).
+  it('Cold Front counts once in fullComboDamage (95)', () => {
     expect(at(0, ['upgrade_cold_front']).summary.fullComboDamage).toBeCloseTo(95, 9);
   });
 });

@@ -12,7 +12,10 @@ interface StatCardProps {
   format?: (n: number) => string;
   /** Unit after the value, e.g. "%". */
   unit?: string;
-  /** Change to show next to the value; null or 0 hides it. Pair with useTransientDelta. */
+  /**
+   * Change to show next to the value. Hidden when null, 0, or when it rounds to zero as formatted (`+0.0` is never
+   * shown). Pair with useTransientDelta.
+   */
   delta?: number | null;
   formatDelta?: (n: number) => string;
   /** Shows the amber "approximate" dot; its tooltip lists the assumption ids. */
@@ -23,6 +26,8 @@ interface StatCardProps {
   size?: 'md' | 'lg';
   /** Small muted line under the value. */
   hint?: ReactNode;
+  /** Short explanation shown as a tooltip on the label (e.g. what EHP means). Opens leftwards, like the dot. */
+  labelTip?: ReactNode;
   className?: string;
   'data-testid'?: string;
 }
@@ -40,22 +45,33 @@ export function StatCard({
   status,
   size = 'md',
   hint,
+  labelTip,
   className,
   'data-testid': testId,
 }: StatCardProps) {
   const text = typeof value === 'number' ? format(value) : value ?? '—';
-  const showDelta = delta !== null && delta !== undefined && delta !== 0 && Number.isFinite(delta);
+  // Decide on the formatted text: a change too small for the displayed precision is no change.
+  const deltaText = delta !== null && delta !== undefined && delta !== 0 && Number.isFinite(delta) ? formatDelta(delta) : null;
+  const showDelta = deltaText !== null && /[1-9]/.test(deltaText);
   return (
     <div className={cx(css.card, css[size], className)} data-testid={testId}>
-      <span className={css.label}>{label}</span>
+      {labelTip ? (
+        <span className={css.label}>
+          <Tooltip content={labelTip} align="right">
+            <span className={css.labelTip}>{label}</span>
+          </Tooltip>
+        </span>
+      ) : (
+        <span className={css.label}>{label}</span>
+      )}
       <span className={css.valueRow}>
-        <span key={text} className={css.value}>
+        <span key={text} className={css.value} data-stat-value="">
           {text}
           {unit && text !== '—' ? <span className={css.unit}>{unit}</span> : null}
         </span>
-        {showDelta ? (
+        {showDelta && delta ? (
           <span className={cx(css.delta, delta > 0 ? css.up : css.down)} data-testid="stat-delta">
-            {formatDelta(delta)} <span aria-hidden="true">{delta > 0 ? '▲' : '▼'}</span>
+            {deltaText} <span aria-hidden="true">{delta > 0 ? '▲' : '▼'}</span>
           </span>
         ) : null}
       </span>

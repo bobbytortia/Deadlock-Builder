@@ -3,9 +3,12 @@ import { useData } from '../data/dataset';
 import { encodeHash } from '../state/share';
 import type { AppState } from '../state/build';
 import { Button } from '../ui/Button';
+import { useAnnounce } from './toast';
 
+/** Copies the build link. "Link copied" is announced once, through the shared status region (not from the button). */
 export function ShareButton({ app, size = 'md' }: { app: AppState; size?: 'sm' | 'md' }) {
   const idx = useData();
+  const announce = useAnnounce();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     const url = `${location.origin}${location.pathname}${location.search}${encodeHash(idx, app)}`;
@@ -15,11 +18,12 @@ export function ShareButton({ app, size = 'md' }: { app: AppState; size?: 'sm' |
       window.prompt('Copy this link', url);
     }
     setCopied(true);
+    announce('Link copied');
     setTimeout(() => setCopied(false), 2000);
   };
   return (
     <Button variant="primary" size={size} onClick={copy} title="Copy a link to this build">
-      <span aria-live="polite">{copied ? 'Link copied' : 'Share'}</span>
+      {copied ? 'Link copied' : 'Share'}
     </Button>
   );
 }

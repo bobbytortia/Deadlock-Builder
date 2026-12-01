@@ -1,21 +1,22 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { lazyWithRetry } from './LazyBoundary';
 import { useData } from '../data/dataset';
 import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction } from '../state/build';
-import { useReport } from '../hooks';
+import { useEhp, useReport } from '../hooks';
 import { BestBuildPlaceholder } from '../shell/BestBuildPlaceholder';
 import { HeroBanner } from '../shell/HeroBanner';
 import shell from '../shell/Shell.module.css';
-import { Drawer } from '../ui/Drawer';
+import { Drawer, Sheet } from '../ui/Drawer';
 import { TabPanel, Tabs } from '../ui/Tabs';
-import { useMediaQuery, WIDE_QUERY } from './useMediaQuery';
+import { TWO_COLUMN_QUERY, useMediaQuery, WIDE_QUERY } from './useMediaQuery';
+import { useFitsWindow } from './useFitsWindow';
 import css from './Builder.module.css';
 import { AbilitiesPanel } from './AbilitiesPanel';
 import { ConditionsPanel } from './ConditionsPanel';
 import { ItemSlots } from './ItemSlots';
-import { BreakdownSection, ResultsBoundary, ResultsPanel } from './Results';
+import { BreakdownPanel, ResultsBar, ResultsBoundary, ResultsPanel, ResultsSheetBody } from './Results';
 import { ShareButton } from './ShareButton';
 import { Shop } from './Shop';
 import { TargetPanel } from './TargetPanel';
@@ -37,22 +38,63 @@ const VIEWS = [
 ] as const;
 const TABS_ID = 'view';
 
+const prefersReducedMotion = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a: AppAction) => void; notice?: ReactNode }) {
   const build = app.left;
   const { heroByKey } = useData();
   const [tab, setTab] = useState<View>('build');
   const wide = useMediaQuery(WIDE_QUERY);
+  // Below 768 px the results column becomes a sticky bar that opens the results sheet.
+  const phone = !useMediaQuery(TWO_COLUMN_QUERY);
   const [shopOpen, setShopOpen] = useState(false);
-  // Widening the window puts the shop back in its column; don't reopen the drawer if it narrows again.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Widening the window puts the shop back in its column; don't reopen the drawer if it narrows again. Same for the sheet.
   useEffect(() => {
     if (wide) setShopOpen(false);
   }, [wide]);
+  useEffect(() => {
+    if (!phone) setSheetOpen(false);
+  }, [phone]);
   const hero = build.heroKey ? heroByKey.get(build.heroKey) : undefined;
   const d = (action: BuildAction) => dispatch({ type: 'build', side: 'left', action });
-  const draft = toDraft(build);
+  // Memoised: the same build must give the same draft object, or the report's debounce restarts on every render.
+  const draft = useMemo(() => toDraft(build), [build]);
   const report = useReport(draft);
+  const ehp = useEhp(draft);
   const ok = report.status === 'ok' ? report.report : null;
   const share = <ShareButton app={app} />;
+
+  // The results column is always sticky, bottom-anchored when taller than the window (useFitsWindow sets its top);
+  // it never scrolls on its own, so its tooltips stay unclipped.
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const fits = useFitsWindow(resultsRef, !phone);
+
+  // "Show all" in the top sources: go to the full breakdown. From the sheet, close it first; the jump happens once the
+  // sheet has handed focus back, so the breakdown heading keeps it.
+  const breakdownId = useId();
+  const pendingJump = useRef(false);
+  const jumpToBreakdown = useCallback(() => {
+    const heading = document.getElementById(breakdownId);
+    if (!heading) return;
+    heading.closest('section')?.scrollIntoView?.({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    heading.focus({ preventScroll: true });
+  }, [breakdownId]);
+  useEffect(() => {
+    if (sheetOpen || !pendingJump.current) return;
+    pendingJump.current = false;
+    jumpToBreakdown();
+  }, [sheetOpen, jumpToBreakdown]);
+  const showAll = () => {
+    if (sheetOpen) {
+      pendingJump.current = true;
+      setSheetOpen(false);
+    } else {
+      jumpToBreakdown();
+    }
+  };
+
   if (!hero) return null;
   return (
     <>
@@ -85,33 +127,43 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
               <ConditionsPanel build={build} dispatch={d} defaultOpen={false} />
               <TargetPanel build={build} dispatch={d} defaultOpen={false} />
             </div>
-            <div className={css.resultsCol} data-testid="results-column">
-              <ResultsBoundary shareLink={share} resetKey={report}>
-                <ResultsPanel state={report} shareLink={share} />
-              </ResultsBoundary>
-            </div>
+            {phone ? null : (
+              <div ref={resultsRef} className={css.resultsCol} data-testid="results-column" data-fits={fits ? 'true' : 'false'}>
+                <ResultsBoundary shareLink={share} resetKey={report}>
+                  <ResultsPanel state={report} shareLink={share} ehp={ehp} onShowAll={showAll} />
+                </ResultsBoundary>
+              </div>
+            )}
           </div>
           {wide ? null : (
             <Drawer open={shopOpen} onClose={() => setShopOpen(false)} title="Shop" keepMounted>
               <Shop build={build} dispatch={d} variant="bare" stickyControls />
             </Drawer>
           )}
+          {/* The full breakdown and the charts sit under the columns, full width. */}
           {ok ? (
-            <section className={`${s.panel} ${s.fullWidth}`} aria-label="Breakdown">
-              <h2>Damage breakdown</h2>
+            <div className={css.below}>
               <ResultsBoundary shareLink={share} resetKey={report}>
-                <BreakdownSection report={ok} />
+                <BreakdownPanel report={ok} headingId={breakdownId} />
               </ResultsBoundary>
-            </section>
-          ) : null}
-          {draft && ok ? (
-            <div style={{ marginTop: 14 }}>
-              <ResultsBoundary shareLink={share} resetKey={report}>
-                <Suspense fallback={<p className={s.muted}>Loading charts&hellip;</p>}>
-                  <Charts draft={draft} report={ok} />
-                </Suspense>
-              </ResultsBoundary>
+              {draft ? (
+                <ResultsBoundary shareLink={share} resetKey={report}>
+                  <Suspense fallback={<p className={s.muted}>Loading charts&hellip;</p>}>
+                    <Charts draft={draft} report={ok} />
+                  </Suspense>
+                </ResultsBoundary>
+              ) : null}
             </div>
+          ) : null}
+          {phone ? (
+            <>
+              <ResultsBar state={report} open={sheetOpen} onOpen={() => setSheetOpen(true)} />
+              <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Results">
+                <ResultsBoundary shareLink={share} resetKey={report}>
+                  <ResultsSheetBody state={report} shareLink={share} ehp={ehp} onShowAll={showAll} />
+                </ResultsBoundary>
+              </Sheet>
+            </>
           ) : null}
         </TabPanel>
       </div>

@@ -70,14 +70,18 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [app, dispatch] = useReducer(appReducer, undefined, initialApp);
   const lastHash = useRef<string>('');
+  /** The hero a link just loaded (undefined: none pending), so that change doesn't scroll. */
+  const heroFromHash = useRef<string | null | undefined>(undefined);
 
   // Apply a hash from the URL: on first load and when the user edits it by hand.
   const applyHash = (hash: string) => {
     const r = parseHash(idx, hash);
     if (r.kind === 'ok') {
+      heroFromHash.current = r.state.left.heroKey;
       dispatch({ type: 'replace', state: r.state });
       setNotice(r.droppedItems > 0 ? `${r.droppedItems} item${r.droppedItems > 1 ? 's' : ''} from this link no longer exist${r.droppedItems > 1 ? '' : 's'}.` : null);
     } else if (r.kind === 'error') {
+      heroFromHash.current = null;
       toast(r.message);
       dispatch({ type: 'replace', state: initialApp() });
     }
@@ -95,6 +99,21 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
     return () => window.removeEventListener('hashchange', onHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx]);
+
+  // A new hero is a new page: start it at the top, not at the picker's scroll position. Instant, never smooth (a page
+  // change, and it respects reduced motion). Builds loaded from a link keep the browser's own scroll handling.
+  const heroKey = app.left.heroKey;
+  const mode = app.mode;
+  const shownHero = useRef(heroKey);
+  useEffect(() => {
+    if (shownHero.current === heroKey) return; // first mount (and React's dev double-run)
+    shownHero.current = heroKey;
+    const fromLink = heroFromHash.current === heroKey;
+    heroFromHash.current = undefined;
+    if (fromLink || mode !== 'build') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heroKey]);
 
   // Keep the URL in sync, debounced, without adding history entries.
   useEffect(() => {

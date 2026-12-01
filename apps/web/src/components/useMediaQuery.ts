@@ -30,3 +30,5 @@ export function useMediaQuery(query: string, fallback = true): boolean {
 
 /** The three-column build layout starts here (docs/specs/ui-overhaul.md §4). */
 export const WIDE_QUERY = '(min-width: 1200px)';
+/** Build and results side by side from here; below it the results are a bottom bar and sheet. */
+export const TWO_COLUMN_QUERY = '(min-width: 768px)';

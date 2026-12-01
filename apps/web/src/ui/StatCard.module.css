@@ -18,6 +18,8 @@
   color: var(--c-text-muted);
   padding-right: 14px; /* room for the approximate dot */
 }
+.labelTip { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.label [role='tooltip'] { font-family: var(--font-body); text-transform: none; letter-spacing: normal; font-weight: 400; color: var(--c-text); }
 .valueRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px var(--space-2); min-width: 0; }
 .value {
   font-family: var(--font-display);

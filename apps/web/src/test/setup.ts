@@ -3,3 +3,6 @@ import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
 afterEach(() => cleanup());
+
+// jsdom has no scrolling; without this every hero pick logs "Not implemented: window.scrollTo".
+window.scrollTo = (() => {}) as typeof window.scrollTo;

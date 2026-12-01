@@ -252,22 +252,46 @@ describe('carry-over 1: results column clipping', () => {
     }
   });
 
-  it('is sticky only while it fits the window; taller than the window it scrolls with the page', () => {
+  it('stays sticky when taller than the window: bottom-anchored, top = min(top bar + gap, window − height − margin)', () => {
     mockWidth(1440, 800);
+    // Token values unlike the defaults, to prove the hook reads them rather than hard-coding 56 / 12 / 24.
+    const root = document.documentElement.style;
+    root.setProperty('--topbar-h', '60px');
+    root.setProperty('--space-3', '10px');
+    root.setProperty('--space-5', '20px');
     const desc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
     let h = 1200;
     Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => h });
     try {
       openHaze();
       const col = screen.getByTestId('results-column');
+      // 800 − 1200 − 20 = −420: scrolls until its bottom is 20 px above the window's bottom, then sticks there
+      expect(col.style.getPropertyValue('--results-top')).toBe('-420px');
       expect(col).toHaveAttribute('data-fits', 'false');
       h = 500;
       fireEvent(window, new Event('resize'));
+      // fits: min(60 + 10, 800 − 500 − 20) = 70, the usual spot under the top bar
+      expect(col.style.getPropertyValue('--results-top')).toBe('70px');
       expect(col).toHaveAttribute('data-fits', 'true');
+      h = 760; // just too tall: min(70, 800 − 760 − 20 = 20) = 20
+      fireEvent(window, new Event('resize'));
+      expect(col.style.getPropertyValue('--results-top')).toBe('20px');
     } finally {
       if (desc) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', desc);
+      root.removeProperty('--topbar-h');
+      root.removeProperty('--space-3');
+      root.removeProperty('--space-5');
     }
-    expect(css).toMatch(/\.resultsCol\[data-fits='false'\]\s*\{[^}]*position:\s*static/);
+    // Always sticky (no static fallback), at the measured top, defaulting to the usual spot under the top bar.
+    expect(css).not.toMatch(/position:\s*static/);
+    expect(css).toMatch(/\.resultsCol\s*\{[^}]*position:\s*sticky;[^}]*top:\s*var\(--results-top,\s*calc\(var\(--topbar-h\) \+ var\(--space-3\)\)\)/);
+  });
+
+  it("the hook's fallbacks match tokens.css (when the tokens can't be read)", async () => {
+    const tokens = readFileSync(resolve(__dirname, '../styles/tokens.css'), 'utf8');
+    const px = (name: string) => Number(new RegExp(`${name}:\\s*(\\d+)px`).exec(tokens)?.[1]);
+    const { STICKY_FALLBACK } = await import('../components/useFitsWindow');
+    expect(STICKY_FALLBACK).toEqual({ topBar: px('--topbar-h'), gap: px('--space-3'), margin: px('--space-5') });
   });
 
   it('every tooltip in the results column opens leftwards, so none can push the page sideways', () => {

@@ -66,7 +66,8 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
   const ok = report.status === 'ok' ? report.report : null;
   const share = <ShareButton app={app} />;
 
-  // The results column is sticky only while it fits the window; it never scrolls on its own (tooltips stay unclipped).
+  // The results column is always sticky, bottom-anchored when taller than the window (useFitsWindow sets its top);
+  // it never scrolls on its own, so its tooltips stay unclipped.
   const resultsRef = useRef<HTMLDivElement>(null);
   const fits = useFitsWindow(resultsRef, !phone);
 

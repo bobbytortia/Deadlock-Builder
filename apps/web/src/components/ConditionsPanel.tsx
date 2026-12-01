@@ -36,15 +36,49 @@ export function applicableConditions(idx: DatasetIndex, build: BuildState): Appl
   return out;
 }
 
+type ContextDef = Extract<ConditionDef, { kind: 'context' }>;
+
+function contextThreshold(def: ContextDef, props: PropMap): number {
+  return 'const' in def.threshold ? def.threshold.const : (props[def.threshold.prop]?.value.base ?? NaN);
+}
+
+/**
+ * Same comparison the engine uses for context conditions (compute.ts condValue). The engine doesn't expose the
+ * per-condition state yet; it could later, and this helper could then go.
+ */
+export function contextActive(def: ContextDef, x: number, props: PropMap): boolean {
+  const t = contextThreshold(def, props);
+  return def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
+}
+
+const OP_WORDS = { lt: 'within', lte: 'within', gt: 'beyond', gte: 'beyond' } as const;
+const HEALTH_WORDS = { lt: 'below', lte: 'at or below', gt: 'above', gte: 'at or above' } as const;
+
+function contextReason(def: ContextDef, props: PropMap): string {
+  const t = contextThreshold(def, props);
+  const n = Number.isNaN(t) ? '?' : String(Math.round(t * 100) / 100);
+  return def.source === 'distance' ? `target ${OP_WORDS[def.op]} ${n} m` : `target health ${HEALTH_WORDS[def.op]} ${n}%`;
+}
+
 export function ConditionsPanel({ build, dispatch }: { build: BuildState; dispatch: (a: BuildAction) => void }) {
   const idx = useData();
-  const list = applicableConditions(idx, build).filter(({ def }) => def.kind !== 'context'); // context ones are derived, not shown
+  const list = applicableConditions(idx, build);
   return (
     <section className={s.panel} aria-label="Conditions">
       <h2>Conditions</h2>
       {list.length === 0 ? <p className={s.muted}>No conditions apply to this build.</p> : null}
       {list.map(({ def, owner, props }) => {
-        if (def.kind === 'context') return null; // derived from distance / target health; never user input
+        if (def.kind === 'context') {
+          // Derived from the combat distance / target health; never user input, so read-only.
+          const x = def.source === 'distance' ? build.combat.distanceMeters : build.target.currentHealthPct;
+          const on = contextActive(def, x, props);
+          return (
+            <div key={def.id} className={s.condRow} data-testid={`cond-${def.id}`}>
+              <span>{def.label}: <strong>{on ? 'active' : 'inactive'}</strong> <span className={s.muted}>({contextReason(def, props)})</span></span>
+              {owner ? <span className={`${s.muted} ${s.small}`}>({owner})</span> : null}
+            </div>
+          );
+        }
         const current = build.conditions[def.id];
         return (
           <div key={def.id} className={s.condRow}>

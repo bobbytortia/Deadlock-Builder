@@ -47,6 +47,9 @@ export function SummaryCards({ report }: { report: BuildReport }) {
     ['Spirit power', fmt(sp)],
     ['Weapon damage', wd === undefined ? '—' : `${fmt(wd)}%`],
   ];
+  if (report.summary.procDps > 0) {
+    cards.splice(1, 0, ['Weapon DPS incl. procs', fmt(report.summary.weaponDps + report.summary.procDps)]);
+  }
   return (
     <div className={s.cards}>
       {cards.map(([label, value]) => (

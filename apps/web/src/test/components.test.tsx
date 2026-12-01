@@ -30,7 +30,8 @@ describe('Shop', () => {
   it('lists items in their tier column and filters with search', () => {
     renderWithData(<Shop build={hazeBuild()} dispatch={noop} />);
     expect(within(screen.getByTestId('tier-col-3')).getByText('Tesla Bullets')).toBeInTheDocument();
-    expect(within(screen.getByTestId('tier-col-1')).getByText('High-Velocity Rounds')).toBeInTheDocument();
+    // By button name: this fixture item has no image, so the tile shows the name twice (text fallback and label).
+    expect(within(screen.getByTestId('tier-col-1')).getByRole('button', { name: /High-Velocity Rounds/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Search items'), { target: { value: 'tesla' } });
     expect(screen.getByText('Tesla Bullets')).toBeInTheDocument();
     expect(screen.queryByText('High-Velocity Rounds')).not.toBeInTheDocument();

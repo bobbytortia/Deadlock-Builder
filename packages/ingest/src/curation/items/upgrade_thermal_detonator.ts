@@ -14,8 +14,9 @@ export const curation: Curation = {
       condition: null,
       minTier: 0,
       citation: 'items',
-      // ASSUMPTION(A5): floor(duration / interval) ticks. ASSUMPTION(A29): the page's tick model with the data values.
-      assumptions: ['A5', 'A29'],
+      // ASSUMPTION(A29): the page's tick model with the data values (ticks = floor(duration / interval), the first on contact);
+      // it replaces A5 for this ramping DoT.
+      assumptions: ['A29'],
       approximate: true,
       damageType: 'spirit',
       falloff: false,

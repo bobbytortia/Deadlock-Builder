@@ -7,6 +7,7 @@ import { computeBuild } from '@dbm/engine';
 import type { BuildInputDraft } from '@dbm/schema';
 import { describe, expect, it } from 'vitest';
 import { loadSnapshot1130, withCuration } from './helpers.ts';
+import { registry } from '../../src/curation/index.ts';
 
 const KEYS = [
   'upgrade_thermal_detonator',
@@ -106,6 +107,9 @@ describe('Alchemical Fire (rev 221885)', () => {
     expect(s.perUse).toBeCloseTo(390.6, 9);
     expect(s.sustainedPerSecond).toBeCloseTo(390.6 / 30, 9);
     expect(s.assumptions).toContain('A29');
+    // A5 (each tick = dps x interval) contradicts the ramp: only A29 is listed, by the curation and by the engine row
+    expect(s.assumptions).not.toContain('A5');
+    expect(registry.items['upgrade_thermal_detonator']!.damage[0]!.assumptions).toEqual(['A29']);
   });
   it('lowers bullet resist by 7 + 0.055 x 10 = 7.55% while the flask is on, and not when toggled off', () => {
     const on = run(['upgrade_thermal_detonator'], { heroKey: 'hero_haze' });

@@ -75,4 +75,15 @@ describe('withCuration', () => {
     expect(item.modelNotes).toBe('page read, nothing to model');
     expect(() => Dataset.parse(out)).not.toThrow();
   });
+
+  it('modelStatus unmodelled on the curation sets that status and the notes, mirroring the normaliser, and still parses', () => {
+    const out = withCuration(snap, [target.key], {
+      items: { [target.key]: { ...fake, modelNotes: 'damage depends on incoming damage; project 2', modelStatus: 'unmodelled' } },
+    });
+    const item = out.items.find((i) => i.key === target.key)!;
+    expect(item.modelStatus).toBe('unmodelled');
+    expect(item.modelNotes).toBe('damage depends on incoming damage; project 2');
+    expect(item.damage).toEqual([]);
+    expect(() => Dataset.parse(out)).not.toThrow();
+  });
 });

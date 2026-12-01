@@ -32,7 +32,7 @@ export const curation: Curation = {
       ignoresResist: true, // tooltip: ignores spirit resistance
     },
     {
-      // % of the target's current health, taken after the triggering hit. Modelled as one tick of one second.
+      // % of the target's current health, taken after the triggering hit (afterTrigger). Modelled as one tick of one second.
       kind: 'percent_health',
       id: 'current_health',
       label: 'Current health damage',
@@ -44,7 +44,8 @@ export const curation: Curation = {
       condition: null,
       minTier: 0,
       citation: 'items',
-      assumptions: ['A46', 'A5'],
+      afterTrigger: true, // M33: the % is of the health left after the triggering hit
+      assumptions: ['A5'],
       approximate: true,
       falloff: false,
       canCrit: false,
@@ -56,6 +57,5 @@ export const curation: Curation = {
   modifiers: [],
   conditions: [],
   modelNotes:
-    'Charges up (14 s, not cut by cooldown reduction); the next spirit ability hit of at least MinimumDamage (counting amps, not positive resist) adds flat spirit damage plus a % of the target\'s current health, both ignoring spirit resist. Once per combo (A25); the 5 s ReProcLockoutTime is shorter than the 14 s charge-up, so the charge-up sets how often it can fire. ASSUMPTION(A46): the % uses the target\'s health before the triggering hit (the engine does not track the hit\'s damage), which slightly overstates it. Procs on every hero a cast hits; one target here.',
+    'Charges up (14 s, not cut by cooldown reduction); the next spirit ability hit of at least MinimumDamage (counting amps, not positive resist) adds flat spirit damage plus a % of the target\'s current health, both ignoring spirit resist. Once per combo (A25); the 5 s ReProcLockoutTime is shorter than the 14 s charge-up, so the charge-up sets how often it can fire. The % is taken of the health left after the triggering hit (M33): current health minus the final damage of the ability hit that triggers it. Procs on every hero a cast hits; one target here.',
 };
-// ASSUMPTION(A46): CurrentHealthDamage is taken of the target's current health before the triggering hit lands.

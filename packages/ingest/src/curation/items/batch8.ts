@@ -3,7 +3,7 @@
  * Reserved assumption range: A100-A119.
  * Keys must be unique across batches (curation/index.ts throws on a duplicate).
  *
- * Left uncurated on purpose: upgrade_return_fire (documented exception: damage depends on incoming damage).
+ * upgrade_return_fire is registered as `unmodelled` with a note (documented exception: damage depends on incoming damage).
  */
 import type { Curation } from '../types.ts';
 import { noDamageItems } from './batch8-no-damage.ts';
@@ -40,6 +40,16 @@ import { curation as upgrade_ability_refresher } from './upgrade_ability_refresh
 import { curation as upgrade_absorbing_armor } from './upgrade_absorbing_armor.ts';
 import { curation as upgrade_rechargingbullets } from './upgrade_rechargingbullets.ts';
 
+/** Return Fire (rev 215726): ruling 8, stays unmodelled; no effects, the innate modifiers still come from the normaliser. */
+const upgrade_return_fire: Curation = {
+  source: { page: 'Return_Fire', url: 'https://deadlock.wiki/Return_Fire', revid: 215726 },
+  damage: [],
+  modifiers: [],
+  conditions: [],
+  modelStatus: 'unmodelled',
+  modelNotes: 'damage depends on incoming damage; project 2',
+};
+
 export const items: Record<string, Curation> = {
   upgrade_melee_charge,
   upgrade_tech_defense_shredders,
@@ -73,5 +83,6 @@ export const items: Record<string, Curation> = {
   upgrade_ability_refresher,
   upgrade_absorbing_armor,
   upgrade_rechargingbullets,
+  upgrade_return_fire,
   ...noDamageItems,
 };

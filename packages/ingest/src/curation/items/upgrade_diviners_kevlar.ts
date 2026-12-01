@@ -9,12 +9,12 @@ export const curation: Curation = {
   damage: [],
   modifiers: [
     mod('ultimate_cooldown', 'ability_cooldown_pct', prop('UltimateCooldownReduction'), { appliesTo: { kind: 'ultimate' } }),
-    // ASSUMPTION(A104): the buff counts for every ability while on; the engine cannot leave out the ultimate's own cast.
-    mod('spirit_power', 'spirit_power', prop('TechPower'), { condition: AFTER_ULT, citation: 'spirit_power', assumptions: ['A104'] }),
+    // The ruling: the buff comes after the ultimate is cast, so it does not apply to that ultimate itself (slots 1-3 only).
+    mod('spirit_power', 'spirit_power', prop('TechPower'), { condition: AFTER_ULT, citation: 'spirit_power', appliesTo: { kind: 'not_ultimate' } }),
   ],
   conditions: [toggle(AFTER_ULT, 'Spirit power buff active (after casting your ultimate)', true)],
   modelNotes:
     'Innate ultimate cooldown reduction applies to the ultimate slot only. The spirit power is flat and independent of the barrier. ' +
-    'It is self-triggered, so on by default (PA4). The ruling was that it does not apply to the ultimate that triggers it; the engine has no way to exclude one slot, ' +
-    'so the ultimate also gets it while the toggle is on (A104). Turn the toggle off to see the ultimate without it. The barrier is not modelled.',
+    'It is self-triggered, so on by default (PA4). It does not apply to the ultimate that triggers it: the buff modifier is limited to ability slots 1-3 (not_ultimate). ' +
+    'The barrier is not modelled.',
 };

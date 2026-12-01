@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeBuild } from '@dbm/engine';
 import type { BuildInputDraft, DamageSourceResult } from '@dbm/schema';
+import { registry } from '../../src/curation/index.ts';
 import { loadSnapshot1130, withCuration } from './helpers.ts';
 
 const snap = loadSnapshot1130();
@@ -206,22 +207,56 @@ describe('batch 5: on-hit procs, build-ups and percent-health', () => {
   });
 
   // ---- Tankbuster, page rev 218884 ----
-  it('upgrade_magic_shock: flat 40 + 7.5% of current health once per charge-up, ignoring spirit resist', () => {
+  it('upgrade_magic_shock: flat 40 + 7.5% of the health left after the hit, once per charge-up, ignoring spirit resist', () => {
     // Inferno, ultimate at tier 1 (Damage +100): SP = 19, hit = 225 + 0.974938 x 19 = 243.5238 >= 165 -> qualifies.
-    // Bonus = 40 flat + 7.5% x 2500 = 187.5 (health before the hit, A46). Combo = 243.5238 + 40 + 187.5 = 471.0238.
+    // Bonus = 40 flat + 7.5% x (2500 - 243.5238) = 40 + 169.235715 (M33, health after the triggering hit; was 187.5 before it).
+    // Combo = 243.5238 + 40 + 169.235715 = 452.759515.
     const ab = ['locked', 'locked', 'locked', 1] as const;
+    const hit = 225 + 0.974938 * 19;
     const r = run('hero_inferno', ['upgrade_magic_shock'], { abilities: ab as never });
     close(src(r, 'upgrade_magic_shock.proc').perUse, 40);
-    close(src(r, 'upgrade_magic_shock.current_health').perUse, 187.5);
-    close(r.summary.fullComboDamage, 225 + 0.974938 * 19 + 40 + 187.5);
-    // Against 50% spirit resist the ability halves (121.76) but the threshold uses the pre-resist hit, and Tankbuster ignores resist.
+    close(src(r, 'upgrade_magic_shock.current_health').perUse, 0.075 * (2500 - hit));
+    close(src(r, 'upgrade_magic_shock.current_health').perUse, 169.235715);
+    close(r.summary.fullComboDamage, hit + 40 + 0.075 * (2500 - hit));
+    // Against 50% spirit resist the ability halves (121.7619, the final damage) but the threshold uses the pre-resist hit, and
+    // Tankbuster ignores resist: 7.5% x (2500 - 121.7619) = 178.37..., combo = 121.7619 + 40 + 178.3678.
     const res = run('hero_inferno', ['upgrade_magic_shock'], { abilities: ab as never, target: { spiritResistPct: 50 } as never });
-    close(res.summary.fullComboDamage, (225 + 0.974938 * 19) * 0.5 + 40 + 187.5);
+    close(res.summary.fullComboDamage, hit * 0.5 + 40 + 0.075 * (2500 - hit * 0.5));
     // ReProcLockoutTime (5 s) is shorter than the 14 s charge-up, so the charge-up sets the proc cadence (once per combo).
     expect(itemProp('upgrade_magic_shock', 'ReProcLockoutTime')).toBeLessThan(itemProp('upgrade_magic_shock', 'AbilityCooldown'));
-    // Health below 100%: 40% health = 1000 -> 75.
+    // Health below 100%: 40% health = 1000 -> 7.5% x (1000 - 243.5238) = 56.735715.
     const low = run('hero_inferno', ['upgrade_magic_shock'], { abilities: ab as never, target: { currentHealthPct: 40 } as never });
-    close(src(low, 'upgrade_magic_shock.current_health').perUse, 75);
+    close(src(low, 'upgrade_magic_shock.current_health').perUse, 0.075 * (1000 - hit));
+    // A46 is narrowed away: the profile no longer relies on it
+    expect(src(r, 'upgrade_magic_shock.current_health').assumptions).not.toContain('A46');
+    expect(registry.items['upgrade_magic_shock']!.damage.find((d) => d.id === 'current_health')).toMatchObject({ afterTrigger: true });
+  });
+
+  // ---- Spirit Burn, rev 204546 (E12 accumulating trigger, M34, A120) ----
+  it('upgrade_spirit_burn: explosion and burn once per combo when the combined spirit ability damage reaches 500', () => {
+    // Inferno, Afterburn locked. Spirit investment 6400 -> 45 SP.
+    //   Incendiary 40 + 0.6 x 45 = 67; Flame Dash 30 + 0.7 x 45 = 61.5 dps, 6 ticks x 0.5 s = 184.5; Fire Bomb 125 + 0.974938 x 45 = 168.87221.
+    //   Sum = 420.37221 < DamageThreshold 500: no proc, combo = 420.37221 (no explosion, no burn).
+    const ab = [0, 0, 'locked', 0] as const;
+    const miss = run('hero_inferno', ['upgrade_spirit_burn'], { abilities: ab as never });
+    close(miss.summary.fullComboDamage, 67 + 184.5 + 125 + 0.974938 * 45);
+    expect(src(miss, 'upgrade_spirit_burn.proc').hitsPerUse).toBe(0);
+    // The target is parried (+25% multiplicative on everything): sum = 420.37221 x 1.25 = 525.4652625 >= 500, so it fires once.
+    //   Explosion 50 x 1.25 = 62.5; burn (24 + 0.06 x 45) = 26.7 dps x 1.25 = 33.375, 14 ticks (7 s / 0.5 s) x 0.5 s = 233.625.
+    //   Combo = 525.4652625 + 62.5 + 233.625 = 821.5902625.
+    const hit = run('hero_inferno', ['upgrade_spirit_burn'], { abilities: ab as never, conditions: { 'global.target_parried': true } });
+    close(hit.summary.fullComboDamage, 525.4652625 + 62.5 + 233.625);
+    close(src(hit, 'upgrade_spirit_burn.explosion').perUse, 62.5);
+    close(src(hit, 'upgrade_spirit_burn.burn').perUse, 233.625);
+    const p = src(hit, 'upgrade_spirit_burn.proc');
+    expect(p.hitsPerUse).toBe(1);
+    expect(p.assumptions).toContain('A120');
+    expect(p.approximate).toBe(true);
+    // The item's own damage is not summed: explosion + burn (295.5 even before amps) never help it reach the threshold.
+    // Per-target cooldown and window are the item's own props.
+    expect(itemProp('upgrade_spirit_burn', 'ImmunityDuration')).toBe(20);
+    expect(itemProp('upgrade_spirit_burn', 'DamageThresholdDuration')).toBe(5);
+    expect(itemProp('upgrade_spirit_burn', 'DamageThreshold')).toBe(500);
   });
 
   // ---- Siphon Bullets, page rev 246734 ----

@@ -12,7 +12,7 @@ export const curation: Curation = {
   damage: [],
   modifiers: [
     modifier({ id: 'emblem_spirit_power', stat: 'spirit_power', value: prop('TechPower'), scope: 'all', condition: SELF_HEALTH_HIGH, citation: 'spirit_power' }),
-    modifier({ id: 'emblem_cooldown_reduction', stat: 'ability_cooldown_pct', value: prop('CooldownReduction'), scope: 'all', condition: SELF_HEALTH_HIGH, citation: 'spirit_power' }),
+    modifier({ id: 'emblem_cooldown_reduction', stat: 'ability_cooldown_pct', value: prop('CooldownReduction'), scope: 'all', condition: SELF_HEALTH_HIGH, citation: 'items' }),
   ],
   conditions: [
   ],

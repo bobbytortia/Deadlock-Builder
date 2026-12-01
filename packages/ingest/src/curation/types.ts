@@ -9,8 +9,11 @@ export interface Curation {
   modifiers: Modifier[];
   conditions: ConditionDef[];
   modelNotes: string | null;
-  /** Items only: `no_damage` marks an item whose page was read and has nothing to model; modelNotes says why. */
-  modelStatus?: 'no_damage';
+  /**
+   * Items only. `no_damage` marks an item whose page was read and has nothing to model; `unmodelled` marks a documented
+   * exception whose damage the calculator cannot express yet (no effects). modelNotes says why in both cases.
+   */
+  modelStatus?: 'no_damage' | 'unmodelled';
 }
 
 export interface CurationRegistry {

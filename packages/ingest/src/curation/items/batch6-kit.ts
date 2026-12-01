@@ -20,6 +20,7 @@ interface ModArgs {
   target?: 'self' | 'enemy';
   assumptions?: AssumptionId[];
   requires?: Modifier['requires'];
+  magazineLimited?: boolean;
 }
 
 /** A modifier. Listing an assumption always sets `approximate` (docs/assumptions.md). */
@@ -37,6 +38,7 @@ export function modifier(a: ModArgs): Modifier {
     assumptions,
     approximate: assumptions.length > 0,
     ...(a.requires ? { requires: a.requires } : {}),
+    ...(a.magazineLimited ? { magazineLimited: true } : {}),
   };
 }
 

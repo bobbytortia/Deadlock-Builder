@@ -17,9 +17,9 @@ export const curation: Curation = {
       assumptions: ['A26'],
     }),
   ],
-  conditions: [toggle(USED, 'Echo Shard used in combo', false), slotCond(SLOT, 'Imbued ability (slot)')],
+  conditions: [toggle(USED, 'Echo Shard used in combo', false), slotCond(SLOT, 'Imbued ability (slot, not the ultimate)', 1, true)],
   modelNotes:
     'Treated like Refresher for the imbued ability: a toggle adds one more cast of it to the combo, off by default. Sustained adds that cast divided by the item cooldown. ' +
     'The item cooldown also grows by the imbued ability\'s cooldown (ImbuedCooldownMultiplier is a percent); that growth is not modelled (A26). ' +
-    'For charged abilities it restores only one charge, which the single extra cast already matches.',
+    'The tooltip says "imbued non-ultimate ability", so the slot condition allows 1-3 only. For charged abilities it restores only one charge, which the single extra cast already matches.',
 };

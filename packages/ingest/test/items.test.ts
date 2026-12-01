@@ -132,6 +132,13 @@ describe('curation modelStatus', () => {
     expect(item.modelNotes).toBe('Nothing to model');
   });
 
+  it('a curation with modelStatus unmodelled sets that status and keeps the notes (Return Fire)', () => {
+    const item = go({ [key]: { ...base, modelNotes: 'damage depends on incoming damage; project 2', modelStatus: 'unmodelled' } });
+    expect(item.modelStatus).toBe('unmodelled');
+    expect(item.modelNotes).toBe('damage depends on incoming damage; project 2');
+    expect(item.damage).toEqual([]);
+  });
+
   it('a curation without modelStatus is curated', () => {
     expect(go({ [key]: { ...base, modelNotes: null } }).modelStatus).toBe('curated');
   });

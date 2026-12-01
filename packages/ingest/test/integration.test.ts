@@ -1,6 +1,6 @@
 /** Needs a populated `.cache` (live run or `src/seed-from-dir.ts`). Skipped otherwise. */
 import { existsSync, readdirSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,28 +44,82 @@ describe.skipIf(!hasCache)('integration on cached data', () => {
     expect(ds.items.every((i) => [800, 1600, 3200, 6400].includes(i.cost))).toBe(true);
   });
 
-  it('second run: only the revisions call hits the network, and "dataset unchanged"', async () => {
-    const paths = await tmpPaths();
-    // Fake network: serves ONLY api.php?prop=revisions from the stored response; any other request fails the test.
-    const stored = new HttpClient({ cacheDir: real.cacheDir, offline: true });
-    const requested: string[] = [];
-    const fetchImpl = (async (input: string | URL | Request) => {
+  /**
+   * Fake network: serves ONLY api.php?prop=revisions. A request the stored cache holds (the Data and cited pages) is replayed;
+   * the curated source pages were never cached, so they are answered from the registry, one revision ahead for `stalePage`.
+   */
+  /** A throwaway copy of the real cache: an online run stores its (synthesised) responses, which must not leak into the real one. */
+  const cacheCopy = async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'dbm-cache-'));
+    await cp(real.cacheDir, dir, { recursive: true });
+    return dir;
+  };
+  const fakeWiki = (cacheDir: string, requested: string[], stalePage?: string) => {
+    const stored = new HttpClient({ cacheDir, offline: true });
+    const curatedRevid = new Map<string, number>();
+    for (const c of [...Object.values(registry.abilities), ...Object.values(registry.items)]) curatedRevid.set(c.source.page, c.source.revid);
+    return (async (input: string | URL | Request) => {
       const url = String(input);
       requested.push(url);
       if (!url.includes('prop=revisions')) throw new Error(`unexpected request: ${url}`);
-      const body = (await stored.request(url, { expect: 'json' })).body;
+      let body: string;
+      try {
+        body = (await stored.request(url, { expect: 'json' })).body.toString();
+      } catch {
+        const titles = (new URL(url).searchParams.get('titles') ?? '').split('|');
+        const norm = titles.map((from) => ({ from, to: from.replace(/_/g, ' ') })).filter((n) => n.from !== n.to);
+        const pages = titles.map((t) => ({
+          title: t.replace(/_/g, ' '),
+          revisions: [{ revid: (curatedRevid.get(t) ?? 1) + (t === stalePage ? 1 : 0), timestamp: '2026-12-01T00:00:00Z', comment: '' }],
+        }));
+        body = JSON.stringify({ query: { normalized: norm, pages } });
+      }
       return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
     }) as typeof fetch;
-    const mk = () => new HttpClient({ cacheDir: real.cacheDir, fetchImpl, minIntervalMs: 0 });
+  };
+  const curatedPageCount = new Set([...Object.values(registry.abilities), ...Object.values(registry.items)].map((c) => c.source.page)).size;
+  const titlesOf = (u: string) => (new URL(u).searchParams.get('titles') ?? '').split('|');
+
+  it('second run: only revisions calls hit the network (the cached set, then the curated pages), and "dataset unchanged"', async () => {
+    const paths = await tmpPaths();
+    const requested: string[] = [];
+    const cacheDir = await cacheCopy();
+    const mk = () => new HttpClient({ cacheDir, fetchImpl: fakeWiki(cacheDir, requested), minIntervalMs: 0 });
     await seedIds(paths);
     const opts = { offline: false, crosscheck: false, images: false, force: false };
     const first = await runPipeline(opts, paths, { http: mk() });
     const second = await runPipeline(opts, paths, { http: mk() });
-    expect(first.networkRequests).toHaveLength(1);
-    expect(second.networkRequests).toHaveLength(1);
+    // one call for the Data and cited pages, then the curated pages in chunks of at most 50 titles
+    const calls = 1 + Math.ceil(curatedPageCount / 50);
+    expect(first.networkRequests).toHaveLength(calls);
+    expect(second.networkRequests).toHaveLength(calls);
     expect(second.networkRequests[0]).toContain('prop=revisions');
     expect(second.unchanged).toBe(true);
     expect(requested.every((u) => u.includes('prop=revisions'))).toBe(true);
+    for (const u of second.networkRequests) expect(titlesOf(u).length).toBeLessThanOrEqual(50);
+    // nothing is stale: every curated page is at its curated revision
+    expect((second.report.warnings as string[]).filter((w) => w.startsWith('curation stale'))).toEqual([]);
+  });
+
+  it('online: a curated page edited since its curation is flagged as stale', async () => {
+    const paths = await tmpPaths();
+    await seedIds(paths);
+    const page = registry.items['upgrade_enchanted_holsters']!.source.page; // Spellslinger
+    const cacheDir = await cacheCopy();
+    const http = new HttpClient({ cacheDir, fetchImpl: fakeWiki(cacheDir, [], page), minIntervalMs: 0 });
+    const r = await runPipeline({ offline: false, crosscheck: false, images: false, force: false }, paths, { http });
+    const stale = (r.report.warnings as string[]).filter((w) => w.startsWith('curation stale'));
+    expect(stale).toHaveLength(1);
+    expect(stale[0]).toContain(`page ${page}`);
+    expect(stale[0]).toContain('item upgrade_enchanted_holsters');
+  });
+
+  it('offline: curated source pages are not requested; their revids come from the curation, and nothing is flagged stale', async () => {
+    const paths = await tmpPaths();
+    await seedIds(paths);
+    const r = await runPipeline({ offline: true, crosscheck: false, images: false, force: false }, paths);
+    expect(r.networkRequests).toEqual([]);
+    expect((r.report.warnings as string[]).filter((w) => w.startsWith('curation stale'))).toEqual([]);
   });
 
   it('no API assets and no previous ids: fails naming abilities, writes nothing', async () => {
@@ -107,8 +161,9 @@ describe.skipIf(!hasCache)('integration on cached data', () => {
     await runPipeline({ offline: true, crosscheck: false, images: false, force: false }, paths);
     const ds = Dataset.parse(JSON.parse(await readFile(path.join(paths.dataDir, 'dataset.json'), 'utf8')));
     // Dataset's own refinement already checks refs for every owner; this additionally pins the curated set.
-    for (const key of Object.keys(registry.abilities)) expect(ds.abilities.find((a) => a.key === key)?.modelStatus).toBe('curated');
-    for (const key of Object.keys(registry.items)) expect(ds.items.find((i) => i.key === key)?.modelStatus).toBe('curated');
+    for (const [key, c] of Object.entries(registry.abilities)) expect(ds.abilities.find((a) => a.key === key)?.modelStatus).toBe(c.modelStatus ?? 'curated');
+    // no_damage and unmodelled registrations (Return Fire) carry their own status
+    for (const [key, c] of Object.entries(registry.items)) expect(ds.items.find((i) => i.key === key)?.modelStatus).toBe(c.modelStatus ?? 'curated');
     expect(ds.globalConditions.map((c) => c.id)).toContain('global.target_parried');
   });
 });

@@ -44,7 +44,14 @@ export function mod(id: string, stat: StatKey, value: ValueRef, o: ModOpts = {})
 }
 
 export const toggle = (id: string, label: string, def: boolean): ConditionDef => ({ kind: 'toggle', id, label, default: def });
-export const slotCond = (id: string, label: string, def: 1 | 2 | 3 | 4 = 1): ConditionDef => ({ kind: 'ability_slot', id, label, default: def });
+/** `noUltimate`: the slot may be 1-3 only (a value of 4 falls back to the default). */
+export const slotCond = (id: string, label: string, def: 1 | 2 | 3 | 4 = 1, noUltimate = false): ConditionDef => ({
+  kind: 'ability_slot',
+  id,
+  label,
+  default: def,
+  ...(noUltimate ? { allowUltimate: false as const } : {}),
+});
 
 /** A spirit-damage `on_hit_proc` fired by ability damage, once per combo (no threshold, no rate). */
 export function spiritProc(

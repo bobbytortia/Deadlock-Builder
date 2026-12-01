@@ -75,10 +75,13 @@ describe('batch 6: registry', () => {
     check('intensifying_clip', 'ramp'); // const 1 (a single full-ramp stack)
   });
 
-  it('Spellslinger reload constant is the negated data value (ValueRef cannot negate a prop)', () => {
-    const item = snap.items.find((i) => i.key === 'upgrade_enchanted_holsters')!;
+  it('Spellslinger reload pins to the data prop with negate (no constant)', () => {
     const m = batch6.upgrade_enchanted_holsters!.modifiers.find((x) => x.stat === 'reload_time_pct')!;
-    expect(m.value).toEqual({ const: -item.props.ReloadSpeedMultipler!.value.base });
+    expect(m.value).toEqual({ prop: 'ReloadSpeedMultipler', negate: true });
+    expect(m.assumptions).not.toContain('A63');
+    // the data value is -10 per stack; the stat is positive for a shorter reload: 6 stacks x 10 = 60 (see the Spellslinger case below)
+    const item = snap.items.find((i) => i.key === 'upgrade_enchanted_holsters')!;
+    expect(item.props.ReloadSpeedMultipler!.value.base).toBe(-10);
   });
 });
 
@@ -223,6 +226,18 @@ describe('batch 6: weapon toggle buffs (hero_haze)', () => {
     expect(r.stats.fire_rate_pct.value).toBe(25);
     expect(r.stats.clipSize.value).toBe(25 + 6);
     expect(run('kinetic_sash', { conditions: toggle('kinetic_sash', 'buff', false) }).stats.clipSize.value).toBe(25);
+  });
+
+  it('Kinetic Dash: the +6 rounds last one magazine, so they are in the shown clip and perUse but not the sustained cycle (M35, A61)', () => {
+    const r = run('kinetic_sash');
+    const w = r.sources.find((x) => x.id === 'weapon')!;
+    // cost 1600 -> +12% weapon damage: 5.26 x 1.12 = 5.8912; fire rate 9.5238 x 1.25 = 11.90475
+    const bullet = 5.26 * 1.12;
+    const rps = 9.5238 * 1.25;
+    expect(near(w.perUse!, 31 * bullet)).toBe(true); // the first magazine holds 31
+    // the steady-state cycle is the bare 25-round magazine at the faster fire rate: 25 x 5.8912 / (25 / 11.90475 + 2.35)
+    expect(near(w.sustainedPerSecond!, (25 * bullet) / (25 / rps + 2.35))).toBe(true);
+    expect(w.perSecond!).toBeCloseTo(bullet * rps, 6);
   });
 
   it('Blood Tribute: +35% fire rate while toggled on (rev 204419)', () => {

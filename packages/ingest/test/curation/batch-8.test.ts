@@ -217,17 +217,23 @@ describe('batch 8: cooldown, duration and the ability filter', () => {
     close(src(off, 'ability_incendiary_projectile.damage').perHit.final, 46.6);
   });
 
-  it("Diviner's Kevlar: ultimate cooldown reduction and the after-ult spirit power (rev 214655, PA4, A104)", () => {
+  it("Diviner's Kevlar: ultimate cooldown reduction and the after-ult spirit power, not on the ultimate itself (rev 214655, PA4, not_ultimate)", () => {
     const r = run(['upgrade_diviners_kevlar'], 'hero_inferno');
     // vitality item: 0 investment; +40 SP while the buff is on: Incendiary 40 + 0.6 x 40 = 64
     close(src(r, 'ability_incendiary_projectile.damage').perHit.final, 64);
-    // Fire Bomb: ultimate cooldown 190 x (1 - 10/100) = 171; damage 125 + 0.974938 x 40 = 163.99752 (A104: the ult's own cast gets it too)
-    expect(src(r, 'ability_fire_bomb.damage').cooldownSeconds).toBeCloseTo(171, 6);
-    close(src(r, 'ability_fire_bomb.damage').sustainedPerSecond, 0.9590498245614035);
+    // Fire Bomb (the ult) is left out of the buff: 125 flat at 0 SP; cooldown 190 x (1 - 10/100) = 171; sustained 125 / 171
+    const bomb = src(r, 'ability_fire_bomb.damage');
+    close(bomb.perHit.final, 125);
+    expect(bomb.cooldownSeconds).toBeCloseTo(171, 6);
+    close(bomb.sustainedPerSecond, 0.7309941520467836);
     // slot 1 cooldown is not reduced: only the ultimate is
     expect(src(r, 'ability_incendiary_projectile.damage').cooldownSeconds).toBe(25);
+    const mod = registry.items['upgrade_diviners_kevlar']!.modifiers.find((m) => m.stat === 'spirit_power')!;
+    expect(mod.appliesTo).toEqual({ kind: 'not_ultimate' });
+    expect(mod.assumptions).not.toContain('A104');
     const off = run(['upgrade_diviners_kevlar'], 'hero_inferno', { conditions: { 'item.upgrade_diviners_kevlar.after_ult': false } });
-    // no buff: 125 / 171 = 0.73099415
+    // no buff: Incendiary 40, Fire Bomb 125 / 171 = 0.73099415
+    close(src(off, 'ability_incendiary_projectile.damage').perHit.final, 40);
     close(src(off, 'ability_fire_bomb.damage').sustainedPerSecond, 0.7309941520467836);
   });
 
@@ -265,6 +271,15 @@ describe('batch 8: imbued and charge-up spirit damage', () => {
     // bullets: (20 + 0.38 x 52)% = 39.76% of base bullet 5.72 = 2.274272
     close(src(r, 'upgrade_ethereal_bullets.bullets').perHit.final, 2.274272);
     expect(r.stats.fire_rate_pct.value).toBe(22);
+    // M35 magazine limit: clip floor(27 x 1.2) = 32 bullets; perSecond while firing stays per bullet: 9.5238 x 1.22 x 2.274272
+    const b = src(r, 'upgrade_ethereal_bullets.bullets');
+    expect(r.stats.clipSize.value).toBe(32);
+    close(b.perSecond, 9.5238 * 1.22 * 2.274272);
+    // sustained = one magazine / the 15 s cooldown (a charge-up item takes no cooldown reduction): 32 x 2.274272 / 15 = 4.851780
+    close(b.hitsPerUse, 32);
+    close(b.perUse, 32 * 2.274272);
+    close(b.sustainedPerSecond, (32 * 2.274272) / 15);
+    close(r.summary.procDps, (32 * 2.274272) / 15);
   });
 
   it('Lightning Scroll: ultimate spirit damage once per combo (rev 230392, A102)', () => {
@@ -315,13 +330,15 @@ describe('batch 8: extra casts (E20)', () => {
     // spend 6400 -> 45 SP; slot 1: 40 + 0.6 x 45 = 67; combo 67 + 67 = 134; sustained 67 / 30 = 2.2333
     close(on.summary.fullComboDamage, 134);
     close(src(on, 'upgrade_ability_power_shard.extra_cast').sustainedPerSecond, 67 / 30);
-    // slot 4 imbued: Fire Bomb is not cast twice here (it is the imbued slot only)
+    // slot 4 is not allowed (the tooltip says non-ultimate): a value of 4 falls back to the default slot 1, so the ultimate is not recast
     const s4 = run(['upgrade_ability_power_shard'], 'hero_inferno', {
       abilities: [...two],
       conditions: { 'item.upgrade_ability_power_shard.used': true, 'item.upgrade_ability_power_shard.slot': 4 },
     });
-    // 67 + 168.87221 + 168.87221 = 404.74442
-    close(s4.summary.fullComboDamage, 404.74442);
+    // Incendiary 67 + Fire Bomb 168.87221 + one more Incendiary 67 = 302.87221 (the old test doubled Fire Bomb: 404.74442)
+    close(s4.summary.fullComboDamage, 302.87221);
+    const cond = registry.items['upgrade_ability_power_shard']!.conditions.find((c) => c.kind === 'ability_slot')!;
+    expect(cond).toMatchObject({ allowUltimate: false });
   });
 
   it('Recharging Rush: a second cast of charged abilities only, off by default (rev 214692, E19, E20)', () => {
@@ -362,7 +379,20 @@ describe('batch 8: Witchmail and the no_damage items', () => {
     expect(item.modelStatus).toBe('no_damage');
   });
 
-  it('Return Fire stays uncurated (documented exception)', () => {
-    expect(registry.items['upgrade_return_fire']).toBeUndefined();
+  it('Return Fire is registered as unmodelled with a reason, no effects, and its innate stats kept (rev 215726)', () => {
+    const cur = registry.items['upgrade_return_fire']!;
+    expect(cur.modelStatus).toBe('unmodelled');
+    expect(cur.modelNotes).toBe('damage depends on incoming damage; project 2');
+    expect(cur.damage).toEqual([]);
+    expect(cur.modifiers).toEqual([]);
+    expect(cur.conditions).toEqual([]);
+    const item = ds(['upgrade_return_fire']).items.find((i) => i.key === 'upgrade_return_fire')!;
+    expect(item.modelStatus).toBe('unmodelled');
+    expect(item.modelNotes).toBe('damage depends on incoming damage; project 2');
+    expect(item.modifiers.map((m) => m.stat)).toEqual(['bullet_resist']); // the automatic innate modifier survives
+    const r = computeBuild(ds(['upgrade_return_fire']), draft('hero_inferno', ['upgrade_return_fire']));
+    expect(r.unmodelled.map((u) => u.origin.key)).toContain('upgrade_return_fire');
+    expect(r.unmodelled.find((u) => u.origin.key === 'upgrade_return_fire')!.notes).toBe('damage depends on incoming damage; project 2');
+    expect(r.approximate).toBe(true);
   });
 });

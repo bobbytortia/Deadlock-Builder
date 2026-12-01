@@ -14,6 +14,7 @@ export const curation: Curation = {
         trigger: 'bullet',
         amountPctOfHit: prop('BulletsBonusMagicDamage'),
         amountPctOf: 'base_bullet',
+        magazineLimited: true, // M35: one magazine per charge-up
       }),
       citation: 'damage_amplification',
     },
@@ -22,6 +23,6 @@ export const curation: Curation = {
   conditions: [toggle(BUFF, 'Mercurial Magnum buff active (until your next reload)', true)],
   modelNotes:
     'A charge-up item: not shortened by cooldown reduction. The bullet bonus is a % (growing with spirit power) of the hero base bullet damage, always at full value regardless of charge. ' +
-    'Per A103 it is counted on every bullet, although the page ends it at your next reload; the real sustained figure is lower. ' +
+    'The page ends it at your next reload, so per use it covers one magazine (M35): sustained = one magazine of bonus / the 15 s cooldown, while firing it is per bullet (A103: a full magazine, every bullet hits, the 12 s buff window is not applied). ' +
     'Base bullet damage ignores the spirit-scaled bullet damage of three heroes, as the page says. The instant reload is not modelled.',
 };

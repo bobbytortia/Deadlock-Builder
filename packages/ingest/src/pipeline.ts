@@ -114,10 +114,34 @@ export async function runPipeline(
   const sink = newReportSink();
 
   // 1. Revisions of every page (one call per ≤50 titles).
-  const curatedPages = [...Object.values(reg.abilities), ...Object.values(reg.items)].map((c) => c.source.page);
-  const titles = [...new Set([...DATA_PAGES, ...citedTitles(), ...curatedPages])];
-  const revs = await getRevisions(http, titles, new Set([LANG_PAGE]));
-  log(`revisions for ${revs.size} pages`);
+  // The Data pages and cited pages are one request set (the stored response offline runs replay). Curated source pages are a
+  // separate set: online they are queried too (getRevisions chunks at 50 titles per call), so a page edited since its curation is
+  // flagged as stale; offline their revids come from the curation's own `source.revid` instead of a request that was never cached.
+  const baseTitles = [...new Set([...DATA_PAGES, ...citedTitles()])];
+  const revs = await getRevisions(http, baseTitles, new Set([LANG_PAGE]));
+  const curatedPages = new Map<string, { revid: number; keys: string[] }>();
+  const addCurated = (kind: 'ability' | 'item', reg1: Record<string, { source: { page: string; revid: number } }>) => {
+    for (const [key, c] of Object.entries(reg1)) {
+      const e = curatedPages.get(c.source.page) ?? { revid: c.source.revid, keys: [] };
+      e.keys.push(`${kind} ${key}`);
+      curatedPages.set(c.source.page, e);
+    }
+  };
+  addCurated('ability', reg.abilities);
+  addCurated('item', reg.items);
+  if (opts.offline) {
+    log(`revisions for ${revs.size} pages; ${curatedPages.size} curated source pages taken from the curation (offline)`);
+  } else {
+    const wanted = [...curatedPages.keys()].filter((t) => !revs.has(t));
+    for (const [t, r] of await getRevisions(http, wanted)) revs.set(t, r);
+    log(`revisions for ${revs.size} pages`);
+    for (const [page, e] of curatedPages) {
+      const now = revs.get(page)?.revid;
+      if (now !== undefined && now !== e.revid) {
+        sink.warnings.push(`curation stale: page ${page} is at revision ${now}, curated against ${e.revid} (${e.keys.join(', ')})`);
+      }
+    }
+  }
 
   // 2. Data pages, only when the revid is new (the http cache is keyed by title+revid).
   const raw: Record<string, unknown> = {};

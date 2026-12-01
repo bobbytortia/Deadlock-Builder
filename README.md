@@ -85,6 +85,28 @@ Full 48.6k. **Open** loads a stage into the calculator, where it shows the same 
   descriptions are shown as plain text.
 
 
+## Best build
+
+The **Best build** tab finds the strongest item set for your hero. You pick:
+- **Souls:** how many you have (Lane 3k, Early 9k, Mid 18k, Late 32k, Full 48.6k, or your own number).
+- **Measure:** *Fight T s* (total damage in a window of T seconds), *Weapon DPS*, or *Full combo*.
+- **Min green items:** the fewest vitality items the build must contain (0 to 4).
+
+It then searches the legal item sets (slots, souls, upgrade components) and scores each with the same engine as the
+calculator.
+- **"Proven best"** means the search checked everything and no legal build beats this one.
+- **"Best found, not proven"** means time ran out first. "Within X%" says the best possible build could beat this one
+  by at most X%. A small X is nearly always the true best.
+- **Keep proving** adds search time (up to 2 minutes), starting from the best build so far.
+- **Buy order and item cards:** the result shows what to buy at each stage, and each item card says when to buy it,
+  what it does, the damage it adds and any thresholds it crosses. **Open in calculator** loads the build into the
+  Build tab.
+
+Assumptions (A121 to A123 in [docs/assumptions.md](docs/assumptions.md)):
+- Damage assumes an ideal single-target rotation: everything is used as soon as it is ready, with no misses or gaps.
+- Effective health (EHP) is a 50/50 mix of bullet and spirit damage, and ignores healing, lifesteal and shields.
+- You get 9 item slots below 18,000 souls and 12 from 18,000.
+
 ## Corporate networks
 
 If `pnpm ingest` fails with **"TLS verification failed"**, your network is probably intercepting HTTPS. Security

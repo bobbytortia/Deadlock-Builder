@@ -4,6 +4,7 @@ import { sweep } from '@dbm/engine';
 import type { BuildInputDraft, BuildReport, SweepParam, SweepPoint } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt } from '../format';
+import { FULL_COMBO, SUSTAINED_DPS } from '../labels';
 import { useDebounced } from '../hooks';
 import { Panel, PanelHeader } from '../ui/Panel';
 import css from './Charts.module.css';
@@ -48,8 +49,8 @@ export interface SeriesDef {
 /** Fixed series plus up to 6 sources, ranked by their value at the point nearest the current x. */
 export function chooseSeries(points: SweepPoint[], currentX: number, report: BuildReport | null): SeriesDef[] {
   const series: SeriesDef[] = [
-    { key: 'weaponSustained', name: 'Weapon (sustained)', perSecond: true, pick: (p) => p.summary.weaponSustainedDps },
-    { key: 'fullCombo', name: 'Full combo', perSecond: false, pick: (p) => p.summary.fullComboDamage },
+    { key: 'weaponSustained', name: SUSTAINED_DPS, perSecond: true, pick: (p) => p.summary.weaponSustainedDps },
+    { key: 'fullCombo', name: FULL_COMBO, perSecond: false, pick: (p) => p.summary.fullComboDamage },
   ];
   if (points.length === 0) return series;
   const nearest = points.reduce((a, b) => (Math.abs(b.x - currentX) < Math.abs(a.x - currentX) ? b : a));

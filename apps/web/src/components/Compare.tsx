@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { BuildReport } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt, fmtSigned } from '../format';
+import { FULL_COMBO, SUSTAINED_DPS, WEAPON_DPS } from '../labels';
 import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction, BuildState } from '../state/build';
 import { useReport } from '../hooks';
@@ -35,9 +36,9 @@ export function DiffTable({ left, right }: { left: BuildReport; right: BuildRepo
       pct: a === 0 ? null : roundTo(((b - a) / a) * 100, 1),
     });
     const summary = [
-      row('summary.weaponDps', 'Weapon DPS', left.summary.weaponDps, right.summary.weaponDps),
-      row('summary.weaponSustainedDps', 'Sustained weapon DPS', left.summary.weaponSustainedDps, right.summary.weaponSustainedDps),
-      row('summary.fullComboDamage', 'Full combo damage', left.summary.fullComboDamage, right.summary.fullComboDamage),
+      row('summary.weaponDps', WEAPON_DPS, left.summary.weaponDps, right.summary.weaponDps),
+      row('summary.weaponSustainedDps', SUSTAINED_DPS, left.summary.weaponSustainedDps, right.summary.weaponSustainedDps),
+      row('summary.fullComboDamage', FULL_COMBO, left.summary.fullComboDamage, right.summary.fullComboDamage),
     ];
     return [
       ...summary,
@@ -73,9 +74,9 @@ function roundTo(n: number, decimals: number): number {
 }
 
 const SUMMARY: { key: 'weaponDps' | 'weaponSustainedDps' | 'fullComboDamage'; label: string; decimals: number }[] = [
-  { key: 'weaponDps', label: 'Weapon DPS', decimals: 1 },
-  { key: 'weaponSustainedDps', label: 'Sustained weapon DPS', decimals: 1 },
-  { key: 'fullComboDamage', label: 'Full combo damage', decimals: 0 },
+  { key: 'weaponDps', label: WEAPON_DPS, decimals: 1 },
+  { key: 'weaponSustainedDps', label: SUSTAINED_DPS, decimals: 1 },
+  { key: 'fullComboDamage', label: FULL_COMBO, decimals: 0 },
 ];
 
 const reportApprox = (r: BuildReport) => r.approximate || r.sources.some(isApprox);

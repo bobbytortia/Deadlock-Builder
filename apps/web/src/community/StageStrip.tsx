@@ -4,6 +4,7 @@ import { STAGES, type Stage } from '@dbm/builds';
 import type { CommunityBuild } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt } from '../format';
+import { SUSTAINED_DPS, WEAPON_DPS } from '../labels';
 import { isApprox, reportAssumptions } from '../components/Results';
 import { Img } from '../components/Img';
 import { Tip } from '../components/Tip';
@@ -70,8 +71,8 @@ export function StageStrip({ build, settings, pick, onOpen }: Props) {
               {r?.status === 'error' ? <p className={css.muted}>couldn&apos;t calculate this stage</p> : null}
               {ok ? (
                 <div className={css.stats}>
-                  <StatCard data-testid={`stage-${st.id}-dps`} label="DPS" value={ok.summary.weaponDps} approximate={approx} assumptions={asm} />
-                  <StatCard label="Sustained" value={ok.summary.weaponSustainedDps} />
+                  <StatCard data-testid={`stage-${st.id}-dps`} label={WEAPON_DPS} value={ok.summary.weaponDps} approximate={approx} assumptions={asm} />
+                  <StatCard label={SUSTAINED_DPS} value={ok.summary.weaponSustainedDps} />
                   <StatCard label="Combo" value={ok.summary.fullComboDamage} format={(n) => fmt(n, 0)} />
                   <StatCard label="Spirit power" value={sp ?? null} format={(n) => fmt(n, 0)} />
                   <StatCard label="Weapon dmg" value={wd ?? null} format={(n) => fmt(n, 0)} unit="%" />

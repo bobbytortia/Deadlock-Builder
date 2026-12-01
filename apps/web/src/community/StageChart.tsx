@@ -3,6 +3,7 @@ import { STAGES } from '@dbm/builds';
 import type { StageId } from '@dbm/schema';
 import type { ReportState } from '../engine';
 import { fmt } from '../format';
+import { FULL_COMBO, WEAPON_DPS } from '../labels';
 import s from '../styles/ui.module.css';
 import css from './StageStrip.module.css';
 
@@ -26,8 +27,8 @@ export default function StageChart({ reports }: { reports: Record<StageId, Repor
             <YAxis yAxisId="combo" orientation="right" stroke="#a974e0" fontSize={11} width={44} />
             <RTooltip formatter={(v) => fmt(Number(v), 0)} contentStyle={{ background: 'var(--panel-2)', border: '1px solid var(--accent)' }} />
             <Legend />
-            <Line yAxisId="dps" dataKey="dps" name="Weapon DPS" stroke="#e8932c" dot isAnimationActive={false} />
-            <Line yAxisId="combo" dataKey="combo" name="Full combo" stroke="#a974e0" dot isAnimationActive={false} />
+            <Line yAxisId="dps" dataKey="dps" name={WEAPON_DPS} stroke="#e8932c" dot isAnimationActive={false} />
+            <Line yAxisId="combo" dataKey="combo" name={FULL_COMBO} stroke="#a974e0" dot isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

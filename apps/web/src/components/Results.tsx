@@ -6,6 +6,9 @@ import { assumptionInfo } from '../assumptions';
 import { useData } from '../data/dataset';
 import { fmt, fmtHit, fmtSigned } from '../format';
 import type { ReportState } from '../engine';
+import {
+  FULL_COMBO, FULL_COMBO_HINT, SUSTAINED_DPS, SUSTAINED_DPS_HINT, SUSTAINED_INCL_PROCS, SUSTAINED_INCL_PROCS_HINT, WEAPON_DPS, WEAPON_DPS_HINT, WEAPON_DPS_INCL_PROCS,
+} from '../labels';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Panel, PanelHeader } from '../ui/Panel';
@@ -101,20 +104,32 @@ function LiveStat({ id, label, value, decimals, size = 'md', approximate, assump
 /**
  * The headline numbers, read from the engine summary: firing beside sustained, the "incl. procs" pair when an item
  * procs, then the full combo beside EHP (the engine's effectiveHp; the card shows only when `ehp` is passed).
+ *
+ * The Best build's weapon measure is "Sustained DPS incl. procs" (final review I1), so a card of that name is always here:
+ * its own card when an item procs, otherwise the sustained card itself, whose value then includes procs of 0.
  */
 export function SummaryCards({ report, ehp }: { report: BuildReport; ehp?: number | null }) {
   const { weaponDps, weaponSustainedDps, procDps, procSustainedDps, fullComboDamage } = report.summary;
   const common = { approximate: reportIsApprox(report), assumptions: reportAssumptions(report) };
+  const procs = procSustainedDps > 0;
   // both procs figures keep their own time base: firing with firing, sustained with sustained
   return (
     <div className={css.cards}>
-      <LiveStat id="weaponDps" label="Weapon DPS" value={weaponDps} decimals={1} size="lg" hint="while firing" {...common} />
-      <LiveStat id="weaponSustainedDps" label="Sustained DPS" value={weaponSustainedDps} decimals={1} size="lg" hint="with reloads" {...common} />
-      {procDps > 0 ? <LiveStat id="weaponDpsInclProcs" label="Weapon DPS incl. procs" value={weaponDps + procDps} decimals={1} {...common} /> : null}
-      {procSustainedDps > 0 ? (
-        <LiveStat id="sustainedInclProcs" label="Sustained incl. procs" value={weaponSustainedDps + procSustainedDps} decimals={1} {...common} />
+      <LiveStat id="weaponDps" label={WEAPON_DPS} value={weaponDps} decimals={1} size="lg" hint={WEAPON_DPS_HINT} {...common} />
+      <LiveStat
+        id="weaponSustainedDps"
+        label={procs ? SUSTAINED_DPS : SUSTAINED_INCL_PROCS}
+        value={weaponSustainedDps}
+        decimals={1}
+        size="lg"
+        hint={procs ? SUSTAINED_DPS_HINT : `${SUSTAINED_DPS_HINT} · no item procs`}
+        {...common}
+      />
+      {procDps > 0 ? <LiveStat id="weaponDpsInclProcs" label={WEAPON_DPS_INCL_PROCS} value={weaponDps + procDps} decimals={1} {...common} /> : null}
+      {procs ? (
+        <LiveStat id="sustainedInclProcs" label={SUSTAINED_INCL_PROCS} value={weaponSustainedDps + procSustainedDps} decimals={1} hint={SUSTAINED_INCL_PROCS_HINT} {...common} />
       ) : null}
-      <LiveStat id="fullComboDamage" label="Full combo damage" value={fullComboDamage} decimals={0} size="lg" hint="every ability once" {...common} />
+      <LiveStat id="fullComboDamage" label={FULL_COMBO} value={fullComboDamage} decimals={0} size="lg" hint={FULL_COMBO_HINT} {...common} />
       {ehp !== undefined ? (
         <LiveStat id="ehp" label="EHP" value={ehp} decimals={0} size="lg" hint="vs 50/50 damage" labelTip={EHP_TIP} approximate assumptions={['A122']} />
       ) : null}
@@ -127,7 +142,7 @@ export function BarCards({ report }: { report: BuildReport }) {
   const common = { approximate: reportIsApprox(report), assumptions: reportAssumptions(report), className: css.barCard };
   return (
     <>
-      <LiveStat id="weaponDps" label="Weapon DPS" value={report.summary.weaponDps} decimals={1} {...common} />
+      <LiveStat id="weaponDps" label={WEAPON_DPS} value={report.summary.weaponDps} decimals={1} {...common} />
       <LiveStat id="fullComboDamage" label="Combo" value={report.summary.fullComboDamage} decimals={0} {...common} />
     </>
   );

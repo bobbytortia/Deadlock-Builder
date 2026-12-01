@@ -7,6 +7,7 @@ import type { OptimiseRequest } from '@dbm/optimiser';
 import type { MeasureSpec } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
 import type { BuildState } from '../state/build';
+import { FULL_COMBO, FULL_COMBO_HINT, SUSTAINED_INCL_PROCS, SUSTAINED_INCL_PROCS_HINT } from '../labels';
 import { DEFAULT_MS } from './limits';
 
 export type MeasureChoice = 'fight' | 'weapon' | 'combo';
@@ -64,16 +65,22 @@ export function measureSpec(o: Pick<OptSettings, 'measure' | 'window'>): Measure
   return o.measure === 'fight' ? { kind: 'fight', windowSeconds: o.window } : { kind: o.measure };
 }
 
-/** "Fight damage (10 s)", "Weapon DPS", "Full combo". */
+/** "Fight damage (10 s)", "Sustained DPS incl. procs", "Full combo damage": each the name of the Build-tab card it matches. */
 export function measureLabel(spec: MeasureSpec): string {
   if (spec.kind === 'fight') return `Fight damage (${spec.windowSeconds ?? 10} s)`;
-  return spec.kind === 'weapon' ? 'Weapon DPS' : 'Full combo';
+  return spec.kind === 'weapon' ? SUSTAINED_INCL_PROCS : FULL_COMBO;
 }
 
-/** Short form for the item cards: "+18% weapon DPS". */
+/** The measure's hint line, as the matching Build-tab card shows it (none for the fight). */
+export function measureHint(spec: MeasureSpec): string | undefined {
+  if (spec.kind === 'fight') return undefined;
+  return spec.kind === 'weapon' ? SUSTAINED_INCL_PROCS_HINT : FULL_COMBO_HINT;
+}
+
+/** Short form for the item cards: "+18% sustained DPS incl. procs". */
 export function measureNoun(spec: MeasureSpec): string {
   if (spec.kind === 'fight') return `fight damage (${spec.windowSeconds ?? 10} s)`;
-  return spec.kind === 'weapon' ? 'weapon DPS' : 'combo damage';
+  return spec.kind === 'weapon' ? 'sustained DPS incl. procs' : 'full combo damage';
 }
 
 /** Decimals the measure is shown with: DPS to one place, damage totals whole. */

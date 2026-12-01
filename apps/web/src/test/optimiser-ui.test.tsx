@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { levelAtSouls } from '@dbm/builds';
-import { effectiveHp, measure } from '@dbm/engine';
+import { computeBuild, effectiveHp, measure } from '@dbm/engine';
 import type { BuyStage, ItemBreakdown, OptimiseRequest, OptimiseResult, Scored } from '@dbm/optimiser';
 import type { BuildInputDraft, Dataset } from '@dbm/schema';
 import rawDataset from '@data/dataset.json';
@@ -98,6 +98,31 @@ describe('Best build: open in calculator', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Open in calculator' }));
     expect(screen.getByRole('tab', { name: 'Build' })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(statText('stat-sustainedInclProcs')).toBe(shown), { timeout: 15000 });
+  }, 40000);
+
+  // final review I1: the measure's name is a Build-tab card's name, and that card shows the measure's value
+  const NO_PROCS = ['upgrade_clip_size', 'upgrade_health', 'upgrade_endurance'];
+  it.each([
+    ['weapon, with item procs', 'weapon', ITEMS],
+    ['weapon, no item procs', 'weapon', NO_PROCS],
+    ['full combo', 'combo', ITEMS],
+  ] as const)('after Open, the Build-tab card with the measure label shows the measure value (%s)', async (_name, m, items) => {
+    stubWorker((req) => ({ ...doneFor(req), best: scored(req, [...items]) } as OptimiseResult));
+    mountApp({ ...DEFAULT_OPT, souls: 9000, measure: m });
+    const card = await findBest();
+    const measureCard = within(card).getByTestId('opt-measure');
+    const label = measureCard.firstElementChild!.textContent!;
+    const shown = measureCard.querySelector('[data-stat-value]')!.textContent;
+    if (items === NO_PROCS) {
+      const req = baseReq({ measure: m });
+      expect(computeBuild(dataset, draftFor(req, [...items], ABILITIES)).summary.procSustainedDps).toBe(0); // precondition
+    }
+    fireEvent.click(within(card).getByRole('button', { name: 'Open in calculator' }));
+    await waitFor(() => {
+      const cards = screen.getAllByText(label, { exact: true }).map((el) => el.closest('[data-testid^="stat-"]')).filter((c): c is HTMLElement => c !== null);
+      expect(cards.length).toBeGreaterThan(0);
+      for (const c of cards) expect(c.querySelector('[data-stat-value]')!.textContent).toBe(shown);
+    }, { timeout: 15000 });
   }, 40000);
 
   it('open in calculator shows identical numbers (full combo)', async () => {
@@ -330,7 +355,7 @@ describe('Best build: item cards and buy order', () => {
     const card = screen.getByTestId('item-card-upgrade_toxic_bullets');
     expect(card).toHaveTextContent('Toxic Bullets');
     expect(card).toHaveTextContent(/Buy at\s*Early/);
-    expect(card).toHaveTextContent('+19.7% weapon DPS');
+    expect(card).toHaveTextContent('+19.7% sustained DPS incl. procs');
     expect(card).toHaveTextContent('Bullets apply bleed.');
     expect(card).toHaveTextContent(/Napalm.*\+24\.0% per use.*cooldown −2\.1 s/);
     expect(card).toHaveTextContent(/Afterburn.*now deals damage/);
@@ -370,7 +395,7 @@ describe('Best build: fix round 1', () => {
     const m = await runWith(r);
     m.emit({ type: 'details', id: 1, details: { status: 'ok', order: [stage('early', 9000)], items } });
     const card = screen.getByTestId('item-card-upgrade_toxic_bullets');
-    expect(card).toHaveTextContent('+25.0% weapon DPS');
+    expect(card).toHaveTextContent('+25.0% sustained DPS incl. procs');
     expect(card).toHaveTextContent('(200.0 → 250.0)');
     expect(card).not.toHaveTextContent(fmt(bestValue, 1));
     const note = screen.getByTestId('items-tiers-note');

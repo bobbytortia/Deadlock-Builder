@@ -4,13 +4,14 @@ import type { Item } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt } from '../format';
 import { Chip } from '../ui/Chip';
+import { FULL_COMBO, SUSTAINED_INCL_PROCS } from '../labels';
 import { MAX_EHP, MAX_GREEN, MAX_SOULS, MAX_WINDOW, MIN_WINDOW, normaliseOpt, type MeasureChoice, type OptSettings } from './settings';
 import css from './OptimiserPanel.module.css';
 
 const MEASURES: Array<{ id: MeasureChoice; label: string }> = [
   { id: 'fight', label: 'Fight' },
-  { id: 'weapon', label: 'Weapon DPS' },
-  { id: 'combo', label: 'Full combo' },
+  { id: 'weapon', label: SUSTAINED_INCL_PROCS },
+  { id: 'combo', label: FULL_COMBO },
 ];
 
 const byName = (a: Item, b: Item) => a.name.localeCompare(b.name);

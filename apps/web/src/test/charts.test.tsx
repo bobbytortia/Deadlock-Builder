@@ -51,8 +51,8 @@ describe('Charts', () => {
     expect(param).toEqual({ kind: 'boons' });
     expect(values).toHaveLength(36);
     const list = screen.getByLabelText('Chart series');
-    expect(list).toHaveTextContent('Weapon (sustained): damage per second');
-    expect(list).toHaveTextContent('Full combo: damage per use');
+    expect(list).toHaveTextContent('Sustained DPS: damage per second');
+    expect(list).toHaveTextContent('Full combo damage: damage per use');
     expect(list).toHaveTextContent('Dagger hit: damage per use'); // perSecond null in sample
     fireEvent.change(screen.getByLabelText('Chart x-axis'), { target: { value: 'dist' } });
     await waitFor(() => expect(sweepMock.mock.calls.at(-1)![2]).toEqual({ kind: 'distanceMeters' }));

@@ -10,7 +10,7 @@ import { Button } from '../ui/Button';
 import { ItemTile } from '../ui/ItemTile';
 import { Panel, PanelHeader } from '../ui/Panel';
 import { StatCard } from '../ui/StatCard';
-import { measureDecimals, measureLabel } from './settings';
+import { measureDecimals, measureHint, measureLabel } from './settings';
 import { boonsAt, draftFor, EHP_ASSUMPTION, measureApprox, tiersText, type Label } from './view';
 import css from './OptimiserPanel.module.css';
 
@@ -80,6 +80,7 @@ export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, co
           data-testid="opt-measure"
           size="lg"
           label={measureLabel(req.measure)}
+          hint={measureHint(req.measure)}
           value={best.value}
           format={(n) => fmt(n, decimals)}
           approximate={approx.approximate}

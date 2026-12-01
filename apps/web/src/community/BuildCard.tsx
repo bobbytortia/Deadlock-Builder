@@ -55,7 +55,7 @@ export function BuildCard({ build, expanded, late, onToggle, onCompare, children
         <div className={css.late}>
           <span data-testid="late-summary">
             Late:{' '}
-            {late === undefined ? '…' : late === null ? '—' : <>{fmt(late.summary.weaponDps, 0)} DPS &middot; {fmt(late.summary.fullComboDamage, 0)} combo</>}
+            {late === undefined ? '…' : late === null ? '—' : <>{fmt(late.summary.weaponDps, 0)} weapon DPS &middot; {fmt(late.summary.fullComboDamage, 0)} combo</>}
           </span>
           {late?.approximate ? <span data-no-toggle><ApproximateBadge assumptions={late.assumptions} /></span> : null}
         </div>

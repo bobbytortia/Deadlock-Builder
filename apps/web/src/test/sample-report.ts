@@ -49,7 +49,7 @@ export function makeSampleReport(): BuildReport {
     unmodelled: [
       { origin: { kind: 'ability', key: 'ability_x' }, name: 'Mystery Blast', notes: 'Weapon-scaling not applied', values: [{ key: 'Damage', label: 'Damage', value: 90, unit: 'flat' }] },
     ],
-    summary: { weaponDps: 55.6, weaponSustainedDps: 29.4, fullComboDamage: 297, procDps: 0 },
+    summary: { weaponDps: 55.6, weaponSustainedDps: 29.4, fullComboDamage: 297, procDps: 0, procSustainedDps: 0 },
     approximate: true,
     warnings: [{ code: 'ability_points_exceeded', message: 'You have spent more ability points than your level allows.' }],
   };

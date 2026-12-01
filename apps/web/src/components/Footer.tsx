@@ -22,7 +22,7 @@ export function AssumptionsModal({ onClose }: { onClose: () => void }) {
         <dl>
           {ASSUMPTIONS.map((a) => (
             <div key={a.id}>
-              <dt>{a.id}: {a.title}</dt>
+              <dt>{a.id}:{a.title ? ` ${a.title}` : ''}</dt>
               <dd>{a.text}</dd>
             </div>
           ))}

@@ -4,8 +4,11 @@ import type { WeaponStats } from '../stats.ts';
 import { Trace, uniq } from '../trace.ts';
 import type { Env } from '../types.ts';
 
-/** Assumptions that are listed but don't change perHit/perUse (architect ruling, spec §3.11). */
-export const NON_APPROX: ReadonlySet<string> = new Set(['A3', 'A13']);
+/**
+ * Assumptions that are listed but don't change perHit/perUse (architect ruling, spec §3.11). A7 (the spirit-power key names)
+ * is verified: data-qa compares the values with the item tooltips.
+ */
+export const NON_APPROX: ReadonlySet<string> = new Set(['A3', 'A7', 'A13']);
 
 /** Pellets that actually deal damage per shot (Weapon Damage § Spreadshots). */
 export function effectivePellets(w: Weapon): number {

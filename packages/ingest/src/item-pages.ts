@@ -6,6 +6,16 @@ import type { Paths } from './pipeline.ts';
 import { readJsonIfExists, toJson, writeAll } from './write.ts';
 import { getRawPage, getRevisions } from './wiki.ts';
 
+export const ITEM_PAGES_USAGE = 'Usage: pnpm ingest --item-pages[=key,key]  (no value: every unmodelled item; keys: item keys such as upgrade_toxic_bullets)';
+
+/** Parses `--item-pages` / `--item-pages=key,key`. A bare flag is undefined (the default run); `=` with no key is a usage error. */
+export function parseItemPagesArg(arg: string): string[] | undefined {
+  if (!arg.includes('=')) return undefined;
+  const keys = arg.slice(arg.indexOf('=') + 1).split(',').map((k) => k.trim()).filter(Boolean);
+  if (keys.length === 0) throw new IngestError(`--item-pages= needs at least one item key. ${ITEM_PAGES_USAGE}`);
+  return keys;
+}
+
 export interface ItemPagesResult {
   fetched: number;
   missing: string[];
@@ -46,14 +56,12 @@ export async function runItemPagesOnly(
     await getRawPage(http, w.name, rev.revid); // the API reports the normalised (spaced) title
     pages.push({ key: w.key, name: w.name, page: w.page, revid: rev.revid });
   }
-  // Explicit keys merge into the existing index (new entries replace same-key ones); the default run rewrites it.
+  // Always merge into the existing index (new entries replace same-key ones): a default run only covers the unmodelled items
+  // and must never shrink the index the curations cite.
   const indexPath = path.join(paths.dataDir, 'item-pages.json');
-  let merged = pages;
-  if (explicit) {
-    const prev = (await readJsonIfExists(indexPath)) as { pages?: typeof pages } | null;
-    const fresh = new Set(pages.map((p) => p.key));
-    merged = [...(prev?.pages ?? []).filter((p) => !fresh.has(p.key)), ...pages];
-  }
+  const prev = (await readJsonIfExists(indexPath)) as { pages?: typeof pages } | null;
+  const fresh = new Set(pages.map((p) => p.key));
+  const merged = [...(prev?.pages ?? []).filter((p) => !fresh.has(p.key)), ...pages];
   await writeAll([{ path: indexPath, content: toJson({ fetchedAt: new Date().toISOString(), pages: merged }) }]);
   log(`item pages: ${pages.length} fetched, ${missing.length} missing`);
   return { fetched: pages.length, missing };

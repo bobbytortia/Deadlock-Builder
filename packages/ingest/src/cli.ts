@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBuildsOnly } from './builds.ts';
-import { runItemPagesOnly } from './item-pages.ts';
+import { parseItemPagesArg, runItemPagesOnly } from './item-pages.ts';
 import { defaultPaths, runImagesOnly, runPipeline, type Options } from './pipeline.ts';
 
 const KNOWN = new Set(['--offline', '--no-crosscheck', '--no-images', '--force', '--images-only', '--builds-only', '--no-builds', '--item-pages', '--images=api', '--images=wiki']);
@@ -27,7 +27,7 @@ async function main(): Promise<number> {
   try {
     const itemPagesArg = args.find((a) => a === '--item-pages' || a.startsWith('--item-pages='));
     if (itemPagesArg) {
-      const keys = itemPagesArg.includes('=') ? itemPagesArg.slice(itemPagesArg.indexOf('=') + 1).split(',').filter(Boolean) : undefined;
+      const keys = parseItemPagesArg(itemPagesArg); // throws a usage error for an empty `--item-pages=`
       const r = await runItemPagesOnly(defaultPaths(root), (m) => console.log(`[ingest] ${m}`), { force: opts.force, offline: opts.offline, keys });
       console.log(`item pages · fetched ${r.fetched} · missing ${r.missing.length ? r.missing.join(', ') : 'none'}`);
       return 0;

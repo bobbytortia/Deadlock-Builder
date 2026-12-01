@@ -58,7 +58,7 @@ export const curation: Curation = {
       tickInterval: { prop: 'TickRate' },
       // ASSUMPTION(A5): floor(duration / interval) ticks
       assumptions: ['A5'],
-      approximate: false,
+      approximate: true, // lists A5 (tick rounding), so the badge shows
     },
   ],
   modifiers: [],

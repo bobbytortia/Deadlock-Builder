@@ -39,5 +39,5 @@ export const curation: Curation = {
     },
   ],
   modelNotes:
-    'Passive spirit pulse on one target every 1.4 s (the item hits the nearest two enemies; the calculator has one target). Sustained = pulse / interval (M30). On only while the input distance is within DamagePulseRadius (A80). The page notes it constantly triggers on-spirit-damage effects; those are not added here.',
+    'Passive spirit pulse on one target every AbilityCooldown seconds (the item hits the nearest two enemies; the calculator has one target). Sustained = pulse / interval (M30). On only while the input distance is within DamagePulseRadius (A80). The page notes it constantly triggers on-spirit-damage effects; those are not added here.',
 };

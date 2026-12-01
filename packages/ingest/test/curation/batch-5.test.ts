@@ -103,7 +103,8 @@ describe('batch 5: on-hit procs, build-ups and percent-health', () => {
   it('upgrade_toxic_bullets: build-up per shot (falloff-reduced) then a max-health bleed of 8 ticks x 0.95%', () => {
     // Build-up 1.28% per shot x hero ProcBuildUpRateScale 1 (A42) -> ceil(100 / 1.28) = ceil(78.125) = 79 shots.
     // Bleed (Q1: the data, not the page's stale 6 x 1.2%): 1.9%/s of 2500 = 47.5/s for 4 s at 0.5 s = 8 ticks x 23.75 = 190 (7.6%).
-    // Triggers/s = min(9.5238 / 79, 1/4 s while bleeding) = 0.120554 -> x 190 = 22.9053 per second firing.
+    // Final review (M37, controller ruling): later shots on a bleeding enemy refresh the bleed (page, "Buildup Per Shot"), so while firing
+    // it stays up and the build-up row is the bleed's own per second: 190 / 4 s = 47.5 (was min(9.5238 / 79, 1/4) x 190 = 22.9053).
     const r = run('hero_haze', ['upgrade_toxic_bullets']);
     const bu = src(r, 'upgrade_toxic_bullets.meter');
     const bleed = src(r, 'upgrade_toxic_bullets.bleed');
@@ -111,10 +112,11 @@ describe('batch 5: on-hit procs, build-ups and percent-health', () => {
     close(bleed.perUse, 190);
     expect(bleed.hitsPerUse).toBe(8);
     close(bleed.perHit.final, 23.75);
-    close(bu.perSecond, (HAZE_HPS / 79) * 190);
-    // procDps counts the bleed through the build-up on the reload-cycle rate: bullets/s = 9.5238 x (sustained / firing DPS).
-    const sustHps = 25 / (25 / HAZE_HPS + 2.35);
-    close(r.summary.procDps, (sustHps / 79) * 190);
+    close(bu.perSecond, 47.5);
+    // sustained = 47.5 x min(1, (25 / 9.5238 + 4) / (25 / 9.5238 + 2.35)) = 47.5 x min(1, 1.3316) = 47.5
+    close(bu.sustainedPerSecond, 47.5);
+    close(r.summary.procDps, 47.5);
+    close(r.summary.procSustainedDps, 47.5);
     expect(bu.assumptions).toContain('A42');
     expect(bu.approximate).toBe(true);
     // Falloff reduces the build-up (page): at 32.995 m 1.28 x 0.55 = 0.704% per shot -> ceil(142.05) = 143 shots; the bleed is unchanged.

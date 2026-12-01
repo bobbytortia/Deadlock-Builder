@@ -112,7 +112,7 @@ export function StageStrip({ build, settings, pick, onOpen }: Props) {
             <ul style={{ margin: 0, paddingLeft: 16 }}>
               {TIMING_IDS.map((id) => {
                 const a = assumptionInfo(id);
-                return <li key={id}><strong>{a.id}</strong> {a.title}: {a.text}</li>;
+                return <li key={id}><strong>{a.id}</strong> {a.title ? `${a.title}: ` : ''}{a.text}</li>;
               })}
             </ul>
           }

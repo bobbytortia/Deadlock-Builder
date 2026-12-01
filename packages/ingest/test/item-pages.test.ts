@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpClient } from '../src/http.ts';
-import { runItemPagesOnly } from '../src/item-pages.ts';
+import { parseItemPagesArg, runItemPagesOnly } from '../src/item-pages.ts';
 import { defaultPaths } from '../src/pipeline.ts';
 
 let root: string;
@@ -94,6 +94,31 @@ describe('runItemPagesOnly', () => {
     const idx = JSON.parse(await readFile(path.join(root, 'data/item-pages.json'), 'utf8'));
     expect(idx.pages.map((p: { key: string }) => p.key).sort()).toEqual(['upgrade_a', 'upgrade_b', 'upgrade_c']);
     expect(idx.pages.find((p: { key: string }) => p.key === 'upgrade_b').revid).toBe(13);
+  });
+
+  it('the default run merges into the index too: entries for other items are never dropped', async () => {
+    const f = fakeWiki({ Close_Quarters: 11, Ghost_Item: 12 });
+    await writeFile(
+      path.join(root, 'data/item-pages.json'),
+      JSON.stringify({ fetchedAt: 'old', pages: [
+        { key: 'upgrade_old', name: 'Old Item', page: 'Old_Item', revid: 5 },
+        { key: 'upgrade_a', name: 'Close Quarters', page: 'Close_Quarters', revid: 1 },
+      ] }),
+    );
+    await runItemPagesOnly(defaultPaths(root), () => {}, { offline: false, force: false }, client(f));
+    // an empty explicit list is the default run, not a reason to rewrite the index
+    await runItemPagesOnly(defaultPaths(root), () => {}, { offline: false, force: false, keys: [] }, client(f));
+    const idx = JSON.parse(await readFile(path.join(root, 'data/item-pages.json'), 'utf8'));
+    expect(idx.pages.map((p: { key: string }) => p.key).sort()).toEqual(['upgrade_a', 'upgrade_c', 'upgrade_old']);
+    expect(idx.pages.find((p: { key: string }) => p.key === 'upgrade_a').revid).toBe(11); // refreshed
+    expect(idx.pages.find((p: { key: string }) => p.key === 'upgrade_old').revid).toBe(5); // kept
+  });
+
+  it('parseItemPagesArg: bare flag = default run, keys are split, an empty "=" errors with a usage message', () => {
+    expect(parseItemPagesArg('--item-pages')).toBeUndefined();
+    expect(parseItemPagesArg('--item-pages=upgrade_a,upgrade_b')).toEqual(['upgrade_a', 'upgrade_b']);
+    expect(() => parseItemPagesArg('--item-pages=')).toThrow(/usage: .*--item-pages\[=key,key\]/i);
+    expect(() => parseItemPagesArg('--item-pages=,')).toThrow(/usage/i);
   });
 
   it('an unknown explicit key fails', async () => {

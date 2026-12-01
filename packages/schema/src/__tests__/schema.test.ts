@@ -239,6 +239,16 @@ describe('Task 14 schema additions', () => {
   it('modifier exceptUltimate parses', () => {
     expect(Modifier.safeParse({ ...baseMod, exceptUltimate: true }).success).toBe(true);
   });
+  it('rejects a modifier with both exceptUltimate and appliesTo (they contradict)', () => {
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: true, appliesTo: { kind: 'not_ultimate' } }).success).toBe(false);
+    expect(Modifier.safeParse({ ...baseMod, exceptUltimate: false, appliesTo: { kind: 'ultimate' } }).success).toBe(true);
+  });
+  it('new profile flags parse: on_hit_proc.ultimateOnly and build_up.refreshOnHit', () => {
+    const c = { id: 'p', condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'p', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+    expect(DamageProfile.safeParse({ ...c, kind: 'on_hit_proc', trigger: 'ability_damage', amount: { const: 1 }, procChancePct: null, cooldown: null, extraTargets: null, ultimateOnly: true }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...c, kind: 'build_up', perHitPct: { const: 1 }, trigger: 'bullet', onTrigger: 'b', refreshOnHit: true }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...c, kind: 'build_up', perHitPct: { const: 1 }, trigger: 'bullet', onTrigger: 'b', refreshOnHit: 'yes' }).success).toBe(false);
+  });
   it('appliesTo not_ultimate parses', () => {
     expect(Modifier.safeParse({ ...baseMod, appliesTo: { kind: 'not_ultimate' } }).success).toBe(true);
   });

@@ -296,7 +296,9 @@ describe('batch 8: imbued and charge-up spirit damage', () => {
     close(b.hitsPerUse, 32);
     close(b.perUse, 32 * 2.274272);
     close(b.sustainedPerSecond, (32 * 2.274272) / 15);
-    close(r.summary.procDps, (32 * 2.274272) / 15);
+    // procDps is the firing figure (per bullet, 9.5238 x 1.22 x 2.274272); procSustainedDps the one magazine / 15 s
+    close(r.summary.procDps, 9.5238 * 1.22 * 2.274272);
+    close(r.summary.procSustainedDps, (32 * 2.274272) / 15);
   });
 
   it('Lightning Scroll: ultimate spirit damage once per combo (rev 230392, A102)', () => {

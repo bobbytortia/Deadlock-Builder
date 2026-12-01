@@ -8,11 +8,11 @@ export const curation: Curation = {
   source: wikiSource('Lightning_Scroll', 230392),
   damage: [
     // ASSUMPTION(A102): one proc per combo, on the ultimate's hit; multi-shot ultimates count once.
-    spiritProc('damage', 'Delayed spirit damage', prop('Damage'), ON, ['A102']),
+    spiritProc('damage', 'Delayed spirit damage', prop('Damage'), ON, ['A102'], { ultimateOnly: true }), // M36: only with an unlocked, damaging ultimate
   ],
   modifiers: [],
   conditions: [toggle(ON, 'Your ultimate is cast in the combo', true)],
   modelNotes:
-    'Bonus spirit damage fires once per target per ultimate, so the combo counts it once. It has no sustained figure (the engine gives ability-damage procs none). ' +
+    'Bonus spirit damage fires once per target per ultimate, so the combo counts it once, and only when an unlocked ultimate deals damage (M36). It has no sustained figure (the engine gives ability-damage procs none). ' +
     'Assassinate-style ultimates where every shot is its own ultimate are not counted per shot. The stun and slow are not damage and are not modelled.',
 };

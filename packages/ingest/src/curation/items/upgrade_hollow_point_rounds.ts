@@ -12,7 +12,7 @@ export const curation: Curation = {
   damage: [],
   modifiers: [
     modifier({ id: 'hollow_point_weapon_damage', stat: 'weapon_damage_pct', value: prop('BaseAttackDamagePercent'), scope: 'weapon', condition: SELF_HEALTH_HIGH, citation: 'weapon_damage' }),
-    modifier({ id: 'hollow_point_shred', stat: 'bullet_resist_shred', value: prop('BulletArmorReduction'), scope: 'bullet', condition: SELF_HEALTH_HIGH, citation: 'damage_resistance', target: 'enemy' }),
+    modifier({ id: 'hollow_point_shred', stat: 'bullet_resist_shred', value: prop('BulletArmorReduction'), scope: 'weapon', condition: SELF_HEALTH_HIGH, citation: 'damage_resistance', target: 'enemy' }),
   ],
   conditions: [
   ],

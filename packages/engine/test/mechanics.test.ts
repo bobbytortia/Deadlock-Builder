@@ -191,8 +191,10 @@ describe('M15 summary.procDps', () => {
     const bullet = hps * 0.1 * 100; // 95.238
     const head = hps * 0.5 * 0.1 * 100; // 47.619
     const chain = hps * 0.01 * 1000; // main-target part of the chain proc: 95.238
-    const meter = ((25 / (25 / hps + 2.35)) / 5) * 500; // build-up: 20% per hit = 5 shots, triggers the 500 instant
-    expect(r.summary.procDps).toBeCloseTo(bullet + head + chain + meter, 3);
+    const meterSust = ((25 / (25 / hps + 2.35)) / 5) * 500; // build-up over the reload cycle: 20% per hit = 5 shots, triggers the 500 instant
+    const meterFiring = (hps / 5) * 500; // build-up while firing
+    expect(r.summary.procDps).toBeCloseTo(bullet + head + chain + meterFiring, 3); // firing time base only
+    expect(r.summary.procSustainedDps).toBeCloseTo(bullet + head + chain + meterSust, 3); // plain procs carry their rate, the build-up its sustained one
     expect(r.sources.find((x) => x.id === 'upgrade_procs.chain')!.extraTargets).not.toBeNull();
   });
   it('counts build-up damage through its onTrigger profile, capped by the effect duration (A24)', () => {
@@ -216,12 +218,14 @@ describe('M15 summary.procDps', () => {
     expect(bu.sustainedPerSecond).toBeCloseTo(0.25 * 200, 6);
     expect(bu.assumptions).toContain('A24');
     expect(capped.summary.procDps).toBeCloseTo(50, 6); // the bleed row isn't added again
+    expect(capped.summary.procSustainedDps).toBeCloseTo(50, 6);
     // cap doesn't bind: 50%/s of 2500 for 0.1 s = 125 per trigger
     const free = computeBuild(mk(0.1, 50), build('hero_haze', { items: ['upgrade_bu'] }));
     const bu2 = free.sources.find((x) => x.id === 'upgrade_bu.meter')!;
     expect(bu2.perSecond).toBeCloseTo((hps / 5) * 125, 3);
     expect(bu2.sustainedPerSecond).toBeCloseTo((sustHps / 5) * 125, 3);
-    expect(free.summary.procDps).toBeCloseTo((sustHps / 5) * 125, 3);
+    expect(free.summary.procDps).toBeCloseTo((hps / 5) * 125, 3); // firing: the build-up's perSecond
+    expect(free.summary.procSustainedDps).toBeCloseTo((sustHps / 5) * 125, 3);
   });
   it('is the Tesla perSecond on the fixture: min(9.5238 x 0.15, 1/0.2) x 33', () => {
     const r = computeBuild(makeFixture(), build('hero_haze', { items: ['upgrade_chain_lightning'] }));
@@ -943,7 +947,7 @@ describe('Task 14.2 appliesTo not_ultimate and ability_slot allowUltimate', () =
 
 describe('Task 14.3 magazineLimited (M35)', () => {
   const lim = (o: Record<string, unknown> = {}) => proc({ amount: { const: 10 }, magazineLimited: true, ...o });
-  it('W-M35: 25 bullets x 10 / cooldown 20 s = 12.5 sustained; perSecond stays per bullet (9.5238 x 10); procDps uses sustained', () => {
+  it('W-M35: 25 bullets x 10 / cooldown 20 s = 12.5 sustained; perSecond stays per bullet (9.5238 x 10); procDps is the firing figure, procSustainedDps the sustained one', () => {
     const { ds } = withItem('upgrade_mag', { props: { AbilityCooldown: P('AbilityCooldown', 20) }, damage: [lim()] });
     const r = run1(ds, 'upgrade_mag');
     const s = src(r, 'upgrade_mag.p');
@@ -951,7 +955,8 @@ describe('Task 14.3 magazineLimited (M35)', () => {
     expect(s.hitsPerUse).toBe(25);
     expect(s.perUse).toBeCloseTo(250, 9);
     expect(s.sustainedPerSecond).toBeCloseTo(12.5, 9);
-    expect(r.summary.procDps).toBeCloseTo(12.5, 9);
+    expect(r.summary.procDps).toBeCloseTo(HPS * 10, 6);
+    expect(r.summary.procSustainedDps).toBeCloseTo(12.5, 9);
   });
   it('the magazine is the clip after clip modifiers (+5 flat = 30 -> 15) and the chance scales it (40% -> 25 x 0.4 x 10 / 20 = 5)', () => {
     const mk = (mods: Modifier[], o: Record<string, unknown> = {}) =>
@@ -1137,5 +1142,143 @@ describe('Task 14 fix round 1', () => {
     });
     // dagger 65 reaches 60 (the active proc): 10% x (2500 - 65) = 243.5. The inactive proc's threshold 80 would pick the ult: 240.
     expect(src(go(ds), 'upgrade_fx.cur').perUse).toBeCloseTo(243.5, 9);
+  });
+});
+
+/* ───────── Final whole-branch review fixes ───────── */
+
+describe('Final review: triggered rows, procDps bases, Lightning Scroll rule, refreshOnHit, negative clamp', () => {
+  /** Haze fixture; Sleep Dagger (slot 1) 65 spirit, slot-4 ability 100 spirit; one synthetic item `upgrade_fr`. */
+  function fr(item: Partial<Item> & { props?: Props }) {
+    const ds = makeFixture();
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100, [{ type: 'spirit', coef: 1 }]) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    ds.items.push({ ...ds.items[2]!, key: 'upgrade_fr', name: 'fr', id: 4700000000, cost: 500, props: {}, conditions: [], modifiers: [], damage: [], ...item } as unknown as Item);
+    return ds;
+  }
+  const goFr = (ds: Dataset, abilities: [0 | 'locked', 0 | 'locked', 0 | 'locked', 0 | 'locked'], o: Parameters<typeof build>[1] = {}) =>
+    computeBuild(ds, build('hero_haze', { abilities, items: ['upgrade_fr'], ...o }));
+  const L4: ['locked', 'locked', 'locked', 'locked'] = ['locked', 'locked', 'locked', 'locked'];
+  const curHealth = { ...common, kind: 'percent_health', id: 'cur', label: 'cur', damageType: 'spirit', percentPerSecond: { const: 10 }, of: 'current', duration: { const: 1 }, tickInterval: { const: 1 }, ignoresResist: true, afterTrigger: true } as never;
+
+  it('F1 (Tankbuster shape): with no qualifying ability the nested rows are 0 and say the trigger fires 0 times', () => {
+    const ds = fr({
+      props: { AbilityCooldown: P('AbilityCooldown', 14) },
+      damage: [proc({ trigger: 'ability_damage', amount: { const: 40 }, minTriggerDamage: { const: 60 }, cooldown: { prop: 'AbilityCooldown' }, onTrigger: ['cur'] }), curHealth],
+    });
+    const none = goFr(ds, L4);
+    const cur0 = src(none, 'upgrade_fr.cur');
+    expect(cur0.perUse).toBe(0);
+    expect(cur0.perSecond).toBe(0);
+    expect(cur0.sustainedPerSecond).toBe(0);
+    expect(cur0.trace.some((t) => /trigger fires 0 times/i.test(t.label))).toBe(true);
+    expect(none.summary.fullComboDamage).toBe(0);
+    // a qualifying ability (dagger 65 >= 60): 10% x (2500 - 65) = 243.5 once; a one-tick row has no rate, so perSecond is null
+    const hit = goFr(ds, [0, 'locked', 'locked', 'locked']);
+    const cur1 = src(hit, 'upgrade_fr.cur');
+    expect(cur1.perUse).toBeCloseTo(243.5, 9);
+    expect(cur1.perSecond).toBeNull();
+    expect(cur1.sustainedPerSecond).toBeCloseTo(243.5 / 14, 9);
+    expect(hit.summary.fullComboDamage).toBeCloseTo(65 + 40 + 243.5, 9);
+  });
+
+  it('F1 (Spirit Burn shape, M34): below the threshold the explosion and burn are 0; above it unchanged with no rate', () => {
+    const burn = dotP({ id: 'burn', dps: { const: 10 }, duration: { const: 5 } });
+    const boom = { ...common, kind: 'instant', id: 'boom', label: 'boom', damageType: 'spirit', amount: { const: 50 }, hits: { const: 1 } } as never;
+    const mk = (threshold: number) => fr({
+      props: { AbilityCooldown: P('AbilityCooldown', 20) },
+      damage: [proc({ trigger: 'ability_damage', amount: { const: 0 }, cooldown: { const: 20 }, minTriggerDamage: { const: threshold }, accumulate: { windowSeconds: { const: 5 } }, onTrigger: ['boom', 'burn'] }), boom, burn],
+    });
+    const miss = goFr(mk(500), [0, 'locked', 'locked', 'locked']); // dagger 65 < 500
+    for (const id of ['upgrade_fr.boom', 'upgrade_fr.burn']) {
+      expect(src(miss, id).perUse).toBe(0);
+      expect(src(miss, id).perSecond).toBe(0);
+      expect(src(miss, id).sustainedPerSecond).toBe(0);
+    }
+    expect(miss.summary.fullComboDamage).toBeCloseTo(65, 9);
+    const hit = goFr(mk(60), [0, 'locked', 'locked', 'locked']);
+    expect(src(hit, 'upgrade_fr.boom').perUse).toBeCloseTo(50, 9);
+    expect(src(hit, 'upgrade_fr.burn').perUse).toBeCloseTo(50, 9);
+    expect(src(hit, 'upgrade_fr.burn').perSecond).toBeNull();
+    expect(src(hit, 'upgrade_fr.burn').sustainedPerSecond).toBeCloseTo(50 / 20, 9);
+    expect(hit.summary.fullComboDamage).toBeCloseTo(65 + 50 + 50, 9);
+  });
+
+  it('F4 (Lightning Scroll rule): an ultimateOnly ability_damage proc fires only with an unlocked, damaging slot-4 ability', () => {
+    const ds = fr({ damage: [proc({ trigger: 'ability_damage', amount: { const: 50 }, ultimateOnly: true })] });
+    const noUlt = goFr(ds, [0, 'locked', 'locked', 'locked']);
+    expect(src(noUlt, 'upgrade_fr.p').hitsPerUse).toBe(0);
+    expect(src(noUlt, 'upgrade_fr.p').perUse).toBe(0);
+    expect(noUlt.summary.fullComboDamage).toBeCloseTo(65, 9);
+    expect(goFr(ds, L4).summary.fullComboDamage).toBe(0);
+    const ult = goFr(ds, [0, 'locked', 'locked', 0]);
+    expect(src(ult, 'upgrade_fr.p').hitsPerUse).toBe(1);
+    expect(ult.summary.fullComboDamage).toBeCloseTo(65 + 100 + 50, 9);
+  });
+
+  it('F2: procDps is the firing rate and procSustainedDps the sustained one (magazine-limited: 25 x 10 per 20 s)', () => {
+    const ds = fr({ props: { AbilityCooldown: P('AbilityCooldown', 20) }, damage: [proc({ amount: { const: 10 }, magazineLimited: true })] });
+    const r = goFr(ds, L4);
+    expect(r.summary.procDps).toBeCloseTo(HPS * 10, 6); // while firing: per bullet
+    expect(r.summary.procSustainedDps).toBeCloseTo(12.5, 9); // one magazine / 20 s
+    // a plain proc has no sustained figure of its own: both carry its A11 rate
+    const plain = goFr(fr({ damage: [proc({ amount: { const: 100 }, procChancePct: { const: 10 } })] }), L4);
+    expect(plain.summary.procDps).toBeCloseTo(HPS * 0.1 * 100, 6);
+    expect(plain.summary.procSustainedDps).toBeCloseTo(HPS * 0.1 * 100, 6);
+    // none: both 0
+    expect(computeBuild(makeFixture(), build('hero_haze')).summary.procSustainedDps).toBe(0);
+  });
+
+  it('F5 (refreshOnHit): the build-up row carries the bleed rate, 2%/s of 2500 = 50 per second; sustained scales by (fire time + duration) / cycle', () => {
+    const mk = (duration: number, perHitPct: number, refresh: boolean) => fr({
+      damage: [
+        { ...common, kind: 'build_up', id: 'meter', label: 'meter', damageType: 'spirit', perHitPct: { const: perHitPct }, trigger: 'bullet', onTrigger: 'bleed', ...(refresh ? { refreshOnHit: true } : {}) } as never,
+        { ...common, kind: 'percent_health', id: 'bleed', label: 'bleed', damageType: 'spirit', percentPerSecond: { const: 2 }, of: 'max', duration: { const: duration }, tickInterval: null } as never,
+      ],
+    });
+    // 1% per shot = 100 shots: without refresh 9.5238 / 100 x 200 = 19.0476 per second; with it the bleed stays up: 50
+    const base = src(goFr(mk(4, 1, false), L4), 'upgrade_fr.meter');
+    expect(base.perSecond).toBeCloseTo((HPS / 100) * 200, 6);
+    const r = goFr(mk(4, 1, true), L4);
+    const bu = src(r, 'upgrade_fr.meter');
+    expect(bu.shotsToTrigger).toBe(100);
+    expect(bu.perSecond).toBeCloseTo(src(r, 'upgrade_fr.bleed').perSecond!, 9);
+    expect(bu.perSecond).toBeCloseTo(50, 9);
+    // fire time 25 / 9.5238 = 2.625003 s, reload 2.35 s, cycle 4.975003 s; (2.625003 + 4) / 4.975003 > 1 -> capped at 1 -> 50
+    expect(bu.sustainedPerSecond).toBeCloseTo(50, 9);
+    expect(bu.assumptions).not.toContain('A24');
+    expect(r.summary.procDps).toBeCloseTo(50, 9);
+    expect(r.summary.procSustainedDps).toBeCloseTo(50, 9);
+    // a 1 s effect: 50 per use over 1 s, 50 per second; sustained = 50 x (2.625003 + 1) / 4.975003 = 36.4321
+    const short = src(goFr(mk(1, 1, true), L4), 'upgrade_fr.meter');
+    expect(short.perSecond).toBeCloseTo(50, 9);
+    expect(short.sustainedPerSecond).toBeCloseTo(50 * (25 / HPS + 1) / (25 / HPS + 2.35), 9);
+    expect(short.sustainedPerSecond).toBeCloseTo(36.4321, 3);
+  });
+
+  it('F12: A7 (verified spirit-power key names) is listed on spirit rows but does not make them approximate', () => {
+    const { ds } = withItem('upgrade_a7', { modifiers: [mod('sp', 'spirit_power', 10, { assumptions: ['A7'], approximate: false })] });
+    const r = run1(ds, 'upgrade_a7');
+    const base = computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] })).sources.find((x) => x.origin.kind === 'ability')!;
+    const dagger = r.sources.find((x) => x.origin.kind === 'ability')!;
+    expect(dagger.assumptions).toContain('A7');
+    expect(dagger.approximate).toBe(base.approximate);
+  });
+
+  it('F7: a negative ability amount is clamped to 0 with a warning, and does not flow into extra casts or the combo', () => {
+    const ds = makeFixture();
+    ds.abilities[0]!.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { const: -100 }, hits: { const: 2 } } as never];
+    const r = computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] }));
+    const s = r.sources.find((x) => x.origin.kind === 'ability')!;
+    expect(s.perHit.final).toBe(0);
+    expect(s.perHit.afterAmps).toBe(0);
+    expect(s.perUse).toBe(0);
+    expect(r.summary.fullComboDamage).toBe(0);
+    expect(r.warnings.map((w) => w.code)).toContain('negative_damage_clamped');
+    // a normal ability gives no such warning
+    const ok = computeBuild(makeFixture(), build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'] }));
+    expect(ok.warnings.map((w) => w.code)).not.toContain('negative_damage_clamped');
   });
 });

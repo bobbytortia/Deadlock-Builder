@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-01T01:31:57.233Z",
+    "pulledAt": "2026-12-01T01:51:42.176Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -57377,7 +57377,7 @@
           "value": {
             "prop": "BulletArmorReduction"
           },
-          "scope": "bullet"
+          "scope": "weapon"
         }
       ],
       "damage": [
@@ -59231,7 +59231,7 @@
           "value": {
             "prop": "BulletArmorReduction"
           },
-          "scope": "bullet"
+          "scope": "weapon"
         }
       ],
       "damage": [],
@@ -60581,7 +60581,8 @@
             "prop": "BuildUpPerShot"
           },
           "trigger": "bullet",
-          "onTrigger": "bleed"
+          "onTrigger": "bleed",
+          "refreshOnHit": true
         },
         {
           "id": "bleed",
@@ -60614,7 +60615,7 @@
       ],
       "conditions": [],
       "modelStatus": "curated",
-      "modelNotes": "Bullets build a meter (falloff-reduced, no melee, no headshot effect); at 100% the target bleeds a % of max health per second as spirit damage. The data (1.9%/s for 4 s in 0.5 s ticks: 8 ticks, 7.6% total) is used, not the page's older 6 x 1.2% figures. Build-up per shot is BuildUpPerShot (hero scale 1, A42); the shots to trigger are approximate. The healing reduction and the half damage on troopers are not damage."
+      "modelNotes": "Bullets build a meter (falloff-reduced, no melee, no headshot effect); at 100% the target bleeds a % of max health per second as spirit damage. The data (1.9%/s for 4 s in 0.5 s ticks: 8 ticks, 7.6% total) is used, not the page's older 6 x 1.2% figures. Build-up per shot is BuildUpPerShot (hero scale 1, A42); the shots to trigger are approximate. Later shots refresh the bleed (page, \"Buildup Per Shot\"), so while firing it stays up: the build-up row is the per-second damage of the bleed itself (M37). The healing reduction and the half damage on troopers are not damage."
     },
     {
       "id": 3791587546,
@@ -67680,7 +67681,7 @@
         }
       ],
       "modelStatus": "curated",
-      "modelNotes": "Passive spirit pulse on one target every 1.4 s (the item hits the nearest two enemies; the calculator has one target). Sustained = pulse / interval (M30). On only while the input distance is within DamagePulseRadius (A80). The page notes it constantly triggers on-spirit-damage effects; those are not added here."
+      "modelNotes": "Passive spirit pulse on one target every AbilityCooldown seconds (the item hits the nearest two enemies; the calculator has one target). Sustained = pulse / interval (M30). On only while the input distance is within DamagePulseRadius (A80). The page notes it constantly triggers on-spirit-damage effects; those are not added here."
     },
     {
       "id": 3812615317,
@@ -69082,7 +69083,8 @@
           },
           "procChancePct": null,
           "cooldown": null,
-          "extraTargets": null
+          "extraTargets": null,
+          "ultimateOnly": true
         }
       ],
       "conditions": [
@@ -69094,7 +69096,7 @@
         }
       ],
       "modelStatus": "curated",
-      "modelNotes": "Bonus spirit damage fires once per target per ultimate, so the combo counts it once. It has no sustained figure (the engine gives ability-damage procs none). Assassinate-style ultimates where every shot is its own ultimate are not counted per shot. The stun and slow are not damage and are not modelled."
+      "modelNotes": "Bonus spirit damage fires once per target per ultimate, so the combo counts it once, and only when an unlocked ultimate deals damage (M36). It has no sustained figure (the engine gives ability-damage procs none). Assassinate-style ultimates where every shot is its own ultimate are not counted per shot. The stun and slow are not damage and are not modelled."
     },
     {
       "id": 2800629741,
@@ -70400,7 +70402,7 @@
           "assumptions": [
             "A5"
           ],
-          "approximate": false,
+          "approximate": true,
           "label": "Burn",
           "damageType": "spirit",
           "falloff": false,

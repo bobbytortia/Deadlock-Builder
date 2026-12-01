@@ -17,6 +17,8 @@ export const curation: Curation = {
       perHitPct: { prop: 'BuildUpPerShot' },
       trigger: 'bullet', // page: does not build up from melee
       onTrigger: 'bleed',
+      // Page, section "Buildup Per Shot": later shots on a bleeding enemy refresh the bleed, so while firing it stays up (M37).
+      refreshOnHit: true,
       condition: null,
       minTier: 0,
       citation: 'build_up',
@@ -50,5 +52,5 @@ export const curation: Curation = {
   modifiers: [],
   conditions: [],
   modelNotes:
-    'Bullets build a meter (falloff-reduced, no melee, no headshot effect); at 100% the target bleeds a % of max health per second as spirit damage. The data (1.9%/s for 4 s in 0.5 s ticks: 8 ticks, 7.6% total) is used, not the page\'s older 6 x 1.2% figures. Build-up per shot is BuildUpPerShot (hero scale 1, A42); the shots to trigger are approximate. The healing reduction and the half damage on troopers are not damage.',
+    'Bullets build a meter (falloff-reduced, no melee, no headshot effect); at 100% the target bleeds a % of max health per second as spirit damage. The data (1.9%/s for 4 s in 0.5 s ticks: 8 ticks, 7.6% total) is used, not the page\'s older 6 x 1.2% figures. Build-up per shot is BuildUpPerShot (hero scale 1, A42); the shots to trigger are approximate. Later shots refresh the bleed (page, "Buildup Per Shot"), so while firing it stays up: the build-up row is the per-second damage of the bleed itself (M37). The healing reduction and the half damage on troopers are not damage.',
 };

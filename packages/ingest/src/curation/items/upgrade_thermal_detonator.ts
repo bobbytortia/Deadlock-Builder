@@ -40,7 +40,7 @@ export const curation: Curation = {
       stat: 'bullet_resist_shred',
       target: 'enemy',
       value: { prop: 'BulletArmorReduction' },
-      scope: 'bullet',
+      scope: 'weapon', // weapon scope covers melee, which takes bullet resist (M8), like the other shred items
     },
   ],
   conditions: [

@@ -81,9 +81,9 @@ describe('ability_slot stepper', () => {
 });
 
 describe('procs card', () => {
-  const withProc = (procDps: number): BuildReport => {
+  const withProc = (procDps: number, procSustainedDps = 0): BuildReport => {
     const r = makeSampleReport();
-    return { ...r, summary: { ...r.summary, procDps } };
+    return { ...r, summary: { ...r.summary, procDps, procSustainedDps } };
   };
   it('appears only when procDps > 0', () => {
     const { unmount } = renderWithData(<SummaryCards report={withProc(0)} />);
@@ -92,6 +92,14 @@ describe('procs card', () => {
     renderWithData(<SummaryCards report={withProc(10)} />);
     const label = screen.getByText('Weapon DPS incl. procs');
     expect(label.parentElement).toHaveTextContent('65.6'); // 55.6 + 10
+  });
+  it('adds a sustained card on the sustained base: weaponSustainedDps 29.4 + procSustainedDps 4 = 33.4, only when > 0', () => {
+    const { unmount } = renderWithData(<SummaryCards report={withProc(10, 0)} />);
+    expect(screen.queryByText('Sustained incl. procs')).not.toBeInTheDocument();
+    unmount();
+    renderWithData(<SummaryCards report={withProc(10, 4)} />);
+    expect(screen.getByText('Sustained incl. procs').parentElement).toHaveTextContent('33.4');
+    expect(screen.getByText('Weapon DPS incl. procs').parentElement).toHaveTextContent('65.6'); // firing is not mixed with sustained
   });
 });
 

@@ -59,6 +59,9 @@ Spec: [specs/item-effects.md](specs/item-effects.md), §2, §6 and §6.1.
    - **Q1:** use the data (8 ticks, 7.6%).
    - **Q2:** build-up per shot comes from `BuildUpPerShot` × the hero's `ProcBuildUpRateScale` (1 everywhere today),
      as a new assumption. Shots-to-trigger is approximate.
+   - **Refresh (final review, controller ruling):** the page says later shots on a bleeding enemy refresh the bleed, so it
+     stays up while you fire: `build_up.refreshOnHit` (M37). The build-up row's `perSecond` is the bleed's own per second;
+     sustained is that × `min(1, (magazine fire time + bleed duration) ÷ reload cycle)`.
 6. **Mystic Reverb:**
    - `MinimumDamage` is the ability-damage trigger threshold (E12), as a new assumption.
    - `MaxHealthDamage` isn't used; a modelNote says why.
@@ -481,3 +484,11 @@ A103 and A61 narrowed); accumulating ability-damage trigger (Spirit Burn, now cu
 Ingest: Return Fire is registered `unmodelled` with the note "damage depends on incoming damage; project 2" (ruling 8); offline runs
 take curated source pages' revids from the curation instead of querying, online runs still query them and flag a stale curation.
 
+## Final whole-branch review (2026-12-01)
+
+Triggered rows follow their trigger (M26 note: a Tankbuster or Spirit Burn that does not fire shows 0 in its nested rows, no
+per-second rate); `procDps` is firing-only and `procSustainedDps` the sustained base (M15); Lightning Scroll fires only with an
+unlocked damaging ultimate (`ultimateOnly`, M36); Toxic Bullets refreshes (`refreshOnHit`, M37); negative ability damage is
+clamped to 0 with a `negative_damage_clamped` warning; Hollow Point and Alchemical Fire shred use scope `weapon` (melee takes
+bullet resist, M8); `exceptUltimate` with `appliesTo` is rejected by the schema; A7 is listed but not approximate; the web
+assumption list is read from docs/assumptions.md; `--item-pages` always merges into data/item-pages.json.

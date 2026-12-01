@@ -135,8 +135,9 @@ Calls made by Claude are marked *(Call)*.
    damage per use ÷ cooldown (A13), and duration lengthens DoTs.
 7. **Output contract** *(Call)*:
    - Every item effect is its own row in `sources` (origin `item`), with a trace.
-   - The summary gains `procDps`: the sustained per-second damage of item procs and build-ups triggered by bullets
-     while firing. It's shown as "Weapon DPS incl. procs" (weapon DPS + `procDps`).
+   - The summary gains `procDps` (per-second damage of item procs and build-ups triggered by bullets, while firing) and
+     `procSustainedDps` (the same rows over the reload cycle). They're shown as "Weapon DPS incl. procs" (weapon DPS +
+     `procDps`) and "Sustained incl. procs" (sustained weapon DPS + `procSustainedDps`).
    - `weaponDps` stays pure weapon, so the oracle tests still apply.
    - Damaging actives count once in `fullComboDamage`, as abilities do. Their per-second value is per use ÷ cooldown.
 8. **Scope rule** *(Call)*: model an item if anything about it changes **your** damage. That includes debuffs on the

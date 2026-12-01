@@ -120,7 +120,8 @@ const EffectCommon = {
   approximate: z.boolean(),
 };
 
-export const Modifier = z.object({
+export const Modifier = z
+  .object({
   ...EffectCommon,
   stat: StatKey,
   /** `self` buffs the build's hero; `enemy` debuffs the target (shred, amps). */
@@ -163,7 +164,10 @@ export const Modifier = z.object({
    * leaves it out (Diviner's Kevlar: the buff comes after the ultimate is cast). Not combined with `appliesTo`.
    */
   exceptUltimate: z.boolean().optional(),
-});
+})
+  .refine((m) => !(m.exceptUltimate === true && m.appliesTo !== undefined), {
+    message: 'a modifier cannot have both exceptUltimate and appliesTo',
+  });
 export type Modifier = z.infer<typeof Modifier>;
 
 const DamageCommon = {
@@ -262,6 +266,12 @@ export const DamageProfile = z.discriminatedUnion('kind', [
      * magazine's bonus ÷ the item's cooldown (else charge-up). `perSecond` while firing stays per bullet.
      */
     magazineLimited: z.boolean().optional(),
+    /**
+     * M36 (Lightning Scroll): for `ability_damage`, the proc fires only when the build has an unlocked ability in slot 4 that
+     * deals damage (the item's damage is the ultimate's). Without one it fires 0 times. With `minTriggerDamage` only slot 4's
+     * hit can reach the threshold.
+     */
+    ultimateOnly: z.boolean().optional(),
   }),
   /**
    * Build-up meter: each hit fills `perHitPct` and the status fires at 100%.
@@ -274,6 +284,11 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     perHitPct: ValueRef,
     trigger: z.enum(['bullet', 'bullet_or_melee']),
     onTrigger: z.string().min(1), // id of another DamageProfile on the same owner
+    /**
+     * M37 (Toxic Bullets): while you keep firing, later shots on the affected target refresh the triggered effect, so after the
+     * first trigger it stays up: the row's `perSecond` is the triggered row's per-second damage (A24's cap does not apply).
+     */
+    refreshOnHit: z.boolean().optional(),
   }),
 ]);
 export type DamageProfile = z.infer<typeof DamageProfile>;

@@ -23,7 +23,7 @@ import type { MitEnv } from './mitigation.ts';
 import { applyUpgrades, resolveValue } from './resolve/index.ts';
 import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
-import { NON_APPROX, effectivePellets, weaponSource } from './sources/weapon.ts';
+import { NON_APPROX, effectivePellets, reloadSeconds, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates } from './stats.ts';
 import { uniq } from './trace.ts';
@@ -121,7 +121,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       stats: emptyStats(),
       sources: [],
       unmodelled: [],
-      summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0, procDps: 0 },
+      summary: { weaponDps: 0, weaponSustainedDps: 0, fullComboDamage: 0, procDps: 0, procSustainedDps: 0 },
       approximate: false,
       warnings: [{ code: 'unknown_hero', message: `Unknown hero "${input.heroKey}".` }],
     };
@@ -292,6 +292,20 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     }
     sources.push(...rows);
   }
+  // Negative ability damage (a prop whose upgrade deltas push it below 0, e.g. viscous_telepunch tier 3) is clamped to 0, so it
+  // can't flow into the combo, extra casts or the M34 sum as a negative number.
+  for (const x of sources) {
+    if (x.origin.kind !== 'ability') continue;
+    const bad = x.perHit.raw < 0 || x.perHit.afterAmps < 0 || x.perHit.final < 0 || (x.perUse ?? 0) < 0 || (x.perSecond ?? 0) < 0 || (x.sustainedPerSecond ?? 0) < 0;
+    if (!bad) continue;
+    x.perHit = { raw: Math.max(0, x.perHit.raw), afterAmps: Math.max(0, x.perHit.afterAmps), final: Math.max(0, x.perHit.final) };
+    if (x.perUse !== null) x.perUse = Math.max(0, x.perUse);
+    if (x.perSecond !== null) x.perSecond = Math.max(0, x.perSecond);
+    if (x.sustainedPerSecond !== null) x.sustainedPerSecond = Math.max(0, x.sustainedPerSecond);
+    x.approximate = true;
+    x.trace = [...x.trace, { label: 'Negative damage clamped to 0', op: 'set', operand: 0, result: 0, sourceKey: x.origin.key, citation: null, assumption: null }];
+    warnings.push({ code: 'negative_damage_clamped', message: `${x.label}: damage resolved below 0 and was set to 0.` });
+  }
   // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, and the ability hit. An item with an
   // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
   const baseBullet = hero.weapon.bulletDamage + hero.perBoon.bulletDamage * input.boons; // M3 baseBullet
@@ -327,10 +341,20 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   const procCount = new Map<string, number>();
   for (const o of itemOwners) {
     for (const p of o.damage as DamageProfile[]) {
-      if (p.kind !== 'on_hit_proc' || p.trigger !== 'ability_damage' || !p.minTriggerDamage) continue;
+      if (p.kind !== 'on_hit_proc' || p.trigger !== 'ability_damage' || (!p.minTriggerDamage && p.ultimateOnly !== true)) continue;
       if (p.minTier > o.state || !isOn(p.condition)) continue;
       const row = sources.find((x) => x.id === `${o.key}.${p.id}`);
       if (!row) continue;
+      if (!p.minTriggerDamage) {
+        // M36 (Lightning Scroll): the proc is the ultimate's. It fires once only if an unlocked slot-4 ability deals damage.
+        const ult = sources.some((x) => x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0);
+        const fires = ult ? 1 : 0;
+        procCount.set(row.id, fires);
+        row.hitsPerUse = fires;
+        row.perUse = row.perHit.final * fires;
+        row.trace = [...row.trace, { label: ult ? 'An unlocked ultimate deals damage: fires once' : 'No unlocked damaging ultimate: fires 0 times', op: 'set', operand: fires, result: row.perUse, sourceKey: o.key, citation: 'items', assumption: null }];
+        continue;
+      }
       const threshold = resolveValue(o, p.minTriggerDamage, ctx).value;
       if (p.accumulate !== undefined) {
         // M34: the proc fires once per combo when the SUM of the combo's spirit ability damage on the target (after amps, ability
@@ -357,7 +381,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       // charge-up, fires once per combo
       const qualifying = new Set<string>();
       for (const x of sources) {
-        if (x.origin.kind === 'ability' && x.damageType === 'spirit' && x.perHit.afterAmps >= threshold) qualifying.add(x.origin.key);
+        if (x.origin.kind === 'ability' && x.damageType === 'spirit' && x.perHit.afterAmps >= threshold && (p.ultimateOnly !== true || x.origin.slot === 4)) qualifying.add(x.origin.key);
       }
       const limited = p.cooldown !== null || 'AbilityChargeUpTime' in o.props;
       const count = limited ? Math.min(qualifying.size, 1) : qualifying.size;
@@ -367,6 +391,24 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       row.assumptions = uniq([...row.assumptions, 'A25']);
       row.approximate = true;
       row.trace = [...row.trace, { label: `Threshold ${Math.round(threshold * 1e4) / 1e4}: ${count} qualifying cast(s)`, op: 'set', operand: count, result: row.perUse, sourceKey: o.key, citation: 'items', assumption: 'A25' }];
+    }
+  }
+
+  // M27/M34/M36: once the trigger count is known, the rows the proc fires scale by it. 0 firings: every figure 0 with a trace
+  // step. A counted trigger (a cast, a combo) is not a firing rate, so those rows keep no perSecond.
+  for (const o of itemOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.kind !== 'on_hit_proc' || !p.onTrigger) continue;
+      const count = procCount.get(`${o.key}.${p.id}`);
+      if (count === undefined) continue;
+      for (const id of p.onTrigger) {
+        const nr = sources.find((x) => x.id === `${o.key}.${id}`);
+        if (!nr) continue;
+        nr.perUse = nr.perUse === null ? null : nr.perUse * count;
+        nr.perSecond = count === 0 ? 0 : null;
+        nr.sustainedPerSecond = nr.sustainedPerSecond === null ? null : nr.sustainedPerSecond * count;
+        if (count !== 1) nr.trace = [...nr.trace, { label: count === 0 ? 'Trigger fires 0 times' : `Trigger fires ${count} times`, op: 'set', operand: count, result: nr.perUse ?? 0, sourceKey: o.key, citation: 'items', assumption: null }];
+      }
     }
   }
 
@@ -393,8 +435,8 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
   for (const o of itemOwners) {
     for (const p of o.damage as DamageProfile[]) {
       if (p.kind !== 'on_hit_proc' || !p.onTrigger || p.minTier > o.state || !isOn(p.condition)) continue;
-      const times = procCount.get(`${o.key}.${p.id}`) ?? 1;
-      for (const id of p.onTrigger) combo += (byIdEarly.get(`${o.key}.${id}`)?.perUse ?? 0) * times;
+      // a counted proc (M27/M34/M36) has already scaled its nested rows by the count
+      for (const id of p.onTrigger) combo += byIdEarly.get(`${o.key}.${id}`)?.perUse ?? 0;
     }
   }
   // M31: combo second cast. One more cast of each matching ability; sustained adds the per-use sum ÷ the item's cooldown.
@@ -435,14 +477,18 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     });
   }
 
-  // M15: procDps = sum of sustainedPerSecond (else perSecond) over item bullet/headshot procs and build-ups.
-  // A build-up's damage is its onTrigger profile: rate = bullets that hit per second / shotsToTrigger, capped at
-  // 1 / duration of the triggered effect. That row is counted through the build-up, never separately.
+  // M15: procDps = sum of perSecond (while firing) and procSustainedDps = sum of sustainedPerSecond (else perSecond) over item
+  // bullet/headshot procs and build-ups. A build-up's damage is its onTrigger profile: rate = bullets that hit per second /
+  // shotsToTrigger, capped at 1 / duration of the triggered effect. That row is counted through the build-up, never separately.
   const byId = new Map(sources.map((x) => [x.id, x]));
   const weapon = sources[0];
   const hpsFiring = env.weaponHps;
   // bullets per second over the sustained cycle: the sustained/firing DPS ratio scales the firing rate
   const hpsSustained = weapon && weapon.perSecond ? hpsFiring * ((weapon.sustainedPerSecond ?? weapon.perSecond) / weapon.perSecond) : hpsFiring;
+  // M37: the weapon's reload cycle (same cycle clip as the M4 sustained figure): seconds of fire + reload
+  const cycleClip = env.limitedClipFlat !== 0 ? Math.max(0, Math.floor(ws.clipSize.value - env.limitedClipFlat + 1e-9)) : ws.clipSize.value;
+  const fireTime = ws.firingRps.value > 0 ? cycleClip / ws.firingRps.value : 0;
+  const cycleSeconds = fireTime + reloadSeconds(hero.weapon, cycleClip, stats.reload_time_pct.value);
   const procIds = new Set<string>();
   const viaBuildUp = new Set<string>();
   for (const o of itemOwners) {
@@ -452,6 +498,18 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
         const bu = byId.get(`${o.key}.${p.id}`);
         const trig = byId.get(`${o.key}.${p.onTrigger}`);
         if (!bu || !trig || bu.shotsToTrigger === null || bu.shotsToTrigger <= 0) continue;
+        if (p.refreshOnHit === true) {
+          // M37: after the first trigger, later shots refresh the effect, so while firing it stays up: the build-up row is the
+          // triggered row's own per-second damage. Over the reload cycle it is up for (fire time + its duration) of the cycle, at most all of it.
+          const perSec = trig.perSecond ?? 0;
+          const dur = trig.durationSeconds ?? 0;
+          bu.perSecond = perSec;
+          bu.sustainedPerSecond = perSec * (cycleSeconds > 0 ? Math.min(1, (fireTime + dur) / cycleSeconds) : 1);
+          bu.trace = [...bu.trace, { label: `Refreshed by later shots: stays up while firing, ${round4(perSec)} per second; sustained × min(1, (${round4(fireTime)} s fire + ${round4(dur)} s effect) / ${round4(cycleSeconds)} s cycle)`, op: 'set', operand: perSec, result: bu.sustainedPerSecond, sourceKey: o.key, citation: 'build_up', assumption: null }];
+          bu.approximate = true;
+          procIds.add(`${o.key}.${p.id}`);
+          continue;
+        }
         const rate = (hps: number) => {
           let r = hps / bu.shotsToTrigger!;
           // ASSUMPTION(A24): a triggered effect can't re-trigger while it is active: rate <= 1 / duration
@@ -467,8 +525,12 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     }
   }
   let procDps = 0;
+  let procSustainedDps = 0;
   for (const x of sources) {
-    if (x.origin.kind === 'item' && procIds.has(x.id) && !viaBuildUp.has(x.id)) procDps += x.sustainedPerSecond ?? x.perSecond ?? 0;
+    if (x.origin.kind === 'item' && procIds.has(x.id) && !viaBuildUp.has(x.id)) {
+      procDps += x.perSecond ?? 0;
+      procSustainedDps += x.sustainedPerSecond ?? x.perSecond ?? 0;
+    }
   }
 
   const unmodelled: UnmodelledSource[] = [];
@@ -598,11 +660,14 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       weaponSustainedDps: w?.sustainedPerSecond ?? 0,
       fullComboDamage: combo,
       procDps,
+      procSustainedDps,
     },
     approximate,
     warnings,
   };
 }
+
+const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
 export function sweep(dataset: Dataset, draft: BuildInputDraft, param: SweepParam, values: number[]): SweepPoint[] {
   const base = normalise(draft).input;

@@ -161,12 +161,18 @@ spirit power and no ability stats, because those depend on which conditions are 
   Scourge) use `gt` / `lte` against the data's range or radius prop.
 
 ## M15. `summary.procDps` (`items`, `build_up`)
-`procDps` = sum, over item sources, of `sustainedPerSecond` (or `perSecond` when sustained is null) for:
+Two sums over item sources, one per time base (final review):
+- `procDps` (while firing, the base of `weaponDps`) = Σ `perSecond` (magazine-limited procs count their per-bullet `perSecond`);
+- `procSustainedDps` (over the reload cycle, the base of `weaponSustainedDps`) = Σ `sustainedPerSecond`, a row with no sustained
+  figure (a plain A11 proc) carrying its `perSecond`.
+The web shows "Weapon DPS incl. procs" = `weaponDps + procDps` and "Sustained incl. procs" = `weaponSustainedDps + procSustainedDps`.
+Both sums run over:
 - `on_hit_proc` profiles with trigger `bullet` or `headshot`;
 - `build_up` profiles with a bullet trigger. The build-up source reports the damage of its `onTrigger` profile:
   triggers per second = bullets that hit per second ÷ `shotsToTrigger` (M12; the firing rate for `perSecond`, the
   rate over the reload cycle for `sustainedPerSecond`), capped at 1 ÷ the triggered effect's duration when it has
-  one (A24), times that profile's `perUse`. The `onTrigger` row is not also summed on its own.
+  one (A24), times that profile's `perUse`. The `onTrigger` row is not also summed on its own. With `refreshOnHit` the cap
+  and the shot count do not apply (M37).
 
 Extra-target damage (chains) is not included. Active items, melee and ability-damage procs and abilities are excluded.
 
@@ -277,7 +283,12 @@ current health". The non-lethal floor is ignored: **A28**.
 ## M26. `onTrigger` on a proc (E11) (`items`; Stalker rev 204557, Spirit Burn rev 204546)
 `on_hit_proc.onTrigger` names other profiles on the same owner. They stay their own rows. The proc row's `perSecond`
 becomes rate × (its own hit + the nested profiles' `perUse`), with the rate capped at 1 ÷ the nested duration (A24).
-`fullComboDamage` adds the nested `perUse` once per proc (per M27 count). The nested rows are not added to `procDps` again.
+`fullComboDamage` adds the nested `perUse` once per proc. The nested rows are not added to `procDps` again.
+**Triggered rows follow the trigger (final review).** For a proc with a counted trigger (M27, M34, M36) the nested rows are
+scaled by the count once it is known: count 0 sets their `perUse`, `perSecond` and `sustainedPerSecond` to 0 and adds the trace
+step "Trigger fires 0 times" (a Tankbuster whose trigger never reaches `MinimumDamage` shows no current-health damage); count n
+multiplies `perUse` and `sustainedPerSecond` by n. A counted trigger is a number of casts, not a firing rate, so their
+`perSecond` is null (a one-tick percent-of-health row must not read as a rate). The combo then adds the scaled `perUse`.
 
 ## M27. Ability-damage trigger with a threshold (E12) (`items`; Tankbuster rev 218884, Mystic Burst rev 218807)
 `on_hit_proc` with trigger `ability_damage` and `minTriggerDamage`: the proc fires once per ability **cast** whose
@@ -328,6 +339,20 @@ only (item rows are never summed, so the explosion and burn do not feed their ow
 multiplicative amps (each row's `perUse` scaled back by its afterAmps ÷ final ratio, so resist does not count). The row's
 `hitsPerUse` is 0 or 1, and `onTrigger` profiles join the combo once if it fires (M26). **A120**: the whole combo lands within
 `windowSeconds`; the proc's cooldown (`ImmunityDuration`, per target) allows one proc.
+## M36. Ultimate-only ability-damage proc (`items`; Lightning Scroll rev 230392)
+`on_hit_proc.ultimateOnly: true` with trigger `ability_damage`: the proc is the ultimate's, so it fires (once) only when the
+build has an unlocked slot-4 ability that deals damage (its row's `perHit.afterAmps` above 0). Otherwise `hitsPerUse` and
+`perUse` are 0 and the combo drops it (a Lightning Scroll with every ability locked used to add its full damage). With
+`minTriggerDamage` only the slot-4 hit may reach the threshold. The proc's condition toggle still applies.
+
+## M37. Refreshing build-up (`items`; Toxic Bullets rev 218362, section "Buildup Per Shot")
+`build_up.refreshOnHit: true`: "subsequent shots on a bleeding enemy refresh the duration of the bleed", so after the first
+trigger the effect stays up while you keep firing. The controller's ruling: the build-up row's `perSecond` is the triggered
+row's `perSecond` (steady state; the shots to the first trigger and A24's `1 / duration` cap do not apply), and
+`sustainedPerSecond` = that × `min(1, (magazine fire time + effect duration) ÷ reload cycle)`, with fire time = clip ÷
+rounds per second and the cycle = fire time + reload (the M4 sustained cycle). `shotsToTrigger` is still reported. A42 stays.
+
+
 
 ## M35. Magazine-limited procs and clip bonuses (`items`; Mercurial Magnum rev 204498, Kinetic Dash rev 204484)
 - `on_hit_proc.magazineLimited: true` on a bullet or headshot proc: per use the effect covers at most one magazine, that is

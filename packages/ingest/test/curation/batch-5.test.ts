@@ -135,8 +135,8 @@ describe('batch 5: on-hit procs, build-ups and percent-health', () => {
     const a = src(r, 'upgrade_capacitor.active');
     close(a.perUse, 100);
     close(a.sustainedPerSecond, 2.5);
-    // fullComboDamage: the engine sums ability rows and item on_hit_proc rows only, so item actives are not in it yet (reported).
-    close(run('hero_forge', ['upgrade_capacitor'], { abilities: LOCKED as never }).summary.fullComboDamage, 37);
+    // fullComboDamage: one shock trigger (37) plus the active once (100) = 137 (spec §6.1.7; engine M15, Task 13).
+    close(run('hero_forge', ['upgrade_capacitor'], { abilities: LOCKED as never }).summary.fullComboDamage, 137);
   });
 
   // ---- Lucky Shot, page rev 238850 ----

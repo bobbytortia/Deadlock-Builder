@@ -79,3 +79,10 @@ describe('inferUnit (spec §5.2), one real example per rule', () => {
     expect(u('BonusDamagePercent')).toBe('percent');
   });
 });
+
+describe('Task 11: Lang-derived per-key units', () => {
+  const pct = `CloseRangeBonusWeaponPower LongRangeBonusWeaponPower WeaponPowerPerStack WeaponDamagePerStack AmbushBonusWeaponDamage BonusHeavyMeleeDamage CurrentHealthDamage BulletsBonusMagicDamage MaxHealthDamage CooldownReduction ItemCooldownReduction UltimateCooldownReduction CooldownReductionOnChargedAbilities CooldownBetweenChargeReduction ImbuedCooldownMultiplier FireRateBonus ActiveBonusFireRate ActivatedFireRate FervorFireRate FireRatePerKill ReloadSpeedMultipler MagicIncreasePerStack DeathImmunityDamageReduction HealthStealPctHero EnemyLifeThreshold LifeThreshold LowHealthThreshold`.split(' ');
+  for (const k of pct) it(`${k} is percent`, () => expect(u(k, { cardType: 'tech_damage', scales: ['duration'] })).toBe('percent'));
+  it('ShootDurationForMax is seconds', () => expect(u('ShootDurationForMax')).toBe('seconds'));
+  it('BonusSpiritForChargedAbilities is flat', () => expect(u('BonusSpiritForChargedAbilities')).toBe('flat'));
+});

@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-11-30T23:18:26.865Z",
+    "pulledAt": "2026-12-01T00:17:40.122Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -142,7 +142,7 @@
     "mixedBuilds": true,
     "crosscheck": {
       "ran": true,
-      "apiClientVersion": null,
+      "apiClientVersion": 6868,
       "damageMismatches": 0,
       "otherMismatches": 0
     }
@@ -14394,7 +14394,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SwapDamage, MaxHealthDamage"
+      "modelNotes": "Not modelled: SwapDamage"
     },
     {
       "id": 2603013853,
@@ -17173,7 +17173,7 @@
             "base": 30,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Health Threshold",
           "cardType": "health",
           "conditional": false
@@ -43874,7 +43874,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Current Health Damage",
           "cardType": "tech_damage",
           "conditional": false
@@ -44022,8 +44022,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CurrentHealthDamage"
+      "modelStatus": "auto",
+      "modelNotes": null
     },
     {
       "id": 4111222521,
@@ -45719,7 +45719,7 @@
             "base": 6,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": "Spirit Amp per Stack",
           "cardType": "tech_armor_down",
           "conditional": false
@@ -50117,7 +50117,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": "Hero Lifesteal",
           "cardType": "healing",
           "conditional": false
@@ -53551,7 +53551,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -54549,7 +54549,7 @@
             "base": 2.5,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "seconds",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -54746,7 +54746,7 @@
             "base": 40,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -54900,7 +54900,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "melee_damage",
           "conditional": false
@@ -55142,7 +55142,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -55639,7 +55639,7 @@
             "base": 8,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -56442,7 +56442,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": true
@@ -56549,7 +56549,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -56841,7 +56841,7 @@
             "base": 32,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -57822,7 +57822,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -58091,7 +58091,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -58384,7 +58384,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": true
@@ -58497,7 +58497,7 @@
             "base": 60,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "bullet_damage",
           "conditional": false
@@ -59816,7 +59816,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "melee_damage",
           "conditional": false
@@ -60009,7 +60009,7 @@
             "base": 50,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -60064,7 +60064,7 @@
             "base": 40,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -60212,7 +60212,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -60716,7 +60716,7 @@
             "base": 5,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -60738,7 +60738,7 @@
             "base": -10,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "reload_speed",
           "conditional": false
@@ -61075,7 +61075,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "flat",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -62308,7 +62308,7 @@
             "base": 18,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -64070,7 +64070,7 @@
             "base": 30,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -64092,7 +64092,7 @@
             "base": 14,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -64103,7 +64103,7 @@
             "base": 14,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "flat",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -64562,7 +64562,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -64740,7 +64740,7 @@
             "base": 20,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": true
@@ -64891,7 +64891,7 @@
             "base": 7.5,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": false
@@ -65624,7 +65624,7 @@
             "base": 100,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -65740,7 +65740,7 @@
             "base": 4.5,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_armor_down",
           "conditional": false
@@ -66659,7 +66659,7 @@
               }
             ]
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": false
@@ -66851,7 +66851,7 @@
             "base": 10,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "tech_damage",
           "conditional": true
@@ -67415,7 +67415,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -67426,7 +67426,7 @@
             "base": 25,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -68461,7 +68461,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -68798,7 +68798,7 @@
             "base": 65,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false
@@ -68809,7 +68809,7 @@
             "base": 5,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -70887,7 +70887,7 @@
             "base": 32,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": false
@@ -72519,7 +72519,7 @@
             "base": -60,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "damage",
           "conditional": true
@@ -73098,7 +73098,7 @@
             "base": 10,
             "scales": []
           },
-          "unit": "seconds",
+          "unit": "percent",
           "label": null,
           "cardType": "cooldown",
           "conditional": false
@@ -74610,7 +74610,7 @@
             "base": 2.5,
             "scales": []
           },
-          "unit": "flat",
+          "unit": "percent",
           "label": null,
           "cardType": "health",
           "conditional": false
@@ -75000,7 +75000,7 @@
             "base": 34,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": "fire_rate",
           "conditional": false
@@ -75229,7 +75229,7 @@
             "base": 7,
             "scales": []
           },
-          "unit": "unknown",
+          "unit": "percent",
           "label": null,
           "cardType": null,
           "conditional": false

@@ -3,6 +3,7 @@ import type { BuildInput, Dataset } from '@dbm/schema';
 import { boundWith as rawBound, compatible, prepareBound } from './bound.ts';
 import type { BoundPrep } from './bound.ts';
 import { bestTiers, isSearchFeasible, toInput } from './feasible.ts';
+import { preferTiers } from './tiers.ts';
 import type { Problem, Scored } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
@@ -58,12 +59,21 @@ export function exactScore(dataset: Dataset, problem: Problem, items: string[]):
   const vals = spec.kind === 'fight'
     ? problem.tierSets.map((a) => measure(dataset, { ...base, abilities: a }, spec))
     : computeTierVariants(dataset, base, problem.tierSets).map((r) => (spec.kind === 'weapon' ? r.summary.weaponSustainedDps + r.summary.procSustainedDps : r.summary.fullComboDamage));
-  const byValue = problem.tierSets.map((a, i) => ({ a, v: vals[i]! })).sort((x, y) => y.v - x.v);
+  const byValue = byValueDesc(problem, vals);
   for (const { a, v } of byValue) {
     const ehp = effectiveHp(dataset, { ...base, abilities: a }, req.bulletShare).ehp;
     if (ehp >= req.minEhp) return { items: [...items], abilities: a, value: v, ehp };
   }
   return null;
+}
+/**
+ * Tier sets by value, highest first; exact ties put the set with more unlocks, then more points, first (final review I3).
+ * Only exact ties are reordered, so the first set meeting minEhp has the same value as before.
+ */
+function byValueDesc(problem: Problem, vals: number[]): Array<{ a: Abilities; v: number }> {
+  return problem.tierSets
+    .map((a, i) => ({ a, v: vals[i]! }))
+    .sort((x, y) => y.v - x.v || (x.v === y.v ? preferTiers(problem.tierCosts, x.a, y.a) : 0));
 }
 const TOP = 5;
 /** Time allowed after the deadline to bound the open nodes for the reported gap. */
@@ -145,7 +155,7 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
         ? problem.tierSets.map((a) => measure(dataset, { ...base, abilities: a }, spec))
         : computeTierVariants(dataset, base, problem.tierSets).map((r) => (spec.kind === 'weapon' ? r.summary.weaponSustainedDps + r.summary.procSustainedDps : r.summary.fullComboDamage));
       evaluated += problem.tierSets.length;
-      const byValue = problem.tierSets.map((a, i) => ({ a, v: vals[i]! })).sort((x, y) => y.v - x.v);
+      const byValue = byValueDesc(problem, vals);
       for (const { a, v } of byValue) {
         if (!beats(v)) break; // nothing below can improve the incumbent
         const ehp = effectiveHp(dataset, { ...base, abilities: a }, req.bulletShare).ehp;

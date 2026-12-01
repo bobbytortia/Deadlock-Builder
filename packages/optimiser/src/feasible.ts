@@ -1,6 +1,7 @@
 import { computeTierVariants, measure } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, Dataset, MeasureSpec } from '@dbm/schema';
 import { deepComponents, slotsFor } from './problem.ts';
+import { preferTiers } from './tiers.ts';
 import type { OptimiseRequest, Problem } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
@@ -74,7 +75,8 @@ function valuesFor(dataset: Dataset, base: BuildInputDraft, spec: MeasureSpec, s
 }
 
 /**
- * Best ability tiers for an item set. `exhaustive` scores every valid tier set (spec 5.2). `greedy` starts with nothing
+ * Best ability tiers for an item set. `exhaustive` scores every valid tier set (spec 5.2); among sets of exactly the best
+ * value it takes the one with the most unlocks, then the most points (`preferTiers`). `greedy` starts with nothing
  * unlocked and repeatedly takes the unlock or next tier with the best gain per ability point (unlocks cost 0.5 points for
  * ranking), stopping when nothing gains; it never beats exhaustive.
  */
@@ -85,8 +87,10 @@ export function bestTiers(dataset: Dataset, problem: Problem, items: string[], m
     const sets = problem.tierSets;
     const vals = valuesFor(dataset, base, spec, sets);
     let bi = 0;
+    // an exact tie keeps the value and prefers more unlocks, then more points (final review I3)
     vals.forEach((v, i) => {
-      if (v > (vals[bi] ?? -Infinity)) bi = i;
+      const b = vals[bi] ?? -Infinity;
+      if (v > b || (v === b && preferTiers(problem.tierCosts, sets[i]!, sets[bi]!) < 0)) bi = i;
     });
     return { abilities: sets[bi]!, value: vals[bi]! };
   }

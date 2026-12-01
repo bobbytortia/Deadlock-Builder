@@ -108,12 +108,17 @@ export const Dataset = z
       props: Set<string>,
       effects: Array<Record<string, unknown>>,
     ) => {
-      for (const e of effects) {
-        for (const [field, v] of Object.entries(e)) {
-          if (v && typeof v === 'object' && 'prop' in v && typeof v.prop === 'string' && !props.has(v.prop)) {
-            ctx.addIssue({ code: 'custom', message: `${owner} effect ${String(e.id)}.${field} → unknown prop ${v.prop}` });
-          }
+      const walk = (id: string, field: string, v: unknown): void => {
+        if (!v || typeof v !== 'object') return;
+        if ('prop' in v && typeof v.prop === 'string') {
+          if (!props.has(v.prop)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${id}.${field} → unknown prop ${v.prop}` });
+          return;
         }
+        if (Array.isArray(v)) return;
+        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x); // nested refs: ramp, accumulate
+      };
+      for (const e of effects) {
+        for (const [field, v] of Object.entries(e)) walk(String(e.id), field, v);
       }
     };
     const globalConds = new Set(d.globalConditions.map((c) => c.id));

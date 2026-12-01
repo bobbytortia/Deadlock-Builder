@@ -471,3 +471,13 @@ Every item is in exactly one batch.
     upgrade_weighted_shots, upgrade_suppressor, upgrade_juggernaut, upgrade_boxing_glove,
     upgrade_lifestrike_gauntlets, upgrade_goose_egg, upgrade_healbane, upgrade_restorative_locket,
     upgrade_trophy_collector, upgrade_veil_walker.
+
+## Task 14 (2026-12-01): follow-ups applied
+
+Engine and schema: `ValueRef` negate (Spellslinger, retires A63); `appliesTo: not_ultimate` (Diviner's Kevlar, retires A104) and
+`ability_slot.allowUltimate: false` (Echo Shard); `magazineLimited` on procs and clip modifiers (Mercurial Magnum, Kinetic Dash;
+A103 and A61 narrowed); accumulating ability-damage trigger (Spirit Burn, now curated, A120); `percent_health.afterTrigger`
+(Tankbuster, retires A46); page_chain floor tolerance. Notes are in [mechanics.md](mechanics.md) M33-M35 and the M1, M19 and M23 notes.
+Ingest: Return Fire is registered `unmodelled` with the note "damage depends on incoming damage; project 2" (ruling 8); offline runs
+take curated source pages' revids from the curation instead of querying, online runs still query them and flag a stale curation.
+

@@ -145,6 +145,11 @@ Added for the item-effects project (Task 3). Page revids are the item pages' rev
 [item-effects.md](item-effects.md) ("Classification table", `data/item-pages.json`); they are not in `CITATIONS`, so
 trace steps carry the closest `CitationId`.
 
+## M1 note (Task 14). `ValueRef` negate
+`{ prop, negate: true }` resolves like `{ prop }` (upgrades, scaling, A14/A15/A16 as usual) and then returns −(the resolved
+value). It is for props the data stores with the opposite sign to the stat: Spellslinger's `ReloadSpeedMultipler` is −10 per
+stack and `reload_time_pct` is positive for a shorter reload (M16). A trace step "Negated" records the flip. It retires A63.
+
 ## M14. Context conditions (E1)
 A `context` condition has `source` (`distance` or `targetHealthPct`), `op` (`lt`, `lte`, `gt`, `gte`) and a
 `threshold`. It is **on** when `input.combat.distanceMeters` (or `input.target.currentHealthPct`) `op` the threshold.
@@ -210,6 +215,11 @@ A modifier with `appliesTo` leaves the build-wide stats and applies only to the 
   (Extra Charge, Rapid Recharge): abilities that don't have charges are unaffected. `AbilityChargesConditionally` is
   not checked, because whether its condition is met is not known here.
 
+- `{ kind: 'not_ultimate' }` (Task 14): the abilities in slots 1–3 (every ability except the ultimate). Diviner's Kevlar's
+  after-ult spirit power uses it, so the ultimate that triggers the buff does not get it (retires A104).
+- An `ability_slot` condition with `allowUltimate: false` accepts only 1–3: a value of 4 falls back to the default. Echo
+  Shard uses it ("imbued non-ultimate ability").
+
 Modifiers without `appliesTo` behave as before. Items' own damage profiles are never filtered.
 
 ## M20. Derived gates (E18) (Bullet Resist Shredder rev 204422, Weakening Headshot rev 204579)
@@ -242,6 +252,10 @@ instead (Mercurial Magnum), with the proc's own amps applied. `extraTargetsOnly`
 per second (times the headshot rate for a headshot trigger). Without a cooldown it falls back to A11, as does
 `rateModel: 'expected'` or no `rateModel` (A11 stays the default).
 
+Task 14: the floor is taken with a tolerance, `floor(x + 1e-4)`. `roundsPerSecond` is stored to 4 decimals (Haze 9.5238, true
+9.5238095), so a product that is a whole number in the game, such as Haze × 1.05 = 10, arrives as 9.99999 and floor(6.999998)
+gave 6 instead of 7. The earlier `1e-9` only absorbed float noise.
+
 ## M24. Ramping DoT (E9) (`items`; Alchemical Fire rev 221885)
 `dot.ramp = { increasePerTick, cap }` with a `tickInterval`: ticks = floor(duration ÷ interval) (A5), the first on contact;
 tick k = 0, 1, … deals `min(dps + k × increasePerTick, cap) × interval`. The page's own numbers (384 total, 50% of max
@@ -264,6 +278,8 @@ becomes rate × (its own hit + the nested profiles' `perUse`), with the rate cap
 `on_hit_proc` with trigger `ability_damage` and `minTriggerDamage`: the proc fires once per ability **cast** whose
 single-hit damage (after additive and multiplicative amps) reaches the threshold, never once per hit. The row's
 `hitsPerUse` is the count and `perUse` is hit × count; the combo uses `perUse`. Details and limits are **A25**.
+
+**Task 14, `accumulate` (M34) and `afterTrigger` (M33):** see below.
 
 ## M28. `ignoresResist`, `ignoresAmps` (E13, E21) (`damage_amplification`, `damage_resistance`; Tankbuster rev 218884, Siphon Bullets rev 246734)
 `ignoresResist` skips the M8 step (resist and shred). `ignoresAmps` skips the M9 additive pool and the multiplicative
@@ -291,6 +307,34 @@ Bullet damage (the weapon and bullet-type profiles) takes the expected value `(1
 Several chances combine as independent events. The expected value is **A27**.
 
 
+## Task 14: curation follow-ups (2026-12-01)
+
+## M33. `afterTrigger` on a current-health `percent_health` (`items`; Tankbuster rev 218884)
+`percent_health` with `of: 'current'` and `afterTrigger: true`: the health base is (the target's current health − the
+triggering hit's final damage), floored at 0. The page: "the current health damage is calculated after the triggering
+damage is applied". The triggering hit is the ability hit that fires the item's `ability_damage` proc: the first spirit
+ability hit that reaches the item's `minTriggerDamage` (else the first ability hit); its `perHit.final` is after resist, so
+a resisted hit subtracts less. Applies to the compounding form too. Retires A46.
+
+## M34. Accumulating ability-damage trigger (`items`; Spirit Burn rev 204546)
+`on_hit_proc` with trigger `ability_damage`, `minTriggerDamage` and `accumulate: { windowSeconds }`: the proc fires once per
+combo when the SUM of the combo's spirit ability damage on the target reaches the threshold. The sum is over ability rows
+only (item rows are never summed, so the explosion and burn do not feed their own trigger), after additive and
+multiplicative amps (each row's `perUse` scaled back by its afterAmps ÷ final ratio, so resist does not count). The row's
+`hitsPerUse` is 0 or 1, and `onTrigger` profiles join the combo once if it fires (M26). **A120**: the whole combo lands within
+`windowSeconds`; the proc's cooldown (`ImmunityDuration`, per target) allows one proc.
+
+## M35. Magazine-limited procs and clip bonuses (`items`; Mercurial Magnum rev 204498, Kinetic Dash rev 204484)
+- `on_hit_proc.magazineLimited: true` on a bullet or headshot proc: per use the effect covers at most one magazine, that is
+  `clipSize × pellets` bullets (clip after clip modifiers), times the proc chance (and the headshot rate for a headshot
+  trigger). `hitsPerUse` is that expected proc count and `perUse` is hitsPerUse × (hit + nested profiles). `sustainedPerSecond`
+  = perUse ÷ the item's `AbilityCooldown` (M18 applies), else its `AbilityChargeUpTime`; with neither there is no sustained
+  value and `procDps` falls back to `perSecond`. `perSecond` while firing stays per bullet (M15 / A11 as before).
+  Mercurial Magnum (Inferno, 6400 spent): clip floor(27 × 1.2) = 32, 32 × 2.274272 ÷ 15 s = 4.8518 per second (was 26.42).
+- `Modifier.magazineLimited: true` on a `clip_size_flat` modifier: the rounds count in the shown clip and in the first
+  magazine (`perUse` of the weapon row), but the sustained reload cycle (M4) uses the clip without them, because they last
+  one magazine per trigger and the item has no cooldown to say how often it is renewed (Kinetic Dash, A61).
+
 ## Item curation — batch 5 (procs, build-ups, percent-health)
 
 Per-item notes and citations added by the batch.
@@ -305,8 +349,9 @@ Per-item notes and citations added by the batch.
 - **Mystic Burst** (`upgrade_magic_burst`, rev 218807): `ability_damage` proc, `Damage` flat spirit, `minTriggerDamage` = `MinimumDamage` (M27), once per combo (charge-up, A25). Citation `items`.
 - **Spirit Strike** (`upgrade_acolytes_glove`, rev 204555): `melee` proc (PA6, once per heavy melee in the combo), `SpiritDamage`, plus a spirit-resist reduction (`TechArmorDamageReduction`) behind a toggle, default on. Citation `items`, `damage_resistance`.
 - **Spirit Snatch** (`upgrade_spirit_snatch`, rev 241715): as Spirit Strike with `SpiritDamage`, the `TechArmorDamageReduction` shred and `TechPowerGain` flat spirit power behind one "steal" toggle, default on (A47). Citation `items`, `damage_resistance`.
-- **Tankbuster** (`upgrade_magic_shock`, rev 218884): `ability_damage` proc (`Damage`, threshold `MinimumDamage`, M27) with a nested `percent_health` row of `CurrentHealthDamage`% of current health as one 1 s tick; both `ignoresResist` (tooltip and page). `ReProcLockoutTime` (5 s) is shorter than the 14 s charge-up, so the charge-up is the proc cadence (once per combo, A25). The % uses the health before the hit (A46). Citation `items`.
+- **Tankbuster** (`upgrade_magic_shock`, rev 218884): `ability_damage` proc (`Damage`, threshold `MinimumDamage`, M27) with a nested `percent_health` row of `CurrentHealthDamage`% of current health as one 1 s tick; both `ignoresResist` (tooltip and page). `ReProcLockoutTime` (5 s) is shorter than the 14 s charge-up, so the charge-up is the proc cadence (once per combo, A25). The % is of the health left after the triggering hit (`afterTrigger`, M33). Citation `items`.
 - **Siphon Bullets** (`upgrade_siphon_bullets`, rev 246734): bullet proc once per `ProcCooldown` (item cooldown %, M18) firing a nested `percent_health` row of `HealthStealPctHero`% of max health as one tick, `pure`, `ignoresResist` and `ignoresAmps` (M28), falloff on. Max-health steal and decay aren't tracked (A45). Citation `items`.
+- **Spirit Burn** (`upgrade_spirit_burn`, rev 204546; Task 14): an `ability_damage` proc with `minTriggerDamage` = `DamageThreshold` and `accumulate` over `DamageThresholdDuration` (M34, A120), cooldown `ImmunityDuration`, firing a nested `ExplosionDamage` instant and a `DPS` burn (`DebuffDuration`, `TickRate`, A5). Healing reduction and half damage on non-heroes are not modelled. Citation `items`.
 - **Armor Piercer** (`upgrade_aprounds`, rev 204412): a modifier with `resistIgnoreChance` = `ProcChance` (M32, A27). Citation `damage_resistance`.
 - **Spirit Burn** (`upgrade_spirit_burn`, rev 204546): not curated. Its trigger is spirit damage dealt to one enemy within `DamageThresholdDuration`, a running total, while M27 compares one ability hit with the threshold. See the batch 5 report.
 
@@ -328,9 +373,9 @@ automatic innate modifiers; a conditional prop is added only here, never twice. 
   `WeaponPowerPerStack` x stacks, max const 3 from the page's note, default 1. Berserker (rev 245437): default 0. Glass Cannon (rev 204464):
   `FireRatePerKill` x stacks, default 0. Spirit Rend (rev 204549): the base shred is always on and a second shred modifier per headshot stack
   `requires: 'headshots'`; the two combine as in M8, which is the page's formula (33.76% at 4 stacks). Spellslinger (rev 246606): `BonusFireRate`
-  and `reload_time_pct` +10 per stack (A63), default 6 stacks (M16). Cited: Stack where the effect is the stack.
+  and `reload_time_pct` = the negated `ReloadSpeedMultipler` (M1 note), default 6 stacks (M16). Cited: Stack where the effect is the stack.
 - **Weapon toggles.** Active Reload (rev 204409), Blood Tribute (rev 204419), Heroic Aura (rev 205023), Burst Fire (rev 204423), Vampiric Burst
-  (rev 204576): `fire_rate_pct`, on. Kinetic Dash (rev 204484): fire rate plus `clip_size_flat` (A61), on. Fury Trance (rev 214682), Frenzy
+  (rev 204576): `fire_rate_pct`, on. Kinetic Dash (rev 204484): fire rate plus `clip_size_flat` with `magazineLimited` (M35, A61), on. Fury Trance (rev 214682), Frenzy
   (rev 204459), Healing Tempo (rev 214649): fire rate, off. Cultist Sacrifice (rev 218993): weapon damage % with boon scaling (A15) and
   `ability_charges` (A64), on. Shadow Weave (rev 222386): +50% weapon damage and flat +25 spirit power at full ambush (A65), on. Spiritual
   Overflow (rev 204558): fire rate and flat spirit power (A67), on. Colossus (rev 214661): `melee_damage_pct` (A17), on.
@@ -387,7 +432,7 @@ default off (penalties).
 and `item_cooldown_pct` (M18; charge-up items excluded). Compress Cooldown (rev 204429), Duration Extender (rev 204438), Surge of
 Power (rev 204567): the same stats on the imbued slot (slot), Surge of Power adding `ImbuedTechPower` spirit power and a fire
 rate toggle (default on). Arcane Surge (rev 204410): spirit power and duration on one slot behind a toggle, default on (A107).
-Diviner's Kevlar (rev 214655): ultimate cooldown reduction via `appliesTo: ultimate`, plus a flat spirit power toggle (A104).
+Diviner's Kevlar (rev 214655): ultimate cooldown reduction via `appliesTo: ultimate`, plus a flat spirit power toggle limited to `not_ultimate`.
 
 **Charged abilities** (M19, E19). Extra Charge (rev 204452): `BonusSpiritForChargedAbilities` as spirit power for `charged`
 abilities. Rapid Recharge (rev 204521): the same, plus `CooldownReductionOnChargedAbilities` as cooldown %;
@@ -395,16 +440,16 @@ abilities. Rapid Recharge (rev 204521): the same, plus `CooldownReductionOnCharg
 
 **Spirit procs.** Quicksilver Reload (rev 204516): an `ability_damage` proc of `Damage` (once per combo, A101) and a fire rate
 toggle. Mercurial Magnum (rev 204498): the same, plus a bullet proc of `BulletsBonusMagicDamage` % of base bullet damage (M22, A30,
-A103). Lightning Scroll (rev 230392): an `ability_damage` proc of `Damage`, once per combo (A102). Mystic Reverb (rev 245086):
+M35, A103). Lightning Scroll (rev 230392): an `ability_damage` proc of `Damage`, once per combo (A102). Mystic Reverb (rev 245086):
 `TechDamagePercent` % of the imbued hit (M22), threshold `MinimumDamage` (M27, A25, A105), cooldown `AbilityCooldown`;
 `MaxHealthDamage` is unused.
 
-**Extra casts** (M31, A26). Refresher (rev 204523), Echo Shard (rev 204443, imbued slot), Recharging Rush (rev 214692, charged
+**Extra casts** (M31, A26). Refresher (rev 204523), Echo Shard (rev 204443, imbued slot, 1–3 only), Recharging Rush (rev 214692, charged
 abilities): a toggle (default off) with `extraCast: true`.
 
 **Witchmail** (rev 214635): curated with no new modifiers; its innate stats stay and the incoming-damage cooldown cut is deferred
-(`CooldownReduction` is not applied: nothing supports it). **Return Fire** (rev 215726) is left uncurated: its damage depends on
-incoming damage.
+(`CooldownReduction` is not applied: nothing supports it). **Return Fire** (rev 215726) is registered as `unmodelled` with the note
+"damage depends on incoming damage; project 2" and no effects (`Curation.modelStatus: 'unmodelled'`).
 
 **no_damage** (`Curation.modelStatus`): Silencer, Mystic Expansion, Improved Spirit, Greater Expansion, Spirit Shielding, Weapon
 Shielding, Warp Stone, Inhibitor, Spellbreaker. The page and tooltip of each were read; none changes your damage.

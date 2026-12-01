@@ -107,6 +107,8 @@ export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Reso
       approximate = true;
     }
   }
+  // M1 note (Task 14): `negate` flips the sign of the resolved value, for props the data stores with the opposite sign
+  if (ref.negate === true) t.mul('Negated (ValueRef negate)', -1, { sourceKey: owner.key });
   return { value: t.value, approximate, assumptions: uniq(assumptions), trace: t.steps, notes };
 }
 

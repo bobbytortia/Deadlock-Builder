@@ -50,7 +50,7 @@ Batch 5 assumptions use A40–A59.
 | A43 | Stalker's `ProcRadius` is used unscaled, though the page says its close range is affected by Ability Range. | A context condition's threshold is resolved without ability stats (M14). | Stalker |
 | A44 | Ricochet: every bullet bounces to the full `RicochetTargets`; each bounce is a non-headshot copy of the main hit at the main hit's distance falloff. Other bullet procs triggering off bounces (and their internal cooldowns) aren't modelled. | The page gives the percentage and the no-headshot rule only. | Ricochet |
 | A45 | Siphon Bullets deals `HealthStealPctHero`% of the target's original max health per proc (page: max-health damage), as `pure` damage with resist and amps ignored and falloff on. The max-health reduction from earlier procs, which makes later procs weaker, isn't tracked. | Page notes and gate ruling ("the page wins"). | Siphon Bullets |
-| A46 | Tankbuster's `CurrentHealthDamage`% is taken of the target's current health before the triggering hit, not after. | The page says the % is of the health left after the hit; the engine doesn't track the hit's damage taken. Slightly overstates. | Tankbuster |
+| A46 | Retired: replaced by `afterTrigger` (M33). Tankbuster's `CurrentHealthDamage`% is now taken of the health left after the triggering hit. | | |
 | A47 | Spirit Snatch's stolen spirit power (`TechPowerGain`) is a build-wide spirit power bonus, so it also raises the item's own spirit damage. | The page says the attack steals spirit power; it doesn't say whether the same hit benefits. | Spirit Snatch |
 
 Batch 6 assumptions use A60–A79.
@@ -58,9 +58,9 @@ Batch 6 assumptions use A60–A79.
 | Id | Assumption | Why | Affects |
 |---|---|---|---|
 | A60 | A headshot bonus (Headshot Booster, Headhunter) is flat bullet damage: it follows falloff, can't crit, and isn't scaled by weapon damage % or additive amps. | The pages say it follows falloff; the gate ruled `canCrit: false`; no page says how it meets weapon % or amps (flat values are skipped by additive amps, Damage Amplification § Bugs). | Headshot Booster, Headhunter |
-| A61 | Kinetic Dash's extra rounds last one magazine per trigger and sustained DPS uses one magazine per cooldown; the model adds the rounds to every magazine, so sustained DPS is slightly over-stated. | Gate ruling; the engine has no first-magazine-only clip bonus. | Kinetic Dash |
+| A61 | Kinetic Dash's extra rounds last one magazine per trigger. They show in the clip size and the first magazine (M35 `magazineLimited`), and the sustained cycle leaves them out; the item has no cooldown, so a refresh per stamina or per cooldown is not modelled and sustained DPS is slightly under-stated if you chain dashes. | Gate ruling; the page says the item has no cooldown and can be refreshed while you have stamina. | Kinetic Dash |
 | A62 | Intensifying Magazine is shown at its full ramp (one full stack by default). The bonus isn't lost on reload while Fire is held. The ramp seconds are stored only. | The page says holding Fire keeps it charging; the ramp's time isn't modelled. | Intensifying Magazine |
-| A63 | Spellslinger's `ReloadSpeedMultipler` (−10 "Reload Time %" per stack) shortens reload by 10% per stack; written as `reload_time_pct` const 10 because a ValueRef can't negate a prop. A test pins it to the data. | The page confirms the bonuses are per stack; the sign comes from the Lang label. | Spellslinger |
+| A63 | Retired: replaced by `{ prop, negate: true }` (M1 note). Spellslinger's reload modifier reads `ReloadSpeedMultipler` negated. | | |
 | A64 | Cultist Sacrifice's `BonusAbilityCharges` is a count of ability charges, although the data unit says seconds. | The tooltip says "+1 ability charge". | Cultist Sacrifice |
 | A65 | Shadow Weave shows the full ambush bonus (stealthed for at least `AmbushBuildUpDuration`), for the whole `AmbushDuration`. | The page says the bonus grows gradually to the full value after 6 s. | Shadow Weave |
 | A66 | Rebuttal's `BonusDamagePercent` raises all of the owner's outgoing damage, not weapon or melee damage only. | Gate ruling; neither the tooltip nor the page says which damage it scales. | Rebuttal |
@@ -78,8 +78,14 @@ Batch 8 assumptions use A100–A119.
 | A100 | Crushing Fists' bullet-resist debuff is at the stack cap for all weapon damage in the combo, including the hits that built it, and stays at the cap after the stun. | The page doesn't say what happens to the stacks after the stun; stacks built by your own melee default to full. | Crushing Fists |
 | A101 | A charge-up spirit bonus (Quicksilver Reload, Mercurial Magnum) fires once per combo on the imbued ability's first hit; its fire rate buff is on for the whole fight. The instant reload and the 12 s window aren't modelled. | The pages give the trigger but no combo timing; a charge-up item can't fire more than once without recharging. | Quicksilver Reload, Mercurial Magnum |
 | A102 | Lightning Scroll's bonus damage is one proc per combo, on the ultimate; ultimates that count every shot as its own ultimate still count once. | The page describes the per-target rule, not a combo count. | Lightning Scroll |
-| A103 | Mercurial Magnum's bullet bonus is counted on every bullet (A11), although the page ends it at your next reload (one magazine per charge-up). | The engine has no per-magazine proc limit; the real sustained figure is lower. | Mercurial Magnum |
-| A104 | Diviner's Kevlar's spirit power applies to every ability while its toggle is on, including the ultimate that triggers it. | The ruling excludes the triggering ultimate, but a modifier can't exclude one slot; turning the toggle off shows the ultimate without it. | Diviner's Kevlar |
+| A103 | Mercurial Magnum's bullet bonus covers one full magazine per use (M35): every bullet of the clip hits and gets the bonus, and the 12 s `BuffDuration` window is not applied. Sustained = one magazine ÷ the 15 s cooldown. | The page ends the buff at your next reload; the engine has no timeline, so the magazine is the limit. | Mercurial Magnum |
+| A104 | Retired: replaced by `appliesTo: not_ultimate` (M19 note). Diviner's Kevlar's spirit power no longer applies to the ultimate. | | |
 | A105 | Mystic Reverb's `MinimumDamage` is the trigger threshold: the imbued ability's hit must reach it for the reverb to fire. | Neither the page nor the tooltip explains the prop; architect gate ruling. | Mystic Reverb |
 | A106 | Hunter's Aura is one `stacks` condition: 2 = one enemy hero in range (the doubled effect), 1 = several, 0 = out of range. The radius isn't used to gate it. | A modifier takes one condition, and the page says doubling is a flat double, so two shreds can't be combined. | Hunter's Aura |
 | A107 | Arcane Surge's buff is spent on one chosen ability slot per combo (default slot 1), counted on that ability only. | The page says the first cast after the dash-jump uses the buff up; which ability that is, is the user's choice. | Arcane Surge |
+
+Task 14 assumptions use A120–A139.
+
+| Id | Assumption | Why | Affects |
+|---|---|---|---|
+| A120 | Spirit Burn's accumulated trigger: the whole combo's spirit ability damage lands within `DamageThresholdDuration` (5 s), and the per-target cooldown (`ImmunityDuration`, 20 s) allows one proc per combo. | The page lists only the healing it reduces; the window and cooldown come from the tooltip props, and the calculator has no timeline. | Spirit Burn |

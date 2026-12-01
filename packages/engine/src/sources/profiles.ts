@@ -2,11 +2,17 @@ import type { AssumptionId, DamageProfile, DamageSourceResult, ValueRef } from '
 import { falloffScale, mitigate } from '../mitigation.ts';
 import { resolveValue } from '../resolve/index.ts';
 import { Trace, uniq } from '../trace.ts';
-import { NON_APPROX } from './weapon.ts';
+import { NON_APPROX, effectivePellets } from './weapon.ts';
 import type { Env, Owner, Resolved } from '../types.ts';
 
 const hasProp = (o: Owner, key: string): boolean =>
   key in o.props || o.upgrades.some((u) => key in u.deltas);
+
+/**
+ * M23: tolerance for the page_chain floor. roundsPerSecond is stored to 4 decimals (Haze 9.5238, true 9.5238095), so a product that is
+ * an integer in the game (× 1.05 = 10) arrives as 9.99999; 1e-4 absorbs that rounding, which float noise alone (1e-9) did not.
+ */
+const PAGE_CHAIN_EPS = 1e-4;
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
@@ -131,7 +137,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         let sum = 0;
         for (let k = 0; k < ticks; k++) sum += Math.min(dps + k * inc, cap);
         const unit = dps > 0 ? hit.final / dps : unitFinal();
-        assumptions.push('A5', 'A29');
+        assumptions.push('A29'); // A5 (each tick = dps × interval) does not hold for a ramp, so it is not listed
         perHit = { raw: hit.raw * interval, afterAmps: hit.afterAmps * interval, final: hit.final * interval };
         hitsPerUse = ticks;
         perUse = unit * sum * interval;
@@ -188,7 +194,10 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
       const interval = optVal(p.tickInterval);
       const t = env.input.target;
       // percent_health: percentPerSecond/100 × (max health, or current health)
-      const base = p.of === 'max' ? t.maxHealth : (t.maxHealth * t.currentHealthPct) / 100;
+      let base = p.of === 'max' ? t.maxHealth : (t.maxHealth * t.currentHealthPct) / 100;
+      // M33: afterTrigger: the health left once the triggering hit has landed (Tankbuster page: calculated after the triggering damage)
+      const trigFinal = p.afterTrigger === true && p.of === 'current' ? (env.triggerHit?.abilityFinal ?? 0) : null;
+      if (trigFinal !== null) base = Math.max(0, base - trigFinal);
       if (p.compounding === true && p.of === 'current') {
         // M25: each second takes the rate of the health left. Health falls by the damage actually dealt, so the
         // mitigation factor f of one unit of damage sits inside the exponent: total = base × (1 − (1 − f × p)^T).
@@ -219,6 +228,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
       }
       const dps = (pct / 100) * base;
       trace = new Trace(`${pct}%/s of ${p.of} health (${base})`, dps, { sourceKey: o.key, citation: 'spirit_power', assumption: null });
+      if (trigFinal !== null) trace.note(`Health base after the triggering hit: ${round4(t.maxHealth * t.currentHealthPct / 100)} − ${round4(trigFinal)} (M33)`, { sourceKey: o.key, citation: 'items' });
       // A2 (max vs current health) is a curation choice: it comes from the profile's own `assumptions` list, never added here
       const hit = finish(dps, trace);
       assumptions.push(...hit.assumptions);
@@ -280,7 +290,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         let rate: number;
         if (p.rateModel === 'page_chain' && cd !== null && cd > 0 && chance > 0) {
           // M23: Tesla Bullets / Capacitor page: procs per second = fire rate ÷ floor(fire rate × cooldown + 1 ÷ chance)
-          rate = hps > 0 ? hps / Math.max(1, Math.floor(hps * cd + 100 / chance + 1e-9)) : 0;
+          rate = hps > 0 ? hps / Math.max(1, Math.floor(hps * cd + 100 / chance + PAGE_CHAIN_EPS)) : 0;
           trace.note(`Page rate: ${round4(hps)} / floor(${round4(hps)} × ${round4(cd)} + ${round4(100 / chance)}) = ${round4(rate)} procs/s`, { citation: 'items' });
         } else {
           // ASSUMPTION(A11): perSecond = min(hitsPerSecond × procChance, 1 / cooldown) × amount
@@ -293,6 +303,21 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
           assumptions.push('A24');
         }
         perSecond = rate * (hit.final * mainOnly + nestedUse);
+        if (p.magazineLimited === true) {
+          // M35: per use the bonus covers at most one magazine: clip (after clip modifiers) × pellets bullets, × the chance
+          // (and the headshot rate for a headshot trigger). Sustained = that magazine's bonus ÷ the item's cooldown, else its charge-up.
+          // ASSUMPTION(A13): sustained = per-use damage / cooldown (here the cooldown or charge-up of the item)
+          const bullets = env.stats.clipSize.value * effectivePellets(env.hero.weapon);
+          const procs = bullets * (p.trigger === 'headshot' ? env.mit.headshotRate : 1) * (chance / 100);
+          hitsPerUse = procs;
+          perUse = procs * (hit.final * mainOnly + nestedUse);
+          const divisor = cooldown !== null ? cooldown : hasProp(o, 'AbilityChargeUpTime') ? resolveValue(o, { prop: 'AbilityChargeUpTime' }, env.ctx).value : null;
+          if (divisor !== null && divisor > 0) {
+            sustained = perUse / divisor;
+            assumptions.push('A13');
+          }
+          trace.note(`One magazine: ${round4(bullets)} bullets × ${round4(chance)}% = ${round4(procs)} procs, ${divisor !== null && divisor > 0 ? `÷ ${round4(divisor)} s = ${round4(sustained ?? 0)} per second sustained` : 'no cooldown or charge-up: no sustained value'}`, { sourceKey: o.key, citation: 'items' });
+        }
       }
       // melee and ability_damage triggers have no rate: perSecond stays null
       if (extra !== null && extra > 0) extraTargets = { count: extra, perTarget: hit.final };

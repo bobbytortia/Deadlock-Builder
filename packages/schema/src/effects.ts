@@ -101,7 +101,9 @@ export const ConditionDef = z.discriminatedUnion('kind', [
     id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
     label: z.string().min(1),
     default: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-  }),
+    /** `false`: the slot may be 1-3 only (Echo Shard imbues a non-ultimate ability); a value of 4 falls back to the default. */
+    allowUltimate: z.literal(false).optional(),
+  }).refine((c) => c.allowUltimate !== false || c.default !== 4, { message: 'allowUltimate: false needs a default of 1-3' }),
 ]);
 export type ConditionDef = z.infer<typeof ConditionDef>;
 
@@ -133,6 +135,8 @@ export const Modifier = z.object({
   appliesTo: z
     .discriminatedUnion('kind', [
       z.object({ kind: z.literal('ultimate') }),
+      /** Slots 1-3 (every ability except the ultimate). */
+      z.object({ kind: z.literal('not_ultimate') }),
       z.object({ kind: z.literal('slot_condition'), condition: z.string().min(1) }),
       z.object({ kind: z.literal('charged') }),
     ])
@@ -149,6 +153,11 @@ export const Modifier = z.object({
    * The modifier's stat and value are not used.
    */
   resistIgnoreChance: ValueRef.optional(),
+  /**
+   * M35, for `clip_size_flat`: the extra rounds last for one magazine per trigger (Kinetic Dash). The shown clip and
+   * the first magazine include them; the sustained reload cycle does not.
+   */
+  magazineLimited: z.boolean().optional(),
 });
 export type Modifier = z.infer<typeof Modifier>;
 
@@ -207,6 +216,11 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     tickInterval: ValueRef.nullable(),
     /** With `of: 'current'` (M25, Decay): each tick takes the rate of the health left. Ignored with `of: 'max'`. */
     compounding: z.boolean().optional(),
+    /**
+     * With `of: 'current'` (M33, Tankbuster): the health base is the target's current health minus the triggering hit's
+     * final damage (the % is taken after that hit lands).
+     */
+    afterTrigger: z.boolean().optional(),
   }),
   /** Extra damage triggered by another hit (e.g. Tesla Bullets, Mystic Shot, Spirit Strike, Headshot Booster). */
   z.object({
@@ -233,6 +247,16 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     onTrigger: z.array(z.string().min(1)).optional(),
     /** M27: for `ability_damage`, the proc fires only when one ability hit's damage reaches this threshold. */
     minTriggerDamage: ValueRef.nullable().optional(),
+    /**
+     * M34 (Spirit Burn): for `ability_damage` with `minTriggerDamage`, the proc fires once per combo when the SUM of the combo's
+     * spirit ability damage (after amps) reaches the threshold within `windowSeconds`, instead of one hit reaching it.
+     */
+    accumulate: z.object({ windowSeconds: ValueRef }).strict().optional(),
+    /**
+     * M35 (Mercurial Magnum): per use the effect covers at most one magazine (clip after clip modifiers); sustained = that
+     * magazine's bonus ÷ the item's cooldown (else charge-up). `perSecond` while firing stays per bullet.
+     */
+    magazineLimited: z.boolean().optional(),
   }),
   /**
    * Build-up meter: each hit fills `perHitPct` and the status fires at 100%.

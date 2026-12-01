@@ -87,7 +87,8 @@ const itemOwner = (i: Item): Owner => ({
 
 /**
  * M19: does an `appliesTo` filter match this ability?
- * ultimate = slot 4; slot_condition = the slot held by an ability_slot condition; charged = AbilityCharges above 0.
+ * ultimate = slot 4; not_ultimate = slots 1-3; slot_condition = the slot held by an ability_slot condition;
+ * charged = AbilityCharges above 0.
  */
 function matchesAbility(
   f: Modifier['appliesTo'],
@@ -98,6 +99,8 @@ function matchesAbility(
   switch (f.kind) {
     case 'ultimate':
       return o.slot === 4;
+    case 'not_ultimate':
+      return o.slot < 4; // M19 note (Task 14): slots 1-3
     case 'slot_condition':
       return condValue(f.condition).stacks === o.slot;
     case 'charged': {
@@ -178,7 +181,9 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     const raw = input.conditions[id];
     if (def.kind === 'ability_slot') {
       // M19: ability_slot § value 1-4 in the conditions record; anything else falls back to the default
-      const n = typeof raw === 'number' && Number.isInteger(raw) && raw >= 1 && raw <= 4 ? raw : def.default;
+      // allowUltimate: false (Echo Shard) refuses 4 the same way
+      const ok = typeof raw === 'number' && Number.isInteger(raw) && raw >= 1 && raw <= (def.allowUltimate === false ? 3 : 4);
+      const n = ok ? raw : def.default;
       return { on: true, stacks: n, isStacks: false };
     }
     const isStacks = def.kind === 'stacks';
@@ -231,7 +236,13 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     return ref === undefined ? k : k * (1 - Math.min(100, Math.max(0, resolveValue(m.owner, ref, ctx).value)) / 100);
   }, 1);
   if (ignoreKeep !== 1) mit.resistIgnoreChancePct = (1 - ignoreKeep) * 100;
+  // M35: flat clip rounds that last one magazine (Kinetic Dash): in the shown clip, out of the sustained cycle
+  let limitedClipFlat = 0;
+  for (const m of active) {
+    if (m.mod.magazineLimited === true && m.mod.stat === 'clip_size_flat') limitedClipFlat += resolveValue(m.owner, m.mod.value, ctx).value * m.mult;
+  }
   const env: Env = {
+    limitedClipFlat,
     input,
     hero,
     stats,
@@ -271,9 +282,17 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
     let slotCond: string | null = null;
     for (const m of o.modifiers as Modifier[]) if (m.appliesTo?.kind === 'slot_condition') { slotCond = m.appliesTo.condition; break; }
     if (slotCond === null) slotCond = o.conditions.find((c) => c.kind === 'ability_slot')?.id ?? null;
-    const hit = slotCond !== null
-      ? sources.find((x) => x.origin.kind === 'ability' && x.origin.slot === condValue(slotCond!).stacks && x.perHit.afterAmps > 0)
-      : sources.find((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
+    const pool = sources.filter((x) => x.origin.kind === 'ability' && (slotCond === null || x.origin.slot === condValue(slotCond!).stacks) && x.perHit.afterAmps > 0);
+    const hit = pool[0];
+    // M33: the hit that triggers an ability_damage proc with a threshold is the first spirit ability hit that reaches it
+    let threshold: number | null = null;
+    for (const p of o.damage as DamageProfile[]) {
+      if (p.kind === 'on_hit_proc' && p.trigger === 'ability_damage' && p.minTriggerDamage && p.minTier <= o.state) {
+        threshold = resolveValue(o, p.minTriggerDamage, ctx).value;
+        break;
+      }
+    }
+    const triggering = threshold === null ? undefined : pool.find((x) => x.damageType === 'spirit' && x.perHit.afterAmps >= threshold!);
     return {
       ...env,
       triggerHit: {
@@ -281,6 +300,7 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
         melee: sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null,
         ability: hit?.perHit.afterAmps ?? null,
         baseBullet,
+        abilityFinal: (triggering ?? hit)?.perHit.final ?? 0,
       },
     };
   };
@@ -295,6 +315,26 @@ export function computeBuild(dataset: Dataset, draft: BuildInputDraft): BuildRep
       const row = sources.find((x) => x.id === `${o.key}.${p.id}`);
       if (!row) continue;
       const threshold = resolveValue(o, p.minTriggerDamage, ctx).value;
+      if (p.accumulate !== undefined) {
+        // M34: the proc fires once per combo when the SUM of the combo's spirit ability damage on the target (after amps, ability
+        // rows only; item rows are not summed) reaches the threshold.
+        // ASSUMPTION(A120): the whole combo lands within the window; the per-target cooldown (the proc's cooldown) allows one proc.
+        const win = resolveValue(o, p.accumulate.windowSeconds, ctx).value;
+        let sum = 0;
+        for (const x of sources) {
+          if (x.origin.kind !== 'ability' || x.damageType !== 'spirit') continue;
+          // perUse is after mitigation; scale it back to after-amps by the row's own afterAmps / final ratio
+          sum += x.perHit.final > 0 ? (x.perUse ?? 0) * (x.perHit.afterAmps / x.perHit.final) : x.perHit.afterAmps * (x.hitsPerUse ?? 1);
+        }
+        const fires = sum >= threshold ? 1 : 0;
+        procCount.set(row.id, fires);
+        row.hitsPerUse = fires;
+        row.perUse = row.perHit.final * fires;
+        row.assumptions = uniq([...row.assumptions, 'A120']);
+        row.approximate = true;
+        row.trace = [...row.trace, { label: `Accumulated spirit ability damage ${Math.round(sum * 1e4) / 1e4} vs threshold ${Math.round(threshold * 1e4) / 1e4} within ${Math.round(win * 1e4) / 1e4} s: ${fires ? 'fires once' : 'does not fire'}`, op: 'set', operand: fires, result: row.perUse, sourceKey: o.key, citation: 'items', assumption: 'A120' }];
+        continue;
+      }
       // ASSUMPTION(A25): spirit ability hits only; the hit's damage after additive and multiplicative amps (instance amps and
       // negative resist are not separated out); each qualifying ability is one cast; a proc with a cooldown, or an item with a
       // charge-up, fires once per combo

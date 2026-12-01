@@ -882,3 +882,197 @@ describe('Task 13: item actives in the combo, honest assumptions', () => {
     expect(r.sources.find((x) => x.origin.kind === 'ability')!.assumptions).not.toContain('A22');
   });
 });
+
+/* ───────── Task 14: curation follow-ups (docs/mechanics.md M1 note, M19 note, M33-M35, M23 note) ───────── */
+
+describe('Task 14.1 ValueRef negate', () => {
+  it('resolveValue returns the negated value, scaling included: −(−10 + 1 × 4 SP) = 6', () => {
+    expect(resolveValue(owner({ P: prop(-10, 1) }), { prop: 'P', negate: true }, ctx(4)).value).toBeCloseTo(6, 9);
+    expect(resolveValue(owner({ P: prop(-10, 1) }), { prop: 'P' }, ctx(4)).value).toBeCloseTo(-6, 9);
+  });
+  it('a negated prop feeds a stat: −10 per stack × 3 stacks gives reload_time_pct 30', () => {
+    const cond: ConditionDef = { kind: 'stacks', id: 'item.upgrade_neg.stacks', label: 's', max: { const: 6 }, default: 3 };
+    const m = { ...mod('r', 'reload_time_pct', 0, { condition: cond.id }), value: { prop: 'Neg', negate: true } } as Modifier;
+    const { ds } = withItem('upgrade_neg', { props: { Neg: P('Neg', -10) }, conditions: [cond], modifiers: [m] });
+    const r = run1(ds, 'upgrade_neg');
+    expect(r.stats.reload_time_pct.value).toBe(30);
+    // the unnegated ref would shorten nothing: it lengthens the reload by 30%
+    const raw = { ...m, value: { prop: 'Neg' } } as Modifier;
+    const { ds: ds2 } = withItem('upgrade_neg', { props: { Neg: P('Neg', -10) }, conditions: [cond], modifiers: [raw] });
+    expect(run1(ds2, 'upgrade_neg').stats.reload_time_pct.value).toBe(-30);
+  });
+});
+
+describe('Task 14.2 appliesTo not_ultimate and ability_slot allowUltimate', () => {
+  /** Sleep Dagger (slot 1, 65) and a slot-4 ability (100 + 1.0 SP, cooldown 100). */
+  function two() {
+    const ds = makeFixture();
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100, [{ type: 'spirit', coef: 1 }]), AbilityCooldown: P('AbilityCooldown', 100) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    return ds;
+  }
+  const add = (ds: Dataset, mods: Modifier[], conditions: ConditionDef[] = []) => {
+    ds.items.push({ ...ds.items[2]!, key: 'upgrade_nu', name: 'nu', id: 4300000000, modifiers: mods, conditions, damage: [], props: {} } as Item);
+    return ds;
+  };
+  const go = (ds: Dataset, conditions: Record<string, number | boolean> = {}) => {
+    const r = computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_nu'], conditions }));
+    return { r, dagger: src(r, 'ability_sleep_dagger.hit'), ult: src(r, 'ability_bullet_flurry.hit') };
+  };
+  it('not_ultimate: +10 spirit power reaches slot 1 (65 + 2.2 x 10 = 87) and not slot 4 (stays 100), not the global stat', () => {
+    const { r, dagger, ult } = go(add(two(), [mod('sp', 'spirit_power', 10, { appliesTo: { kind: 'not_ultimate' } })]));
+    expect(dagger.perHit.final).toBeCloseTo(87, 6);
+    expect(ult.perHit.final).toBeCloseTo(100, 6);
+    expect(r.stats.spirit_power.value).toBe(0);
+  });
+  it('an ability_slot with allowUltimate: false ignores a value of 4 and falls back to its default', () => {
+    const cond: ConditionDef = { kind: 'ability_slot', id: 'item.upgrade_nu.slot', label: 'slot', default: 1, allowUltimate: false };
+    const m = mod('sp', 'spirit_power', 10, { appliesTo: { kind: 'slot_condition', condition: cond.id } });
+    const ds = () => add(two(), [m], [cond]);
+    expect(go(ds(), { [cond.id]: 4 }).dagger.perHit.final).toBeCloseTo(87, 6); // 4 is refused: slot 1
+    expect(go(ds(), { [cond.id]: 4 }).ult.perHit.final).toBeCloseTo(100, 6);
+    expect(go(ds(), { [cond.id]: 2 }).dagger.perHit.final).toBeCloseTo(65, 6); // slot 2 is locked: no match
+    // without the flag slot 4 still works (existing behaviour)
+    const open: ConditionDef = { kind: 'ability_slot', id: cond.id, label: 'slot', default: 1 };
+    const ds2 = add(two(), [{ ...m, appliesTo: { kind: 'slot_condition', condition: open.id } }], [open]);
+    expect(go(ds2, { [open.id]: 4 }).ult.perHit.final).toBeCloseTo(110, 6);
+  });
+});
+
+describe('Task 14.3 magazineLimited (M35)', () => {
+  const lim = (o: Record<string, unknown> = {}) => proc({ amount: { const: 10 }, magazineLimited: true, ...o });
+  it('W-M35: 25 bullets x 10 / cooldown 20 s = 12.5 sustained; perSecond stays per bullet (9.5238 x 10); procDps uses sustained', () => {
+    const { ds } = withItem('upgrade_mag', { props: { AbilityCooldown: P('AbilityCooldown', 20) }, damage: [lim()] });
+    const r = run1(ds, 'upgrade_mag');
+    const s = src(r, 'upgrade_mag.p');
+    expect(s.perSecond).toBeCloseTo(HPS * 10, 6);
+    expect(s.hitsPerUse).toBe(25);
+    expect(s.perUse).toBeCloseTo(250, 9);
+    expect(s.sustainedPerSecond).toBeCloseTo(12.5, 9);
+    expect(r.summary.procDps).toBeCloseTo(12.5, 9);
+  });
+  it('the magazine is the clip after clip modifiers (+5 flat = 30 -> 15) and the chance scales it (40% -> 25 x 0.4 x 10 / 20 = 5)', () => {
+    const mk = (mods: Modifier[], o: Record<string, unknown> = {}) =>
+      withItem('upgrade_mag2', { props: { AbilityCooldown: P('AbilityCooldown', 20) }, modifiers: mods, damage: [lim(o)] }).ds;
+    expect(src(run1(mk([mod('c', 'clip_size_flat', 5)]), 'upgrade_mag2'), 'upgrade_mag2.p').sustainedPerSecond).toBeCloseTo(15, 9);
+    expect(src(run1(mk([], { procChancePct: { const: 40 } }), 'upgrade_mag2'), 'upgrade_mag2.p').sustainedPerSecond).toBeCloseTo(5, 9);
+  });
+  it('a charge-up item (no AbilityCooldown) divides by AbilityChargeUpTime: 25 x 10 / 10 = 25', () => {
+    const { ds } = withItem('upgrade_mag3', { props: { AbilityChargeUpTime: P('AbilityChargeUpTime', 10) }, damage: [lim()] });
+    expect(src(run1(ds, 'upgrade_mag3'), 'upgrade_mag3.p').sustainedPerSecond).toBeCloseTo(25, 9);
+  });
+  it('without the flag nothing changes: no sustained value, perUse is one proc', () => {
+    const { ds } = withItem('upgrade_mag4', { props: { AbilityCooldown: P('AbilityCooldown', 20) }, damage: [proc({ amount: { const: 10 } })] });
+    const s = src(run1(ds, 'upgrade_mag4'), 'upgrade_mag4.p');
+    expect(s.sustainedPerSecond).toBeNull();
+    expect(s.perUse).toBeCloseTo(10, 9);
+  });
+  it('M35 modifier: Kinetic Dash style +6 rounds shows in the clip and perUse, but not in the sustained cycle', () => {
+    const dash = (limited: boolean) => withItem('upgrade_kd', { modifiers: [mod('c', 'clip_size_flat', 6, { scope: 'bullet', ...(limited ? { magazineLimited: true } : {}) })] }).ds;
+    const plain = run1(dash(false), 'upgrade_kd');
+    const lim1 = run1(dash(true), 'upgrade_kd');
+    expect(plain.stats.clipSize.value).toBe(31);
+    expect(lim1.stats.clipSize.value).toBe(31);
+    // unlimited: cycle = 31 / 9.5238 + 2.35; limited: the 25-round cycle of the bare weapon
+    const bare = computeBuild(withItem('upgrade_kd0', {}).ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 'locked'], items: ['upgrade_kd0'] }));
+    expect(src(lim1, 'weapon').sustainedPerSecond).toBeCloseTo(src(bare, 'weapon').sustainedPerSecond!, 9);
+    expect(src(plain, 'weapon').sustainedPerSecond).toBeCloseTo((31 * BULLET) / (31 / HPS + 2.35), 6);
+    expect(src(lim1, 'weapon').perUse).toBeCloseTo(31 * BULLET, 9);
+    expect(src(lim1, 'weapon').perSecond).toBeCloseTo(HPS * BULLET, 9);
+  });
+});
+
+describe('Task 14.4 accumulating ability-damage trigger (M34, A120)', () => {
+  /** Sleep Dagger 3 x 65 = 195 (slot 1) and a slot-4 hit of 100: ability spirit total 295 before amps. */
+  function acc(min: number, extra: Record<string, unknown> = {}, mods: Modifier[] = [], nested = true) {
+    const ds = makeFixture();
+    ds.abilities[0]!.damage = [{ ...(ds.abilities[0]!.damage[0] as object), hits: { const: 3 } } as never];
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    ds.items.push({
+      ...ds.items[2]!, key: 'upgrade_acc', name: 'acc', id: 4400000000, cost: 500, conditions: [], modifiers: mods,
+      props: { Win: P('Win', 5), Imm: P('Imm', 20) },
+      damage: [
+        proc({ trigger: 'ability_damage', amount: { const: 50 }, minTriggerDamage: { const: min }, accumulate: { windowSeconds: { prop: 'Win' } }, cooldown: { prop: 'Imm' }, ...(nested ? { onTrigger: ['burn'] } : {}), ...extra }),
+        dotP({ id: 'burn', duration: { const: 4 }, dps: { const: 10 } }),
+      ],
+    } as unknown as Item);
+    return ds;
+  }
+  const go = (ds: Dataset) => computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_acc'] }));
+  it('W-M34: 195 + 100 = 295 reaches 290: fires once; combo = 295 + 50 explosion + 40 burn', () => {
+    const r = go(acc(290));
+    const p = src(r, 'upgrade_acc.p');
+    expect(p.hitsPerUse).toBe(1);
+    expect(p.assumptions).toContain('A120');
+    expect(p.approximate).toBe(true);
+    expect(r.summary.fullComboDamage).toBeCloseTo(295 + 50 + 40, 6);
+  });
+  it('295 does not reach 300: no proc, no burn; one hit of 100 would clear 90 but the sum is what counts', () => {
+    const r = go(acc(300));
+    expect(src(r, 'upgrade_acc.p').hitsPerUse).toBe(0);
+    expect(r.summary.fullComboDamage).toBeCloseTo(295, 6);
+    expect(src(go(acc(300, { accumulate: undefined })), 'upgrade_acc.p').hitsPerUse).toBe(0); // per-hit rule: 100 < 300 as well
+    expect(src(go(acc(250, { accumulate: undefined })), 'upgrade_acc.p').hitsPerUse).toBe(0); // per-hit rule: no single hit reaches 250
+    expect(src(go(acc(250)), 'upgrade_acc.p').hitsPerUse).toBe(1); // accumulated: 295 >= 250
+  });
+  it('amps count toward the sum (295 x 1.2 = 354 >= 300) and item rows are not summed', () => {
+    const r = go(acc(300, {}, [enemyMod('amp', 'amp_additive', 20)]));
+    expect(src(r, 'upgrade_acc.p').hitsPerUse).toBe(1);
+    // the item's own 50 explosion and burn are not in the sum: 300 stays out of reach without the amp even though 295 + 50 + 40 > 300
+    expect(src(go(acc(300)), 'upgrade_acc.p').hitsPerUse).toBe(0);
+  });
+});
+
+describe('Task 14.5 percent_health afterTrigger (M33)', () => {
+  /** Sleep Dagger 65 (slot 1), slot-4 hit 100; Tankbuster-like proc with a nested 10% of current health. */
+  function tb(min: number, after: boolean) {
+    const ds = makeFixture();
+    const ult = ds.abilities[3]!;
+    ult.props = { Damage: P('Damage', 100) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Damage', damageType: 'spirit', amount: { prop: 'Damage' }, hits: { const: 1 } } as never];
+    ult.modelStatus = 'curated';
+    ds.items.push({
+      ...ds.items[2]!, key: 'upgrade_tb', name: 'tb', id: 4500000000, cost: 500, conditions: [], modifiers: [], props: { AbilityCooldown: P('AbilityCooldown', 14) },
+      damage: [
+        proc({ trigger: 'ability_damage', amount: { const: 0 }, minTriggerDamage: { const: min }, cooldown: { prop: 'AbilityCooldown' }, onTrigger: ['cur'] }),
+        { ...common, kind: 'percent_health', id: 'cur', label: 'cur', damageType: 'spirit', percentPerSecond: { const: 10 }, of: 'current', duration: { const: 1 }, tickInterval: { const: 1 }, ignoresResist: true, ...(after ? { afterTrigger: true } : {}) } as never,
+      ],
+    } as unknown as Item);
+    return ds;
+  }
+  const go = (ds: Dataset, target: Record<string, number> = {}) =>
+    computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_tb'], target: target as never }));
+  it('the base is current health minus the triggering hit: Sleep Dagger 65 triggers (threshold 60): 10% x (2500 - 65) = 243.5', () => {
+    expect(src(go(tb(60, true)), 'upgrade_tb.cur').perUse).toBeCloseTo(243.5, 9);
+    expect(src(go(tb(60, false)), 'upgrade_tb.cur').perUse).toBeCloseTo(250, 9); // flag off: unchanged
+  });
+  it('the triggering hit is the one that qualifies: threshold 80 is cleared by the slot-4 hit (100): 10% x 2400 = 240', () => {
+    expect(src(go(tb(80, true)), 'upgrade_tb.cur').perUse).toBeCloseTo(240, 9);
+  });
+  it('the hit is its final damage (after resist): 50% spirit resist halves 65 to 32.5: 10% x 2467.5 = 246.75, and the combo carries it once', () => {
+    const r = go(tb(60, true), { spiritResistPct: 50 });
+    expect(src(r, 'upgrade_tb.cur').perUse).toBeCloseTo(246.75, 9);
+    expect(r.summary.fullComboDamage).toBeCloseTo(32.5 + 50 + 246.75, 6);
+  });
+  it('the base never goes below 0', () => {
+    expect(src(go(tb(60, true), { maxHealth: 40 }), 'upgrade_tb.cur').perUse).toBeCloseTo(0, 9);
+  });
+});
+
+describe('Task 14.6 page_chain floor epsilon (M23)', () => {
+  it('Haze with +5% fire rate: 9.99999 x 0.2 + 100/20 = 6.999998 floors to 7, not 6 (data rounds 9.5238)', () => {
+    const mk = (fr: boolean) => withItem('upgrade_eps', {
+      modifiers: fr ? [mod('fr', 'fire_rate_pct', 5, { scope: 'bullet' })] : [],
+      damage: [proc({ amount: { const: 33 }, procChancePct: { const: 20 }, cooldown: { const: 0.2 }, rateModel: 'page_chain' })],
+    }).ds;
+    const withFr = src(run1(mk(true), 'upgrade_eps'), 'upgrade_eps.p');
+    expect(withFr.perSecond).toBeCloseTo((HPS * 1.05 / 7) * 33, 6);
+    // no fire-rate source: 9.5238 x 0.2 + 5 = 6.90476 floors to 6
+    expect(src(run1(mk(false), 'upgrade_eps'), 'upgrade_eps.p').perSecond).toBeCloseTo((HPS / 6) * 33, 6);
+  });
+});

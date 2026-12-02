@@ -19,3 +19,6 @@ export const targetDebuffs: EngineApi['targetDebuffs'] = debuffsImpl;
 export const laneTrade: EngineApi['laneTrade'] = laneImpl;
 export const laneTrader: EngineApi['laneTrader'] = traderImpl;
 export const debuffUptime: EngineApi['debuffUptime'] = uptimeImpl;
+
+/** M38's time-averaged stack count of a ramp (used by the optimiser's always-on view). */
+export { averageRampStacks } from './fight.ts';

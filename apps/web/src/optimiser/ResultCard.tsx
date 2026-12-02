@@ -143,7 +143,16 @@ export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, co
         </p>
       ) : null}
 
-      {conditionsRelied ? (
+      {req.alwaysOnOnly ? (
+        <div className={css.relied}>
+          <h3 className={css.subTitle}>Counts always-on effects only</h3>
+          <p className={css.muted}>
+            Every condition is off: no buffs assumed active, no stacks, no range or health bonuses. Ramps build up over the
+            {req.measure.kind === 'fight' ? ' fight' : ` ${req.rampWindowSeconds ?? 10} s ramp window`}. Open uses your Build-tab
+            settings, so the Build tab may show more.
+          </p>
+        </div>
+      ) : conditionsRelied ? (
         <div className={css.relied}>
           <h3 className={css.subTitle}>This result assumes</h3>
           {conditionsRelied.length ? (

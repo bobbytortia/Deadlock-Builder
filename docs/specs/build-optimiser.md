@@ -145,6 +145,8 @@ Decided with the user:
 - Context conditions (distance and target health) follow the Target settings.
 - The result states the key conditions it relied on, for example "assumes target within 15 m (your distance setting:
   0 m)".
+- **Always-on only** (added 2026-12-02, docs/specs/always-on-only.md, A124): an option that scores with every condition off
+  (ramps averaged over the window) instead of the Build tab's conditions. The proof covers that state.
 
 ### 6.3 Buy order
 - Given the final build, choose a buy sequence (including components first, where an upgrade path exists) that
@@ -251,6 +253,8 @@ A third tab next to **My build** and **Community builds**: **Best build**.
   phase 1 finishes, marked "searching for proof…".
 - **Mobile:** stacked, with no horizontal scroll.
 - **Share:** the optimiser settings go in the hash (`o`), optional, so old links are unchanged.
+- **Conditions:** chips "As set" and "Always-on only" (§6.2). With the option on, `o.a = 1`, a "Ramp window (s)" field shows
+  for non-fight measures, and the result card says "Counts always-on effects only" in place of the relied-on list.
 
 ## 8. Testing
 

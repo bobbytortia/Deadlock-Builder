@@ -12,3 +12,4 @@ export * from './bound.ts';
 export * from './phase2.ts';
 export * from './optimise.ts';
 export * from './lane/index.ts';
+export * from './alwaysOn.ts';

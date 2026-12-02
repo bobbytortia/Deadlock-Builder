@@ -22,7 +22,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** Souls, measure, green minimum, EHP share and floor, locks and excludes (spec §2 inputs). */
+/** Souls, measure, conditions (as set or always-on only), green minimum, EHP share and floor, locks and excludes (spec §2 inputs). */
 export function SettingsBar({ opt, onChange, disabled }: Props) {
   const { dataset, itemByKey } = useData();
   const id = useId();
@@ -80,10 +80,11 @@ export function SettingsBar({ opt, onChange, disabled }: Props) {
               </Chip>
             ))}
           </div>
-          {opt.measure === 'fight' ? (
+          {/* the fight's window; with always-on only it is also what a ramp is averaged over for the other measures */}
+          {opt.measure === 'fight' || opt.alwaysOn ? (
             <span className={css.inlineLabel}>
               <NumberField
-                label="Fight window (s)"
+                label={opt.measure === 'fight' ? 'Fight window (s)' : 'Ramp window (s)'}
                 className={css.numberSm}
                 min={MIN_WINDOW}
                 max={MAX_WINDOW}
@@ -94,6 +95,18 @@ export function SettingsBar({ opt, onChange, disabled }: Props) {
               <span aria-hidden="true">s</span>
             </span>
           ) : null}
+        </div>
+      </div>
+
+      <div className={css.field}>
+        <span className={css.fieldLabel} aria-hidden="true">Conditions</span>
+        <div role="group" aria-label="Conditions" className={css.chips}>
+          <Chip tone="gold" selected={!opt.alwaysOn} disabled={disabled} onClick={() => set({ alwaysOn: false })}>
+            As set
+          </Chip>
+          <Chip tone="gold" selected={opt.alwaysOn} disabled={disabled} onClick={() => set({ alwaysOn: true })}>
+            Always-on only
+          </Chip>
         </div>
       </div>
 

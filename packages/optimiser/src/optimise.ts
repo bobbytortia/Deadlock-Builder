@@ -2,6 +2,7 @@ import { measure } from '@dbm/engine';
 import type { ConditionDef, Dataset } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
 import { isSearchFeasible, toInput } from './feasible.ts';
+import { scoringView } from './alwaysOn.ts';
 import { phase1 } from './phase1.ts';
 import { exactScore, phase2 } from './phase2.ts';
 import { buildProblem } from './problem.ts';
@@ -35,8 +36,10 @@ const NO_GREEN_SHARE = 0.1;
  * Spec 4 and 5.4: phase 1 (or the given incumbent), then phase 2 within the time limit. `gapPct` = (bound − best) / best × 100,
  * rounded up to 0.1, null when proven. Infeasible constraints come back as `{ status: 'infeasible', reason }`.
  */
-export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseOptions = {}): OptimiseResult {
+export function optimise(source: Dataset, request: OptimiseRequest, opts: OptimiseOptions = {}): OptimiseResult {
   const t0 = performance.now();
+  // always-on only: everything below (incumbent re-score, both phases, the bound) reads this one view, so a proof covers it
+  const { dataset, req } = scoringView(source, request);
   const limit = req.timeLimitMs ?? DEFAULT_LIMIT_MS;
   const left = (): number => Math.max(0, limit - (performance.now() - t0));
   const problem = buildProblem(dataset, req);
@@ -95,7 +98,8 @@ export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseO
     evaluated,
     elapsedMs: performance.now() - t0,
     noGreenEhp: ehpNoGreen,
-    conditionsRelied: conditionsRelied(dataset, problem, best),
+    // with every condition off there is no condition setting the result rests on (the card says so instead)
+    conditionsRelied: req.alwaysOnOnly ? [] : conditionsRelied(dataset, problem, best),
   };
 }
 

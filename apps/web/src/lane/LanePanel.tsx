@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { dataOnly, MIN_GAMES, type BuildWindow, type Getter } from '@dbm/builds';
 import { computeBuild } from '@dbm/engine';
 import type { LaneRequest, LaneResult } from '@dbm/optimiser';
-import type { CommunityBuild, Hero } from '@dbm/schema';
+import type { BuildReport, Hero } from '@dbm/schema';
 import { sincePatchWindow } from '../community/source';
 import { Img } from '../components/Img';
 import { reportAssumptions } from '../components/Results';
@@ -16,6 +16,7 @@ import { TWO_COLUMN_QUERY, useMediaQuery } from '../components/useMediaQuery';
 import { assumptionInfo } from '../assumptions';
 import { useData } from '../data/dataset';
 import { fmt, fmtInt, fmtSigned } from '../format';
+import { FULL_COMBO, SUSTAINED_INCL_PROCS } from '../labels';
 import type { OptSettings } from '../optimiser/settings';
 import { NumberField } from '../optimiser/SettingsBar';
 import { DEFAULT_TARGET, emptyBuild, type AppState, type BuildState } from '../state/build';
@@ -26,7 +27,7 @@ import { Panel, PanelHeader } from '../ui/Panel';
 import { SectionTitle } from '../ui/SectionTitle';
 import { Skeleton } from '../ui/Skeleton';
 import { LANE_END, LaneTable, verdictText, type LaneEnemy } from './LaneTable';
-import { loadLoadoutBuilds } from './loadoutBuilds';
+import { loadLoadoutBuilds, type LoadoutBuilds } from './loadoutBuilds';
 import { MAX_SOULS, MAX_WINDOW, MIN_SOULS, MIN_WINDOW, normaliseLane, toLaneRequest, type LaneSettings } from './settings';
 import { useLane, type LaneWorkerLike } from './useLane';
 import { useMatchups, type MatchupState } from './useMatchups';
@@ -34,7 +35,7 @@ import css from './LanePanel.module.css';
 
 export interface LanePanelProps {
   hero: Hero;
-  /** The Build tab's build: its conditions, distance, headshots and target settings are what the lane is scored under. */
+  /** The Build tab's build: its conditions, distance and headshots are what the lane is scored under (not its target: R14). */
   left: BuildState;
   lane: LaneSettings;
   onLaneChange(l: LaneSettings): void;
@@ -52,7 +53,10 @@ export const LANE_ASSUMPTIONS = ['A125', 'A126', 'A127', 'A128', 'A129', 'A130',
 
 const DAYS: BuildWindow = { kind: 'days', days: 14 };
 
-/** The calculator state for the suggested build against enemy 1 alone (enemy 1's resolved stats as the target). */
+/**
+ * The calculator state for the suggested build against enemy 1 alone: enemy 1's resolved max health, resists and crit
+ * reduction as the target, at 100% current health (ruling R14, A132; youVsEnemy1 already says 100, set here too).
+ */
 export function openState(r: LaneResult): BuildState {
   const d = r.youVsEnemy1;
   const base = emptyBuild();
@@ -64,7 +68,7 @@ export function openState(r: LaneResult): BuildState {
     items: [...d.items],
     conditions: { ...(d.conditions ?? {}) },
     combat: { ...base.combat, ...d.combat },
-    target: { ...DEFAULT_TARGET, ...d.target },
+    target: { ...DEFAULT_TARGET, ...d.target, currentHealthPct: 100 },
   };
 }
 
@@ -127,7 +131,7 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
 
   // The partner's and enemies' loadouts: their most-played snapshot build. The snapshot (its own chunk) loads once an
   // enemy is picked, then every later pick is synchronous.
-  const [snapshot, setSnapshot] = useState<Record<string, CommunityBuild | null> | null>(null);
+  const [snapshot, setSnapshot] = useState<LoadoutBuilds | null>(null);
   const need = e1 !== null;
   useEffect(() => {
     if (!need || snapshot) return;
@@ -140,17 +144,18 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
     };
   }, [need, snapshot, idx, dataset]);
 
-  const { conditions, combat, target } = left;
+  // not the Build tab's target: every lane victim is at 100% current health (ruling R14), so target edits never re-run the lane
+  const { conditions, combat } = left;
   const req = useMemo(() => {
     if (!snapshot) return null;
     const keys = [partner, e1, e2].filter((k): k is string => k !== null);
-    const builds = Object.fromEntries(keys.map((k) => [k, snapshot[k] ?? null]));
+    const builds = Object.fromEntries(keys.map((k) => [k, snapshot.builds[k] ?? null]));
     return toLaneRequest(
       { partner, enemies: [e1, e2], souls: l.souls, window: l.window },
-      { ...emptyBuild(), heroKey: hero.key, conditions, combat, target },
+      { ...emptyBuild(), heroKey: hero.key, conditions, combat },
       builds,
     );
-  }, [snapshot, partner, e1, e2, l.souls, l.window, hero.key, conditions, combat, target]);
+  }, [snapshot, partner, e1, e2, l.souls, l.window, hero.key, conditions, combat]);
   const run = useLane(req, makeWorker);
   const result = req ? run.result : null;
   const running = run.status === 'running';
@@ -173,14 +178,17 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
     });
   const matchups = useMatchups(hero.id, enemies.map((e) => e.id), matchWindow, get);
 
-  const buildAssumptions = useMemo(() => {
-    if (!result) return [];
+  // The suggested build against enemy 1 in the calculator (youVsEnemy1): its assumptions, and spec §2's two numbers, which
+  // the Build tab shows after Open in calculator
+  const vsEnemy1 = useMemo(() => {
+    if (!result) return null;
     try {
-      return reportAssumptions(computeBuild(dataset, result.youVsEnemy1));
+      return computeBuild(dataset, result.youVsEnemy1);
     } catch {
-      return [];
+      return null;
     }
   }, [dataset, result]);
+  const buildAssumptions = vsEnemy1 ? reportAssumptions(vsEnemy1) : [];
   const assumptions = [...LANE_ASSUMPTIONS, ...buildAssumptions.filter((a) => !LANE_ASSUMPTIONS.includes(a))];
 
   const shareApp: AppState | null =
@@ -189,7 +197,7 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
   return (
     <section aria-label="Lane" className={css.panel}>
       <Panel label="Lane settings" className={css.settingsPanel}>
-        <PanelHeader title={`Lane · ${hero.name}`} meta="distance, headshots, conditions and target settings come from the Build tab" />
+        <PanelHeader title={`Lane · ${hero.name}`} meta="distance, headshots and conditions come from the Build tab" />
         <div className={css.picks}>
           <span className={css.pickGroup}>
             <span className={css.fieldLabel}>With</span>
@@ -219,7 +227,7 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
             </select>
           </label>
         </div>
-        {result ? <Loadouts result={result} souls={l.souls} nameOf={nameOf} /> : null}
+        {result ? <Loadouts result={result} souls={l.souls} nameOf={nameOf} snapshotFailed={snapshot?.failed ?? false} /> : null}
         <div className={css.status} role="status">
           {running && result ? 'Updating…' : ''}
         </div>
@@ -280,6 +288,9 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
                   : 'Updating for the new settings…'}
               </span>
             </div>
+            {fresh && resultReq && vsEnemy1 ? (
+              <VsEnemy1 report={vsEnemy1} enemyName={nameOf(resultReq.enemyKeys[0])} />
+            ) : null}
           </Panel>
 
           <section className={css.section} aria-label="Items for this lane">
@@ -313,7 +324,24 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
   );
 }
 
-function Loadouts({ result, souls, nameOf }: { result: LaneResult; souls: number; nameOf: (k: string) => string }) {
+/**
+ * Spec §2: the Build tab has no fight card, so the suggested buy's sustained DPS (incl. procs) and full combo against enemy 1
+ * are shown here, under the Build tab's card names, to check there after Open in calculator. Like the calculator, they leave
+ * out enemy 1's cuts on you and your partner's debuffs.
+ */
+function VsEnemy1({ report, enemyName }: { report: BuildReport; enemyName: string }) {
+  const { weaponSustainedDps, procSustainedDps, fullComboDamage } = report.summary;
+  return (
+    <p className={css.muted} data-testid="lane-vs-enemy1">
+      Suggested buy against {enemyName}&apos;s stats: {SUSTAINED_INCL_PROCS}{' '}
+      <strong data-testid="lane-vs-enemy1-sustained">{fmt(weaponSustainedDps + procSustainedDps, 1)}</strong> · {FULL_COMBO}{' '}
+      <strong data-testid="lane-vs-enemy1-combo">{fmt(fullComboDamage, 0)}</strong>. Without {enemyName}&apos;s cuts on you or
+      your partner&apos;s debuffs, as in the calculator.
+    </p>
+  );
+}
+
+function Loadouts({ result, souls, nameOf, snapshotFailed }: { result: LaneResult; souls: number; nameOf: (k: string) => string; snapshotFailed: boolean }) {
   return (
     <>
       <p className={css.loadouts} data-testid="lane-loadouts">
@@ -324,7 +352,9 @@ function Loadouts({ result, souls, nameOf }: { result: LaneResult; souls: number
             {nameOf(lo.heroKey)}:{' '}
             {lo.source.kind === 'build'
               ? `“${lo.source.name || 'unnamed build'}”, their most-played build (${fmtInt(lo.source.matches)} matches)`
-              : 'no community build: boons only'}
+              : snapshotFailed
+                ? "community builds couldn't load: boons only"
+                : 'no community build: boons only'}
           </span>
         ))}
       </p>

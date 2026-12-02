@@ -1,5 +1,5 @@
 /**
- * Guard: the optimiser worker must not load React code. In dev, @vitejs/plugin-react injects `$RefreshSig$` into every
+ * Guard: the workers (Best build optimiser, Lane recommender) must not load React code. In dev, @vitejs/plugin-react injects `$RefreshSig$` into every
  * .tsx module, which is undefined in a worker, so a single .tsx import crashes it ("The optimiser worker crashed").
  * Walks the worker's runtime import graph (relative files and the @dbm workspace packages; `import type` is erased).
  */
@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const webSrc = resolve(here, '..');
 const repo = resolve(webSrc, '../../..');
-const ENTRY = resolve(webSrc, 'optimiser/worker.ts');
+/** Every worker entry: the Best build optimiser and the Lane recommender. */
+const ENTRIES = [resolve(webSrc, 'optimiser/worker.ts'), resolve(webSrc, 'lane/worker.ts')];
 
 const IMPORT_RE = /(?:^|[\n;])\s*(import|export)\s+(type\s+)?(?:[^'"]*?\sfrom\s*)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
@@ -37,10 +38,10 @@ function importsOf(file: string): Array<{ spec: string; file: string | null }> {
   return out;
 }
 
-function walk(): { files: string[]; problems: string[] } {
+function walk(entry: string): { files: string[]; problems: string[] } {
   const seen = new Set<string>();
   const problems: string[] = [];
-  const stack = [ENTRY];
+  const stack = [entry];
   while (stack.length) {
     const f = stack.pop()!;
     if (seen.has(f)) continue;
@@ -56,11 +57,12 @@ function walk(): { files: string[]; problems: string[] } {
   return { files: [...seen], problems };
 }
 
-describe('optimiser worker import graph', () => {
-  it('has no .tsx module and no react import', () => {
-    const { files, problems } = walk();
+describe('worker import graphs', () => {
+  it.each(ENTRIES.map((e) => [relative(webSrc, e), e]))('%s has no .tsx module and no react import', (_name, entry) => {
+    const { files, problems } = walk(entry);
     expect(files.length).toBeGreaterThan(5); // the walk really reached the optimiser and the engine
     expect(files.some((f) => f.includes('packages/optimiser/src'))).toBe(true);
+    expect(files.some((f) => f.includes('packages/engine/src'))).toBe(true);
     expect(problems).toEqual([]);
   });
 

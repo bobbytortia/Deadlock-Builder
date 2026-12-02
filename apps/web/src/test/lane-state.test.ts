@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { CommunityBuild, Dataset } from '@dbm/schema';
+import type { CommunityBuild, CommunityBuildsFile, Dataset } from '@dbm/schema';
 import { indexDataset } from '../data/dataset';
 import { appReducer, emptyBuild, initialApp } from '../state/build';
 import type { AppState } from '../state/build';
 import { encodeHash, fromBase64Url, parseHash, toBase64Url } from '../state/share';
 import { DEFAULT_LANE, decodeLane, encodeLane, normaliseLane, toLaneRequest } from '../lane/settings';
-import { mostPlayedBuild } from '../lane/loadoutBuilds';
+import { loadLoadoutBuilds, mostPlayedBuild } from '../lane/loadoutBuilds';
 import { makeFixture } from '@fixture';
 
 const base = makeFixture();
@@ -96,7 +96,38 @@ describe('toLaneRequest', () => {
     expect(toLaneRequest(DEFAULT_LANE, app().left, {})).toBeNull();
     const r = toLaneRequest(lane(B, C, null, 2000, 8), app().left, {});
     expect(r).toMatchObject({ heroKey: A, partnerKey: B, enemyKeys: [C], souls: 2000, windowSeconds: 8 });
-    expect(r?.settings.target).toEqual(app().left.target);
+    expect(r?.settings.combat).toEqual(app().left.combat);
+    expect(r?.settings.conditions).toEqual(app().left.conditions);
+  });
+
+  it("ruling R14: My build's target (current health included) does not change the lane request", () => {
+    const l = lane(B, C, D);
+    const left = app().left;
+    const r = toLaneRequest(l, left, {});
+    expect(r?.settings.target.currentHealthPct).toBe(100);
+    const lowHp = toLaneRequest(l, { ...left, target: { ...left.target, currentHealthPct: 25 } }, {});
+    expect(lowHp).toEqual(r);
+    const tanky = toLaneRequest(l, { ...left, target: { ...left.target, maxHealth: 9000, bulletResistPct: 40 } }, {});
+    expect(tanky).toEqual(r);
+  });
+});
+
+describe('loadLoadoutBuilds', () => {
+  const file = (builds: CommunityBuild[]) => async () => ({ builds }) as unknown as CommunityBuildsFile;
+  const mk = (id: number, heroId: number) => ({ id, heroId, stats: { matches: 10, wins: 5, windowDays: 14 } }) as unknown as CommunityBuild;
+
+  it('picks per hero and is not failed when the snapshot loads', async () => {
+    const r = await loadLoadoutBuilds(idx, [A, B], file([mk(1, ds.heroes[1]!.id)]));
+    expect(r.failed).toBe(false);
+    expect(r.builds[A]).toBeNull();
+    expect(r.builds[B]?.id).toBe(1);
+  });
+
+  it('final review: a failed load gives all-null builds with failed set (not "no community build")', async () => {
+    const r = await loadLoadoutBuilds(idx, [A, B], async () => {
+      throw new Error('offline');
+    });
+    expect(r).toEqual({ builds: { [A]: null, [B]: null }, failed: true });
   });
 });
 

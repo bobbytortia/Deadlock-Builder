@@ -5,7 +5,7 @@
 import type { LaneRequest } from '@dbm/optimiser';
 import type { CommunityBuild } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
-import type { BuildState } from '../state/build';
+import { DEFAULT_TARGET, type BuildState } from '../state/build';
 import { DEFAULT_OPT, toRequest, type RunSettings } from '../optimiser/settings';
 
 export { mostPlayedBuild } from './loadoutBuilds';
@@ -110,8 +110,10 @@ export function decodeLane(idx: DatasetIndex, raw: unknown): LaneSettings | null
 }
 
 /**
- * The request for these settings. The target, distance, headshots and conditions come from the Build tab through the
- * Best build derivation (`toRequest`), not a second copy of it. Null until your hero and one enemy are chosen.
+ * The request for these settings. Distance, headshots and conditions come from the Build tab through the Best build
+ * derivation (`toRequest`), not a second copy of it. The Build tab's target does not: every lane victim is a hero at 100%
+ * current health (controller ruling R14, A132), so the target sent is the default and editing My build's target never
+ * re-runs the lane. Null until your hero and one enemy are chosen.
  */
 export function toLaneRequest(
   lane: LaneSettings,
@@ -122,7 +124,7 @@ export function toLaneRequest(
   const l = normaliseLane(lane, hero.heroKey);
   const [e1, e2] = l.enemies;
   if (e1 === null) return null;
-  const run: RunSettings = { conditions: hero.conditions, combat: hero.combat, target: hero.target };
+  const run: RunSettings = { conditions: hero.conditions, combat: hero.combat, target: { ...DEFAULT_TARGET } };
   return {
     heroKey: hero.heroKey,
     partnerKey: l.partner,

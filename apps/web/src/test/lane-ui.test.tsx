@@ -45,7 +45,7 @@ const YOU_VS_E1: BuildInputDraft = {
   items: [CLOSE, CLIP],
   conditions: {},
   combat: { distanceMeters: 5, headshotRate: 0.2 },
-  target: { maxHealth: 3123, currentHealthPct: 100, bulletResistPct: 12, spiritResistPct: 7, meleeResistPct: 0, critReductionPct: 0 },
+  target: { maxHealth: 3123, currentHealthPct: 100, bulletResistPct: 12, spiritResistPct: 7, meleeResistPct: 4, critReductionPct: 15 },
 };
 
 const RANKED: RankedItem[] = [
@@ -355,27 +355,67 @@ describe('Lane pickers (Review Focus 1)', () => {
 });
 
 describe('Lane: Open in calculator', () => {
-  it('loads the items, tiers and enemy-1 target; the Build tab report equals the youVsEnemy1 report', async () => {
-    stubWorker();
+  it('loads the items, tiers and enemy-1 target at 100% health; the Build tab shows the numbers the Lane tab showed (spec §2)', async () => {
+    const w = stubWorker();
     stubFetch();
-    mount({ ...DEFAULT_LANE, enemies: [ABRAMS, null] });
+    // My build's target at 40% current health: the lane ignores it (ruling R14) and Open sets 100%
+    mount({ ...DEFAULT_LANE, enemies: [ABRAMS, null] }, { ...inferno(), target: { ...inferno().target, currentHealthPct: 40 } });
     const panel = await openLane();
     await within(panel).findByTestId('lane-base', {}, { timeout: 15000 });
+    expect(w.reqs[0]!.settings.target.currentHealthPct).toBe(100);
+    // spec §2: the suggested buy's sustained DPS incl. procs and full combo against enemy 1's stats, under the Build tab's names
+    const want = computeBuild(dataset, YOU_VS_E1).summary;
+    const vs = within(panel).getByTestId('lane-vs-enemy1');
+    expect(vs).toHaveTextContent("Suggested buy against Abrams's stats: Sustained DPS incl. procs");
+    expect(vs).toHaveTextContent('Full combo damage');
+    const laneSustained = within(vs).getByTestId('lane-vs-enemy1-sustained').textContent;
+    const laneCombo = within(vs).getByTestId('lane-vs-enemy1-combo').textContent;
+    expect(laneSustained).toBe(fmt(want.weaponSustainedDps + want.procSustainedDps, 1));
+    expect(laneCombo).toBe(fmt(want.fullComboDamage, 0));
+
     fireEvent.click(within(panel).getByRole('button', { name: 'Open in calculator' }));
     expect(screen.getByRole('tab', { name: 'Build' })).toHaveAttribute('aria-selected', 'true');
-    const want = computeBuild(dataset, YOU_VS_E1).summary;
     const stat = (k: string) => screen.getByTestId(`stat-${k}`).querySelector('[data-stat-value]')!.textContent;
+    // the Build tab's "Sustained DPS incl. procs" card is its own card when an item procs, otherwise the sustained card
+    const sustainedCard = want.procSustainedDps > 0 ? 'sustainedInclProcs' : 'weaponSustainedDps';
     await waitFor(() => {
       expect(stat('weaponDps')).toBe(fmt(want.weaponDps, 1));
-      expect(stat('fullComboDamage')).toBe(fmt(want.fullComboDamage, 0));
+      expect(stat(sustainedCard)).toBe(laneSustained);
+      expect(stat('fullComboDamage')).toBe(laneCombo);
     }, { timeout: 15000 });
+    expect(screen.getByTestId(`stat-${sustainedCard}`)).toHaveTextContent('Sustained DPS incl. procs');
     const slots = screen.getByRole('region', { name: 'Item slots' });
     expect(slots).toHaveTextContent(item(CLOSE).name);
     expect(slots).toHaveTextContent(item(CLIP).name);
-    // My build's target is enemy 1's resolved max health and resists
+    // My build's target is enemy 1's resolved max health, resists and crit reduction, at 100% current health
     const tp = screen.getByRole('region', { name: 'Target' });
-    expect(within(tp).getByDisplayValue('3123')).toBeInTheDocument();
+    const field = (label: string) => within(tp).getByLabelText(label);
+    expect(field('Max health')).toHaveValue(3123);
+    expect(field('Current health %')).toHaveValue(100);
+    expect(field('Bullet resist %')).toHaveValue(12);
+    expect(field('Spirit resist %')).toHaveValue(7);
+    expect(field('Melee resist %')).toHaveValue(4);
+    expect(field('Crit reduction %')).toHaveValue(15);
   }, 40000);
+});
+
+describe('Lane: community builds snapshot', () => {
+  afterEach(() => {
+    vi.doUnmock('@data/builds.json');
+  });
+
+  it("a failed snapshot load says the builds couldn't load, not that no hero has one", async () => {
+    vi.doMock('@data/builds.json', () => {
+      throw new Error('offline');
+    });
+    stubWorker((req) => laneResult(req, { loadouts: req.enemyKeys.map((k) => loadout(k, { kind: 'none' })) }));
+    stubFetch();
+    mount({ ...DEFAULT_LANE, enemies: [ABRAMS, null] });
+    const panel = await openLane();
+    const loadouts = await within(panel).findByTestId('lane-loadouts', {}, { timeout: 15000 });
+    expect(loadouts).toHaveTextContent("Abrams: community builds couldn't load: boons only");
+    expect(loadouts).not.toHaveTextContent('no community build');
+  }, 30000);
 });
 
 describe('Lane: a result shown while a new pick runs', () => {

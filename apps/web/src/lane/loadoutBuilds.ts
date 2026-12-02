@@ -27,13 +27,23 @@ export function pickLoadoutBuilds(idx: DatasetIndex, builds: CommunityBuild[], h
   return out;
 }
 
-/** Loads the snapshot (its own lazy chunk) and picks. A failed load gives all-null builds (boons only), never throws. */
-export async function loadLoadoutBuilds(idx: DatasetIndex, heroKeys: string[]): Promise<Record<string, CommunityBuild | null>> {
+/** The picked builds, and whether the snapshot failed to load (then every build is null, though heroes do have builds). */
+export interface LoadoutBuilds {
+  builds: Record<string, CommunityBuild | null>;
+  failed: boolean;
+}
+
+const loadSnapshot = async (): Promise<CommunityBuildsFile> => (await import('@data/builds.json')).default as unknown as CommunityBuildsFile;
+
+/**
+ * Loads the snapshot (its own lazy chunk) and picks. A failed load gives all-null builds (boons only) with `failed` set, so
+ * the panel can say the builds couldn't load rather than that no hero has one; never throws. `load` is for tests.
+ */
+export async function loadLoadoutBuilds(idx: DatasetIndex, heroKeys: string[], load: () => Promise<CommunityBuildsFile> = loadSnapshot): Promise<LoadoutBuilds> {
   try {
-    const mod = await import('@data/builds.json');
-    const file = mod.default as unknown as CommunityBuildsFile;
-    return pickLoadoutBuilds(idx, file.builds, heroKeys);
+    const file = await load();
+    return { builds: pickLoadoutBuilds(idx, file.builds, heroKeys), failed: false };
   } catch {
-    return pickLoadoutBuilds(idx, [], heroKeys);
+    return { builds: pickLoadoutBuilds(idx, [], heroKeys), failed: true };
   }
 }

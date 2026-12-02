@@ -38,7 +38,9 @@ describe('M40.3 exact knapsack (dpRoom)', () => {
 });
 
 describe('M40 bound: randomized property (gate finding I4, small seeded version)', () => {
-  it('is at least the brute-force optimum on random problems, settings and partial builds', () => {
+  // One seeded run: splitting it would change the random stream and so the problems checked. It takes ~7 s alone but 32 s in a
+  // full parallel run (`pnpm -r test`), past the 30 s default, so it gets the same 120 s allowance as the M42 case below.
+  it('is at least the brute-force optimum on random problems, settings and partial builds', { timeout: 120_000 }, () => {
     // the large run is scripts/bound-property.ts; this keeps a fast, deterministic slice of it in the suite
     const res = runBoundProperty(ds, { seed: 20261201, problems: 16, candidates: 7, partials: 8, soulsMin: 3000, soulsMax: 20000 });
     expect(res.violations).toEqual([]);

@@ -16,6 +16,8 @@ export interface Phase2Options {
   signal?: AbortSignal;
   /** Reuse a prepared bound (the orchestrator shares one between calls). */
   prep?: BoundPrep;
+  /** Clock in milliseconds, read for the deadline and the progress cadence. Defaults to `performance.now`; tests inject one. */
+  now?: () => number;
 }
 
 export interface Phase2Result {
@@ -87,8 +89,9 @@ const PROGRESS_MS = 200;
  * its own tier-relaxed bound can beat the incumbent. Deterministic for a given deadline outcome.
  */
 export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, opts: Phase2Options): Phase2Result {
-  const t0 = performance.now();
-  const stop = (): boolean => performance.now() - t0 >= opts.deadlineMs || opts.signal?.aborted === true;
+  const clock = opts.now ?? ((): number => performance.now());
+  const t0 = clock();
+  const stop = (): boolean => clock() - t0 >= opts.deadlineMs || opts.signal?.aborted === true;
   const prep = opts.prep ?? prepareBound(dataset, problem);
   const req = problem.req;
   // Gate finding I1: a NaN bound is no bound. It counts as +∞, so it never prunes (`beats(NaN)` would be false).
@@ -110,9 +113,9 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
   };
   if (incumbentOk) remember(incumbent);
   // progress: on every better build, and otherwise at most PROGRESS_MS apart (one clock read per node, which `stop` does anyway)
-  let lastTick = performance.now();
+  let lastTick = clock();
   const tick = (force = false): void => {
-    const now = performance.now();
+    const now = clock();
     if (!force && now - lastTick < PROGRESS_MS) return;
     lastTick = now;
     if (best.value > -Infinity) opts.onProgress?.(evaluated, best);
@@ -207,10 +210,10 @@ export function phase2(dataset: Dataset, problem: Problem, incumbentIn: Scored, 
   if (cutShort) {
     // The open nodes still stand for their whole subtrees. Bound each one itself when time allows (a parent's bound is also
     // valid, only looser); an aborted run skips this so it returns at once.
-    const refineUntil = performance.now() + REFINE_MS;
+    const refineUntil = clock() + REFINE_MS;
     for (const n of stack) {
       let u = n.ub;
-      if (opts.signal?.aborted !== true && performance.now() < refineUntil) u = Math.min(u, boundWith(prep, n.P, remaining(problem, n.P, order, n.idx)));
+      if (opts.signal?.aborted !== true && clock() < refineUntil) u = Math.min(u, boundWith(prep, n.P, remaining(problem, n.P, order, n.idx)));
       openMax = Math.max(openMax, u);
     }
   }

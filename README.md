@@ -88,13 +88,14 @@ Full 48.6k. **Open** loads a stage into the calculator, where it shows the same 
 ## Best build
 
 The **Best build** tab finds the strongest item set for your hero. You pick:
-- **Souls:** how many you have (Lane 3k, Early 9k, Mid 18k, Late 32k, Full 48.6k, or your own number).
+- **Souls:** how many you have (Lane 3k, Early 9k, Mid 18k, Late 32k, Full 48.6k, or your own number). It starts at Full.
 - **Measure:** *Fight T s* (total damage in a window of T seconds), *Sustained DPS incl. procs* (weapon + item procs,
   with reloads), or *Full combo damage*. Each of the last two is the name of the Build-tab card that shows the same number.
 - **Min green items:** the fewest vitality items the build must contain (0 to 4).
 
 It then searches the legal item sets (slots, souls, upgrade components) and scores each with the same engine as the
-calculator.
+calculator. A **Step by step** list gives the whole buy order, from the lane phase to the full build: each purchase
+with its net price, what it upgrades, and the souls spent so far.
 - **"Proven best"** means the search checked everything and no legal build beats this one.
 - **"Best found · not proven"** means time ran out first. "Within X%" says the best possible build could beat this one
   by at most X%; it is shown only when X is under 10.

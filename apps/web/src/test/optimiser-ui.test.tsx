@@ -365,9 +365,9 @@ describe('Best build: progress, infeasible and alternatives', () => {
 
 describe('Best build: item cards and buy order', () => {
   const order: BuyStage[] = [
-    { stage: 'lane', souls: 3000, items: ['upgrade_clip_size', 'upgrade_health'], bought: ['upgrade_clip_size', 'upgrade_health'], abilities: [0, 'locked', 'locked', 'locked'], value: 50, greens: 1, complete: false },
-    { stage: 'early', souls: 9000, items: ITEMS, bought: ITEMS.slice(2), abilities: ABILITIES, value: 120, greens: 3, complete: true },
-    { stage: 'mid', souls: 9000, items: ITEMS, bought: [], abilities: ABILITIES, value: 120, greens: 3, complete: true },
+    { stage: 'lane', souls: 3000, items: ['upgrade_clip_size', 'upgrade_health'], bought: ['upgrade_clip_size', 'upgrade_health'], purchases: [{ key: 'upgrade_clip_size', price: 800, replaces: [] }, { key: 'upgrade_health', price: 1200, replaces: [] }], abilities: [0, 'locked', 'locked', 'locked'], value: 50, greens: 1, complete: false },
+    { stage: 'early', souls: 9000, items: ITEMS, bought: ['upgrade_close_range', 'upgrade_toxic_bullets'], purchases: [{ key: 'upgrade_close_range', price: 1000, replaces: [] }, { key: 'upgrade_toxic_bullets', price: 2800, replaces: ['upgrade_clip_size', 'upgrade_close_range'] }], abilities: ABILITIES, value: 120, greens: 3, complete: true },
+    { stage: 'mid', souls: 9000, items: ITEMS, bought: [], purchases: [], abilities: ABILITIES, value: 120, greens: 3, complete: true },
   ];
   const items: ItemBreakdown[] = [
     {
@@ -410,6 +410,22 @@ describe('Best build: item cards and buy order', () => {
     expect(within(screen.getByTestId('buy-stage-lane')).getAllByRole('img').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('the step list numbers every purchase, keeps a running total and names what each upgrade replaces', async () => {
+    const m = await runWith(doneFor(baseReq()));
+    m.emit({ type: 'details', id: 1, details: { status: 'ok', order, items } });
+    expect(screen.getByText('Step by step')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Purchases in order' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(4);
+    expect(rows.map((r) => r.getAttribute('data-step'))).toEqual(['1', '2', '3', '4']);
+    expect(rows[0]).toHaveTextContent(/1.*Extended Magazine.*\+800 souls.*800 spent/);
+    expect(rows[1]).toHaveTextContent(/2.*Extra Health.*\+1.200 souls.*2.000 spent/);
+    expect(rows[3]).toHaveTextContent(/Toxic Bullets.*upgrades Extended Magazine, Close Quarters.*\+2\D800 souls.*5\D800 spent/);
+    expect(screen.getByText(/^Lane \u00b7 3\D000 souls$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Early \u00b7 9\D000 souls$/)).toBeInTheDocument();
+    expect(within(list).queryByText(/^Mid \u00b7/)).toBeNull();
+  });
+
   it('a failed breakdown is reported without hiding the result', async () => {
     const m = await runWith(doneFor(baseReq()));
     m.emit({ type: 'details', id: 1, details: { status: 'error', message: 'boom' } });
@@ -419,7 +435,7 @@ describe('Best build: item cards and buy order', () => {
 });
 
 describe('Best build: fix round 1', () => {
-  const stage = (id: BuyStage['stage'], souls: number): BuyStage => ({ stage: id, souls, items: ITEMS, bought: ITEMS, abilities: ABILITIES, value: 1, greens: 3, complete: true });
+  const stage = (id: BuyStage['stage'], souls: number): BuyStage => ({ stage: id, souls, items: ITEMS, bought: ITEMS, purchases: ITEMS.map((key) => ({ key, price: 100, replaces: [] })), abilities: ABILITIES, value: 1, greens: 3, complete: true });
 
   it('before → after comes from the breakdown, not the result value, and says which build it describes', async () => {
     const r = doneFor(baseReq());
@@ -498,10 +514,10 @@ describe('Best build: settings', () => {
     expect(screen.queryByRole('button', { name: 'Unlock Extended Magazine' })).toBeNull();
   });
 
-  it('defaults: Late souls, fight 10 s, three greens', () => {
+  it('defaults: Full souls (48,600), fight 10 s, three greens', () => {
     const m = mockWorker();
     render(<Harness initial={DEFAULT_OPT} factory={m.factory} />);
-    expect(screen.getByLabelText('Souls')).toHaveValue('late');
+    expect(screen.getByLabelText('Souls')).toHaveValue('full');
     expect(screen.getByLabelText('Fight window (s)')).toHaveValue(10);
     expect(within(screen.getByRole('group', { name: 'Minimum green items' })).getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -526,8 +542,23 @@ describe('Best build: the o share field', () => {
     expect(r2.kind === 'ok' && r2.state.left.heroKey).toBe(HERO);
   });
 
-  it('default settings add nothing to the link', () => {
-    expect(encodeHash(idx, app(DEFAULT_OPT))).toBe(encodeHash(idx, app()));
+  it('the default settings have souls 48,600 and round-trip through the link', () => {
+    expect(DEFAULT_OPT.souls).toBe(48_600);
+    const hash = encodeHash(idx, app(DEFAULT_OPT));
+    expect(payload(hash).o).toEqual({ s: 48_600 });
+    const r = parseHash(idx, hash);
+    expect(r.kind === 'ok' && r.state.opt?.souls).toBe(48_600);
+    expect(r.kind === 'ok' && r.state.opt).toEqual(DEFAULT_OPT);
+  });
+
+  it('an old o without s still means 32,000 souls', () => {
+    const base = payload(encodeHash(idx, app()));
+    const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { g: 2 } })));
+    expect(r.kind === 'ok' && r.state.opt).toEqual({ ...DEFAULT_OPT, souls: 32_000, minGreen: 2 });
+    const r2 = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { m: 'w' } })));
+    expect(r2.kind === 'ok' && r2.state.opt?.souls).toBe(32_000);
+    // and 32,000 is written without s
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, souls: 32_000, minGreen: 2 }))).o).toEqual({ g: 2 });
   });
 
   it('a malformed o is ignored and the build still opens', () => {

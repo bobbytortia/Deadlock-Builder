@@ -39,6 +39,19 @@ export function BuyOrder({ req, order, onOpen }: Props) {
     () => stages.map((st) => measureApprox(dataset, req, draftFor(dataset, req, st, st.souls))),
     [dataset, req, stages],
   );
+  const steps = useMemo(() => {
+    let n = 0;
+    let spent = 0;
+    return stages.flatMap((st) => {
+      if (st.purchases.length === 0) return [];
+      const meta = STAGES.find((x) => x.id === st.stage)!;
+      const rows = st.purchases.map((p) => {
+        spent += p.price;
+        return { ...p, step: ++n, spent };
+      });
+      return [{ stage: st.stage, title: `${meta.label} \u00b7 ${fmt(st.souls, 0)} souls`, rows }];
+    });
+  }, [stages]);
   const decimals = measureDecimals(req.measure);
   const a = assumptionInfo(BUY_ORDER_ASSUMPTION);
 
@@ -83,6 +96,37 @@ export function BuyOrder({ req, order, onOpen }: Props) {
           );
         })}
       </div>
+      {steps.length > 0 ? (
+        <section className={css.steps} aria-labelledby="buy-steps-label">
+          <h4 id="buy-steps-label" className={css.stepsLabel}>Step by step</h4>
+          <ol className={css.stepList} aria-label="Purchases in order">
+            {steps.flatMap((g) => [
+              <li key={`h-${g.stage}`} role="presentation" className={css.stepHead}>{g.title}</li>,
+              ...g.rows.map((r) => {
+                const it = itemByKey.get(r.key);
+                const name = it?.name ?? r.key;
+                return (
+                  <li key={r.step} value={r.step} data-step={r.step} className={css.step}>
+                    <span className={css.stepNo}>{r.step}</span>
+                    <Img src={it?.image ?? null} name="" width={28} />
+                    <span className={css.stepMain}>
+                      <span className={css.stepName}>
+                        {name}
+                        {it?.slot === 'vitality' ? <span className={css.stepGreen}>green</span> : null}
+                      </span>
+                      {r.replaces.length > 0 ? (
+                        <span className={css.stepSub}>upgrades {r.replaces.map((k) => itemByKey.get(k)?.name ?? k).join(', ')}</span>
+                      ) : null}
+                    </span>
+                    <span className={css.stepPrice}>+{fmt(r.price, 0)} souls</span>
+                    <span className={css.stepSpent}>{fmt(r.spent, 0)} spent</span>
+                  </li>
+                );
+              }),
+            ])}
+          </ol>
+        </section>
+      ) : null}
       <BuyOrderChart stages={stages} label={measureLabel(req.measure)} decimals={decimals} />
       <div className={strip.foot}>
         <span className={strip.muted}>Newly bought items are framed in gold. 9 slots below 18,000 souls, 12 from Mid onwards.</span>

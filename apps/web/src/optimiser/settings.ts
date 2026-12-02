@@ -34,7 +34,7 @@ export const MAX_SOULS = 100_000;
 export const MAX_EHP = 100_000;
 
 export const DEFAULT_OPT: OptSettings = {
-  souls: 32_000,
+  souls: 48_600,
   measure: 'fight',
   window: 10,
   minGreen: 3,
@@ -43,6 +43,12 @@ export const DEFAULT_OPT: OptSettings = {
   locks: [],
   excludes: [],
 };
+
+/**
+ * What an `o` link without `s` means. Fixed at the old default (32,000) so links made before the default moved to Full
+ * (48,600) still open as they were. Not for UI use: fresh visitors get DEFAULT_OPT.
+ */
+export const SHARE_SOULS = 32_000;
 
 const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo);
 
@@ -109,7 +115,7 @@ export function toRequest(heroKey: string, opt: OptSettings, from: RunSettings):
 
 /**
  * Compact form: souls, measure (w/c/f), window, green minimum, bullet share in percent, EHP floor, locked and excluded
- * item ids. Fields equal to the default are left out; settings equal to the default give no `o` at all.
+ * item ids. Fields equal to the default are left out (souls against the fixed 32,000 baseline, see SHARE_SOULS); settings equal to that baseline give no `o` at all.
  */
 export interface ShareOpt {
   s?: number;
@@ -134,7 +140,7 @@ export function encodeOpt(idx: DatasetIndex, opt: OptSettings | undefined): Shar
     return it ? [it.id] : [];
   });
   const out: ShareOpt = {};
-  if (o.souls !== d.souls) out.s = o.souls;
+  if (o.souls !== SHARE_SOULS) out.s = o.souls;
   if (o.measure !== d.measure) out.m = M_CODE[o.measure];
   if (o.window !== d.window) out.t = o.window;
   if (o.minGreen !== d.minGreen) out.g = o.minGreen;
@@ -171,7 +177,7 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
     });
   };
   const d = DEFAULT_OPT;
-  const souls = pick('s', (v) => num(v, 0, MAX_SOULS), d.souls);
+  const souls = pick('s', (v) => num(v, 0, MAX_SOULS), SHARE_SOULS);
   const m = pick('m', (v) => (v === 'w' || v === 'c' || v === 'f' ? M_FROM[v] : undefined), d.measure);
   const window = pick('t', (v) => num(v, MIN_WINDOW, MAX_WINDOW), d.window);
   const minGreen = pick('g', (v) => num(v, 0, MAX_GREEN), d.minGreen);

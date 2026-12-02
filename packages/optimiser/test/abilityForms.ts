@@ -134,3 +134,40 @@ export function withChargedForms(ds: Dataset): Dataset {
   });
   return out;
 }
+
+const CHARGED_KEYS = ['synth_barrage', 'synth_plasma_flux', 'synth_pulse'];
+
+/** S17: the charged synthetic Pocket with `chargesStack: false` on its three charged abilities. */
+export function withUnstackedCharges(ds: Dataset): Dataset {
+  let out = withChargedForms(ds);
+  for (const k of CHARGED_KEYS) out = mapAbility(out, k, (a) => { a.chargesStack = false; });
+  return out;
+}
+
+/** The charged synthetic Pocket with every charge prop and delta removed: the uncharged case S17 must equal. */
+export function withoutCharges(ds: Dataset): Dataset {
+  let out = withChargedForms(ds);
+  for (const k of CHARGED_KEYS) {
+    out = mapAbility(out, k, (a) => {
+      delete a.props.AbilityCharges;
+      delete a.props.AbilityCooldownBetweenCharge;
+      for (const u of a.upgrades) { delete u.deltas.AbilityCharges; delete u.deltas.AbilityCooldownBetweenCharge; }
+    });
+  }
+  return out;
+}
+
+/**
+ * S10: Pocket's Barrage replaced by one instant of `HealthPct` (5 + 0.02 SP) % of the target's missing health (M52,
+ * `of: 'missing'`), for a small bound case at a stated target health. The forms hero above is left as it is.
+ */
+export const MISSING_HERO = 'hero_synth';
+export function withMissingHealthHit(ds: Dataset): Dataset {
+  return mapAbility(ds, 'synth_barrage', (a) => {
+    a.props = { ...a.props, HealthPct: prop('HealthPct', 5, 0.02) };
+    a.damage = [{
+      ...common, id: 'missing', label: 'Missing-health hit', damageType: 'spirit', condition: null, kind: 'instant',
+      amount: { const: 0 }, hits: { const: 1 }, amountPctOfHealth: { percent: { prop: 'HealthPct' }, of: 'missing' },
+    } as DamageProfile];
+  });
+}

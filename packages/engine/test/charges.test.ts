@@ -42,6 +42,8 @@ interface Opts {
   t1Charges?: number;
   /** AbilityChargesConditionally (S6: charges from events, not time). */
   conditional?: boolean;
+  /** S17: `chargesStack: false` on the ability (its charges do not stack on one target). */
+  noStack?: boolean;
   rows?: DamageProfile[];
   conditions?: ConditionDef[];
   modifiers?: Modifier[];
@@ -63,6 +65,7 @@ function charged(o: Opts, ds: Dataset = makeFixture()): Dataset {
   a.damage = o.rows ?? [hitRow];
   a.conditions = o.conditions ?? [];
   a.modifiers = o.modifiers ?? [];
+  if (o.noStack === true) a.chargesStack = false;
   return ds;
 }
 function addItem(ds: Dataset, key: string, o: Partial<Item>): Dataset {
@@ -167,6 +170,27 @@ describe('M53 the charge count of an ability (S5, S6)', () => {
     const zero = charged({ charges: 4, gap: 3, cooldown: 0 });
     expect(report(zero).sources.find((s) => s.id === HIT)!.charges).toBeUndefined();
     expect(fight(zero).bySource[HIT]).toBeCloseTo(100, 9); // no cooldown: one cast (M38)
+  });
+});
+
+describe('S17: chargesStack: false (charges that do not stack on one target count as one cast per cooldown)', () => {
+  const ds = () => charged({ charges: 2, gap: 3, noStack: true });
+  it('the schema keeps the flag; the rows carry no charges', () => {
+    expect(DatasetSchema.parse(ds()).abilities.find((a) => a.key === KEY)!.chargesStack).toBe(false);
+    expect(report(ds()).sources.find((s) => s.id === HIT)!.charges).toBeUndefined();
+  });
+  it('fight and combo as an uncharged ability: 3 casts in 25 s (300), combo 100; a bonus-charge item adds nothing', () => {
+    expect(fight(ds()).bySource[HIT]).toBeCloseTo(300, 9);
+    expect(report(ds()).summary.fullComboDamage).toBeCloseTo(100, 9);
+    const extra = withExtraCharge(ds());
+    expect(fight(extra, { items: [EXTRA] }).bySource[HIT]).toBeCloseTo(300, 9);
+    expect(report(extra, { items: [EXTRA] }).summary.fullComboDamage).toBeCloseTo(100, 9);
+  });
+  it('appliesTo: charged modifiers still reach it (it is a charged ability in the game): 50% cooldown reduction, cooldown 5', () => {
+    const d = addItem(ds(), 'upgrade_test_charged_cdr', { modifiers: [statMod('ability_cooldown_pct', 50, { appliesTo: { kind: 'charged' } })] });
+    const row = report(d, { items: ['upgrade_test_charged_cdr'] }).sources.find((s) => s.id === HIT)!;
+    expect(row.cooldownSeconds).toBeCloseTo(5, 9);
+    expect(fight(d, { items: ['upgrade_test_charged_cdr'] }).bySource[HIT]).toBeCloseTo(500, 9); // 0, 5, 10, 15, 20
   });
 });
 
@@ -286,6 +310,14 @@ describe.runIf(hasDataset)('M53 on the real dataset', () => {
     const turret = 'citadel_ability_shieldedsentry.turret';
     expect(rowOf('hero_forge', [2, 'locked', 'locked', 'locked'], turret)!.charges).toEqual({ count: 3, gapSeconds: 3 });
     expect(rowOf('hero_forge', [2, 'locked', 'locked', 'locked'], turret, ['upgrade_extra_charge'])!.charges).toEqual({ count: 4, gapSeconds: 3 });
+  });
+  it('S17: Lady Geist, Life Drain T3 (3 charges, chargesStack false): no charges, the same casts as T2 in 10 s', () => {
+    const drain = 'ability_life_drain.drain';
+    const at = (t: 2 | 3) => build('hero_ghost', { abilities: ['locked', t, 'locked', 'locked'], items: ['upgrade_extra_charge'] });
+    expect(ds.abilities.find((a) => a.key === 'ability_life_drain')!.chargesStack).toBe(false);
+    expect(computeBuild(ds, at(3)).sources.find((s) => s.id === drain)!.charges).toBeUndefined();
+    const perUse = (t: 2 | 3) => computeBuild(ds, at(t)).sources.find((s) => s.id === drain)!.perUse!;
+    expect(fightDamage(ds, at(3), 10).bySource[drain]! / perUse(3)).toBeCloseTo(fightDamage(ds, at(2), 10).bySource[drain]! / perUse(2), 9);
   });
   it('Graves, Jar of Dead (AbilityCooldown 0) and Wraith, Card Trick (AbilityChargesConditionally): not charged (S6)', () => {
     for (const [hero, key] of [['hero_necro', 'ability_necro_hauntingskull'], ['hero_wraith', 'citadel_ability_card_toss']] as const) {

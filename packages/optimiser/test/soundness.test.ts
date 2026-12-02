@@ -9,7 +9,7 @@ import { Dataset as DatasetSchema } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, optimise, pageChainRateCeil, phase2, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
-import { CHARGES_HERO, FORMS_HERO, mapAbility, withAbilityForms, withChargedForms } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, MISSING_HERO, mapAbility, withAbilityForms, withChargedForms, withMissingHealthHit, withoutCharges, withUnstackedCharges } from './abilityForms.ts';
 
 const ds = loadDataset();
 const NONE: Scored['abilities'] = ['locked', 'locked', 'locked', 'locked'];
@@ -461,6 +461,31 @@ describe('M53: ability charges (more charges and more cooldown reduction only ad
     });
   }
 
+  it('S17: chargesStack false bounds exactly as the uncharged ability (and at least the optimum)', { timeout: 300_000 }, () => {
+    // a pool with no appliesTo: charged modifier, so the only difference between the two datasets is the charges themselves
+    const plainPool = [CDR, 'upgrade_improved_spirit', 'upgrade_imbued_duration_extender', TESLA];
+    const unstacked = withUnstackedCharges(ds);
+    const plain = withoutCharges(ds);
+    for (const spec of specs) {
+      const pa = restricted(unstacked, { heroKey: CHARGES_HERO, souls: 12000, measure: spec }, plainPool);
+      const pb = restricted(plain, { heroKey: CHARGES_HERO, souls: 12000, measure: spec }, plainPool);
+      const prepA = prepareBound(unstacked, pa);
+      const prepB = prepareBound(plain, pb);
+      expect(prepA.reasons).toEqual([]);
+      for (const partial of [[], [CDR]]) {
+        const ubA = boundWith(prepA, partial, compatible(pa, partial));
+        expect(ubA, `${spec.kind} [${partial.join(',')}]`).toBe(boundWith(prepB, partial, compatible(pb, partial)));
+        const truth = truthOver(unstacked, pa, partial);
+        expect(truth).toBe(truthOver(plain, pb, partial));
+        atLeast(ubA, truth);
+      }
+    }
+    // with the charge items in the pool (their appliesTo: charged spirit power still reaches it) the bound still holds
+    const p = restricted(unstacked, { heroKey: CHARGES_HERO, souls: 12000, measure: { kind: 'fight', windowSeconds: 20 } }, [EXTRA, RAPID, CDR, 'upgrade_improved_spirit']);
+    const prep = prepareBound(unstacked, p);
+    for (const partial of [[], [EXTRA], [RAPID]]) atLeast(boundWith(prep, partial, compatible(p, partial)), truthOver(unstacked, p, partial));
+  });
+
   it('M40.1: a gap between charges that grows with spirit power fails the precondition (more spirit power, fewer casts)', () => {
     const d = mapAbility(data, 'synth_barrage', (a) => {
       a.props.AbilityCooldownBetweenCharge = { ...a.props.AbilityCooldownBetweenCharge!, value: { base: 2, scales: [{ type: 'spirit', coef: 0.05, multiply: false }] } };
@@ -470,5 +495,30 @@ describe('M53: ability charges (more charges and more cooldown reduction only ad
     expect(prep.ok).toBe(false);
     expect(prep.reasons.join('\n')).toContain('synth_barrage.AbilityCooldownBetweenCharge');
     expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
+  });
+});
+
+describe('S10: a percentage of missing health (M52 of: missing)', () => {
+  const data = withMissingHealthHit(ds);
+  const POOL = ['upgrade_improved_spirit', BOUNDLESS, MYSTIC_VULN, CDR, 'upgrade_magic_burst', HV_MAG];
+  const at40: OptimiseRequest['settings'] = { ...SETTINGS, target: { ...SETTINGS.target, currentHealthPct: 40, spiritResistPct: 20 } };
+  it('the row deals (5 + 0.02 SP)% of the 1500 missing health at 40%', () => {
+    const p = restricted(data, { heroKey: MISSING_HERO, souls: 9000, measure: { kind: 'combo' }, settings: at40 }, POOL);
+    const r = computeBuild(data, toInput(p, [], [0, 'locked', 'locked', 'locked']));
+    const sp = r.stats.spirit_power.value; // the boons' spirit power at 9000 souls
+    expect(sp).toBeGreaterThan(0);
+    expect(r.sources.find((s) => s.id === 'synth_barrage.missing')!.perHit.raw).toBeCloseTo(((5 + 0.02 * sp) / 100) * 1500, 9);
+  });
+  it('bound >= brute force at 40% target health: combo and fight (any / spirit)', { timeout: 300_000 }, () => {
+    for (const spec of [{ kind: 'combo' }, { kind: 'fight', windowSeconds: 10 }, { kind: 'fight', windowSeconds: 20, damage: 'spirit' }] as MeasureSpec[]) {
+      const p = restricted(data, { heroKey: MISSING_HERO, souls: 9000, measure: spec, settings: at40 }, POOL.filter((k) => spec.kind !== 'combo' || k !== HV_MAG));
+      const prep = prepareBound(data, p);
+      expect(prep.reasons).toEqual([]);
+      for (const partial of [[], ['upgrade_improved_spirit'], [CDR]]) {
+        const truth = truthOver(data, p, partial);
+        if (truth === -Infinity) continue;
+        atLeast(boundWith(prep, partial, compatible(p, partial)), truth);
+      }
+    }
   });
 });

@@ -29,6 +29,8 @@ export interface Owner {
   slot: 1 | 2 | 3 | 4 | null;
   modelStatus: ModelStatus;
   modelNotes: string | null;
+  /** M53 (S17): an ability whose charges do not stack on one target. */
+  chargesStack?: false;
   conditions: ConditionDef[];
   damage: Ability['damage'];
   modifiers: Ability['modifiers'];

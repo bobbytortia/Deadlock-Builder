@@ -16,6 +16,8 @@ export interface Curation {
    * any curation replaces the ability's automatic rows entirely.
    */
   modelStatus?: 'no_damage' | 'unmodelled';
+  /** Abilities only (M53, gate ruling S17): `false` when the charges do not stack on one target (one cast per cooldown). */
+  chargesStack?: false;
 }
 
 export interface CurationRegistry {

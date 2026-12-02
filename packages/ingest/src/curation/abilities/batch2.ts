@@ -123,7 +123,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         id: 'drain',
         label: 'Life Drain',
         assumptions: ['A5', 'A140'],
-        approximate: true, // T3 charges are not counted
+        approximate: true, // T3 charges are not counted on one target (S17)
         dps: { prop: 'LifeDrainPerSecond' },
         duration: { prop: 'AbilityDuration' },
         tickInterval: { prop: 'TickRate' },
@@ -134,7 +134,8 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     modelNotes:
       'Spirit DoT on the tethered target: LifeDrainPerSecond per second, every TickRate s, for AbilityDuration (T1 +13 DPS, ' +
       'T2 +2.5 s, T3 +0.45 spirit scaling). Assumed (A140): the target stays in sight and within range for the whole duration; ' +
-      'the card drains only then, and the page says only that the tether stays attached. Not counted: the T3 charges (AE6; one cast per cooldown, R8). Healing is out of scope.',
+      'the card drains only then, and the page says only that the tether stays attached. Not counted: T3 charges are not counted on one target because the page does not say tethers stack (one cast per cooldown, S17). Healing is out of scope.',
+    chargesStack: false,
   },
 
   // Lady Geist, Malice (slot 3). Each shard is one spirit hit of HealthToDamage (card "Damage"); every shard lands on the one

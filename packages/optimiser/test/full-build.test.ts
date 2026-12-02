@@ -11,9 +11,7 @@ import { loadDataset, req } from './helpers.ts';
 
 const ds = loadDataset();
 const FIGHT = { kind: 'fight', windowSeconds: 10 } as const;
-// 52 000 souls (was 48 600): with Life Drain's T3 charges counted (M53) the greedy build buys charge items and, at 48 600, ran
-// out of souls with one slot empty; the cases below need every slot full
-const ghost = req({ heroKey: 'hero_ghost', souls: 52_000, measure: FIGHT, minGreen: 3 });
+const ghost = req({ heroKey: 'hero_ghost', souls: 48_600, measure: FIGHT, minGreen: 3 });
 
 const problemOf = (r: ReturnType<typeof req>): Problem => {
   const p = buildProblem(ds, r);

@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ABILITY_BATCH_2 } from '../../src/curation/abilities/batch2.ts';
-import { abilityRow, abilityRows, curatedAbility } from './ability-helpers.ts';
+import { fightDamage } from '@dbm/engine';
+import type { BuildInputDraft } from '@dbm/schema';
+import { abilityRow, abilityRows, curatedAbility, datasetWith } from './ability-helpers.ts';
 
 const B = ABILITY_BATCH_2;
 const FULL_STAY = { distanceMeters: 0, headshotRate: 0, groundStaySeconds: 30 };
@@ -126,6 +128,21 @@ describe('Lady Geist', () => {
   it('Life Drain T3, SP 100: 571.25 (T3 adds 0.45 spirit scaling)', () => {
     // 24 + 13 + (0.3225 + 0.45) x 100 = 114.25 per second; 2.5 + 2.5 = 5 s -> 50 ticks of 11.425 = 571.25
     expect(abilityRow(B, 'ability_life_drain', 'drain', { tier: 3, spiritPower: 100 }).perUse).toBeCloseTo(571.25, 6);
+  });
+  it('Life Drain T3 charges are not counted on one target (S17, chargesStack false): one cast in a 10 s fight, as at T2', () => {
+    // cooldown 34, duration 5 s at T2 and T3: one cast at t = 0, fully inside 10 s. Counted, T3's 3 charges 0.1 s apart would
+    // give three overlapping drains.
+    expect(curatedAbility(B, 'ability_life_drain').chargesStack).toBe(false);
+    expect(curatedAbility(B, 'ability_life_drain').modelNotes).toMatch(/T3 charges are not counted on one target/);
+    const ds = datasetWith(B);
+    const casts = (tier: 2 | 3): number => {
+      const draft = { heroKey: 'hero_ghost', boons: 0, abilities: ['locked', tier, 'locked', 'locked'] as BuildInputDraft['abilities'], items: [] };
+      const row = abilityRow(B, 'ability_life_drain', 'drain', { tier });
+      expect(row.charges).toBeUndefined();
+      return fightDamage(ds, draft, 10).bySource['ability_life_drain.drain']! / row.perUse!;
+    };
+    expect(casts(2)).toBeCloseTo(1, 9);
+    expect(casts(3)).toBeCloseTo(1, 9);
   });
 
   it('Malice T0, SP 100: 3 shards x 78.8 = 236.4', () => {

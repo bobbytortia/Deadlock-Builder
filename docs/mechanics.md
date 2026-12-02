@@ -1068,6 +1068,12 @@ an ability makes in a fight window and in the combo.
   charges. Only whole charges count (⌊N⌋). An ability with one charge (Bounce Pad, Consecrating Grenade T3) casts as before.
 - **Event charges (S6).** An ability with `AbilityCooldown` ≤ 0 at its tier or an `AbilityChargesConditionally` prop (Jar of
   Dead, Healing Needles, Card Trick) gains charges from events, not time: not charged here; it casts as M38 says.
+- **Charges that do not stack (gate ruling S17).** An ability curated `chargesStack: false` is treated as uncharged for its
+  cast times and the combo (the N ≤ 1 path: no `charges` on its rows, bonus charges add nothing). It is still a charged
+  ability in the game, so `appliesTo: charged` modifiers (M19: Rapid Recharge's cooldown reduction, the charged spirit power
+  of Extra Charge and Rapid Recharge) still reach it from `AbilityCharges` as before. Used where the page does not say several
+  casts can hit one target at once (R5): Life Drain (T3 tethers). An under-count when the hero casts again after the first
+  drain ends (the later charges would then drain the same target in turn).
 - **The gap.** `AbilityCooldownBetweenCharge` (0 when absent) is not reduced by cooldown reduction: the `charge_cooldown` scale
   resolves to the base value (A14 narrowed). The recharge time is the row's cooldown, `AbilityCooldown` with A14 and every
   cooldown reduction as before.
@@ -1081,11 +1087,13 @@ an ability makes in a fight window and in the combo.
   casts of a DoT stack.
 - **Combo.** `fullComboDamage` counts ⌊N⌋ casts of a charged ability (its per-use sum × ⌊N⌋). An extra cast (M31: Refresher,
   Echo Shard, Recharging Rush) still repeats one cast; M27/M34/M36 ability-damage procs still count one cast per qualifying
-  ability (their thresholds and counts are per cast and per combo as before).
+  ability (their thresholds and counts are per cast and per combo as before), so with charges the combo under-counts those
+  procs (the fight counts them per cast).
 - **Sustained** (`sustainedPerSecond`) stays per-use ÷ cooldown: over a long fight charges restore one per cooldown.
 - **Item actives** are never charged here (only ability rows read charges).
 - **Not modelled:** Rapid Recharge's 30% cut of the time between charges (`CooldownBetweenChargeReduction`; an under-count for
   abilities whose casts wait on the gap); charge refunds and resets; overlapping casts of one ability on the same target are
   counted in full (a curation can say otherwise per ability).
 - Each charged row carries `charges: { count, gapSeconds }` in the report and a trace step "N charge(s), at least g s apart".
-  Tests: `packages/engine/test/charges.test.ts`.
+  Tests: `packages/engine/test/charges.test.ts`; the bound with `chargesStack: false` equals the uncharged
+  case (`soundness.test.ts`, "S17").

@@ -69,6 +69,7 @@ const abilityOwner = (a: Ability, state: number): Owner => ({
   conditions: a.conditions,
   damage: a.damage,
   modifiers: a.modifiers,
+  ...(a.chargesStack === false ? { chargesStack: false as const } : {}),
 });
 
 const itemOwner = (i: Item): Owner => ({
@@ -188,10 +189,12 @@ const hasPropAnywhere = (o: Owner, key: string): boolean => key in o.props || o.
  * N0 = AbilityCharges with the upgrades of its tier (A6) and no stat scaling; N = N0 + ability_charges when N0 ≥ 1 (with or
  * without a max_charges scale on the prop: the scale is not read here, so nothing is counted twice), else not charged.
  * Event-charged abilities (AbilityCooldown ≤ 0, or an AbilityChargesConditionally prop) are not charged here.
+ * An ability curated `chargesStack: false` (S17) is not charged here either (its `appliesTo: charged` modifiers still apply, M19).
  * The gap is AbilityCooldownBetweenCharge (0 if absent), not cut by cooldown reduction (the charge_cooldown scale is not applied).
  */
 function chargesOf(o: Owner, ctx: Env['ctx']): Charges | null {
   if (o.kind !== 'ability' || !hasPropAnywhere(o, 'AbilityCharges')) return null;
+  if (o.chargesStack === false) return null; // S17: the charges do not stack on one target: one cast per cooldown
   if (hasPropAnywhere(o, 'AbilityChargesConditionally')) return null; // S6: charges from events
   if (!(applyUpgrades(o, 'AbilityCooldown').base > 0)) return null; // S6: no time recharge
   const n0 = applyUpgrades(o, 'AbilityCharges').base;

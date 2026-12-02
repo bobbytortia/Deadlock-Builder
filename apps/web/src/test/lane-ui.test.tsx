@@ -76,14 +76,20 @@ function laneResult(req: LaneRequest, over: Partial<LaneResult> = {}): LaneResul
   };
 }
 
-/** A worker double running the real lane message handler in-process with a scripted recommender. */
-function stubWorker(result: (req: LaneRequest) => LaneResult = (r) => laneResult(r)) {
+/**
+ * A worker double running the real lane message handler in-process with a scripted recommender. A request `hold` returns
+ * true for never answers (a run still in progress).
+ */
+function stubWorker(result: (req: LaneRequest) => LaneResult = (r) => laneResult(r), hold: (req: LaneRequest) => boolean = () => false) {
   const reqs: LaneRequest[] = [];
   let made = 0;
   class FakeWorker implements LaneWorkerLike {
     onmessage: LaneWorkerLike['onmessage'] = null;
     onerror: LaneWorkerLike['onerror'] = null;
-    private handle = createHandler((m: OutMsg) => setTimeout(() => this.onmessage?.({ data: m }), 0), {
+    private handle = createHandler((m: OutMsg) => {
+      if (hold(reqs.at(-1)!)) return;
+      setTimeout(() => this.onmessage?.({ data: m }), 0);
+    }, {
       load: async () => dataset,
       recommend: (_d, req) => {
         reqs.push(req);
@@ -139,6 +145,7 @@ beforeEach(() => {
   clearCommunityCache();
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   window.matchMedia = original;
   history.replaceState(null, '', location.pathname);
@@ -170,6 +177,8 @@ describe('Lane tab', () => {
   }, 30000);
 
   it('a full pick renders the loadouts, verdicts, suggested buy, table, match data and assumptions', async () => {
+    // fix round 1: no console errors (a tooltip's block content inside a <p> logged DOM-nesting errors)
+    const errors = vi.spyOn(console, 'error');
     const w = stubWorker();
     const f = stubFetch();
     mount(FULL);
@@ -235,8 +244,9 @@ describe('Lane tab', () => {
     expect(panel).toHaveTextContent(/won .* of games where it was bought by 10:00/);
     // assumptions
     const assumptions = within(panel).getByRole('region', { name: 'Assumptions this rests on' });
-    for (const a of ['A125', 'A126', 'A127', 'A128', 'A129']) expect(assumptions).toHaveTextContent(a);
+    for (const a of ['A125', 'A126', 'A127', 'A128', 'A129', 'A130', 'A131', 'A132', 'A133']) expect(assumptions).toHaveTextContent(a);
     expect(panel.textContent).not.toMatch(/NaN|Infinity|∞/);
+    expect(errors).not.toHaveBeenCalled();
   }, 40000);
 
   it('changing souls re-runs with the new budget', async () => {
@@ -366,6 +376,31 @@ describe('Lane: Open in calculator', () => {
     const tp = screen.getByRole('region', { name: 'Target' });
     expect(within(tp).getByDisplayValue('3123')).toBeInTheDocument();
   }, 40000);
+});
+
+describe('Lane: a result shown while a new pick runs', () => {
+  it('disables Open in calculator and Copy link until the new result arrives, so the old build never pairs with the new enemy', async () => {
+    // the second request (enemy 1 changed to Lash) never answers
+    const w = stubWorker((r) => laneResult(r), (r) => r.enemyKeys[0] === LASH);
+    stubFetch();
+    mount({ ...DEFAULT_LANE, enemies: [ABRAMS, null] });
+    const panel = await openLane();
+    await within(panel).findByTestId('lane-base', {}, { timeout: 15000 });
+    const open = () => within(panel).getByRole('button', { name: 'Open in calculator' });
+    const copy = () => within(panel).getByRole('button', { name: 'Copy link' });
+    expect(open()).toBeEnabled();
+    expect(copy()).toBeEnabled();
+    expect(panel).toHaveTextContent('Opens the suggested buy against Abrams as the target.');
+    fireEvent.change(within(panel).getByLabelText('Enemy 1'), { target: { value: LASH } });
+    await waitFor(() => expect(w.reqs.at(-1)!.enemyKeys).toEqual([LASH]), { timeout: 15000 });
+    expect(within(panel).getByRole('status')).toHaveTextContent('Updating…');
+    expect(within(panel).getByTestId('lane-base')).toBeInTheDocument(); // the previous result stays on screen
+    expect(open()).toBeDisabled();
+    expect(copy()).toBeDisabled();
+    expect(panel).not.toHaveTextContent('against Lash');
+    fireEvent.click(open());
+    expect(screen.getByRole('tab', { name: 'Lane' })).toHaveAttribute('aria-selected', 'true');
+  }, 30000);
 });
 
 describe('Lane at 375 px', () => {

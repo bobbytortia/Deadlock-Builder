@@ -116,7 +116,9 @@ export function LaneTable({ ranked, enemies, matchups, cards }: Props) {
                 <div className={css.cardHead}>
                   <Img src={c.image} name={c.name} alt="" width={32} />
                   <span className={css.itemName}>{c.name}</span>
-                  <span className={css.cardTrade}>{c.trade}</span>
+                  <span className={css.cardTrade}>
+                    <span className={css.cardTradeLabel}>Trade</span> {c.trade}
+                  </span>
                 </div>
                 <dl className={css.cardStats}>
                   <div><dt>Offence</dt><dd>{c.offence}</dd></div>
@@ -149,9 +151,11 @@ export function LaneTable({ ranked, enemies, matchups, cards }: Props) {
               const c = cells(r);
               return (
                 <tr key={r.key}>
-                  <th scope="row" className={css.itemCell}>
-                    <Img src={c.image} name={c.name} alt="" width={24} />
-                    <span className={css.itemName}>{c.name}</span>
+                  <th scope="row">
+                    <span className={css.itemCell}>
+                      <Img src={c.image} name={c.name} alt="" width={24} />
+                      <span className={css.itemName}>{c.name}</span>
+                    </span>
                   </th>
                   <td className={`${css.num} ${css.trade}`}>{c.trade}</td>
                   <td className={css.num}>{c.offence}</td>

@@ -3,10 +3,10 @@
  * items and with the suggested buy, and the items ranked for this lane with why lines and matchup win rates. Loaded lazily;
  * the recommender runs in a Web Worker (useLane). Display only: no damage maths here.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { dataOnly, MIN_GAMES, type BuildWindow, type Getter } from '@dbm/builds';
 import { computeBuild } from '@dbm/engine';
-import type { LaneResult } from '@dbm/optimiser';
+import type { LaneRequest, LaneResult } from '@dbm/optimiser';
 import type { CommunityBuild, Hero } from '@dbm/schema';
 import { sincePatchWindow } from '../community/source';
 import { Img } from '../components/Img';
@@ -47,8 +47,8 @@ export interface LanePanelProps {
   get?: Getter;
 }
 
-/** The lane trade's own assumptions (docs/assumptions.md); the suggested build's are added to them. */
-export const LANE_ASSUMPTIONS = ['A125', 'A126', 'A127', 'A128', 'A129'];
+/** The lane trade's and the recommender's own assumptions (docs/assumptions.md); the suggested build's are added to them. */
+export const LANE_ASSUMPTIONS = ['A125', 'A126', 'A127', 'A128', 'A129', 'A130', 'A131', 'A132', 'A133'];
 
 const DAYS: BuildWindow = { kind: 'days', days: 14 };
 
@@ -109,9 +109,10 @@ function HeroSelect({ label, value, exclude, disabled, onChange }: PickProps) {
 
 function Verdict({ label, text, assumptions, testId }: { label: string; text: string; assumptions: string[]; testId: string }) {
   return (
-    <p className={css.verdict} data-testid={testId}>
+    // a <div>, not a <p>: the badge's tooltip holds block content
+    <div className={css.verdict} data-testid={testId}>
       <span className={css.verdictLabel}>{label}</span> <span>{text}</span> <Badge kind="approximate" assumptions={assumptions} />
-    </p>
+    </div>
   );
 }
 
@@ -153,6 +154,13 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
   const run = useLane(req, makeWorker);
   const result = req ? run.result : null;
   const running = run.status === 'running';
+  // The request each shown result answers: useLane keeps the previous result on screen while a new pick runs, and Open
+  // in calculator and Copy link must not pair that result with the new picks. A result is recorded against the request
+  // current when it arrives (the newest request always wins in useLane).
+  const answered = useRef(new WeakMap<LaneResult, LaneRequest>());
+  if (run.status === 'done' && run.result && req && !answered.current.has(run.result)) answered.current.set(run.result, req);
+  const resultReq = result ? (answered.current.get(result) ?? null) : null;
+  const fresh = run.status === 'done' && resultReq !== null && resultReq === req;
 
   // Match data: same window rule as Community builds (since the patch, or the last 14 days).
   const [sincePatch, setSincePatch] = useState(true);
@@ -175,9 +183,8 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
   }, [dataset, result]);
   const assumptions = [...LANE_ASSUMPTIONS, ...buildAssumptions.filter((a) => !LANE_ASSUMPTIONS.includes(a))];
 
-  const shareApp: AppState | null = result
-    ? { mode: 'build', left: openState(result), right: emptyBuild(), ...(opt ? { opt } : {}), lane: l }
-    : null;
+  const shareApp: AppState | null =
+    result && fresh ? { mode: 'build', left: openState(result), right: emptyBuild(), ...(opt ? { opt } : {}), lane: l } : null;
 
   return (
     <section aria-label="Lane" className={css.panel}>
@@ -206,7 +213,7 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
           </label>
           <label className={css.inlineLabel}>
             <span className={css.fieldLabel}>Match data</span>
-            <select className={css.select} value={sincePatch ? 'patch' : 'days'} onChange={(e) => setSincePatch(e.target.value === 'patch')} aria-label="Match data window">
+            <select className={css.selectWide} value={sincePatch ? 'patch' : 'days'} onChange={(e) => setSincePatch(e.target.value === 'patch')} aria-label="Match data window">
               <option value="patch">Since patch ({dataset.meta.gameUpdate})</option>
               <option value="days">Last 14 days</option>
             </select>
@@ -263,18 +270,24 @@ export default function LanePanel({ hero, left, lane, onLaneChange, onOpen, opt,
               )}
             </div>
             <div className={css.actions}>
-              <Button variant="primary" onClick={() => onOpen(openState(result))}>Open in calculator</Button>
-              {shareApp ? <ShareButton app={shareApp} label="Copy link" variant="default" /> : null}
-              <span className={css.muted}>Opens the suggested buy against {nameOf(e1)} as the target.</span>
+              <Button variant="primary" disabled={!fresh} onClick={() => (fresh ? onOpen(openState(result)) : undefined)}>
+                Open in calculator
+              </Button>
+              {shareApp ? <ShareButton app={shareApp} label="Copy link" variant="default" /> : <Button disabled>Copy link</Button>}
+              <span className={css.muted}>
+                {fresh && resultReq
+                  ? `Opens the suggested buy against ${nameOf(resultReq.enemyKeys[0])} as the target.`
+                  : 'Updating for the new settings…'}
+              </span>
             </div>
           </Panel>
 
           <section className={css.section} aria-label="Items for this lane">
             <SectionTitle as="h3">Items for this lane</SectionTitle>
-            <p className={css.muted}>
+            <div className={css.muted}>
               Each item alone on an empty build: Trade is how much it improves the trade, split into Offence (damage you deal)
               and Defence (damage you take). <Badge kind="approximate" assumptions={assumptions} />
-            </p>
+            </div>
             <LaneTable ranked={result.ranked} enemies={enemies} matchups={matchups} cards={cards} />
             <MatchNote heroName={hero.name} enemies={enemies} matchups={matchups} />
           </section>

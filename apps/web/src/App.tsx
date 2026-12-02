@@ -4,6 +4,7 @@ import { Builder } from './components/Builder';
 import { Compare } from './components/Compare';
 import { Footer } from './components/Footer';
 import { HomeBanner } from './components/HomeBanner';
+import { HomeStage } from './components/HomeSkyline';
 import { HeroPicker } from './components/HeroPicker';
 import { ShareButton } from './components/ShareButton';
 import { ToastProvider, useToast } from './components/toast';
@@ -159,11 +160,13 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
         ) : app.left.heroKey ? (
           <Builder app={app} dispatch={dispatch} notice={noticeBar} />
         ) : (
-          <div className={shell.container}>
-            {noticeBar}
-            <HomeBanner />
-            <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
-          </div>
+          <HomeStage>
+            <div className={shell.container}>
+              {noticeBar}
+              <HomeBanner />
+              <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
+            </div>
+          </HomeStage>
         )}
       </main>
     </>

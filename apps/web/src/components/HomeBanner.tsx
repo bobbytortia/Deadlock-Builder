@@ -1,8 +1,5 @@
-import { useMemo } from 'react';
 import { useData } from '../data/dataset';
 import css from './HomeBanner.module.css';
-
-const STRIP_SIZE = 8;
 
 const NOTES: ReadonlyArray<readonly [string, string]> = [
   ['Build calculator', 'Every stat and damage number, worked out live.'],
@@ -25,23 +22,9 @@ export function formatGameUpdate(iso: string): string | null {
 
 export function HomeBanner() {
   const { dataset } = useData();
-  const art = useMemo(() => {
-    const withArt = [...dataset.heroes]
-      .filter((h) => h.images.card)
-      .sort((a, b) => a.name.localeCompare(b.name));
-    if (withArt.length <= STRIP_SIZE) return withArt;
-    // An even spread across the A-Z roster.
-    return Array.from({ length: STRIP_SIZE }, (_, i) => withArt[Math.floor((i * withArt.length) / STRIP_SIZE)]!);
-  }, [dataset]);
   const updated = formatGameUpdate(dataset.meta.gameUpdate ?? '');
   return (
     <section className={css.banner} aria-labelledby="home-banner-title">
-      <div className={css.strip} aria-hidden="true">
-        {art.map((h) => (
-          <img key={h.key} className={css.portrait} src={h.images.card!} alt="" loading="eager" draggable={false} />
-        ))}
-      </div>
-      <div className={css.shade} aria-hidden="true" />
       <div className={css.content}>
         <h1 id="home-banner-title" className={css.title}>
           <span className={css.titleA}>Deadlock</span> <span className={css.titleB}>Build Maker</span>

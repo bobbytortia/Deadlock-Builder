@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveHp } from '@dbm/engine';
 import type { Dataset, MeasureSpec } from '@dbm/schema';
-import { boundWith, bruteForce, bestTiers, buildProblem, compatible, conditionsRelied, gap, isSearchFeasible, lpKnapsack, optimise, phase1, phase2, prepareBound, tangentBound, toInput, upperBound, weaponRows } from '../src/index.ts';
+import { boundWith, bruteForce, bestTiers, buildProblem, compatible, conditionsRelied, gap, hasZone, isSearchFeasible, lpKnapsack, optimise, phase1, phase2, prepareBound, tangentBound, toInput, upperBound, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
 
@@ -59,7 +59,7 @@ describe('upperBound (M40)', () => {
       const settings = {
         ...SETTINGS,
         conditions: (cursed ? { 'item.upgrade_glitch.cursed': true } : {}) as Record<string, boolean | number>,
-        combat: { distanceMeters: near ? 0 : 20, headshotRate: r() < 0.5 ? 0 : 0.25 },
+        combat: { distanceMeters: near ? 0 : 20, headshotRate: r() < 0.5 ? 0 : 0.25, groundStaySeconds: 1.5 },
       };
       const souls = 4800 + Math.floor(r() * 4200); // ≤ 9000 (spec 5.3)
       const minGreen = Math.floor(r() * 3); // the green split (M40.3) only acts while greens are still needed
@@ -118,7 +118,7 @@ describe('upperBound (M40)', () => {
     for (let round = 0; checked < 60 && round < 200; round++) {
       const settings = {
         ...SETTINGS,
-        combat: { distanceMeters: r() < 0.5 ? 0 : 25, headshotRate: r() < 0.5 ? 0 : 0.3 },
+        combat: { distanceMeters: r() < 0.5 ? 0 : 25, headshotRate: r() < 0.5 ? 0 : 0.3, groundStaySeconds: 1.5 },
         target: { ...SETTINGS.target, bulletResistPct: r() < 0.3 ? -15 : 25, spiritResistPct: 10 },
       };
       const souls = 3000 + Math.floor(r() * 6000);
@@ -351,6 +351,21 @@ describe('optimise', () => {
     const lines = conditionsRelied(ds, p, { items: [PENALTY], abilities: ['locked', 'locked', 'locked', 'locked'], value: 0, ehp: 0 });
     expect(lines.some((l) => l.includes('Cursed Relic') && l.endsWith(': off'))).toBe(true);
     expect(lines.some((l) => l.includes('parried'))).toBe(false);
+  });
+
+  it('hasZone reads zone on damage profiles and conditions', () => {
+    expect(hasZone({ damage: [{ zone: true }], conditions: [] })).toBe(true);
+    expect(hasZone({ damage: [{}], conditions: [{ zone: true }] })).toBe(true);
+    expect(hasZone({ damage: [{ zone: false }], conditions: [{}] })).toBe(false);
+  });
+
+  it('mentions time in ground effects only when a zone effect is in the build', () => {
+    const AF = 'upgrade_thermal_detonator'; // Alchemical Fire: zone DoT and zone condition
+    const scored = (items: string[]) => ({ items, abilities: ['locked', 'locked', 'locked', 'locked'] as Scored['abilities'], value: 0, ehp: 0 });
+    const line = (o: Partial<OptimiseRequest>, items: string[]) => conditionsRelied(ds, problem({ souls: 9000, locks: items, ...o }), scored(items)).filter((l) => /ground effects/.test(l));
+    expect(line({}, [AF])).toEqual(['assumes 1.5 s in ground effects']);
+    expect(line({ settings: { ...SETTINGS, combat: { ...SETTINGS.combat, groundStaySeconds: 3 } } }, [AF])).toEqual(['assumes 3 s in ground effects']);
+    expect(line({}, [PENALTY])).toEqual([]);
   });
 
   it('an unmet EHP floor is reported in player words, naming the floor (final review 5)', () => {

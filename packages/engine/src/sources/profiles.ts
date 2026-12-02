@@ -18,6 +18,15 @@ const PAGE_CHAIN_REL_EPS = 5e-5;
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
+/**
+ * M42: ticks of a zone profile that land while the target stands in it. Tick k lands k × interval after contact (the first on
+ * contact); the target stays `min(duration, stay)` seconds and a tick landing exactly at the end still counts, so at most
+ * floor(stay / interval) + 1 of the profile's `ticks`. ASSUMPTION(A134).
+ */
+export function zoneTicks(ticks: number, interval: number, stay: number): number {
+  return Math.min(ticks, Math.floor(Math.max(0, stay) / interval + 1e-9) + 1);
+}
+
 function originOf(o: Owner): DamageSourceResult['origin'] {
   return o.kind === 'ability' && o.slot !== null
     ? { kind: 'ability', key: o.key, slot: o.slot }
@@ -70,6 +79,14 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
     durScaled = true;
     assumptions.push('A14'); // ASSUMPTION(A14): × (1 + stat%/100)
     return v * (1 + durPct / 100);
+  };
+
+  // M42: a zone profile counts only the first min(duration, stay) seconds of each use
+  const zone = (p.kind === 'dot' || p.kind === 'pulse') && p.zone === true;
+  const stay = env.input.combat.groundStaySeconds;
+  const zoneStep = (what: string, value: number, d: number) => {
+    assumptions.push('A134'); // ASSUMPTION(A134): the target stays groundStaySeconds in the area, then leaves
+    trace.set(`In the ground effect for min(${round4(d)}, ${round4(stay)}) = ${round4(Math.min(d, stay))} s: ${what}`, value, { sourceKey: o.key, citation: 'items', assumption: 'A134' });
   };
 
   const finish = (
@@ -136,15 +153,28 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         const inc = val(p.ramp.increasePerTick);
         const cap = Math.max(val(p.ramp.cap), dps);
         const ticks = Math.floor(duration / interval + 1e-9);
-        let sum = 0;
-        for (let k = 0; k < ticks; k++) sum += Math.min(dps + k * inc, cap);
+        const tickSum = (n: number): number => {
+          let sum = 0;
+          for (let k = 0; k < n; k++) sum += Math.min(dps + k * inc, cap);
+          return sum;
+        };
+        const sum = tickSum(ticks);
         const unit = dps > 0 ? hit.final / dps : unitFinal();
         assumptions.push('A29'); // A5 (each tick = dps × interval) does not hold for a ramp, so it is not listed
         perHit = { raw: hit.raw * interval, afterAmps: hit.afterAmps * interval, final: hit.final * interval };
         hitsPerUse = ticks;
         perUse = unit * sum * interval;
         trace.set(`Ramp: ${ticks} ticks, ${round4(dps)} + ${round4(inc)} per tick, cap ${round4(cap)}: Σ dps = ${round4(sum)}, after mitigation`, perUse, { citation: 'items', assumption: 'A29' });
+        // per second while active stays the full-duration figure (M42 changes the damage per use only)
         perSecond = duration > 0 ? perUse / duration : hit.final;
+        const n = zone ? zoneTicks(ticks, interval, Math.min(duration, stay)) : ticks;
+        if (n < ticks) {
+          // M42: the ramp (M24) counts only the ticks that land while the target stands in the area
+          const zsum = tickSum(n);
+          hitsPerUse = n;
+          perUse = unit * zsum * interval;
+          zoneStep(`${n} of ${ticks} ticks, Σ dps = ${round4(zsum)}`, perUse, duration);
+        } else if (zone) zoneStep(`all ${ticks} ticks`, perUse, duration);
       } else if (interval !== null && interval > 0) {
         // ASSUMPTION(A5): floor(duration / interval) ticks, each dps × interval
         const ticks = Math.floor(duration / interval + 1e-9);
@@ -152,9 +182,21 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         perHit = { raw: hit.raw * interval, afterAmps: hit.afterAmps * interval, final: hit.final * interval };
         hitsPerUse = ticks;
         perUse = hit.final * ticks * interval;
+        if (zone) {
+          // M42: only the ticks that land while the target stands in the area (the first on contact)
+          const n = zoneTicks(ticks, interval, Math.min(duration, stay));
+          hitsPerUse = n;
+          perUse = hit.final * n * interval;
+          zoneStep(`${n} of ${ticks} ticks`, perUse, duration);
+        }
       } else {
         perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
         perUse = hit.final * duration;
+        if (zone) {
+          // M42: a continuous DoT deals its rate for the seconds the target stands in the area
+          perUse = hit.final * Math.min(duration, Math.max(0, stay));
+          zoneStep(`${round4(hit.final)} per second`, perUse, duration);
+        }
       }
       if (perSecond === null) perSecond = hit.final;
       useCooldownForSustained = true;
@@ -186,6 +228,13 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         hitsPerUse = pulses;
         perUse = hit.final * pulses;
         perSecond = hit.final / interval;
+        if (zone) {
+          // M42: only the pulses that land while the target stands in the area (the first on contact)
+          const n = zoneTicks(pulses, interval, Math.min(duration, stay));
+          hitsPerUse = n;
+          perUse = hit.final * n;
+          zoneStep(`${n} of ${pulses} pulses`, perUse, duration);
+        }
       }
       useCooldownForSustained = true;
       break;

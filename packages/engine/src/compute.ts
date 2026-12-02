@@ -147,6 +147,12 @@ export interface FightMeta {
   weapon: { firstFireSeconds: number; cycleFireSeconds: number; firstReloadSeconds: number; reloadSeconds: number } | null;
   roles: Map<string, FightRole>;
   ramps: RampInfo[];
+  /** M42: source ids of zone profiles (`dot` / `pulse` with `zone: true`). */
+  zoneRows: Set<string>;
+  /** M42: zone toggles that are on, with the key of the ability or item that owns them (null: a global condition). */
+  zoneConds: Array<{ id: string; ownerKey: string | null }>;
+  /** M42: `combat.groundStaySeconds`. */
+  groundStaySeconds: number;
 }
 
 export interface CoreResult {
@@ -248,11 +254,12 @@ function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] 
 
 export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
   const sh = opts.shared;
-  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [] };
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0 };
   let input: BuildInput;
   let tooMany = false;
   if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
   else ({ input, tooMany } = normalise(draft));
+  meta.groundStaySeconds = input.combat.groundStaySeconds;
   const warnings: BuildWarning[] = [];
   const hero = sh ? sh.hero : dataset.heroes.find((h) => h.key === input.heroKey);
   if (!hero) {
@@ -782,6 +789,15 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
         } else meta.roles.set(id, { kind: 'skip' }); // melee triggers: no fight model
       }
     }
+  }
+  // M42: zone profiles and the zone toggles that are on (the fight counts them on only while the target stands in the area)
+  for (const o of owners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if ((p.kind === 'dot' || p.kind === 'pulse') && p.zone === true && byId.has(`${o.key}.${p.id}`)) meta.zoneRows.add(`${o.key}.${p.id}`);
+    }
+  }
+  for (const [id, def] of defs) {
+    if (def.kind === 'toggle' && def.zone === true && condValue(id).on) meta.zoneConds.push({ id, ownerKey: defOwner.get(id)?.key ?? null });
   }
   // M38: stacks conditions that store a ramp, and that the build's conditions don't set, follow the ramp during a fight
   for (const [id, def] of defs) {

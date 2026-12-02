@@ -36,7 +36,7 @@ const CLOSE = 'upgrade_close_range';
 const CLIP = 'upgrade_clip_size';
 const HEADSHOT = 'upgrade_headshot_booster';
 
-const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { distanceMeters: 5, headshotRate: 0.2 } });
+const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { ...emptyBuild().combat, distanceMeters: 5, headshotRate: 0.2 } });
 
 const YOU_VS_E1: BuildInputDraft = {
   heroKey: HERO,
@@ -186,7 +186,7 @@ describe('Lane tab', () => {
     await within(panel).findByTestId('lane-base', {}, { timeout: 15000 });
     // the request
     expect(w.reqs[0]).toMatchObject({ heroKey: HERO, partnerKey: HAZE, enemyKeys: [ABRAMS, LASH], souls: 3000, windowSeconds: 10 });
-    expect(w.reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2 });
+    expect(w.reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2, groundStaySeconds: 1.5 });
     // loadouts, with the boons-only fallback named; melee-heavy heroes named
     const loadouts = within(panel).getByTestId('lane-loadouts');
     expect(loadouts).toHaveTextContent('Haze lane build');

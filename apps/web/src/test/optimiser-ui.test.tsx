@@ -38,7 +38,7 @@ const ITEMS = [
   'upgrade_acolytes_glove',
 ];
 const ABILITIES: Scored['abilities'] = [1, 0, 0, 'locked'];
-const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { distanceMeters: 5, headshotRate: 0.2 } });
+const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { distanceMeters: 5, headshotRate: 0.2, groundStaySeconds: 1.5 } });
 
 /** The engine input the optimiser scores a build with (packages/optimiser toInput), built independently here. */
 function draftFor(req: OptimiseRequest, items: string[], abilities: Scored['abilities']): BuildInputDraft {
@@ -101,7 +101,7 @@ describe('Best build: open in calculator', () => {
     const shown = within(card).getByTestId('opt-measure').querySelector('[data-stat-value]')!.textContent;
     expect(shown).toBe(fmt(scored(reqs[0]!).value, 1));
     // the request carries the Build tab's settings
-    expect(reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2 });
+    expect(reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2, groundStaySeconds: 1.5 });
     fireEvent.click(within(card).getByRole('button', { name: 'Open in calculator' }));
     expect(screen.getByRole('tab', { name: 'Build' })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(statText('stat-sustainedInclProcs')).toBe(shown), { timeout: 15000 });
@@ -593,7 +593,7 @@ describe('Best build: the o share field', () => {
 describe('Best build: always-on only (request and link)', () => {
   const app = (opt?: OptSettings) => ({ mode: 'build' as const, left: inferno(), right: emptyBuild(), ...(opt ? { opt } : {}) });
   const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
-  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0 }, target: inferno().target };
+  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 }, target: inferno().target };
 
   it('o.a is written only when on, and read back', () => {
     const on = encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: true }));
@@ -675,5 +675,46 @@ describe('Best build: always-on only (request and link)', () => {
     const r = { status: 'done', proven: true, gapPct: null } as unknown as Parameters<typeof resultLabel>[0];
     expect(resultLabel(r, 10_000, false, true).detail).toBe('for always-on effects');
     expect(resultLabel(r, 10_000).detail).toBe('for these settings');
+  });
+});
+
+describe('Best build: abilities that are not counted', () => {
+  const heroAbilities = dataset.abilities.filter((a) => a.heroKey === HERO);
+  function withStatuses(statuses: Array<'unmodelled' | 'no_damage' | 'auto'>) {
+    const abilities = dataset.abilities.map((a) => ({ ...a }));
+    const mine = abilities.filter((a) => a.heroKey === HERO);
+    mine.forEach((a, i) => { a.modelStatus = (statuses[i] ?? 'auto') as typeof a.modelStatus; if (statuses[i]) a.name = `Ability ${'ABCD'[i]}`; });
+    return indexDataset({ ...dataset, abilities } as Dataset);
+  }
+  function mount(index: ReturnType<typeof indexDataset>) {
+    render(
+      <ToastProvider>
+        <DatasetProvider value={index}>
+          <OptimiserPanel hero={index.heroByKey.get(HERO)!} left={inferno()} opt={DEFAULT_OPT} onOptChange={() => {}} onOpen={() => {}} makeWorker={mockWorker().factory} />
+        </DatasetProvider>
+      </ToastProvider>,
+    );
+  }
+  const TAIL = "damage isn't modelled, so spirit items score lower than they should for this hero.";
+
+  it('lists exactly the unmodelled abilities, joined with "and", ignoring no_damage', () => {
+    expect(heroAbilities.length).toBeGreaterThanOrEqual(3);
+    mount(withStatuses(['unmodelled', 'unmodelled', 'no_damage']));
+    expect(screen.getByText(`Not counted yet: Ability A and Ability B. Their ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('joins three as "A, B and C"', () => {
+    mount(withStatuses(['unmodelled', 'unmodelled', 'unmodelled']));
+    expect(screen.getByText(`Not counted yet: Ability A, Ability B and Ability C. Their ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('uses the singular for one', () => {
+    mount(withStatuses(['unmodelled', 'no_damage']));
+    expect(screen.getByText(`Not counted yet: Ability A. Its ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('shows nothing when there are none', () => {
+    mount(withStatuses(['no_damage']));
+    expect(screen.queryByText(/Not counted yet/)).toBeNull();
   });
 });

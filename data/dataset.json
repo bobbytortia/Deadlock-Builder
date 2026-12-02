@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T04:18:16.760Z",
+    "pulledAt": "2026-12-02T04:41:07.357Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -57425,7 +57425,8 @@
             "cap": {
               "prop": "DPSMax"
             }
-          }
+          },
+          "zone": true
         }
       ],
       "conditions": [
@@ -57433,7 +57434,8 @@
           "kind": "toggle",
           "id": "item.upgrade_thermal_detonator.flask_active",
           "label": "Target stands in the flask (bullet resist reduced)",
-          "default": true
+          "default": true,
+          "zone": true
         }
       ],
       "modelStatus": "curated",

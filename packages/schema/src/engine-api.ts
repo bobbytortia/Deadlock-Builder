@@ -51,8 +51,13 @@ export const BuildInput = z.object({
       distanceMeters: z.number().min(0).max(200).default(0),
       /** Fraction of bullets that hit the head, 0–1. Blends crit and non-crit damage. */
       headshotRate: z.number().min(0).max(1).default(0),
+      /**
+       * M42: seconds the target stays in a ground effect (a `zone` profile or condition) after each cast, 0–30. Default 1.5.
+       * 0 = the contact tick only; at or above the effect's duration = the full duration.
+       */
+      groundStaySeconds: z.number().min(0).max(30).default(1.5),
     })
-    .default({ distanceMeters: 0, headshotRate: 0 }),
+    .default({ distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 }),
   target: TargetInput.default({
     maxHealth: 2500,
     currentHealthPct: 100,

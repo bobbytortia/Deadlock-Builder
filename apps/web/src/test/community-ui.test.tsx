@@ -184,7 +184,7 @@ describe('useLateSummary', () => {
     const a = stageSettings(inferno(), dataset);
     const { result, rerender } = renderHook(({ st }) => useLateSummary(builds, st), { wrapper, initialProps: { st: a } });
     await waitFor(() => expect(result.current[build.id]).toBeTruthy());
-    const b = stageSettings({ ...inferno(), combat: { distanceMeters: 30, headshotRate: 0 } }, dataset);
+    const b = stageSettings({ ...inferno(), combat: { distanceMeters: 30, headshotRate: 0, groundStaySeconds: 1.5 } }, dataset);
     rerender({ st: b });
     expect(result.current).toEqual({});
     await waitFor(() => expect(result.current[build.id]).toBeTruthy());

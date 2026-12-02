@@ -34,7 +34,7 @@ describe('context conditions', () => {
 
   it('context condition renders read-only with reason', () => {
     const { unmount } = renderWithData(
-      <ConditionsPanel build={build({ combat: { distanceMeters: 10, headshotRate: 0 } })} dispatch={noop} />,
+      <ConditionsPanel build={build({ combat: { distanceMeters: 10, headshotRate: 0, groundStaySeconds: 1.5 } })} dispatch={noop} />,
       indexWithContext(closeQuarters),
     );
     const row = screen.getByTestId('cond-global.close_quarters');
@@ -44,7 +44,7 @@ describe('context conditions', () => {
     expect(row).toHaveTextContent(/target within 15 m/);
     unmount();
     renderWithData(
-      <ConditionsPanel build={build({ combat: { distanceMeters: 30, headshotRate: 0 } })} dispatch={noop} />,
+      <ConditionsPanel build={build({ combat: { distanceMeters: 30, headshotRate: 0, groundStaySeconds: 1.5 } })} dispatch={noop} />,
       indexWithContext(closeQuarters),
     );
     expect(screen.getByTestId('cond-global.close_quarters')).toHaveTextContent(/Close Quarters: inactive/);

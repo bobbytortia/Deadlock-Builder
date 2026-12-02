@@ -206,3 +206,55 @@ describe('I3: latent holes', () => {
     }
   });
 });
+
+describe('M42: ground effects (Alchemical Fire at 1.5 s, zone toggle on)', () => {
+  const AF = 'upgrade_thermal_detonator';
+  const FLASK_ON = { 'item.upgrade_thermal_detonator.flask_active': true };
+  const at = (stay: number, conditions: Record<string, boolean | number> = FLASK_ON): OptimiseRequest['settings'] =>
+    ({ ...SETTINGS, conditions, combat: { ...SETTINGS.combat, groundStaySeconds: stay } });
+
+  it('the fight with the flask: the bound is at least the optimum and phase 2 proves the true best', () => {
+    for (const T of [3, 10, 30]) {
+      const spec: MeasureSpec = { kind: 'fight', windowSeconds: T };
+      const p = restricted(ds, { heroKey: 'hero_inferno', souls: 9000, measure: spec, settings: at(1.5) }, [AF, HV_MAG, SHREDDER, CQC]);
+      const prep = prepareBound(ds, p);
+      expect(prep.ok).toBe(true);
+      for (const partial of [[], [AF], [AF, HV_MAG]]) atLeast(boundWith(prep, partial, compatible(p, partial)), truthOver(ds, p, partial));
+      const res = phase2(ds, p, { items: [HV_MAG], abilities: NONE, value: 0, ehp: 0 }, { deadlineMs: 60_000 });
+      expect(res.proven).toBe(true);
+      expect(res.best.value).toBeCloseTo(truthOver(ds, p, []), 6);
+    }
+  });
+
+  it('weapon and combo with the flask at 1.5 s', () => {
+    for (const kind of ['weapon', 'combo'] as const) {
+      const p = restricted(ds, { heroKey: 'hero_inferno', souls: 9000, measure: { kind }, settings: at(1.5) }, [AF, HV_MAG, SHREDDER]);
+      const prep = prepareBound(ds, p);
+      for (const partial of [[], [AF]]) atLeast(boundWith(prep, partial, compatible(p, partial)), truthOver(ds, p, partial));
+    }
+  });
+
+  it('the real fight with the zone toggle on is at most the same build with the toggle on throughout', () => {
+    // the bound counts a toggle exactly as set (M40.2), i.e. on for the whole fight; M42 counts it on only while covered
+    const p = restricted(ds, { heroKey: 'hero_haze', souls: 9000, measure: { kind: 'fight', windowSeconds: 10 }, settings: at(1.5) }, [AF, HV_MAG]);
+    const zoned = truthOver(ds, p, [AF]);
+    const off = truthOver(ds, { ...p, req: { ...p.req, settings: at(1.5, { 'item.upgrade_thermal_detonator.flask_active': false }) } }, [AF]);
+    expect(zoned).toBeGreaterThan(off); // the 1.5 s of shred count
+    atLeast(boundWith(prepareBound(ds, p), [AF], compatible(p, [AF])), zoned);
+  });
+
+  it('a steady zone DoT cast near the end of the window: its per-use damage, not rate × time left (M40.7)', () => {
+    // The flask without its ramp (a steady 4500 dps, 0.5 s ticks) on a 2.9 s cooldown, T = 3: the cast at 2.9 has 0.1 s left.
+    // At 0.5 s in the area it deals 2 ticks (4500 per use) spread over 0.5 s: 4500 × 0.1 / 0.5 = 900 > rate × time left = 450.
+    // (Before the M40.7 zone rule the bound read 5840.7 against a true 6275.2.)
+    const data = mapItem(ds, AF, (i) => ({
+      ...i,
+      props: { ...i.props, AbilityCooldown: { ...i.props.AbilityCooldown!, value: { base: 2.9, scales: [] } }, DPS: { ...i.props.DPS!, value: { base: 4500, scales: [] } } },
+      damage: (i.damage as Array<Record<string, unknown>>).map(({ ramp: _ramp, ...d }) => d) as typeof i.damage,
+    }));
+    const p = restricted(data, { heroKey: 'hero_inferno', souls: 9000, measure: { kind: 'fight', windowSeconds: 3 }, settings: at(0.5, {}) }, [AF]);
+    const prep = prepareBound(data, p);
+    expect(prep.ok).toBe(true);
+    atLeast(boundWith(prep, [AF], compatible(p, [AF])), truthOver(data, p, [AF]));
+  });
+});

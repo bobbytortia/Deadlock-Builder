@@ -84,7 +84,7 @@ describe('ScaleType', () => {
 describe('BuildInput', () => {
   it('fills defaults', () => {
     const b = BuildInput.parse({ heroKey: 'hero_haze', boons: 0, abilities: ['locked', 0, 'locked', 'locked'], items: [] });
-    expect(b.combat).toEqual({ distanceMeters: 0, headshotRate: 0 });
+    expect(b.combat).toEqual({ distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 });
     expect(b.target.maxHealth).toBe(2500);
     expect(b.extra.spiritPower).toBe(0);
   });
@@ -281,5 +281,31 @@ describe('Task 14 schema additions', () => {
     const d = makeFixture();
     d.items[1]!.damage.push({ ...proc, id: 'acc', minTriggerDamage: { const: 5 }, accumulate: { windowSeconds: { prop: 'Nope' } } } as never);
     expect(issues(d)).toContainEqual(expect.stringContaining('unknown prop Nope'));
+  });
+});
+
+describe('ground effects (M42)', () => {
+  const base = { heroKey: 'hero_haze', boons: 0, abilities: ['locked', 0, 'locked', 'locked'], items: [] };
+  it('groundStaySeconds defaults to 1.5, also when an older input gives combat without it', () => {
+    expect(BuildInput.parse(base).combat.groundStaySeconds).toBe(1.5);
+    expect(BuildInput.parse({ ...base, combat: { distanceMeters: 20, headshotRate: 0.25 } }).combat).toEqual({ distanceMeters: 20, headshotRate: 0.25, groundStaySeconds: 1.5 });
+    expect(BuildInput.parse({ ...base, combat: { groundStaySeconds: 0 } }).combat.groundStaySeconds).toBe(0);
+    expect(BuildInput.parse({ ...base, combat: { groundStaySeconds: 30 } }).combat.groundStaySeconds).toBe(30);
+  });
+  it('groundStaySeconds must be within 0-30', () => {
+    expect(BuildInput.safeParse({ ...base, combat: { groundStaySeconds: -0.5 } }).success).toBe(false);
+    expect(BuildInput.safeParse({ ...base, combat: { groundStaySeconds: 30.5 } }).success).toBe(false);
+  });
+  it('zone: true is allowed on dot and pulse profiles and toggle conditions, and only as true', () => {
+    const common = { condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'x', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+    const dot = { ...common, id: 'd', kind: 'dot', dps: { const: 10 }, duration: { const: 5 }, tickInterval: { const: 0.5 } };
+    const pulse = { ...common, id: 'p', kind: 'pulse', perPulse: { const: 10 }, interval: { const: 1 }, duration: { const: 5 } };
+    expect(DamageProfile.parse({ ...dot, zone: true })).toMatchObject({ zone: true });
+    expect(DamageProfile.parse({ ...pulse, zone: true })).toMatchObject({ zone: true });
+    expect(DamageProfile.safeParse({ ...dot, zone: false }).success).toBe(false);
+    expect('zone' in DamageProfile.parse(dot)).toBe(false);
+    const toggle = { kind: 'toggle', id: 'item.x.in_area', label: 'In the area', default: true };
+    expect(ConditionDef.parse({ ...toggle, zone: true })).toMatchObject({ zone: true });
+    expect(ConditionDef.safeParse({ ...toggle, zone: false }).success).toBe(false);
   });
 });

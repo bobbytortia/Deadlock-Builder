@@ -1,6 +1,7 @@
 /**
  * Alchemical Fire: active flask, a ramping spirit DoT plus a bullet-resist reduction (wiki page Alchemical_Fire, rev 221885).
  * Tick model per the gate ruling: the page's tick model (damage on contact, then every TickRate) with the data values.
+ * The flask and its toggle are ground effects (M42): the target is in the area for `combat.groundStaySeconds` per cast (A134).
  */
 import type { Curation } from '../types.ts';
 
@@ -27,6 +28,8 @@ export const curation: Curation = {
       duration: { prop: 'AbilityDuration' },
       tickInterval: { prop: 'TickRate' },
       ramp: { increasePerTick: { prop: 'DPSIncrease' }, cap: { prop: 'DPSMax' } },
+      // M42 (A134): the flask is a ground area the target can walk out of; only the ticks while it stays in count
+      zone: true,
     },
   ],
   modifiers: [
@@ -49,6 +52,8 @@ export const curation: Curation = {
       id: 'item.upgrade_thermal_detonator.flask_active',
       label: 'Target stands in the flask (bullet resist reduced)',
       default: true,
+      // M42: in a fight the reduction holds only while the target stands in the flask
+      zone: true,
     },
   ],
   modelNotes:

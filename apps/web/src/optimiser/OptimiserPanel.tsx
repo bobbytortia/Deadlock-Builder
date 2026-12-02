@@ -99,6 +99,11 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
 
   const phaseText = found ? 'Proving' : o.progress?.phase === 2 ? 'Proving' : 'Searching';
   const unmodelled = dataset.items.filter((i) => i.modelStatus === 'unmodelled').map((i) => i.name);
+  const uncounted = useMemo(
+    () => dataset.abilities.filter((a) => a.heroKey === hero.key && a.modelStatus === 'unmodelled').map((a) => a.name),
+    [dataset, hero.key],
+  );
+  const uncountedList = uncounted.length > 1 ? `${uncounted.slice(0, -1).join(', ')} and ${uncounted.at(-1)}` : (uncounted[0] ?? '');
 
   return (
     <div className={css.panel}>
@@ -141,6 +146,11 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
         {unmodelled.length ? (
           <p className={css.note}>
             {unmodelled.join(', ')} {unmodelled.length > 1 ? 'are' : 'is'} not modelled, so {unmodelled.length > 1 ? 'they are' : 'it is'} never recommended.
+          </p>
+        ) : null}
+        {uncounted.length ? (
+          <p className={css.note}>
+            Not counted yet: {uncountedList}. {uncounted.length > 1 ? 'Their' : 'Its'} damage isn&apos;t modelled, so spirit items score lower than they should for this hero.
           </p>
         ) : null}
       </Panel>

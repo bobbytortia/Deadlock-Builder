@@ -12,7 +12,7 @@ const sample = (): BuildState => ({
   abilities: [2, 'locked', 0, 'locked'],
   items: ['upgrade_chain_lightning', 'upgrade_pristine_emblem'],
   conditions: { 'global.target_parried': true, 'ability.ability_sleep_dagger.target_hit': false },
-  combat: { distanceMeters: 20, headshotRate: 0.25 },
+  combat: { distanceMeters: 20, headshotRate: 0.25, groundStaySeconds: 1.5 },
   target: { ...DEFAULT_TARGET, maxHealth: 5000, bulletResistPct: 35 },
 });
 const app = (left: BuildState): AppState => ({ mode: 'build', left, right: emptyBuild() });
@@ -31,7 +31,7 @@ describe('share', () => {
   });
 
   it('omits default target, distance and headshot fields', () => {
-    const b = encodeBuild(idx, { ...sample(), combat: { distanceMeters: 0, headshotRate: 0 }, target: { ...DEFAULT_TARGET } });
+    const b = encodeBuild(idx, { ...sample(), combat: { distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 }, target: { ...DEFAULT_TARGET } });
     expect(b).not.toHaveProperty('d');
     expect(b).not.toHaveProperty('hs');
     expect(b).not.toHaveProperty('t');

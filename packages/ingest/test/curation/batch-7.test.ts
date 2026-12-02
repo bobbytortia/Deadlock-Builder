@@ -55,9 +55,10 @@ describe('batch 7 registry', () => {
 describe('active at 0 boons and 0 spirit power gives base value', () => {
   // Items with innate spirit power (Alchemical Fire +10, Decay +8, Phantom Strike +8) are taken to exactly 0 total SP
   // with a negative `extra.spiritPower`, so the base props apply and nothing is NaN.
-  it('Alchemical Fire (rev 221885): DPS 45, +7 per tick, cap 95, 10 ticks -> 373', () => {
+  it('Alchemical Fire (rev 221885): DPS 45, +7 per tick, cap 95, 10 ticks -> 373 when the target stays the whole 5 s', () => {
     // ticks k = 0..9: min(45 + 7k, 95) = 45, 52, 59, 66, 73, 80, 87, 94, 95, 95 -> sum 746 -> x 0.5 s = 373.
-    const r = at(0, ['upgrade_thermal_detonator']);
+    // The flask is a ground effect (M42): a stay of 30 s covers its whole duration.
+    const r = at(0, ['upgrade_thermal_detonator'], { combat: { groundStaySeconds: 30 } });
     expect(r.stats.spirit_power.value).toBe(0);
     const s = src(r, 'upgrade_thermal_detonator.flask');
     expect(s.perUse).toBeCloseTo(373, 9);
@@ -99,9 +100,9 @@ describe('active at 0 boons and 0 spirit power gives base value', () => {
 });
 
 describe('Alchemical Fire (rev 221885)', () => {
-  it('at its own +10 SP the ramp totals 390.6 and sustains 390.6 / 30', () => {
+  it('at its own +10 SP the ramp totals 390.6 and sustains 390.6 / 30 when the target stays the whole 5 s', () => {
     // DPS 45 + 0.2 x 10 = 47, increase 7 + 0.04 x 10 = 7.4, cap 95 + 0.4 x 10 = 99: 47, 54.4, ..., 98.8, 99, 99 -> 781.2 x 0.5.
-    const r = run(['upgrade_thermal_detonator']);
+    const r = run(['upgrade_thermal_detonator'], { combat: { groundStaySeconds: 5 } });
     expect(r.stats.spirit_power.value).toBe(10);
     const s = src(r, 'upgrade_thermal_detonator.flask');
     expect(s.perUse).toBeCloseTo(390.6, 9);
@@ -110,6 +111,20 @@ describe('Alchemical Fire (rev 221885)', () => {
     // A5 (each tick = dps x interval) contradicts the ramp: only A29 is listed, by the curation and by the engine row
     expect(s.assumptions).not.toContain('A5');
     expect(registry.items['upgrade_thermal_detonator']!.damage[0]!.assumptions).toEqual(['A29']);
+  });
+  it('M42: the flask and its toggle are ground effects; at the default 1.5 s only the ticks at 0, 0.5, 1, 1.5 count', () => {
+    const cur = registry.items['upgrade_thermal_detonator']!;
+    expect(cur.damage[0]).toMatchObject({ id: 'flask', kind: 'dot', zone: true });
+    expect(cur.conditions[0]).toMatchObject({ kind: 'toggle', id: 'item.upgrade_thermal_detonator.flask_active', zone: true });
+    // (47 + 54.4 + 61.8 + 69.2) x 0.5 = 116.2; sustained 116.2 / 30; per second while active stays 390.6 / 5
+    const s = src(run(['upgrade_thermal_detonator']), 'upgrade_thermal_detonator.flask');
+    expect(s.perUse).toBeCloseTo(116.2, 9);
+    expect(s.hitsPerUse).toBe(4);
+    expect(s.sustainedPerSecond).toBeCloseTo(116.2 / 30, 9);
+    expect(s.perSecond).toBeCloseTo(390.6 / 5, 9);
+    expect(s.assumptions).toEqual(expect.arrayContaining(['A29', 'A134']));
+    // 0 s: the contact tick only, 47 x 0.5
+    expect(src(run(['upgrade_thermal_detonator'], { combat: { groundStaySeconds: 0 } }), 'upgrade_thermal_detonator.flask').perUse).toBeCloseTo(23.5, 9);
   });
   it('lowers bullet resist by 7 + 0.055 x 10 = 7.55% while the flask is on, and not when toggled off', () => {
     const on = run(['upgrade_thermal_detonator'], { heroKey: 'hero_haze' });

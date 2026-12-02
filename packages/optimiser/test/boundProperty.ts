@@ -71,6 +71,8 @@ export interface PropertyResult {
   negativeResist: number;
   minEhpProblems: number;
   trickyOwned: number;
+  /** Problems whose candidates include every `always` item. */
+  alwaysOwned: number;
 }
 
 export interface PropertyOptions {
@@ -83,6 +85,12 @@ export interface PropertyOptions {
   soulsMax: number;
   heroes?: string[];
   measures?: Array<MeasureSpec['kind']>;
+  /** Candidates every problem includes (when the hero can buy them within the souls). */
+  always?: string[];
+  /** Condition states set on top of the random ones. */
+  conditions?: Record<string, boolean | number>;
+  /** Choices for `combat.groundStaySeconds` (M42); absent: 1.5 with no random draw. */
+  stays?: number[];
   log?: (line: string) => void;
 }
 
@@ -124,7 +132,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
   const heroes = o.heroes ?? ds.heroes.map((h) => h.key);
   const kinds = o.measures ?? ['weapon', 'combo', 'fight'];
   const itemByKey = new Map(ds.items.map((i) => [i.key, i] as const));
-  const res: PropertyResult = { problems: 0, partials: 0, infinite: 0, violations: [], worstRatio: Infinity, tangentChecks: 0, worstTangentRatio: Infinity, byMeasure: {}, resist100: 0, negativeResist: 0, minEhpProblems: 0, trickyOwned: 0 };
+  const res: PropertyResult = { problems: 0, partials: 0, infinite: 0, violations: [], worstRatio: Infinity, tangentChecks: 0, worstTangentRatio: Infinity, byMeasure: {}, resist100: 0, negativeResist: 0, minEhpProblems: 0, trickyOwned: 0, alwaysOwned: 0 };
   let attempts = 0;
   while (res.problems < o.problems && attempts < o.problems * 20) {
     attempts++;
@@ -134,7 +142,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
     const minGreen = Math.floor(r() * 3);
     const settings: OptimiseRequest['settings'] = {
       conditions: {},
-      combat: { distanceMeters: pick([0, 0, 10, 20, 30]), headshotRate: pick([0, 0, 0.15, 0.3, 0.6]) },
+      combat: { distanceMeters: pick([0, 0, 10, 20, 30]), headshotRate: pick([0, 0, 0.15, 0.3, 0.6]), groundStaySeconds: o.stays ? pick(o.stays) : 1.5 }, // M42 (no draw by default, so older seeds keep their problems)
       target: {
         maxHealth: pick([1500, 2500, 4000]),
         currentHealthPct: r() < 0.6 ? 100 : 20 + Math.round(r() * 80),
@@ -148,7 +156,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
     const base0 = buildProblem(ds, { heroKey, souls, measure: spec, minGreen, locks: [], excludes: [], settings });
     if ('status' in base0) continue;
     // tricky items first, then greens for the minimum, then fillers
-    const want = new Set<string>();
+    const want = new Set<string>((o.always ?? []).filter((k) => base0.byKey[k] !== undefined && base0.byKey[k]!.cost <= souls));
     const tricky = TRICKY.filter((k) => base0.byKey[k] !== undefined && base0.byKey[k]!.cost <= souls);
     const nTricky = Math.min(tricky.length, 3 + Math.floor(r() * 3), o.candidates - minGreen - 1);
     while (want.size < nTricky) want.add(pick(tricky));
@@ -165,6 +173,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
       }
     }
     for (const c of ds.globalConditions) if (c.kind === 'toggle' && r() < 0.4) settings.conditions[c.id] = r() < 0.5;
+    Object.assign(settings.conditions, o.conditions ?? {});
     const withEhp = r() < 0.15;
     const p0 = buildProblem(ds, { heroKey, souls, measure: spec, minGreen, locks: [], excludes: [], settings });
     if ('status' in p0) continue;
@@ -182,6 +191,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
     if (settings.target.bulletResistPct === 100 || settings.target.spiritResistPct === 100) res.resist100++;
     if (settings.target.bulletResistPct < 0 || settings.target.spiritResistPct < 0) res.negativeResist++;
     res.trickyOwned += p.candidates.filter((c) => TRICKY.includes(c.key)).length;
+    if ((o.always ?? []).every((k) => p.candidates.some((c) => c.key === k))) res.alwaysOwned++;
     const entries = [...scores].map(([k, v]) => ({ items: k === '' ? [] : k.split(','), v }));
     for (let j = 0; j < o.partials; j++) {
       const partial = j === 0 ? [] : p.candidates.filter(() => r() < 0.3).map((c) => c.key);

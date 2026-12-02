@@ -65,6 +65,11 @@ export const ConditionDef = z.discriminatedUnion('kind', [
     id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
     label: z.string().min(1),
     default: z.boolean(),
+    /**
+     * M42: the condition holds only while the target stands in a ground area (Alchemical Fire's flask). In the fight measure it
+     * counts as on only for the seconds the target stays in it (`combat.groundStaySeconds` after each cast of its owner).
+     */
+    zone: z.literal(true).optional(),
   }),
   z.object({
     kind: z.literal('stacks'),
@@ -205,6 +210,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     tickInterval: ValueRef.nullable(),
     /** Ramping DoT (M24, Alchemical Fire): tick k (from 0, first on contact) deals min(dps + k × increasePerTick, cap) × interval. */
     ramp: z.object({ increasePerTick: ValueRef, cap: ValueRef }).optional(),
+    /** M42: a ground area the target can walk out of: only ticks in the first min(duration, combat.groundStaySeconds) count. */
+    zone: z.literal(true).optional(),
   }),
   /** Fixed damage every `interval` seconds while active (e.g. Torment Pulse). */
   z.object({
@@ -214,6 +221,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     interval: ValueRef,
     /** Null or absent: a passive pulse with no end (M30); perSecond = sustained = perPulse ÷ interval, one pulse per use. */
     duration: ValueRef.nullable().optional(),
+    /** M42: as on `dot` (a pulse with no duration is not a ground area and ignores it). */
+    zone: z.literal(true).optional(),
   }),
   /** Percentage-of-health damage (e.g. Toxic Bullets bleed). */
   z.object({

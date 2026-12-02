@@ -51,3 +51,18 @@ describe('M40 bound: randomized property (gate finding I4, small seeded version)
     expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
   });
 });
+
+describe('M42: the bound with ground effects (Alchemical Fire in every problem, the flask toggle on)', () => {
+  it('is at least the brute-force optimum at 1.5 s in the flask, and at other stays', { timeout: 120_000 }, () => {
+    const AF = 'upgrade_thermal_detonator';
+    const conditions = { 'item.upgrade_thermal_detonator.flask_active': true };
+    for (const [seed, stays] of [[20261202, [1.5]], [20261203, [0, 0.5, 3, 30]]] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 6, candidates: 6, partials: 8, soulsMin: 4000, soulsMax: 20000, always: [AF], conditions, stays: [...stays], measures: ['fight', 'fight', 'combo', 'weapon'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(6);
+      expect(res.alwaysOwned).toBe(6);
+      expect(res.byMeasure.fight ?? 0).toBeGreaterThan(8);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});

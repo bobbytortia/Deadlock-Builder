@@ -1,6 +1,6 @@
 import type { BuildInputDraft, Dataset, DamageSourceResult, FightResult } from '@dbm/schema';
 import { computeCore } from './compute.ts';
-import type { CoreResult, FightMeta } from './compute.ts';
+import type { CoreOpts, CoreResult, FightMeta } from './compute.ts';
 
 /**
  * M38: the average of a stacks ramp over a fight of `seconds`, starting from zero stacks at t = 0.
@@ -39,30 +39,65 @@ function fireSeconds(w: NonNullable<FightMeta['weapon']>, seconds: number): numb
   return fire;
 }
 
-/** Fires of a proc in [0, T): at each qualifying cast time, at least `period` apart (Infinity = the first only). */
-function procFires(times: number[], period: number | null): number {
+/** Fires of a proc in [0, T): at each qualifying cast time, at least `period` apart (Infinity = the first only). Their times. */
+function procFires(times: number[], period: number | null): number[] {
   const sorted = [...times].sort((a, b) => a - b);
-  if (period === null) return sorted.length;
+  if (period === null) return sorted;
   let last = -Infinity;
-  let n = 0;
+  const out: number[] = [];
   for (const t of sorted) {
     if (t - last >= period - 1e-9) {
-      n++;
+      out.push(t);
       last = t;
     }
   }
+  return out;
+}
+
+/** M42: half-open time intervals [a, b) inside the window, sorted and disjoint. `null` = the whole window. */
+type Mask = ReadonlyArray<readonly [number, number]> | null;
+
+/** Sorts and merges intervals (overlapping or touching ones become one); empty ones are dropped. */
+function mergeIntervals(xs: ReadonlyArray<readonly [number, number]>): Array<[number, number]> {
+  const sorted = xs.filter(([a, b]) => b > a).map(([a, b]) => [a, b] as [number, number]).sort((x, y) => x[0] - y[0]);
+  const out: Array<[number, number]> = [];
+  for (const [a, b] of sorted) {
+    const last = out[out.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}
+/** Length of [a, b) inside the mask. */
+function lengthIn(a: number, b: number, mask: NonNullable<Mask>): number {
+  let n = 0;
+  for (const [lo, hi] of mask) n += Math.max(0, Math.min(b, hi) - Math.max(a, lo));
   return n;
 }
+const inMask = (t: number, mask: NonNullable<Mask>): boolean => mask.some(([lo, hi]) => t >= lo && t < hi);
 
 /**
  * M38: damage over a fight window, from one computeBuild report.
  * ASSUMPTION(A121): ideal rotation. The weapon fires from t = 0 (full magazine, reload between), every ability and item active is cast at t = 0
  * and again each cooldown while t < T, with no cast time, travel time or downtime; overlapping casts of a DoT stack.
  */
-function fromReport(core: CoreResult, seconds: number): FightResult {
+/**
+ * M42: with a `mask`, only the part of the fight inside the mask counts (the times when a set of zone conditions is on): firing
+ * seconds inside it, cast damage spread over its duration inside it, proc fires inside it. `timeline` is the weapon's firing
+ * timeline (the build with its conditions as set), shared by every part.
+ */
+function fromReport(core: CoreResult, seconds: number, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon): FightResult {
   const { report, meta } = core;
   const bySource: Record<string, number> = {};
-  const fire = meta.weapon ? fireSeconds(meta.weapon, seconds) : 0;
+  const fire = timeline ? fireSeconds(timeline, seconds) : 0;
+  // M42: firing seconds inside the mask, and their share of all firing seconds
+  let fireShare = 1;
+  let fireMasked = fire;
+  if (mask !== null) {
+    fireMasked = timeline ? mask.reduce((n, [a, b]) => n + fireSeconds(timeline, b) - fireSeconds(timeline, a), 0) : 0;
+    fireShare = fire > 0 ? fireMasked / fire : 0;
+  }
+  const stay = meta.groundStaySeconds;
 
   // cast times per ability: its first row with a cooldown sets the rhythm
   const abilityCooldown = new Map<string, number | null>();
@@ -74,13 +109,19 @@ function fromReport(core: CoreResult, seconds: number): FightResult {
 
   const castDamage = (s: DamageSourceResult): number => {
     // M30: a passive pulse with no end deals its per-second figure for the whole window
-    if (s.profileKind === 'pulse' && s.durationSeconds === null && s.cooldownSeconds === null && s.perSecond !== null) return s.perSecond * seconds;
+    if (s.profileKind === 'pulse' && s.durationSeconds === null && s.cooldownSeconds === null && s.perSecond !== null) {
+      return s.perSecond * (mask === null ? seconds : lengthIn(0, seconds, mask));
+    }
     const perUse = s.perUse ?? 0;
     if (perUse <= 0) return 0;
+    // M42: a zone profile's damage per use falls in the first min(duration, stay) seconds (0: the contact tick only)
+    const spread = s.durationSeconds !== null && meta.zoneRows.has(s.id) ? Math.min(s.durationSeconds, Math.max(0, stay)) : s.durationSeconds;
     let total = 0;
     for (const t of castTimes(s.cooldownSeconds, seconds)) {
       // the part of the effect that falls inside the window: ticks landing before T
-      const frac = s.durationSeconds !== null && s.durationSeconds > 0 ? Math.min(1, (seconds - t) / s.durationSeconds) : 1;
+      let frac: number;
+      if (mask === null) frac = spread !== null && spread > 0 ? Math.min(1, (seconds - t) / spread) : 1;
+      else frac = spread !== null && spread > 0 ? lengthIn(t, Math.min(seconds, t + spread), mask) / spread : inMask(t, mask) ? 1 : 0;
       total += perUse * frac;
     }
     return total;
@@ -89,7 +130,7 @@ function fromReport(core: CoreResult, seconds: number): FightResult {
   for (const s of report.sources) {
     if (s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy' || s.origin.kind === 'alt_fire') continue; // excluded
     if (s.origin.kind === 'weapon') {
-      bySource[s.id] = (s.perSecond ?? 0) * fire;
+      bySource[s.id] = (s.perSecond ?? 0) * fireMasked;
       continue;
     }
     const role = meta.roles.get(s.id);
@@ -103,10 +144,11 @@ function fromReport(core: CoreResult, seconds: number): FightResult {
         const period = s.sustainedPerSecond !== null && s.sustainedPerSecond > 0 && perUse > 0 ? perUse / s.sustainedPerSecond : null;
         d = Math.min(d, perUse * castTimes(period, seconds).length);
       }
-      bySource[s.id] = d;
+      bySource[s.id] = mask === null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
     } else if (role.kind === 'proc') {
       const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, timesOf);
-      const fires = procFires(times, role.period);
+      const at = procFires(times, role.period);
+      const fires = mask === null ? at.length : at.filter((t) => inMask(t, mask)).length;
       bySource[s.id] = fires * role.perFire;
       for (const n of role.nested) bySource[n.id] = fires * n.perFire;
     }
@@ -131,15 +173,62 @@ function longestCooldownTimes(keys: string[], cd: Map<string, number | null>, ti
   return best === null ? [] : timesOf(best);
 }
 
+/**
+ * M42: the seconds a zone condition is on in [0, T): each cast of its owner covers min(duration, stay) seconds from its cast
+ * time (clipped to the window, overlaps merged). The owner's casts and duration are read from its zone row, else its first row
+ * with a cooldown, else its first row; an owner with no row (or a global condition) is one cast at t = 0 with no end.
+ * ASSUMPTION(A134).
+ */
+function zoneCoverage(core: CoreResult, ownerKey: string | null, stay: number, seconds: number): Array<[number, number]> {
+  const rows = ownerKey === null ? [] : core.report.sources.filter((s) => (s.origin.kind === 'ability' || s.origin.kind === 'item') && s.origin.key === ownerKey);
+  const row = rows.find((s) => core.meta.zoneRows.has(s.id)) ?? rows.find((s) => s.cooldownSeconds !== null) ?? rows[0];
+  const length = Math.min(row?.durationSeconds ?? Infinity, Math.max(0, stay));
+  const times = row ? castTimes(row.cooldownSeconds, seconds) : seconds > 0 ? [0] : [];
+  return mergeIntervals(times.map((t) => [t, Math.min(seconds, t + length)] as const));
+}
+
 export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): FightResult {
   if (!Number.isFinite(windowSeconds)) throw new RangeError('windowSeconds must be a finite number');
   const seconds = Math.max(0, windowSeconds);
   let core = computeCore(dataset, input, {});
+  let opts: CoreOpts = {};
   // M38: a stored ramp replaces the default stack count with its average over the window (a build's own value still wins)
   const ramps = core.meta.ramps.filter((r) => !r.explicit);
   if (ramps.length > 0) {
-    const stackOverrides = new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const));
-    core = computeCore(dataset, input, { stackOverrides });
+    opts = { stackOverrides: new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const)) };
+    core = computeCore(dataset, input, opts);
   }
-  return fromReport(core, seconds);
+  const zones = core.meta.zoneConds;
+  if (zones.length === 0 || !(seconds > 0)) return fromReport(core, seconds);
+
+  // M42: a zone condition that is on counts as on only while the target stands in the area. The window splits at every edge
+  // of the covered seconds; each piece is scored with the build whose zone conditions outside their coverage are off.
+  const stay = core.meta.groundStaySeconds;
+  const covers = zones.map((z) => zoneCoverage(core, z.ownerKey, stay, seconds));
+  const cuts = [...new Set([0, seconds, ...covers.flat(2)])].filter((t) => t >= 0 && t <= seconds).sort((a, b) => a - b);
+  const masks = new Map<string, Array<[number, number]>>();
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const a = cuts[i]!;
+    const b = cuts[i + 1]!;
+    if (!(b > a)) continue;
+    const mid = (a + b) / 2;
+    const off = zones.filter((_, k) => !covers[k]!.some(([lo, hi]) => mid >= lo && mid < hi)).map((z) => z.id);
+    const key = off.join('\n');
+    const m = masks.get(key) ?? [];
+    m.push([a, b]);
+    masks.set(key, m);
+  }
+  const total: FightResult = { total: 0, bySource: {} };
+  for (const [key, m] of masks) {
+    let part = core;
+    if (key !== '') {
+      const conditions = { ...(input.conditions ?? {}) };
+      for (const id of key.split('\n')) conditions[id] = false;
+      part = computeCore(dataset, { ...input, conditions }, opts);
+    }
+    const r = fromReport(part, seconds, mergeIntervals(m), core.meta.weapon);
+    for (const [id, v] of Object.entries(r.bySource)) total.bySource[id] = (total.bySource[id] ?? 0) + v;
+  }
+  for (const v of Object.values(total.bySource)) total.total += v;
+  return total;
 }

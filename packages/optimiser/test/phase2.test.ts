@@ -59,7 +59,7 @@ describe('upperBound (M40)', () => {
       const settings = {
         ...SETTINGS,
         conditions: (cursed ? { 'item.upgrade_glitch.cursed': true } : {}) as Record<string, boolean | number>,
-        combat: { distanceMeters: near ? 0 : 20, headshotRate: r() < 0.5 ? 0 : 0.25 },
+        combat: { distanceMeters: near ? 0 : 20, headshotRate: r() < 0.5 ? 0 : 0.25, groundStaySeconds: 1.5 },
       };
       const souls = 4800 + Math.floor(r() * 4200); // ≤ 9000 (spec 5.3)
       const minGreen = Math.floor(r() * 3); // the green split (M40.3) only acts while greens are still needed
@@ -118,7 +118,7 @@ describe('upperBound (M40)', () => {
     for (let round = 0; checked < 60 && round < 200; round++) {
       const settings = {
         ...SETTINGS,
-        combat: { distanceMeters: r() < 0.5 ? 0 : 25, headshotRate: r() < 0.5 ? 0 : 0.3 },
+        combat: { distanceMeters: r() < 0.5 ? 0 : 25, headshotRate: r() < 0.5 ? 0 : 0.3, groundStaySeconds: 1.5 },
         target: { ...SETTINGS.target, bulletResistPct: r() < 0.3 ? -15 : 25, spiritResistPct: 10 },
       };
       const souls = 3000 + Math.floor(r() * 6000);

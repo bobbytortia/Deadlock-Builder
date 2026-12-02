@@ -495,7 +495,8 @@ new damage formula: it only decides how often each existing figure is counted in
   with a reload between. Damage = the weapon's `perSecond` × seconds of firing inside T. For a long window this tends to
   `sustainedPerSecond` × T; a short window is higher because it starts with a full magazine. Alt fire and melee are excluded.
 - **Casts:** an ability, an item active or an extra cast (M31) is cast at t = 0 and again every `cooldownSeconds` while t < T (no cooldown: once).
-  Each cast adds `perUse`; a cast with a `durationSeconds` (DoT, pulse) adds `perUse` × min(1, (T − t) / duration), the ticks landing before T.
+  Each cast adds `perUse`; a cast with a `durationSeconds` (DoT, pulse) adds `perUse` × min(1, (T − t) / duration), the ticks landing before T
+  (a zone row spreads over min(duration, stay) instead, M42).
   Overlapping casts of one DoT stack. A passive endless pulse (M30) adds `perSecond` × T. Extra targets are excluded.
 - **Bullet and headshot procs, build-ups** (M15 `procIds`): `perSecond` × seconds of firing. A magazine-limited proc (M35) is capped at
   `perUse` per use, a use every `perUse ÷ sustainedPerSecond` seconds. Rows an `onTrigger` reaches are counted through their parent.
@@ -640,7 +641,8 @@ firing seconds ÷ cooldown) × damage, with firing seconds ≤ min(T, A_max ÷ b
 gets its own ceiling); magazine-limited rows also ≤ per-use × uses; refresh build-ups per-second × firing seconds; others
 pellets × A ÷ shots × triggered per-use. Casts: each cast at t adds perUse × min(1, (T − t)/duration), not monotone in duration
 (ticks are floored); it is bounded by min(perUse, ρ × (T − t)) with ρ the row's steady per-second damage (DoT without ramp, pulse,
-non-compounding percent of health, where perUse ≤ ρ × duration), else perUse; a passive endless pulse adds perSecond × T.
+non-compounding percent of health, where perUse ≤ ρ × duration), else perUse; a zone row (M42) takes perUse (it spreads over
+min(duration, stay), so near T it can outrun ρ × (T − t)); a passive endless pulse adds perSecond × T.
 Ability-triggered procs: fires ≤ min(the best `unlocks` abilities' cast counts, 1 + floor(T ÷ the proc's period)) × the per-fire
 damage (M38's greedy firing is not monotone in cooldowns, its count is). Extra casts: the item's cast count × the extra per-use.
 
@@ -714,3 +716,33 @@ partials; seeds 21 and 22, weapon only, 11 candidates and 12 partials), 4,577 pa
 0 violations; the smallest bound ÷ optimum is 1 − 3e-16 (float noise at leaves). The same run on the bound before the gate
 fixes finds 6, 4 and 18 violations on seeds 1 to 3, every one at a 100% resist. `dpRoom` equals a brute-force integer knapsack
 (souls, slots, green quota) on 400 random instances and never exceeds the LP.
+
+## Ground effects (2026-12-02)
+
+## M42. Time in ground effects (`items`; Alchemical Fire rev 221885; spec ground-effects, piece 2)
+The flask "explodes on contact, creating an area that does increasing Spirit Damage per second and reduces enemy Bullet Resist":
+the damage and the reduction hold only while the target stands in the area. How long it stays is a setting,
+`combat.groundStaySeconds` (s, 0 to 30, default 1.5), the same for every ground effect; the stay is **A134**.
+- **Zone profiles** (`dot` or `pulse` with `zone: true`): each use counts only the ticks that land in the first
+  L = min(duration, s) seconds. Tick k lands k × interval after contact, the first on contact (as M24, A29), and a tick at exactly
+  L counts, so ticks = min(floor(duration ÷ interval), floor(L ÷ interval) + 1). A ramp (M24) sums only those ticks. A continuous
+  DoT deals dps × L. s = 0 is the contact tick only; s ≥ duration is the full duration, identical to the number without `zone`.
+  This changes `hitsPerUse`, `perUse`, the combo and the fight; `sustainedPerSecond` = the new `perUse` ÷ cooldown (A13);
+  `perSecond` (while active) and `durationSeconds` are unchanged. A pulse with no duration (M30) is not a ground area: unchanged.
+  Example (W-G1): Alchemical Fire at its own +10 SP, s = 1.5: ticks at 0, 0.5, 1, 1.5: (47 + 54.4 + 61.8 + 69.2) × 0.5 = 116.2
+  (390.6 over the full 5 s); s = 1.2: 3 ticks, 81.6; s = 0: 23.5.
+- **Fight** (M38): a zone row's cast spreads its `perUse` over L instead of its duration (L = 0: all of it at the cast time).
+  A `toggle` condition with `zone: true` that is on counts as on only for its covered seconds: each cast of its owner (the
+  owner's zone row, else its first row with a cooldown, else its first row; no row or a global condition: one cast at t = 0)
+  covers [t, t + min(duration, s)), clipped to [0, T), overlaps merged. The window splits at the edges of the covered seconds;
+  each piece is scored by M38 with the zone conditions that are not covered there turned off (several zone conditions: one
+  build per combination that occurs): the weapon and rate rows by their firing seconds inside the piece (their share of the
+  firing seconds for a magazine-limited row), a cast by its spread inside the piece (an instant one by its cast time), an
+  ability-triggered proc by its fire times. The firing timeline is the build's as set. A zone condition that is off is off for
+  the whole fight, with no blending. Other measures keep the condition as set.
+  Example (W-G7): Haze fixture, a zone toggle with 20% bullet shred, one cast at t = 0, s = 1.5, T = 10: firing seconds 1.5
+  covered and 3.8 not, weapon = 5.26 × 9.5238 × (1.2 × 1.5 + 3.8).
+- **Bound** (M40): zone ticks are non-decreasing in duration (M40.4 holds); M40.7 takes a zone row's `perUse` per cast; a zone
+  condition is taken as set, i.e. on for the whole fight, which is at least the split (the split only turns conditions off, and
+  every engine step is non-decreasing in the stats they give, M40.4). Evidence: `soundness.test.ts` and
+  `bound-property.test.ts` (Alchemical Fire in every problem, the flask toggle on, stays 0 to 30 s).

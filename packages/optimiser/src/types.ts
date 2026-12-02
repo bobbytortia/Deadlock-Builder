@@ -3,7 +3,8 @@ import type { BuildInput, MeasureSpec, TargetInput } from '@dbm/schema';
 /** The user's My-build settings the optimiser scores under (the same shape as apps/web's BuildState pick). */
 export interface Settings {
   conditions: Record<string, boolean | number>;
-  combat: { distanceMeters: number; headshotRate: number };
+  /** `groundStaySeconds`: M42's time in ground effects (the engine's default is 1.5). */
+  combat: { distanceMeters: number; headshotRate: number; groundStaySeconds: number };
   target: TargetInput;
 }
 

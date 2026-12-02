@@ -1023,7 +1023,10 @@ class Evaluator {
     return weaponFight + this.bestTierSum(this.ab.fight);
   }
 
-  /** M40.7: a cast row inside the window, with the DoT fraction replaced by min(perUse, rate × time left). */
+  /**
+   * M40.7: a cast row inside the window, with the DoT fraction replaced by min(perUse, rate × time left). A zone row (M42) spreads
+   * its per-use damage over min(duration, stay), which can outrun its steady rate near the window's end: it takes perUse.
+   */
   private castEnv(r: DamageSourceResult, p: DamageProfile | undefined): number {
     const T = this.T;
     if (!(T > 0)) return 0;
@@ -1033,7 +1036,8 @@ class Evaluator {
     let rho = Infinity;
     if (r.durationSeconds !== null && r.durationSeconds > 0 && r.perSecond !== null && p !== undefined) {
       const steady = (p.kind === 'dot' && p.ramp === undefined) || p.kind === 'pulse' || (p.kind === 'percent_health' && !(p.of === 'current' && p.compounding === true));
-      if (steady) rho = r.perSecond;
+      const zone = (p.kind === 'dot' || p.kind === 'pulse') && p.zone === true;
+      if (steady && !zone) rho = r.perSecond;
     }
     let total = 0;
     for (const t of castTimes(r.cooldownSeconds, T)) total += Math.min(perUse, rho * (T - t));

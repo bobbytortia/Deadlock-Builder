@@ -10,7 +10,12 @@ export type Abilities = [AbilityState, AbilityState, AbilityState, AbilityState]
 export interface Combat {
   distanceMeters: number;
   headshotRate: number;
+  /** M42: seconds the target stays in a ground effect per cast (0–30, default 1.5). */
+  groundStaySeconds: number;
 }
+
+/** M42: the default time in ground effects. */
+export const DEFAULT_GROUND_STAY_SECONDS = 1.5;
 
 /** Where a build came from: a community build at a stage. `edited` flips once the user changes anything. */
 export interface BuildOrigin {
@@ -54,7 +59,7 @@ export function emptyBuild(): BuildState {
     abilities: ['locked', 'locked', 'locked', 'locked'],
     items: [],
     conditions: {},
-    combat: { distanceMeters: 0, headshotRate: 0 },
+    combat: { distanceMeters: 0, headshotRate: 0, groundStaySeconds: DEFAULT_GROUND_STAY_SECONDS },
     target: { ...DEFAULT_TARGET },
   };
 }
@@ -110,6 +115,7 @@ function reduceBuild(state: BuildState, action: BuildAction): BuildState {
         combat: {
           distanceMeters: clamp(action.patch.distanceMeters ?? state.combat.distanceMeters, 0, 200),
           headshotRate: clamp(action.patch.headshotRate ?? state.combat.headshotRate, 0, 1),
+          groundStaySeconds: clamp(action.patch.groundStaySeconds ?? state.combat.groundStaySeconds, 0, 30),
         },
       };
     case 'setTarget': {

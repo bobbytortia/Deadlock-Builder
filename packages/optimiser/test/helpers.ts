@@ -7,7 +7,7 @@ export const loadDataset = (): Dataset => JSON.parse(readFileSync(DATASET_URL, '
 
 export const SETTINGS: OptimiseRequest['settings'] = {
   conditions: {},
-  combat: { distanceMeters: 0, headshotRate: 0 },
+  combat: { distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 },
   target: { maxHealth: 2500, currentHealthPct: 100, bulletResistPct: 0, spiritResistPct: 0, meleeResistPct: 0, critReductionPct: 0 },
 };
 

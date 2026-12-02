@@ -38,7 +38,7 @@ const ITEMS = [
   'upgrade_acolytes_glove',
 ];
 const ABILITIES: Scored['abilities'] = [1, 0, 0, 'locked'];
-const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { distanceMeters: 5, headshotRate: 0.2 } });
+const inferno = (): BuildState => ({ ...emptyBuild(), heroKey: HERO, combat: { distanceMeters: 5, headshotRate: 0.2, groundStaySeconds: 1.5 } });
 
 /** The engine input the optimiser scores a build with (packages/optimiser toInput), built independently here. */
 function draftFor(req: OptimiseRequest, items: string[], abilities: Scored['abilities']): BuildInputDraft {
@@ -101,7 +101,7 @@ describe('Best build: open in calculator', () => {
     const shown = within(card).getByTestId('opt-measure').querySelector('[data-stat-value]')!.textContent;
     expect(shown).toBe(fmt(scored(reqs[0]!).value, 1));
     // the request carries the Build tab's settings
-    expect(reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2 });
+    expect(reqs[0]!.settings.combat).toEqual({ distanceMeters: 5, headshotRate: 0.2, groundStaySeconds: 1.5 });
     fireEvent.click(within(card).getByRole('button', { name: 'Open in calculator' }));
     expect(screen.getByRole('tab', { name: 'Build' })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(statText('stat-sustainedInclProcs')).toBe(shown), { timeout: 15000 });
@@ -593,7 +593,7 @@ describe('Best build: the o share field', () => {
 describe('Best build: always-on only (request and link)', () => {
   const app = (opt?: OptSettings) => ({ mode: 'build' as const, left: inferno(), right: emptyBuild(), ...(opt ? { opt } : {}) });
   const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
-  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0 }, target: inferno().target };
+  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0, groundStaySeconds: 1.5 }, target: inferno().target };
 
   it('o.a is written only when on, and read back', () => {
     const on = encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: true }));

@@ -414,16 +414,22 @@ describe('Best build: item cards and buy order', () => {
     const m = await runWith(doneFor(baseReq()));
     m.emit({ type: 'details', id: 1, details: { status: 'ok', order, items } });
     expect(screen.getByText('Step by step')).toBeInTheDocument();
-    const list = screen.getByRole('list', { name: 'Purchases in order' });
-    const rows = within(list).getAllByRole('listitem');
+    const lists = screen.getAllByRole('list', { name: /souls$/ });
+    expect(lists).toHaveLength(2);
+    const list = lists[0]!.parentElement!;
+    const rows = lists.flatMap((l) => within(l).getAllByRole('listitem'));
     expect(rows).toHaveLength(4);
     expect(rows.map((r) => r.getAttribute('data-step'))).toEqual(['1', '2', '3', '4']);
-    expect(rows[0]).toHaveTextContent(/1.*Extended Magazine.*\+800 souls.*800 spent/);
-    expect(rows[1]).toHaveTextContent(/2.*Extra Health.*\+1.200 souls.*2.000 spent/);
-    expect(rows[3]).toHaveTextContent(/Toxic Bullets.*upgrades Extended Magazine, Close Quarters.*\+2\D800 souls.*5\D800 spent/);
-    expect(screen.getByText(/^Lane \u00b7 3\D000 souls$/)).toBeInTheDocument();
-    expect(screen.getByText(/^Early \u00b7 9\D000 souls$/)).toBeInTheDocument();
-    expect(within(list).queryByText(/^Mid \u00b7/)).toBeNull();
+    const n = (v: number) => fmt(v, 0);
+    expect(rows[0]!.textContent).toBe(`1Extended Magazine+${n(800)} souls${n(800)} souls spent`);
+    expect(rows[1]!.textContent).toBe(`2Extra Healthgreen+${n(1200)} souls${n(2000)} souls spent`);
+    expect(rows[3]!.textContent).toBe(`4Toxic Bulletsupgrades Extended Magazine, Close Quarters+${n(2800)} souls${n(5800)} souls spent`);
+    expect(within(rows[1]!).getByText('green')).toBeInTheDocument();
+    expect(within(rows[0]!).queryByText('green')).toBeNull();
+    expect(screen.getByRole('heading', { name: `Lane \u00b7 ${n(3000)} souls` })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `Early \u00b7 ${n(9000)} souls` })).toBeInTheDocument();
+    expect(lists[1]).toHaveAttribute('start', '3');
+    expect(within(list).queryByRole('heading', { name: /^Mid \u00b7/ })).toBeNull();
   });
 
   it('a failed breakdown is reported without hiding the result', async () => {
@@ -542,13 +548,21 @@ describe('Best build: the o share field', () => {
     expect(r2.kind === 'ok' && r2.state.left.heroKey).toBe(HERO);
   });
 
-  it('the default settings have souls 48,600 and round-trip through the link', () => {
+  it('the default settings have souls 48,600, write no o, and round-trip', () => {
     expect(DEFAULT_OPT.souls).toBe(48_600);
-    const hash = encodeHash(idx, app(DEFAULT_OPT));
-    expect(payload(hash).o).toEqual({ s: 48_600 });
+    expect(payload(encodeHash(idx, app(DEFAULT_OPT)))).not.toHaveProperty('o');
+    expect(encodeHash(idx, app(DEFAULT_OPT))).toBe(encodeHash(idx, app()));
+  });
+
+  it('souls of 32,000 with every other field at its default round-trips (and 48,600 with another change too)', () => {
+    const late = { ...DEFAULT_OPT, souls: 32_000 };
+    const hash = encodeHash(idx, app(late));
+    expect(payload(hash).o).toEqual({ s: 32_000 });
     const r = parseHash(idx, hash);
-    expect(r.kind === 'ok' && r.state.opt?.souls).toBe(48_600);
-    expect(r.kind === 'ok' && r.state.opt).toEqual(DEFAULT_OPT);
+    expect(r.kind === 'ok' && r.state.opt).toEqual(late);
+    const full = { ...DEFAULT_OPT, minGreen: 2 };
+    const r2 = parseHash(idx, encodeHash(idx, app(full)));
+    expect(r2.kind === 'ok' && r2.state.opt).toEqual(full);
   });
 
   it('an old o without s still means 32,000 souls', () => {
@@ -557,8 +571,6 @@ describe('Best build: the o share field', () => {
     expect(r.kind === 'ok' && r.state.opt).toEqual({ ...DEFAULT_OPT, souls: 32_000, minGreen: 2 });
     const r2 = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { m: 'w' } })));
     expect(r2.kind === 'ok' && r2.state.opt?.souls).toBe(32_000);
-    // and 32,000 is written without s
-    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, souls: 32_000, minGreen: 2 }))).o).toEqual({ g: 2 });
   });
 
   it('a malformed o is ignored and the build still opens', () => {

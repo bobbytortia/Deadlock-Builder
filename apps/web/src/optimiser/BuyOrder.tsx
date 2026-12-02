@@ -99,32 +99,36 @@ export function BuyOrder({ req, order, onOpen }: Props) {
       {steps.length > 0 ? (
         <section className={css.steps} aria-labelledby="buy-steps-label">
           <h4 id="buy-steps-label" className={css.stepsLabel}>Step by step</h4>
-          <ol className={css.stepList} aria-label="Purchases in order">
-            {steps.flatMap((g) => [
-              <li key={`h-${g.stage}`} role="presentation" className={css.stepHead}>{g.title}</li>,
-              ...g.rows.map((r) => {
-                const it = itemByKey.get(r.key);
-                const name = it?.name ?? r.key;
-                return (
-                  <li key={r.step} value={r.step} data-step={r.step} className={css.step}>
-                    <span className={css.stepNo}>{r.step}</span>
-                    <Img src={it?.image ?? null} name="" width={28} />
-                    <span className={css.stepMain}>
-                      <span className={css.stepName}>
-                        {name}
-                        {it?.slot === 'vitality' ? <span className={css.stepGreen}>green</span> : null}
+          {steps.map((g) => (
+            <div key={g.stage} className={css.stepGroup}>
+              <h5 id={`buy-steps-${g.stage}`} className={css.stepHead}>{g.title}</h5>
+              <ol className={css.stepList} role="list" aria-labelledby={`buy-steps-${g.stage}`} start={g.rows[0]!.step}>
+                {g.rows.map((r) => {
+                  const it = itemByKey.get(r.key);
+                  const name = it?.name ?? r.key;
+                  return (
+                    <li key={r.step} value={r.step} data-step={r.step} className={css.step}>
+                      <span className={css.stepNo}>{r.step}</span>
+                      <Img src={it?.image ?? null} name={name} alt="" width={28} />
+                      <span className={css.stepMain}>
+                        <span className={css.stepName}>
+                          {name}
+                          {it?.slot === 'vitality' ? <span className={css.stepGreen}>green</span> : null}
+                        </span>
+                        {r.replaces.length > 0 ? (
+                          <span className={css.stepSub}>upgrades {r.replaces.map((k) => itemByKey.get(k)?.name ?? k).join(', ')}</span>
+                        ) : null}
                       </span>
-                      {r.replaces.length > 0 ? (
-                        <span className={css.stepSub}>upgrades {r.replaces.map((k) => itemByKey.get(k)?.name ?? k).join(', ')}</span>
-                      ) : null}
-                    </span>
-                    <span className={css.stepPrice}>+{fmt(r.price, 0)} souls</span>
-                    <span className={css.stepSpent}>{fmt(r.spent, 0)} spent</span>
-                  </li>
-                );
-              }),
-            ])}
-          </ol>
+                      <span className={css.stepMeta}>
+                        <span className={css.stepPrice}>+{fmt(r.price, 0)} souls</span>
+                        <span className={css.stepSpent}>{fmt(r.spent, 0)} souls spent</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
         </section>
       ) : null}
       <BuyOrderChart stages={stages} label={measureLabel(req.measure)} decimals={decimals} />

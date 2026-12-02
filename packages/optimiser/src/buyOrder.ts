@@ -45,11 +45,11 @@ const inProduction = (): boolean => PROD;
  * souls buys the whole final build.
  *
  * Green minimum (controller ruling): stage quota = minGreen > 0 ? ceil(minGreen x stageSouls / finalSouls) : 0, capped at the
- * greens in the final build.
+ * greens in the final build. Each stage first buys greens (final-build greens or their components, best gain per soul first)
+ * until it holds the quota, then continues greedily. Returns an infeasible result when a stage's problem cannot be built.
  *
  * `purchases` lists each buy with its net price (cost minus the consumed components' costs) and the components it replaces;
- * nothing is ever sold, so the prices summed up to a stage equal the cost of that stage's items. Each stage first buys greens (final-build greens or their components, best gain per soul first)
- * until it holds the quota, then continues greedily. Returns an infeasible result when a stage's problem cannot be built.
+ * nothing is ever sold, so the prices summed up to a stage equal the cost of that stage's items.
  */
 export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): BuyStage[] | Infeasible {
   const req = problem.req;

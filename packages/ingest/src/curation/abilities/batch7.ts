@@ -36,8 +36,8 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         condition: null,
         minTier: 0,
         citation: 'spirit_power',
-        // ASSUMPTION(A5): floor(duration ÷ interval) pulses (the engine adds A5 and, for the zone, A134).
-        assumptions: [],
+        // ASSUMPTION(A154): floor(duration ÷ interval) pulses, as a ground area (the engine adds A5 and A134).
+        assumptions: ['A154'],
         approximate: true,
         damageType: 'spirit',
         falloff: false,
@@ -72,7 +72,8 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         condition: 'ability.ability_baba_hexing_brew.burn_brew',
         minTier: 0,
         citation: 'spirit_power',
-        assumptions: [],
+        // ASSUMPTION(A155): the burn brew (toggle, default on); a debuff from the throw, not a ground area.
+        assumptions: ['A155'],
         approximate: true,
         damageType: 'spirit',
         falloff: false,
@@ -131,7 +132,8 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         minTier: 0,
         citation: 'spirit_power',
         // ASSUMPTION(A28): non-lethal floor ignored; the base is the target's health when the bleed starts.
-        assumptions: ['A28'],
+        // ASSUMPTION(A156): DotHealthPercent of current health per 1 s tick, compounding (as M25).
+        assumptions: ['A28', 'A156'],
         approximate: true,
         damageType: 'spirit',
         falloff: false,

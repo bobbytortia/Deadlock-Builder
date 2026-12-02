@@ -15,8 +15,9 @@
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
  *
  * Batch 3 (rulings-heavy spirit heroes): Baba, Rem, Victor, Apollo, Graves, Nurse Harrow, Mirage, Celeste.
- * Assumption ids: the shared proposals AP2-AP6 take A137-A141 (R11); AP4 (full channel) = A139, AP6 (permanent stacks
- * default to 0) = A141. Batch-specific proposals are in docs/ability-pass/batch3.md and get numbers at integration.
+ * Assumption ids (docs/assumptions.md): the shared AP2-AP6 are A137-A141 (R11); AP4 (full channel) = A139, AP6 (permanent
+ * stacks default to 0) = A141. Batch-specific: A145 Threadsap, A146 Granny Long Legs, A147 Naptime, A148 Borrowed Decree,
+ * A149 Leech Therapy, A150 Light Eater.
  * No literal numbers are used: every value below is a prop on the ability.
  */
 import type { DamageProfile } from '@dbm/schema';
@@ -66,8 +67,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   /** Threadsap: the thread's burst (flat `Damage`, no spirit scaling in the data). The bullet bonus and stolen spirit wait. */
   ability_baba_bubbling_brew: {
     source: BABA,
-    // Proposed assumption (batch3.md, Threadsap): one burst per cast, though ExplodeTimeInterval suggests repeated bursts along the path.
-    damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true })],
+    // ASSUMPTION(A145): one burst per cast, though ExplodeTimeInterval suggests repeated bursts along the path.
+    damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true, assumptions: ['A145'] })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -80,7 +81,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   /** Granny Long Legs: one heavy-melee ground pound per cast. Further kicks and pounds need a melee rate. */
   ability_baba_bench_run: {
     source: BABA,
-    damage: [hit('ground_pound', 'Heavy melee ground pound', 'HeavyMeleeSpiritDamage', { approximate: true })],
+    // ASSUMPTION(A146): one ground pound per cast (no melee hit rate).
+    damage: [hit('ground_pound', 'Heavy melee ground pound', 'HeavyMeleeSpiritDamage', { approximate: true, assumptions: ['A146'] })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -92,13 +94,13 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   ability_baba_ultimate_2: {
     source: BABA,
     damage: [
-      // ASSUMPTION(A139, AP4): the channel runs to completion, 8 bread ticks, so the page's table gives 100% of the max.
+      // ASSUMPTION(A139): the channel runs to completion, 8 bread ticks, so the page's table gives 100% of the max.
       hit('pigeons', 'Pigeon barrage (full channel)', 'BarrageMaxDamage', { approximate: false, assumptions: ['A139'] }),
     ],
     modifiers: [],
     conditions: [],
     modelNotes:
-      'One pigeon barrage per cast at the end of a full channel: the page\'s per-tick table reaches 100% of BarrageMaxDamage after 8 bread ticks (AP4). ' +
+      'One pigeon barrage per cast at the end of a full channel: the page\'s per-tick table reaches 100% of BarrageMaxDamage after 8 bread ticks (A139). ' +
       'One pigeon per target (MaxLockonStacks). A shorter channel deals less (the page\'s table); that choice is not offered.',
   },
 
@@ -130,8 +132,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   /** Naptime: the wake-up hit after the sleep. */
   ability_familiar_ability01: {
     source: REM,
-    // Proposed assumption (batch3.md, Naptime): the wake damage lands on every cast; the card says a sleeping target takes it on waking.
-    damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false })],
+    // ASSUMPTION(A147): the wake damage lands on every cast; the card says a sleeping target takes it on waking.
+    damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false, assumptions: ['A147'] })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -217,7 +219,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   /** Borrowed Decree: one ghoul explosion per cast. How many ghouls reach one target is unsettled. */
   ability_necro_gravestone: {
     source: GRAVES,
-    damage: [hit('ghoul_explosion', 'Ghoul explosion', 'Damage', { approximate: true })],
+    // ASSUMPTION(A148): one ghoul explodes on the target per cast.
+    damage: [hit('ghoul_explosion', 'Ghoul explosion', 'Damage', { approximate: true, assumptions: ['A148'] })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -239,7 +242,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
         label: 'Leech',
         condition: null,
         minTier: 0,
-        assumptions: [],
+        // ASSUMPTION(A149): one DPS on the target, whatever the leech count.
+        assumptions: ['A149'],
         approximate: true,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityDuration' },
@@ -252,7 +256,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     modelNotes:
       'One DPS (per second) for AbilityDuration, in TickRate steps (A5), from leeches attached to the target; T3 adds spirit scaling to DPS. ' +
       'Not counted: more than one DPS on one target; neither page nor card says whether DPS is per leech or for the jar, nor how many of LeechCount attach to one hero (R5). ' +
-      'Not counted: T2 spirit power per picked-up leech stack; stacks default to 0 (AP6, A141) and the buff waits for AE5.',
+      'Not counted: T2 spirit power per picked-up leech stack; stacks default to 0 (A141) and the buff waits for AE5.',
   },
 
   // ---------------------------------------------------------------- Mirage
@@ -276,9 +280,9 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
    */
   ability_unicorn_radiantblast: {
     source: CELESTE,
-    // Proposed assumption (batch3.md, Light Eater): at least one of Celeste's attacks lands on the marked target within the
-    // mark's duration; only one follow-up is counted.
-    damage: [hit('hit', 'Light Eater (one hit)', 'Damage', { approximate: true })],
+    // ASSUMPTION(A150): at least one of Celeste's attacks lands on the marked target within the mark's duration; only one
+    // follow-up is counted.
+    damage: [hit('hit', 'Light Eater (one hit)', 'Damage', { approximate: true, assumptions: ['A150'] })],
     modifiers: [],
     conditions: [],
     modelNotes:

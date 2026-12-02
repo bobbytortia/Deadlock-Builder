@@ -17,7 +17,7 @@
  * Batch 5 heroes: Venator, Rat King, Deadman Danny, Paradox, Wraith. Notes per ability: docs/ability-pass/batch5.md.
  * Weapon-scaled damage (`base + coef x weapon damage`, AE2) is never curated as its flat base alone: an ability whose
  * damage is only weapon-scaled stays `unmodelled`; one with a separate spirit prop of its own curates that prop only.
- * Assumption ids are assigned at integration (Task 11); the proposed ones are named in comments (AP3 etc.).
+ * Assumption ids (docs/assumptions.md, Task 11): A137 (toggle defaults), A152 (Strix Salvo), A153 (one-off spirit parts).
  */
 import type { DamageProfile } from '@dbm/schema';
 import type { Curation } from '../types.ts';
@@ -27,7 +27,7 @@ function spiritHit(
   id: string,
   label: string,
   amountProp: string,
-  opts: { condition?: string; approximate: boolean },
+  opts: { condition?: string; approximate: boolean; assumptions?: string[] },
 ): DamageProfile {
   return {
     kind: 'instant',
@@ -36,7 +36,7 @@ function spiritHit(
     condition: opts.condition ?? null,
     minTier: 0,
     citation: 'spirit_power',
-    assumptions: [],
+    assumptions: opts.assumptions ?? [],
     approximate: opts.approximate,
     damageType: 'spirit',
     falloff: false,
@@ -100,11 +100,11 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   ability_deadpack_chargeblast: {
     source: DANNY,
     damage: [
-      // ASSUMPTION(proposed, batch5 notes B5-1): one missile reaches the target per cast. The mines lie along a 21 m line
-      // and the page says a target triggering several stacks the marks; one is the case for a single target in a fight.
-      spiritHit('missile', 'Missile explosion', 'Damage', { approximate: false }),
-      // One mark (from that one missile) spent by a charged shot: toggle, default on (Danny's own action, AP2).
-      spiritHit('marked', 'Marked charged shot', 'CoatedDamage', { condition: STRIX_MARK, approximate: false }),
+      // ASSUMPTION(A152): one missile reaches the target per cast. The mines lie along a 21 m line and the page says a
+      // target triggering several stacks the marks; one is the case for a single target in a fight.
+      spiritHit('missile', 'Missile explosion', 'Damage', { approximate: false, assumptions: ['A152'] }),
+      // One mark (from that one missile) spent by a charged shot: toggle, default on (Danny's own action, A137).
+      spiritHit('marked', 'Marked charged shot', 'CoatedDamage', { condition: STRIX_MARK, approximate: false, assumptions: ['A137', 'A152'] }),
     ],
     modifiers: [],
     conditions: [
@@ -117,7 +117,7 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // hit, which this row assumes) and a separate weapon-scaled ExplosionBulletDamage (70 + 1.4 x weapon_damage_increase).
   ability_deadpack_rocketeer: {
     source: DANNY,
-    damage: [spiritHit('explosion', 'Overheat explosion', 'ExplosionDamage', { approximate: true })],
+    damage: [spiritHit('explosion', 'Overheat explosion', 'ExplosionDamage', { approximate: true, assumptions: ['A153'] })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -127,7 +127,7 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // (ScorchDamage 35 + 0.95 SP, T2 +60).
   ability_deadpack_flamethrower: {
     source: DANNY,
-    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true })],
+    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153'] })],
     modifiers: [],
     conditions: [],
     modelNotes:

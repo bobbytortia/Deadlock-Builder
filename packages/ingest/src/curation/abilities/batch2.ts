@@ -15,8 +15,8 @@
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
  *
  * Batch 2 (Seven, Lady Geist, McGinnis, Sinclair, Vyper, Shiv). Notes per ability: docs/ability-pass/batch2.md.
- * The proposed shared assumptions AP1-AP6 (docs/ability-effects.md) get their A numbers at integration (R11), so they are
- * named in comments and modelNotes here; `assumptions` lists only ids that already exist (A5: DoT tick rounding).
+ * Assumption ids (docs/assumptions.md, assigned at integration, Task 11): A5 (tick rounding), A138 (every hit lands, AP3),
+ * A139 (full channel, AP4), A140 (target stays in, AP5), A143 (Mini Turret), A144 (low-end floor).
  */
 import type { ValueRef } from '@dbm/schema';
 import type { Curation } from '../types.ts';
@@ -83,8 +83,8 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
   },
 
   // Seven, Storm Cloud (slot 4). Channel (R6): DPS per second, every DamageInterval s (page, rev 246824). The cloud is centred
-  // on Seven while he channels, so not a zone (R7); the target stays in it for the whole channel (AP5) and the channel runs to
-  // the end (AP4).
+  // on Seven while he channels, so not a zone (R7); the target stays in it for the whole channel (A140) and the channel runs to
+  // the end (A139).
   citadel_ability_storm_cloud: {
     source: SEVEN,
     damage: [
@@ -93,7 +93,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'cloud',
         label: 'Storm Cloud',
-        assumptions: ['A5'],
+        assumptions: ['A5', 'A139', 'A140'],
         approximate: true, // the lightning strike is not counted
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
@@ -104,13 +104,13 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Channelled spirit DoT: DPS per second, dealt every DamageInterval s for AbilityChannelTime (T2 +7 s, T3 +65 DPS); the ' +
-      'full channel with the target inside and in line of sight throughout (AP4, AP5). Not counted: LightningStrikeDamage. The ' +
+      'full channel with the target inside and in line of sight throughout (A139, A140). Not counted: LightningStrikeDamage. The ' +
       'data has LightningStrikes = 1 and LightningStrikeDelay 0.25 s, but nothing states when in the channel the strike falls ' +
       'or where (it has its own LightningStrikeRadius), so whether it hits the target is unknown (R5).',
   },
 
   // Lady Geist, Life Drain (slot 2). A tether, not a ground area (R7). The card says the target must be in sight and in range to
-  // be drained (the page: the tether itself stays attached outside them); a drain for the whole duration is assumption AP5.
+  // be drained (the page: the tether itself stays attached outside them); a drain for the whole duration is assumption A140.
   // LifeDrainPerSecond is per second (card), dealt every TickRate s.
   ability_life_drain: {
     source: GEIST,
@@ -120,7 +120,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'drain',
         label: 'Life Drain',
-        assumptions: ['A5'],
+        assumptions: ['A5', 'A140'],
         approximate: true, // T3 charges are not counted
         dps: { prop: 'LifeDrainPerSecond' },
         duration: { prop: 'AbilityDuration' },
@@ -131,12 +131,12 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Spirit DoT on the tethered target: LifeDrainPerSecond per second, every TickRate s, for AbilityDuration (T1 +13 DPS, ' +
-      'T2 +2.5 s, T3 +0.45 spirit scaling). Assumed (AP5): the target stays in sight and within range for the whole duration; ' +
+      'T2 +2.5 s, T3 +0.45 spirit scaling). Assumed (A140): the target stays in sight and within range for the whole duration; ' +
       'the card drains only then, and the page says only that the tether stays attached. Not counted: the T3 charges (AE6; one cast per cooldown, R8). Healing is out of scope.',
   },
 
   // Lady Geist, Malice (slot 3). Each shard is one spirit hit of HealthToDamage (card "Damage"); every shard lands on the one
-  // target at close range (AP3). T2 adds 4 shards and 25.2 damage per shard.
+  // target at close range (A138). T2 adds 4 shards and 25.2 damage per shard.
   ability_blood_shards: {
     source: GEIST,
     damage: [
@@ -145,7 +145,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'instant',
         id: 'shards',
         label: 'Blood shards',
-        assumptions: [],
+        assumptions: ['A138'],
         approximate: true, // the per-stack damage amp is not counted
         amount: { prop: 'HealthToDamage' },
         hits: { prop: 'NumBloodShards' },
@@ -154,7 +154,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     modifiers: [],
     conditions: [],
     modelNotes:
-      'NumBloodShards spirit hits of HealthToDamage each, all on the target (AP3). Not counted: the Malice stacks, each raising ' +
+      'NumBloodShards spirit hits of HealthToDamage each, all on the target (A138). Not counted: the Malice stacks, each raising ' +
       "Geist's damage on the target by VulnerabilityPerStack% up to MaxStacks for DebuffDuration (AE5). The health cost and slow " +
       'are out of scope.',
   },
@@ -171,7 +171,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'turret',
         label: 'Mini Turret',
-        assumptions: [],
+        assumptions: ['A143'], // ASSUMPTION(A143): continuous fire within 20 m while the target stays in range (A134)
         approximate: true, // charges, the T3 fire rate and falloff past 20 m are not counted
         dps: { prop: 'TurretDPS' },
         duration: { prop: 'TurretLifetime' },
@@ -215,7 +215,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'instant',
         id: 'bolt',
         label: 'Vexing Bolt (minimum)',
-        assumptions: [],
+        assumptions: ['A144'], // ASSUMPTION(A144): the low end (no travel time)
         approximate: true, // the travel bonus and the assistant copy are not counted
         amount: { prop: 'MinDamage' },
         hits: ONE,
@@ -263,7 +263,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'instant',
         id: 'venom',
         label: 'Lethal Venom (full-health target)',
-        assumptions: [],
+        assumptions: ['A144'], // ASSUMPTION(A144): the low end (full-health target)
         approximate: true, // the missing-health growth and the T3 build-up are not counted
         amount: { prop: 'VenomMinDamage' },
         hits: ONE,

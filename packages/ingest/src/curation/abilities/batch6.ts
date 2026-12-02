@@ -65,7 +65,7 @@ const livingInkSplash: DamageProfile = {
   kind: 'instant',
   id: 'splash',
   label: 'Empowered bullet splash',
-  // ASSUMPTION(A138, AP3): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it
+  // ASSUMPTION(A138): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it
   assumptions: ['A138'],
   approximate: true,
   amount: { prop: 'Damage' },
@@ -78,7 +78,7 @@ const stillLifeChannel: DamageProfile = {
   kind: 'dot',
   id: 'sketch',
   label: 'Sketch (channel)',
-  // R6 + ASSUMPTION(A139, AP4): the full channel; DPS lands every TickInterval for AbilityChannelTime. A tether on one
+  // R6 + ASSUMPTION(A139): the full channel; DPS lands every TickInterval for AbilityChannelTime. A tether on one
   // hero, not a ground area (R7), so no zone.
   assumptions: ['A139'],
   approximate: true,
@@ -91,7 +91,7 @@ const stillLifeFinish: DamageProfile = {
   kind: 'instant',
   id: 'finish',
   label: 'Completed sketch',
-  // ASSUMPTION(A139, AP4): the sketch completes, so the extra hit lands once per cast
+  // ASSUMPTION(A139): the sketch completes, so the extra hit lands once per cast
   assumptions: ['A139'],
   approximate: true,
   amount: { prop: 'Damage' },
@@ -104,7 +104,7 @@ const assassinateShot: DamageProfile = {
   kind: 'instant',
   id: 'shot',
   label: 'Assassinate shot',
-  // ASSUMPTION(A139, AP4): fully scoped, so the full Damage (the page: 50% to 100% over the first second scoped)
+  // ASSUMPTION(A139): fully scoped, so the full Damage (the page: 50% to 100% over the first second scoped)
   assumptions: ['A139'],
   approximate: true,
   amount: { prop: 'Damage' },
@@ -130,7 +130,7 @@ const lastStandPulses: DamageProfile = {
   kind: 'dot',
   id: 'pulses',
   label: 'Pulses',
-  // ASSUMPTION(A140, AP5): the target stays in the cone in front of Warden (ConeAngle) for the whole duration. The pulses
+  // ASSUMPTION(A140): the target stays in the cone in front of Warden (ConeAngle) for the whole duration. The pulses
   // come from Warden and move with him, not a ground area (R7), so no zone.
   assumptions: ['A140'],
   approximate: true,
@@ -225,7 +225,7 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
   },
   citadel_ability_lash_down_strike: {
     source: LASH,
-    damage: [oneHit('stomp', 'Stomp', 'StompDamage', true)],
+    damage: [oneHit('stomp', 'Stomp', 'StompDamage', true, ['A144'])], // ASSUMPTION(A144): no dive height (the low end)
     modifiers: [],
     conditions: [],
     modelNotes:

@@ -17,8 +17,8 @@
  * Batch 4 (melee scales): Bebop, Drifter, Billy, Viscous, Yamato, Silver. Notes: docs/ability-pass/batch4.md.
  * Melee-scaled parts (`melee`, `heavy_melee` scale types) wait for AE2. A melee-scaled amount is never curated as its flat
  * base alone; only a separate spirit component (its own prop, card type tech_damage) is curated now.
- * Assumption ids: the proposed AP1-AP6 (docs/ability-effects.md) get their A numbers at integration (Task 11), so the
- * profiles name them in comments (ASSUMPTION(APn)) and leave `assumptions` empty.
+ * Assumption ids (docs/assumptions.md, assigned at integration, Task 11): AP1-AP6 are A136-A141; A151 is Hyper Beam's
+ * close range.
  */
 import type { Curation } from '../types.ts';
 
@@ -72,9 +72,9 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'beam',
         label: 'Beam',
         minTier: 0,
-        // ASSUMPTION(AP4/AP5): the full channel, with the target in the beam for all of it and beyond the ~9 m close area
-        // (page rev 247426) where damage drops to BeamCloseDamagePercent (75%).
-        assumptions: [],
+        // ASSUMPTION(A139/A140/A151): the full channel, with the target in the beam for all of it and beyond the ~9 m close
+        // area (page rev 247426) where damage drops to BeamCloseDamagePercent (75%).
+        assumptions: ['A139', 'A140', 'A151'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
@@ -115,7 +115,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
   // Bloodscent: a passive amp against low-health heroes and permanent weapon damage per isolated kill; no damage of its own.
   ability_drifter_hunger: unmodelled(
     DRIFTER,
-    'Buff only (R4). Not counted: +AmpDamagePercent amplified damage against heroes below LowHealthThreshold health (T3 +12) and +WeaponDmgPerIsolationKill permanent weapon damage per isolated kill (AE5, ability modifiers; kill stacks would default to 0, AP6). No damage of its own.',
+    'Buff only (R4). Not counted: +AmpDamagePercent amplified damage against heroes below LowHealthThreshold health (T3 +12) and +WeaponDmgPerIsolationKill permanent weapon damage per isolated kill (AE5, ability modifiers; kill stacks would default to 0, A141). No damage of its own.',
   ),
 
   // ---- Billy (page rev 246716) ----
@@ -131,8 +131,8 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'shockwave',
         label: 'Shockwave',
         minTier: 0,
-        // ASSUMPTION(AP3): the shockwave hits the target pulled down by the slam, once per cast.
-        assumptions: [],
+        // ASSUMPTION(A138): the shockwave hits the target pulled down by the slam, once per cast.
+        assumptions: ['A138'],
         approximate: true,
         amount: { prop: 'Damage' },
         hits: { const: 1 },
@@ -171,8 +171,8 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'slash',
         label: 'Full charge slash',
         minTier: 0,
-        // ASSUMPTION(AP4): charged to the end (1.4 s, the page's 100% stage).
-        assumptions: [],
+        // ASSUMPTION(A139): charged to the end (1.4 s, the page's 100% stage).
+        assumptions: ['A139'],
         approximate: false,
         amount: { prop: 'FullChargeDamage' },
         hits: { const: 1 },

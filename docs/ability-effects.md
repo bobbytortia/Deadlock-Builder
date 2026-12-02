@@ -276,3 +276,31 @@ The table needs ten engine additions (AE1–AE10); only 18 of 72 abilities need 
 - **R10 Data observations** (the `MinDps` key, the multiply-versus-add upgrades, Puddle Punch's negative coefficient) are fixed in the ingest only if the fix is a one-line, test-covered correction; otherwise they are left and listed in docs/progress.md.
 - **R11 Numbering.** Mechanics from M44, assumptions from A136 (the proposed AP1–AP6 take A136–A141 where they are used).
 - **R12 The two added pattern labels** (`on_hit_proc`, `enemy_debuff`) are accepted.
+
+### Rulings applied during the batches (Task 11 copies them here from docs/ability-pass/batchN.md)
+
+- **R7 amended: stationary summons are zones (review of batch 2).** A stationary summon that damages targets inside its
+  range, such as McGinnis's Mini Turret, counts as an area the target can walk out of: its damage row gets `zone: true`, and
+  M42's time in ground effects (`combat.groundStaySeconds`, default 1.5 s) limits each use. The target can leave the
+  turret's range, the turret retargets, and it can be destroyed, so the full lifetime per use is too generous. Mini Turret is
+  a zone `dot` (A143, M46). Lightning Ball (a slow area) and Pulse Grenade (it stops and pulses) are zones by the same reading.
+- **R5 amended: Light Eater floor (batch 3).** Light Eater is curated with one conservative row, an `instant` spirit hit of
+  `Damage` per cast, `approximate: true`: a lower bound whether `Damage` is the blast or the follow-up that at least one
+  attack on the marked target triggers (A150). Not counted: `FlareDamage`, repeat follow-ups every `TickRate`, the melee
+  detonation.
+- **R6 exception: payoff at the end (batch 3).** Feed The Birds' pigeons strike when the channel ends, so it is one `instant`
+  of `BarrageMaxDamage` after a full channel (A139), not a dot (M44).
+- **Lil Helpers stays `unmodelled` (confirmed).** Not `no_damage`: the page does not say what `Damage` hits. Its auto row is
+  removed.
+- **Shocking Reanimation (R5).** The blast is behind the toggle "Victor has just revived", default off; no separate assumption.
+- **Baba's Brew burn toggle, default on (confirmed, batch 7).** The burn DoT is behind the toggle "Brew thrown while it is on the
+  burn", default on, because Baba can pause and lock the brew on the burn (A155).
+- **Mini Turret is a zone (confirmed).** See R7 amended above.
+- **Weapon- and melee-scaled amounts are never curated as their flat base (batches 4 and 5).** Only a separate spirit prop
+  is curated; otherwise the ability waits for AE2 as `unmodelled` (M47).
+- **Assassinate is spirit damage (batch 6 review).** `Damage`'s card type is `tech_damage`; curated fully scoped (A139).
+- **Ground Strike: the stomp only (batch 6).** No fall height is given and the T3 page note disagrees with the data, so the
+  per-meter dive bonus is not counted (A144, the low end).
+- **Crow Familiar's bleed compounds (batch 7).** Read as Decay (M25), the lower reading (A156).
+- **Assumption numbering (R11, applied at Task 11).** AP1–AP6 are A136–A141; batch-specific assumptions are A142–A156
+  (docs/assumptions.md). Mechanics M44–M48 (docs/mechanics.md).

@@ -14,8 +14,8 @@
  *   - Edit only this file and packages/ingest/test/curation/abilities-batch1.test.ts (plus docs/ability-pass/batch1.md).
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
  *
- * Batch 1 (The Doorman, Dynamo, Mo & Krill) needs no engine additions: every damage part is counted. The proposed shared
- * assumptions AP2/AP4/AP5 (docs/ability-effects.md) are cited in comments; their A numbers are assigned at integration (R11).
+ * Batch 1 (The Doorman, Dynamo, Mo & Krill) needs no engine additions: every damage part is counted. Assumption ids from
+ * docs/assumptions.md (Task 11): A137 (toggle defaults, AP2), A139 (full channel, AP4), A140 (target stays in, AP5), A142.
  */
 import type { Curation } from '../types.ts';
 
@@ -35,7 +35,7 @@ const SPIRIT = {
 
 export const ABILITY_BATCH_1: Record<string, Curation> = {
   // Luggage Cart (The Doorman, slot 3; rev 244438). One cart hit per cast (AbilityUnitTargetLimit 1); from T2 a wall impact
-  // adds WallImpactDamage (base 0, T2 +90 and 0.6 spirit), behind a toggle that is off by default (a positioning choice, AP2).
+  // adds WallImpactDamage (base 0, T2 +90 and 0.6 spirit), behind a toggle that is off by default (a positioning choice, A137).
   ability_doorman_luggage_cart: {
     source: { ...DOORMAN },
     damage: [
@@ -46,7 +46,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Cart Damage',
         condition: null,
         minTier: 0,
-        assumptions: [],
+        // ASSUMPTION(A142): one cart hit per cast.
+        assumptions: ['A142'],
         approximate: false,
         amount: { prop: 'CartDamage' },
         hits: { const: 1 },
@@ -58,7 +59,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Wall Impact Damage',
         condition: 'ability.ability_doorman_luggage_cart.wall_impact',
         minTier: 2,
-        assumptions: [],
+        // ASSUMPTION(A137): a positioning outcome, off by default.
+        assumptions: ['A137'],
         approximate: false,
         amount: { prop: 'WallImpactDamage' },
         hits: { const: 1 },
@@ -78,7 +80,7 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
   },
 
   // Hotel Guest (The Doorman, ultimate; rev 244438). The stay costs Damage; failing to check out within AbilityDuration costs
-  // LateCheckoutDamage on top (the card: "additional" spirit damage). Late checkout needs the enemy to fail: toggle, off (AP2).
+  // LateCheckoutDamage on top (the card: "additional" spirit damage). Late checkout needs the enemy to fail: toggle, off (A137).
   ability_doorman_hotel: {
     source: { ...DOORMAN },
     damage: [
@@ -101,7 +103,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Late Checkout Damage',
         condition: 'ability.ability_doorman_hotel.late_checkout',
         minTier: 0,
-        assumptions: [],
+        // ASSUMPTION(A137): needs the enemy to fail, off by default.
+        assumptions: ['A137'],
         approximate: false,
         amount: { prop: 'LateCheckoutDamage' },
         hits: { const: 1 },
@@ -121,7 +124,7 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
   },
 
   // Singularity (Dynamo, ultimate; rev 244406). A channel (R6) centred on Dynamo that keeps pulling the target in, so the
-  // target stays in it for the whole channel (AP4 full channel, AP5). The page: damage lands every TickRate s, so DPS is
+  // target stays in it for the whole channel (A139 full channel, A140). The page: damage lands every TickRate s, so DPS is
   // per second; T3 adds DPSPercentHealth % of max health per second, each TickRate tick dealing DPSPercentHealth × TickRate %.
   citadel_ability_self_vacuum: {
     source: { ...DYNAMO },
@@ -133,7 +136,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Damage Per Second',
         condition: null,
         minTier: 0,
-        assumptions: ['A5'],
+        // ASSUMPTION(A139, A140): the full channel, with the target held in the pull throughout.
+        assumptions: ['A5', 'A139', 'A140'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
@@ -146,7 +150,7 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Max Health Damage Per Second',
         condition: null,
         minTier: 3,
-        assumptions: ['A5'],
+        assumptions: ['A5', 'A139', 'A140'],
         approximate: false,
         percentPerSecond: { prop: 'DPSPercentHealth' },
         of: 'max',
@@ -161,7 +165,7 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
   },
 
   // Burrow (Mo & Krill, slot 2; rev 245412). Jumping out spins for DPS (per second, TickRate ticks) over SpinDuration around
-  // Mo & Krill. The spin moves with them, so it is not a ground zone (R7); the target stays in it for SpinDuration (AP5).
+  // Mo & Krill. The spin moves with them, so it is not a ground zone (R7); the target stays in it for SpinDuration (A140).
   // AbilityChannelTime is the time underground, not damage time.
   ability_burrow: {
     source: { ...MO_KRILL },
@@ -173,7 +177,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Spin Damage Per Second',
         condition: null,
         minTier: 0,
-        assumptions: ['A5'],
+        // ASSUMPTION(A140): the target stays in the spin for SpinDuration.
+        assumptions: ['A5', 'A140'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'SpinDuration' },
@@ -186,7 +191,7 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
       'The spin on leaving the ground deals DPS per second in TickRate ticks for SpinDuration; the target is assumed to stay in the spin for all of it. The burrow itself deals no damage.',
   },
 
-  // Combo (Mo & Krill, ultimate; rev 245412). Holds and stuns the target for the channel (R6, AP4 full channel) dealing DPS.
+  // Combo (Mo & Krill, ultimate; rev 245412). Holds and stuns the target for the channel (R6, A139 full channel) dealing DPS.
   // No tick prop exists, so the DoT is continuous (tickInterval null). T3: +0.7 s channel and +35 DPS with +0.36 spirit scale.
   ability_ult_combo: {
     source: { ...MO_KRILL },
@@ -198,7 +203,8 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Damage Per Second',
         condition: null,
         minTier: 0,
-        assumptions: [],
+        // ASSUMPTION(A139): the full channel (the target is held).
+        assumptions: ['A139'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },

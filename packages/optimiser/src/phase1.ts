@@ -1,7 +1,7 @@
 import { effectiveHp, measure } from '@dbm/engine';
 import type { BuildInput, Dataset } from '@dbm/schema';
 import { bestTiers, isSearchFeasible, toInput } from './feasible.ts';
-import type { Infeasible, Problem, Scored } from './types.ts';
+import type { Candidate, Infeasible, Problem, Scored } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
 
@@ -11,6 +11,8 @@ export interface Phase1Options {
   onProgress?(evaluated: number, best: Scored): void;
   /** Stop after the greedy construction (tests use this as the baseline). */
   greedyOnly?: boolean;
+  /** Search from the mixed greedy seed only (tests compare against it). */
+  singleSeed?: boolean;
 }
 
 export interface Phase1Result {
@@ -99,10 +101,18 @@ export function rankCandidates(problem: Problem, cur: string[], valOf: (items: s
  * pair swap) with ability tiers held fixed during the search and refreshed greedily between rounds. The top builds found
  * get exhaustive tiers at the end (best set that still meets `minEhp`). Deterministic when no deadline is set: no randomness,
  * ties break by candidate order. Returns `{ status: 'infeasible' }` when no feasible build is found.
+ *
+ * Three seeds (review 2026-12-02, section 3, follow-up to finding 1): single swaps rarely cross from a gun build to a spirit
+ * build, so after the search from the mixed greedy (every candidate), the same search runs again from a greedy over spirit
+ * items only and one over weapon items only (each with the green minimum filled first). The mixed seed runs first, exactly
+ * as a single-seed search would, and its top builds get their exhaustive tiers before the other seeds start, so the result
+ * is never below the single-seed one. The other seeds share what is left of the deadline, keeping back as long as the first
+ * finish took for their own finish. `greedyOnly` uses the mixed seed alone.
  */
 export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options = {}): Phase1Result | Infeasible {
   const t0 = performance.now();
-  const timeUp = (): boolean => opts.deadlineMs !== undefined && performance.now() - t0 >= opts.deadlineMs;
+  let deadline = opts.deadlineMs; // narrowed per extra seed
+  const timeUp = (): boolean => deadline !== undefined && performance.now() - t0 >= deadline;
   const { req, slots } = problem;
   const minEhp = req.minEhp;
   const lockedKeys = problem.locked.map((c) => c.key);
@@ -180,10 +190,9 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   // ---- greedy ----
   let cur: string[] = [...lockedKeys];
   let curEv: Ev = valOf(cur);
-  if (!timeUp()) ab = bestTiers(dataset, problem, cur, 'greedy').abilities;
-  curEv = valOf(cur);
 
-  const greedyFill = (): void => {
+  /** Green quota from every green, then the value-per-soul fill from `pool`. */
+  const greedyFill = (pool: Candidate[]): void => {
     const greensOwned = (): number => cur.filter((k) => problem.byKey[k]!.slot === 'vitality').length;
     // green quota first: value gain, EHP breaks ties; the remaining greens must still fit the slots and the souls
     while (greensOwned() < req.minGreen) {
@@ -210,7 +219,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     // then value gain per soul
     for (;;) {
       let pick: { items: string[]; ev: Ev; score: number } | null = null;
-      for (const c of cands) {
+      for (const c of pool) {
         if (timeUp()) break;
         if (owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
         const next = apply(cur, [], [c.key]);
@@ -229,20 +238,30 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
       if (timeUp()) break;
     }
   };
-  greedyFill();
-  if (!isSearchFeasible(problem, cur)) {
-    // quota fill failed under the reserve rule: fall back to the cheapest greens, then fill again
-    const cheap = cands.filter((c) => c.slot === 'vitality').sort((a, b) => a.cost - b.cost);
-    for (const c of cheap) {
-      if (cur.filter((k) => problem.byKey[k]!.slot === 'vitality').length >= req.minGreen) break;
-      const next = apply(cur, [], [c.key]);
-      if (next.length <= slots) cur = next;
-    }
+  /** Greedy start from the locks over `pool` (tiers reset first). False when it found no feasible build. */
+  const construct = (pool: Candidate[]): boolean => {
+    cur = [...lockedKeys];
+    ab = ['locked', 'locked', 'locked', 'locked'];
     curEv = valOf(cur);
-    greedyFill();
-  }
-  if (!isSearchFeasible(problem, cur)) return noBuild();
-  record(cur, curEv);
+    if (!timeUp()) ab = bestTiers(dataset, problem, cur, 'greedy').abilities;
+    curEv = valOf(cur);
+    greedyFill(pool);
+    if (!isSearchFeasible(problem, cur)) {
+      // quota fill failed under the reserve rule: fall back to the cheapest greens, then fill again
+      const cheap = cands.filter((c) => c.slot === 'vitality').sort((a, b) => a.cost - b.cost);
+      for (const c of cheap) {
+        if (cur.filter((k) => problem.byKey[k]!.slot === 'vitality').length >= req.minGreen) break;
+        const next = apply(cur, [], [c.key]);
+        if (next.length <= slots) cur = next;
+      }
+      curEv = valOf(cur);
+      greedyFill(pool);
+    }
+    if (!isSearchFeasible(problem, cur)) return false;
+    record(cur, curEv);
+    return true;
+  };
+  if (!construct(cands)) return noBuild();
 
   const refreshTiers = (): boolean => {
     if (curEv.sf > 0) {
@@ -353,58 +372,92 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     return false;
   };
 
-  if (!opts.greedyOnly) {
+  const localSearch = (): void => {
     for (let round = 0; round < 8 && !timeUp(); round++) {
       while (!timeUp() && step()) { /* until no move improves */ }
       if (timeUp() || !refreshTiers()) break;
       record(cur, curEv);
     }
-  }
+  };
 
   // ---- finish: exhaustive tiers for the top builds (search tiers once the deadline has passed) ----
-  const ranked = [...visited.values()].sort((a, b) => b.value - a.value || keyOf(a.items).localeCompare(keyOf(b.items))).slice(0, opts.greedyOnly ? 1 : FINAL_TOP);
-  const finals: Scored[] = [];
-  for (const s of ranked) {
-    let abilities = s.abilities;
-    let value = s.value;
-    let ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
-    if (!opts.greedyOnly && !timeUp()) {
-      // exhaustive tiers: the highest-value set whose build still meets minEhp; the search tiers if none does
-      if (minEhp === undefined) {
-        const t = bestTiers(dataset, problem, s.items, 'exhaustive');
-        evaluated += problem.tierSets.length;
-        if (t.value >= value) {
-          abilities = t.abilities;
-          value = t.value;
-          ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
-        }
-      } else {
-        for (const set of problem.tierSets) {
-          if (timeUp()) break;
-          evaluated++;
-          const v = measure(dataset, toInput(problem, s.items, set), spec);
-          if (v <= value) continue;
-          const h = effectiveHp(dataset, toInput(problem, s.items, set), req.bulletShare).ehp;
-          if (h >= minEhp) {
-            abilities = set;
-            value = v;
-            ehp = h;
+  /** The `n` best visited builds by search value, leaving out the keys in `skip`. */
+  const topVisited = (n: number, skip: ReadonlySet<string>): Scored[] =>
+    [...visited.values()].filter((s) => !skip.has(keyOf(s.items))).sort((a, b) => b.value - a.value || keyOf(a.items).localeCompare(keyOf(b.items))).slice(0, n);
+  const finish = (ranked: Scored[], finals: Scored[]): void => {
+    for (const s of ranked) {
+      let abilities = s.abilities;
+      let value = s.value;
+      let ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
+      if (!opts.greedyOnly && !timeUp()) {
+        // exhaustive tiers: the highest-value set whose build still meets minEhp; the search tiers if none does
+        if (minEhp === undefined) {
+          const t = bestTiers(dataset, problem, s.items, 'exhaustive');
+          evaluated += problem.tierSets.length;
+          if (t.value >= value) {
+            abilities = t.abilities;
+            value = t.value;
+            ehp = effectiveHp(dataset, toInput(problem, s.items, abilities), req.bulletShare).ehp;
+          }
+        } else {
+          for (const set of problem.tierSets) {
+            if (timeUp()) break;
+            evaluated++;
+            const v = measure(dataset, toInput(problem, s.items, set), spec);
+            if (v <= value) continue;
+            const h = effectiveHp(dataset, toInput(problem, s.items, set), req.bulletShare).ehp;
+            if (h >= minEhp) {
+              abilities = set;
+              value = v;
+              ehp = h;
+            }
           }
         }
+      } else if (opts.greedyOnly) {
+        const t = bestTiers(dataset, problem, s.items, 'greedy');
+        evaluated++;
+        const h = effectiveHp(dataset, toInput(problem, s.items, t.abilities), req.bulletShare).ehp;
+        if (t.value >= value && isSearchFeasible(problem, s.items, h)) {
+          abilities = t.abilities;
+          value = t.value;
+          ehp = h;
+        }
       }
-    } else if (opts.greedyOnly) {
-      const t = bestTiers(dataset, problem, s.items, 'greedy');
-      evaluated++;
-      const h = effectiveHp(dataset, toInput(problem, s.items, t.abilities), req.bulletShare).ehp;
-      if (t.value >= value && isSearchFeasible(problem, s.items, h)) {
-        abilities = t.abilities;
-        value = t.value;
-        ehp = h;
-      }
+      if (minEhp !== undefined && isSearchFeasible(problem, s.items)) topEhp = Math.max(topEhp, ehp);
+      if (!isSearchFeasible(problem, s.items, ehp)) continue;
+      finals.push({ items: s.items, abilities, value, ehp });
     }
-    if (minEhp !== undefined && isSearchFeasible(problem, s.items)) topEhp = Math.max(topEhp, ehp);
-    if (!isSearchFeasible(problem, s.items, ehp)) continue;
-    finals.push({ items: s.items, abilities, value, ehp });
+  };
+
+  const finals: Scored[] = [];
+  if (opts.greedyOnly) finish(topVisited(1, new Set()), finals);
+  else {
+    localSearch();
+    const tFinish = performance.now();
+    const first = topVisited(FINAL_TOP, new Set());
+    finish(first, finals);
+    const finishMs = performance.now() - tFinish;
+
+    // ---- more seeds: spirit items, then weapon items (each with the green minimum) ----
+    const seeds = opts.singleSeed ? [] : [cands.filter((c) => c.slot === 'spirit'), cands.filter((c) => c.slot === 'weapon')];
+    const end = opts.deadlineMs === undefined ? undefined : opts.deadlineMs - finishMs;
+    let ran = false;
+    for (let i = 0; i < seeds.length; i++) {
+      if (end !== undefined) {
+        // an equal share of the time left before the reserve for each seed still to run
+        const now = performance.now() - t0;
+        if (now >= end) break;
+        deadline = now + (end - now) / (seeds.length - i);
+      }
+      if (!construct(seeds[i]!)) continue;
+      ran = true;
+      if (!timeUp()) refreshTiers();
+      curEv = valOf(cur);
+      record(cur, curEv);
+      localSearch();
+    }
+    deadline = opts.deadlineMs;
+    if (ran) finish(topVisited(FINAL_TOP, new Set(first.map((s) => keyOf(s.items)))), finals);
   }
   if (finals.length === 0) return noBuild();
   finals.sort((a, b) => b.value - a.value);

@@ -74,3 +74,26 @@ describe('full build ranking (review finding 1)', () => {
     expect(improving).toEqual([]);
   }, 60_000);
 });
+
+describe('phase 1 seeds (review finding 1 follow-up)', () => {
+  const cases = [
+    req({ heroKey: 'hero_inferno', souls: 18_000, measure: FIGHT, minGreen: 0 }),
+    req({ heroKey: 'hero_haze', souls: 18_000, measure: { kind: 'combo' }, minGreen: 2 }),
+    req({ heroKey: 'hero_atlas', souls: 9000, measure: { kind: 'weapon' }, minGreen: 1, locks: ['upgrade_kinetic_sash'] }),
+  ];
+  it('is never below the single-seed search, keeps locks and the green minimum, and is deterministic', () => {
+    for (const r of cases) {
+      const p = problemOf(r);
+      const one = phase1(ds, p, { singleSeed: true });
+      const all = phase1(ds, p);
+      const again = phase1(ds, p);
+      if ('status' in one || 'status' in all || 'status' in again) throw new Error('infeasible');
+      expect(all.best.value).toBeGreaterThanOrEqual(one.best.value - 1e-9);
+      expect(again.best).toEqual(all.best);
+      for (const s of all.top) {
+        expect(isSearchFeasible(p, s.items, s.ehp)).toBe(true);
+        expect(s.items.length).toBeLessThanOrEqual(p.slots);
+      }
+    }
+  }, 120_000);
+});

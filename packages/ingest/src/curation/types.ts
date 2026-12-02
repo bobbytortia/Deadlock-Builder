@@ -10,8 +10,10 @@ export interface Curation {
   conditions: ConditionDef[];
   modelNotes: string | null;
   /**
-   * Items only. `no_damage` marks an item whose page was read and has nothing to model; `unmodelled` marks a documented
-   * exception whose damage the calculator cannot express yet (no effects). modelNotes says why in both cases.
+   * Absent = `curated`. `no_damage` marks an item or ability whose page was read and has nothing damage-relevant to model;
+   * `unmodelled` marks a documented exception whose damage the calculator cannot express yet. modelNotes says why in both
+   * cases. For abilities (ability pass R3/R4) both require empty `damage` and `modifiers` (the ingest fails otherwise), and
+   * any curation replaces the ability's automatic rows entirely.
    */
   modelStatus?: 'no_damage' | 'unmodelled';
 }

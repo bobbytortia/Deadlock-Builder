@@ -57,6 +57,39 @@ export function abilityCardMeta(owner: string, slot: Record<string, unknown>): C
 
 const TIER_COST = [1, 2, 5] as const;
 
+/** The part of an Ability that curation or auto-classification decides. */
+export type AbilityModel = Pick<Ability, 'damage' | 'modifiers' | 'conditions' | 'modelStatus' | 'modelNotes'>;
+
+/**
+ * An ability's model fields. A curation replaces the automatic classification entirely (its auto rows are dropped, never
+ * appended to). `modelStatus` is the curation's own (`no_damage` / `unmodelled`, R3/R4) or `curated`; a `no_damage` or
+ * `unmodelled` curation must carry no damage rows or modifiers and must say why in `modelNotes`.
+ * Exported so the batch test helper applies curations exactly as the ingest does.
+ */
+export function abilityModel(
+  key: string,
+  cur: Curation | undefined,
+  auto: () => { damage: Ability['damage']; modelStatus: Ability['modelStatus']; modelNotes: string | null },
+): AbilityModel {
+  if (!cur) {
+    const a = auto();
+    return { damage: a.damage, modifiers: [], conditions: [], modelStatus: a.modelStatus, modelNotes: a.modelNotes };
+  }
+  if (cur.modelStatus !== undefined) {
+    if (cur.damage.length || cur.modifiers.length) {
+      fail(`${key}: a ${cur.modelStatus} ability curation must have no damage rows or modifiers`);
+    }
+    if (!cur.modelNotes) fail(`${key}: a ${cur.modelStatus} ability curation needs modelNotes saying why`);
+  }
+  return {
+    damage: structuredClone(cur.damage),
+    modifiers: structuredClone(cur.modifiers),
+    conditions: structuredClone(cur.conditions),
+    modelStatus: cur.modelStatus ?? 'curated',
+    modelNotes: cur.modelNotes,
+  };
+}
+
 export interface AbilitiesResult {
   abilities: Ability[];
 }
@@ -127,7 +160,7 @@ export function normaliseAbilities(
       } else report.unresolvedDescriptions.push({ owner: key, descKey: null });
 
       const cur = curation[key];
-      const auto = cur ? null : autoClassify(props, deltaTiers, meta);
+      const model = abilityModel(key, cur, () => autoClassify(props, deltaTiers, meta));
       abilities.push({
         id: null, // set by applyApiAbilityIds (api-ids.ts)
         key,
@@ -139,11 +172,7 @@ export function normaliseAbilities(
         description,
         props,
         upgrades,
-        damage: cur ? cur.damage : (auto?.damage ?? []),
-        modifiers: cur ? cur.modifiers : [],
-        conditions: cur ? cur.conditions : [],
-        modelStatus: cur ? 'curated' : (auto?.modelStatus ?? 'no_damage'),
-        modelNotes: cur ? cur.modelNotes : (auto?.modelNotes ?? null),
+        ...model,
       });
     });
   }

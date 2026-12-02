@@ -3,8 +3,10 @@
  * recorded in the file header (spec §6). An empty registry is valid: everything is then auto-classified.
  *
  * Item curation lives in per-batch files (items/batch5.ts .. batch8.ts) so batches can be developed in parallel;
- * they are merged here and a key defined by two batches throws at import.
+ * they are merged here and a key defined by two batches throws at import. Ability curation lives in abilities/batch1.ts ..
+ * batch7.ts, merged by abilities/index.ts the same way.
  */
+import { ABILITY_CURATIONS } from './abilities/index.ts';
 import { globalConditions } from './global.ts';
 import { items as batch5 } from './items/batch5.ts';
 import { items as batch6 } from './items/batch6.ts';
@@ -24,7 +26,7 @@ function mergeBatches(batches: Record<string, Curation>[]): Record<string, Curat
 }
 
 export const registry: CurationRegistry = {
-  abilities: {},
+  abilities: ABILITY_CURATIONS,
   items: mergeBatches([batch5, batch6, batch7, batch8]),
   global: globalConditions,
 };

@@ -3,6 +3,7 @@ import type { Dataset } from '@dbm/schema';
 import { Builder } from './components/Builder';
 import { Compare } from './components/Compare';
 import { Footer } from './components/Footer';
+import { HomeBanner } from './components/HomeBanner';
 import { HeroPicker } from './components/HeroPicker';
 import { ShareButton } from './components/ShareButton';
 import { ToastProvider, useToast } from './components/toast';
@@ -160,6 +161,7 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
         ) : (
           <div className={shell.container}>
             {noticeBar}
+            <HomeBanner />
             <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
           </div>
         )}

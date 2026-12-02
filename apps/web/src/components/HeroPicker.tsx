@@ -17,7 +17,7 @@ export function HeroPicker({ onPick }: { onPick: (heroKey: string) => void }) {
     <section aria-label="Hero picker" className={h.page}>
       <div className={h.head}>
         <div>
-          <h1 className={h.title}>Choose a hero</h1>
+          <h2 className={h.title}>Choose a hero</h2>
           <p className={h.intro}>Pick a hero to start a build. Every number is calculated from the wiki data.</p>
         </div>
         <input

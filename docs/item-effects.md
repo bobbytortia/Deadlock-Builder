@@ -492,3 +492,21 @@ unlocked damaging ultimate (`ultimateOnly`, M36); Toxic Bullets refreshes (`refr
 clamped to 0 with a `negative_damage_clamped` warning; Hollow Point and Alchemical Fire shred use scope `weapon` (melee takes
 bullet resist, M8); `exceptUltimate` with `appliesTo` is rejected by the schema; A7 is listed but not approximate; the web
 assumption list is read from docs/assumptions.md; `--item-pages` always merges into data/item-pages.json.
+
+## Lane mode: enemy-output debuffs and crossing (Task 3)
+
+Curated `enemy_fire_rate_pct` / `enemy_weapon_damage_pct` (target `enemy`, inert for your own damage; valued by `laneTrade`, A126):
+
+| Item | Key | Rev | Stat | Value | Gate |
+| --- | --- | --- | --- | --- | --- |
+| Rusted Barrel | upgrade_withering_whip | 221876 | enemy_fire_rate_pct | -FireRateSlow (-32) | "on the target" toggle |
+| Disarming Hex | upgrade_greater_withering_whip | 221877 | enemy_weapon_damage_pct | -100 for the disarm (A130) | "on the target" toggle |
+| Hunter's Aura | upgrade_bullet_armor_reduction_aura | 205020 | enemy_fire_rate_pct | -FireRateSlow (-15), x strength 0-2 (A106) | aura strength stacks |
+| Suppressor | upgrade_suppressor | 204562 | enemy_fire_rate_pct | -FireRateSlow (-28) | new toggle, default off (needs your spirit damage) |
+| Juggernaut | upgrade_juggernaut | 214640 | enemy_fire_rate_pct | -FireRateSlow (-40) | new toggle, default on (lane: enemies shoot you, A124) |
+
+Suppressor and Juggernaut move from `no_damage` to `curated`; their innate stats are unchanged.
+
+Not curated: Inhibitor (data: `OutgoingDamagePenaltyPercent` -30 "reduce the target's outgoing damage", weapon or spirit not stated), Silencer (`TechDamageReduction`, spirit only), Spirit Sap, Focus Lens and Spirit Snatch (`TechPowerReduction`, spirit power cuts), Cursed Relic's disarm (the item also cuts your own damage and silences; not valued).
+
+`NO_CROSS` (`packages/optimiser/src/lane/cross.ts`): Cursed Relic, Cheat Death and Rebuttal (owner-only outgoing-damage amps stored as enemy-target amps) and Juggernaut (only slows enemies that shoot the owner). Escalating Exposure and Focus Lens are target debuffs and do cross.

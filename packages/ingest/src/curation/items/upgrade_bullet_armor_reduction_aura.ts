@@ -16,6 +16,14 @@ export const curation: Curation = {
       citation: 'damage_resistance',
       assumptions: ['A106'],
     }),
+    // Lane mode (spec §5.4): the aura also slows the target's fire rate; same strength gate and doubling as the shred (A106).
+    mod('fire_rate_slow', 'enemy_fire_rate_pct', { prop: 'FireRateSlow', negate: true }, {
+      target: 'enemy',
+      scope: 'all',
+      condition: AURA,
+      citation: 'items',
+      assumptions: ['A106'],
+    }),
   ],
   conditions: [
     {

@@ -42,7 +42,10 @@ function targetOf(d: Dataset, victim: BuildInputDraft) {
 function withRustedFireRate(d: Dataset): Dataset {
   const c = JSON.parse(JSON.stringify(d)) as Dataset;
   const it = c.items.find((i) => i.key === RUSTED)!;
-  it.modifiers.push({ ...it.modifiers[0]!, id: 'fire_rate_slow', condition: null, stat: 'enemy_fire_rate_pct', target: 'enemy', scope: 'all', value: { const: -32 } });
+  // The ingested data now carries this modifier (gated by a toggle); replace it with the ungated -32 so the hand cases stay the same.
+  const tpl = it.modifiers[0]!;
+  it.modifiers = it.modifiers.filter((m) => m.stat !== 'enemy_fire_rate_pct');
+  it.modifiers.push({ ...tpl, id: 'fire_rate_slow', condition: null, stat: 'enemy_fire_rate_pct', target: 'enemy', scope: 'all', value: { const: -32 } });
   return c;
 }
 

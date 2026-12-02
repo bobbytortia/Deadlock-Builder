@@ -2420,10 +2420,10 @@
   },
   "modelStatus": {
     "counts": {
-      "curated": 90,
+      "curated": 92,
       "auto": 69,
       "unmodelled": 73,
-      "no_damage": 100
+      "no_damage": 98
     },
     "unmodelled": [
       "ability_artist_homingbrush",

@@ -153,6 +153,10 @@ Decided with the user:
   that stage's boons and ability points.
 - **Output:** the items in each stage, the measure at each stage, and a small chart, reusing the community builds
   stage strip and chart.
+- **Amendment (step list, default target):** the buy order also lists every purchase in order, across all stages, as a
+  numbered "Step by step" list. Each step shows the net price (the item's cost minus the owned components it
+  consumes), the components it upgrades, and the running souls spent. The default souls target is Full (48,600). A link
+  with no `o` opens at Full; an `o` without `s` still means 32,000 (the old default), and new links write `s` whenever `o` is present.
 
 ### 6.4 Survivability
 - **Minimum green items N** (default 3, from 0 to 4) is a hard constraint.
@@ -230,7 +234,7 @@ A third tab next to **My build** and **Community builds**: **Best build**.
 
 ```
 ┌ Best build · Infernus ───────────────────────────────────────────────┐
-│ Souls [Late 32k ▾]  Measure [Fight 10s ▾ | Weapon DPS | Full combo]   │
+│ Souls [Full 48.6k ▾]  Measure [Fight 10s ▾ | Weapon DPS | Full combo]   │
 │ Min green items [3]  Lock: [+]  Exclude: [+]   Target: from My build   │
 │ [Find best build]                         ⟳ 41,200 builds · 2.3 s     │
 ├────────────────────────────────────────────────────────────────────────┤

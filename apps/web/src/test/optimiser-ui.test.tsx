@@ -365,9 +365,9 @@ describe('Best build: progress, infeasible and alternatives', () => {
 
 describe('Best build: item cards and buy order', () => {
   const order: BuyStage[] = [
-    { stage: 'lane', souls: 3000, items: ['upgrade_clip_size', 'upgrade_health'], bought: ['upgrade_clip_size', 'upgrade_health'], abilities: [0, 'locked', 'locked', 'locked'], value: 50, greens: 1, complete: false },
-    { stage: 'early', souls: 9000, items: ITEMS, bought: ITEMS.slice(2), abilities: ABILITIES, value: 120, greens: 3, complete: true },
-    { stage: 'mid', souls: 9000, items: ITEMS, bought: [], abilities: ABILITIES, value: 120, greens: 3, complete: true },
+    { stage: 'lane', souls: 3000, items: ['upgrade_clip_size', 'upgrade_health'], bought: ['upgrade_clip_size', 'upgrade_health'], purchases: [{ key: 'upgrade_clip_size', price: 800, replaces: [] }, { key: 'upgrade_health', price: 1200, replaces: [] }], abilities: [0, 'locked', 'locked', 'locked'], value: 50, greens: 1, complete: false },
+    { stage: 'early', souls: 9000, items: ITEMS, bought: ['upgrade_close_range', 'upgrade_toxic_bullets'], purchases: [{ key: 'upgrade_close_range', price: 1000, replaces: [] }, { key: 'upgrade_toxic_bullets', price: 2800, replaces: ['upgrade_clip_size', 'upgrade_close_range'] }], abilities: ABILITIES, value: 120, greens: 3, complete: true },
+    { stage: 'mid', souls: 9000, items: ITEMS, bought: [], purchases: [], abilities: ABILITIES, value: 120, greens: 3, complete: true },
   ];
   const items: ItemBreakdown[] = [
     {
@@ -410,6 +410,28 @@ describe('Best build: item cards and buy order', () => {
     expect(within(screen.getByTestId('buy-stage-lane')).getAllByRole('img').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('the step list numbers every purchase, keeps a running total and names what each upgrade replaces', async () => {
+    const m = await runWith(doneFor(baseReq()));
+    m.emit({ type: 'details', id: 1, details: { status: 'ok', order, items } });
+    expect(screen.getByText('Step by step')).toBeInTheDocument();
+    const lists = screen.getAllByRole('list', { name: /souls$/ });
+    expect(lists).toHaveLength(2);
+    const list = lists[0]!.parentElement!;
+    const rows = lists.flatMap((l) => within(l).getAllByRole('listitem'));
+    expect(rows).toHaveLength(4);
+    expect(rows.map((r) => r.getAttribute('data-step'))).toEqual(['1', '2', '3', '4']);
+    const n = (v: number) => fmt(v, 0);
+    expect(rows[0]!.textContent).toBe(`1Extended Magazine+${n(800)} souls${n(800)} souls spent`);
+    expect(rows[1]!.textContent).toBe(`2Extra Healthgreen+${n(1200)} souls${n(2000)} souls spent`);
+    expect(rows[3]!.textContent).toBe(`4Toxic Bulletsupgrades Extended Magazine, Close Quarters+${n(2800)} souls${n(5800)} souls spent`);
+    expect(within(rows[1]!).getByText('green')).toBeInTheDocument();
+    expect(within(rows[0]!).queryByText('green')).toBeNull();
+    expect(screen.getByRole('heading', { name: `Lane \u00b7 ${n(3000)} souls` })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `Early \u00b7 ${n(9000)} souls` })).toBeInTheDocument();
+    expect(lists[1]).toHaveAttribute('start', '3');
+    expect(within(list).queryByRole('heading', { name: /^Mid \u00b7/ })).toBeNull();
+  });
+
   it('a failed breakdown is reported without hiding the result', async () => {
     const m = await runWith(doneFor(baseReq()));
     m.emit({ type: 'details', id: 1, details: { status: 'error', message: 'boom' } });
@@ -419,7 +441,7 @@ describe('Best build: item cards and buy order', () => {
 });
 
 describe('Best build: fix round 1', () => {
-  const stage = (id: BuyStage['stage'], souls: number): BuyStage => ({ stage: id, souls, items: ITEMS, bought: ITEMS, abilities: ABILITIES, value: 1, greens: 3, complete: true });
+  const stage = (id: BuyStage['stage'], souls: number): BuyStage => ({ stage: id, souls, items: ITEMS, bought: ITEMS, purchases: ITEMS.map((key) => ({ key, price: 100, replaces: [] })), abilities: ABILITIES, value: 1, greens: 3, complete: true });
 
   it('before → after comes from the breakdown, not the result value, and says which build it describes', async () => {
     const r = doneFor(baseReq());
@@ -498,10 +520,10 @@ describe('Best build: settings', () => {
     expect(screen.queryByRole('button', { name: 'Unlock Extended Magazine' })).toBeNull();
   });
 
-  it('defaults: Late souls, fight 10 s, three greens', () => {
+  it('defaults: Full souls (48,600), fight 10 s, three greens', () => {
     const m = mockWorker();
     render(<Harness initial={DEFAULT_OPT} factory={m.factory} />);
-    expect(screen.getByLabelText('Souls')).toHaveValue('late');
+    expect(screen.getByLabelText('Souls')).toHaveValue('full');
     expect(screen.getByLabelText('Fight window (s)')).toHaveValue(10);
     expect(within(screen.getByRole('group', { name: 'Minimum green items' })).getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -526,8 +548,29 @@ describe('Best build: the o share field', () => {
     expect(r2.kind === 'ok' && r2.state.left.heroKey).toBe(HERO);
   });
 
-  it('default settings add nothing to the link', () => {
+  it('the default settings have souls 48,600, write no o, and round-trip', () => {
+    expect(DEFAULT_OPT.souls).toBe(48_600);
+    expect(payload(encodeHash(idx, app(DEFAULT_OPT)))).not.toHaveProperty('o');
     expect(encodeHash(idx, app(DEFAULT_OPT))).toBe(encodeHash(idx, app()));
+  });
+
+  it('souls of 32,000 with every other field at its default round-trips (and 48,600 with another change too)', () => {
+    const late = { ...DEFAULT_OPT, souls: 32_000 };
+    const hash = encodeHash(idx, app(late));
+    expect(payload(hash).o).toEqual({ s: 32_000 });
+    const r = parseHash(idx, hash);
+    expect(r.kind === 'ok' && r.state.opt).toEqual(late);
+    const full = { ...DEFAULT_OPT, minGreen: 2 };
+    const r2 = parseHash(idx, encodeHash(idx, app(full)));
+    expect(r2.kind === 'ok' && r2.state.opt).toEqual(full);
+  });
+
+  it('an old o without s still means 32,000 souls', () => {
+    const base = payload(encodeHash(idx, app()));
+    const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { g: 2 } })));
+    expect(r.kind === 'ok' && r.state.opt).toEqual({ ...DEFAULT_OPT, souls: 32_000, minGreen: 2 });
+    const r2 = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { m: 'w' } })));
+    expect(r2.kind === 'ok' && r2.state.opt?.souls).toBe(32_000);
   });
 
   it('a malformed o is ignored and the build still opens', () => {

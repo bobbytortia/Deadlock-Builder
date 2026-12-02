@@ -4,6 +4,13 @@ import { bestTiers } from './feasible.ts';
 import { buildProblem, deepComponents } from './problem.ts';
 import type { Infeasible, Problem, Scored } from './types.ts';
 
+/** One purchase: `price` is the net souls paid (the item's cost minus the owned components it consumes, listed in `replaces`). */
+export interface Purchase {
+  key: string;
+  price: number;
+  replaces: string[];
+}
+
 export interface BuyStage {
   stage: StageId;
   /** The stage's souls, capped at the request's souls. */
@@ -12,6 +19,8 @@ export interface BuyStage {
   items: string[];
   /** The purchases made in this stage, in order (a component, then its upgrade, appear as two entries). Empty for a stage that repeats the previous one. */
   bought: string[];
+  /** Parallel to `bought` (same order and length): each purchase's net price and the owned components it replaces. Empty for a repeated stage. */
+  purchases: Purchase[];
   abilities: BuildInput['abilities'];
   value: number;
   /** Green (vitality) items held at the end of the stage, components included. */
@@ -38,6 +47,9 @@ const inProduction = (): boolean => PROD;
  * Green minimum (controller ruling): stage quota = minGreen > 0 ? ceil(minGreen x stageSouls / finalSouls) : 0, capped at the
  * greens in the final build. Each stage first buys greens (final-build greens or their components, best gain per soul first)
  * until it holds the quota, then continues greedily. Returns an infeasible result when a stage's problem cannot be built.
+ *
+ * `purchases` lists each buy with its net price (cost minus the consumed components' costs) and the components it replaces;
+ * nothing is ever sold, so the prices summed up to a stage equal the cost of that stage's items.
  */
 export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): BuyStage[] | Infeasible {
   const req = problem.req;
@@ -80,7 +92,7 @@ export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): Buy
   for (const st of STAGES) {
     const souls = Math.min(st.souls, req.souls);
     if (done && done.souls === souls) {
-      out.push({ ...done, stage: st.id, items: [...done.items], bought: [], abilities: [...done.abilities] as BuildInput['abilities'] });
+      out.push({ ...done, stage: st.id, items: [...done.items], bought: [], purchases: [], abilities: [...done.abilities] as BuildInput['abilities'] });
       continue;
     }
     const sp = stageProblem(souls);
@@ -95,20 +107,21 @@ export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): Buy
       return v;
     };
     /** Owned after buying `y` (its owned components consumed), or null when the slots, budget or completion rule forbid it. */
-    const buy = (have: string[], y: string): { next: string[]; price: number } | null => {
+    const buy = (have: string[], y: string): { next: string[]; price: number; gone: string[] } | null => {
       const gone = have.filter((o) => deepOf(y).has(o));
       const price = cost(y) - gone.reduce((a, o) => a + cost(o), 0);
       const next = [...have.filter((o) => !gone.includes(o)), y];
       const spent = have.reduce((a, o) => a + cost(o), 0);
       if (spent + price > souls || next.length > sp.slots) return null;
       if (next.length + pending(next) > problem.slots) return null;
-      return { next, price };
+      return { next, price, gone };
     };
     const bought: string[] = [];
+    const purchases: Purchase[] = [];
     /** One greedy purchase (greens only while `greensOnly`); false when nothing qualifies. */
     const step = (greensOnly: boolean): boolean => {
       const cur = val(owned);
-      let best: { y: string; next: string[]; score: number; price: number } | null = null;
+      let best: { y: string; next: string[]; score: number; price: number; gone: string[] } | null = null;
       for (const y of moveSet) {
         if (greensOnly && !isGreen(y)) continue;
         if (owned.includes(y) || owned.some((o) => deepOf(o).has(y))) continue;
@@ -123,11 +136,12 @@ export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): Buy
           score = Math.max(score, (val(b2.next) - cur) / Math.max(b.price + b2.price, 1));
         }
         if (!forced && !greensOnly && score < -EPS) continue;
-        if (best === null || score > best.score + EPS || (Math.abs(score - best.score) <= EPS && b.price < best.price)) best = { y, next: b.next, score, price: b.price };
+        if (best === null || score > best.score + EPS || (Math.abs(score - best.score) <= EPS && b.price < best.price)) best = { y, next: b.next, score, price: b.price, gone: b.gone };
       }
       if (best === null) return false;
       owned = best.next;
       bought.push(best.y);
+      purchases.push({ key: best.y, price: best.price, replaces: best.gone });
       return true;
     };
     const greensHeld = (): number => owned.filter(isGreen).length;
@@ -137,7 +151,7 @@ export function buyOrder(dataset: Dataset, problem: Problem, final: Scored): Buy
     if (forced && !complete && !inProduction()) throw new Error(`buyOrder: the stage at ${souls} souls did not reach the final build`);
     const atFinal = forced && complete;
     const tiers: { abilities: BuildInput['abilities']; value: number } = atFinal ? { abilities: final.abilities, value: final.value } : bestTiers(dataset, sp, owned, 'exhaustive');
-    done = { stage: st.id, souls, items: [...owned], bought, abilities: tiers.abilities, value: tiers.value, greens: greensHeld(), complete: forced ? complete : false };
+    done = { stage: st.id, souls, items: [...owned], bought, purchases, abilities: tiers.abilities, value: tiers.value, greens: greensHeld(), complete: forced ? complete : false };
     out.push(done);
   }
   return out;

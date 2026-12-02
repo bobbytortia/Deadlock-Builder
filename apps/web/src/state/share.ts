@@ -115,7 +115,7 @@ export function encodeHash(idx: DatasetIndex, app: AppState): string {
   }
   const b = encodeBuild(idx, app.left);
   if (!b) return '';
-  // `o` (Best build settings) is optional and left out at the defaults, so links without it are unchanged
+  // `o` (Best build settings) is optional and left out at the defaults (a link without it opens Best build at the default, Full)
   const o = encodeOpt(idx, app.opt);
   return '#b=' + toBase64Url(JSON.stringify(o ? { ...b, o } : b));
 }

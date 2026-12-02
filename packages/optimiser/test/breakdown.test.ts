@@ -32,6 +32,22 @@ describe('buyOrder', () => {
   const final = finalFor(ds, p, ITEMS);
   const order = orderOn(ds, p, final);
 
+  it('purchases mirror bought, net spend equals owned value, and an upgrade replaces its component', () => {
+    let spent = 0;
+    for (const s of order) {
+      expect(s.purchases.map((x) => x.key)).toEqual(s.bought);
+      spent += s.purchases.reduce((a, x) => a + x.price, 0);
+      expect(spent).toBe(s.items.reduce((a, k) => a + cost(k), 0));
+    }
+    const all = order.flatMap((s) => s.purchases);
+    const up = all.find((x) => x.replaces.length > 0);
+    expect(up).toBeDefined();
+    const comp = up!.replaces[0]!;
+    expect(all.findIndex((x) => x.key === comp)).toBeLessThan(all.indexOf(up!));
+    expect(up!.price).toBe(cost(up!.key) - up!.replaces.reduce((a, k) => a + cost(k), 0));
+    expect(order.filter((s, i) => i > 0 && s.souls === order[i - 1]!.souls).every((s) => s.purchases.length === 0)).toBe(true);
+  });
+
   it("covers the five stages, capped at the souls, within each stage's slots and budget", () => {
     expect(order.map((s) => s.stage)).toEqual(STAGES.map((s) => s.id));
     expect(order.map((s) => s.souls)).toEqual([3000, 9000, 9000, 9000, 9000]);
@@ -209,7 +225,7 @@ describe('breakdown', () => {
     expect(row.perSecondDeltaPct).toBeNull();
   });
 
-  const stage = (id: BuyStage['stage'], bought: string[], items: string[]): BuyStage => ({ stage: id, souls: 9000, items, bought, abilities: final.abilities, value: 0, greens: 0, complete: false });
+  const stage = (id: BuyStage['stage'], bought: string[], items: string[]): BuyStage => ({ stage: id, souls: 9000, items, bought, purchases: bought.map((key) => ({ key, price: 0, replaces: [] })), abilities: final.abilities, value: 0, greens: 0, complete: false });
 
   it('threshold text names the step crossed (weapon 4,800: +18% → +46%)', () => {
     const items = ['upgrade_rapid_rounds', 'upgrade_clip_size', 'upgrade_close_range', 'upgrade_headshot_booster', 'upgrade_pristine_emblem'];

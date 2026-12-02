@@ -110,6 +110,35 @@ Assumptions (A121 to A123 in [docs/assumptions.md](docs/assumptions.md)):
   the Build tab's EHP card always uses 50/50. Both ignore healing, lifesteal and shields.
 - You get 9 item slots below 18,000 souls and 12 from 18,000.
 
+## Lane
+
+The **Lane** tab recommends items that win a particular lane. You pick:
+- **Partner** and **one or two lane enemies.**
+- **Souls:** 800 to 9,000 (3,000 by default).
+- **Trade window:** 3 to 30 seconds (10 by default).
+- **Match data:** games since the latest patch, or the last 14 days.
+
+The trade: *out* is your side's damage (you and your partner) into each enemy as a share of its max health, averaged over
+the enemies. *In* is both enemies' damage to you as a share of your max health. **Trade = out / in**, so above 1 you win
+the lane. Debuffs cross between teammates, heavy melee is counted (1 per 10 s; 3 per 10 s for the melee-heavy heroes
+Abrams, Billy, Calico and Yamato), and items that cut an enemy's weapon damage or fire rate are valued by how much of the
+window they are up.
+
+The result is a **Suggested buy** and a ranked table with Trade, Offence, Defence and Why columns. Each item also shows its
+deadlock-api match win rate; items the maths cannot value but the data likes appear marked as data-only.
+
+Match data and its limits:
+- These are match win rates, not lane results: the share of games won by players who bought the item by 10:00 against
+  that enemy in the same lane.
+- Under 200 games shows "few games".
+- There is no filter for your partner.
+
+Assumptions (A125 to A133 in [docs/assumptions.md](docs/assumptions.md)):
+- A125: both enemies hit only you, for the whole window. A126: heavy melee hits per 10 s. A127: debuff uptime.
+- A128: healing, shields, crowd control, slows and movement are not counted. A129: your side splits its damage evenly.
+- A130: a debuff both teammates own counts once. A131: Disarming Hex is a 100% weapon damage cut.
+- A132: partner and enemies use default conditions. A133: the tier search assumes unlocking or raising an ability never lowers the trade.
+
 ## Corporate networks
 
 If `pnpm ingest` fails with **"TLS verification failed"**, your network is probably intercepting HTTPS. Security

@@ -15,8 +15,18 @@ Resume here. Most recent at the top.
 | 7. Final review and README | architect | Done for the offline data. A live ingest, curation and engine Phase B follow when the network allows |
 | 8. Build optimiser (`packages/optimiser`, Best build tab) | architect, optimiser, ui | Done on branch `build-optimiser`, final review fixes applied; not merged. Proof target met for Lane only (see the 2026-12-01 log) |
 | 9. UI overhaul (design system, U1–U6) | architect, ui | Done on branch `build-optimiser`; not merged |
+| 10. Lane mode (Lane tab) | architect, engine, optimiser, ui | Done on branch `lane-mode`; not merged |
 
 ## Log
+
+### 2026-12-02: Lane mode (branch `lane-mode`, not merged)
+- Lane tab: pick a partner and one or two lane enemies, get items ranked by a kill-time trade with deadlock-api match win
+  rates beside them (docs/specs/lane-mode.md, A125-A133, M41).
+  - Engine: lane inputs (partner, enemies, enemy-output debuffs) and `laneTrade` (M41).
+  - Curation: 5 enemy-debuff items (incl. Disarming Hex, A131).
+  - Match data module: win rates for items bought by 10:00 vs an enemy in the same lane; "few games" under 200.
+  - Recommender: pruned tier search (A133), suggested buy and ranked table.
+  - Web: Lane tab (`apps/web/src/lane/`), run in a worker.
 
 ### 2026-12-02: Always-on only (branch `always-on-only`, not merged)
 - Best build option that scores with every condition off; ramps averaged over the window (docs/specs/always-on-only.md,

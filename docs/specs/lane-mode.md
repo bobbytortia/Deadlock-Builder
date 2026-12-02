@@ -1,6 +1,6 @@
 # Lane mode (project 2b): design
 
-Status: draft for approval (2026-12-02). Follows the build optimiser (project 2a, `docs/specs/build-optimiser.md`).
+Status: implemented (on branch `lane-mode`, 2026-12-02). Follows the build optimiser (project 2a, `docs/specs/build-optimiser.md`).
 
 ## 1. Intent
 

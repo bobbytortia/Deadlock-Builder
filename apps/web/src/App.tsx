@@ -128,6 +128,21 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
     return () => clearTimeout(t);
   }, [idx, app]);
 
+  const goHome = () => {
+    if (app.mode === 'build' && !app.left.heroKey) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      return;
+    }
+    // Flush the current state first so Back returns to it, then push the bare address as a new entry.
+    const hash = encodeHash(idx, app);
+    if (hash) history.replaceState(null, '', hash);
+    history.pushState(null, '', location.pathname + location.search);
+    lastHash.current = '';
+    setNotice(null);
+    dispatch({ type: 'replace', state: initialApp() });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
+
   const noticeBar = notice ? (
     <div className={s.notice} role="status">
       <span>{notice}</span>
@@ -142,6 +157,7 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
       <TopBar
         hero={hero}
         onChangeHero={() => selectLeft(null)}
+        onHome={goHome}
         actions={
           hero ? (
             <>

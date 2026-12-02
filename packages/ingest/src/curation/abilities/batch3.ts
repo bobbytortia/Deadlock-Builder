@@ -66,6 +66,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   /** Threadsap: the thread's burst (flat `Damage`, no spirit scaling in the data). The bullet bonus and stolen spirit wait. */
   ability_baba_bubbling_brew: {
     source: BABA,
+    // Proposed assumption (batch3.md, Threadsap): one burst per cast, though ExplodeTimeInterval suggests repeated bursts along the path.
     damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true })],
     modifiers: [],
     conditions: [],
@@ -121,14 +122,15 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     conditions: [],
     modelStatus: 'unmodelled',
     modelNotes:
-      'Not counted: the flat Damage prop, because neither the page nor the card says what it hits or when (R5). ' +
+      'Not counted: the flat Damage prop. The page does not say what Damage hits, and neither does the card (R5). ' +
       'The only hero damage the page names is 1 damage per available helper when Rem is killed (a death trigger; DPSPerSprite may be that). ' +
-      'The trooper damage and resist buff only helps troopers. The automatic one-hit row is removed. Proposed ruling: no_damage.',
+      'The trooper damage and resist buff only helps troopers. The automatic one-hit row is removed.',
   },
 
   /** Naptime: the wake-up hit after the sleep. */
   ability_familiar_ability01: {
     source: REM,
+    // Proposed assumption (batch3.md, Naptime): the wake damage lands on every cast; the card says a sleeping target takes it on waking.
     damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false })],
     modifiers: [],
     conditions: [],
@@ -137,7 +139,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   },
 
   // ---------------------------------------------------------------- Victor
-  /** Aura of Suffering: the ramp and the time the aura is held are unsettled. */
+  /** Aura of Suffering: a toggled aura has no hold time, so no total per use can be formed. */
   ability_frank_painaura: {
     source: VICTOR,
     damage: [],
@@ -145,9 +147,10 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     conditions: [],
     modelStatus: 'unmodelled',
     modelNotes:
-      'Not counted (R5): a toggled aura whose DPS climbs from MinDPS to MaxDPS, dealt every TickRate (page). Unsettled: how long the climb takes ' +
-      '(AbilityDuration 8 s has no duration scaling and may be it; neither page nor card says), and how long the aura stays on (a toggle with no duration), ' +
-      'so no total per use can be formed without a guess. Unsettled: what the Damage prop (0 + 1.1 x SP) is; the old automatic row counted it and is removed. ' +
+      'Not counted (R5): a toggled aura whose DPS climbs from MinDPS to MaxDPS; the page gives the tick (every TickRate). ' +
+      'The blocker: a toggled aura has no hold time (no duration prop for how long it stays on), so no total per use can be formed without a guess. ' +
+      'Also unsettled: how long the climb takes (AbilityDuration 8 s has no duration scaling and may be it; neither page nor card says), ' +
+      'and what the Damage prop (0 + 1.1 x SP) is; the old automatic row counted it and is removed. ' +
       'Not counted: T3 +IncomingDamagePercent% damage taken by enemies in the aura (AE5). Data: T2 adds to "MinDps" while the base prop is "MinDPS".',
   },
 
@@ -267,16 +270,20 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   },
 
   // ---------------------------------------------------------------- Celeste
-  /** Light Eater: stays R3 until the mark mechanic is settled (gate ruling R5). */
+  /**
+   * Light Eater: gate ruling (amends R5): one conservative hit of `Damage` per cast. It is a lower bound under every reading
+   * of the page: the blast itself, or the follow-up that at least one attack on the marked target triggers.
+   */
   ability_unicorn_radiantblast: {
     source: CELESTE,
-    damage: [],
+    // Proposed assumption (batch3.md, Light Eater): at least one of Celeste's attacks lands on the marked target within the
+    // mark's duration; only one follow-up is counted.
+    damage: [hit('hit', 'Light Eater (one hit)', 'Damage', { approximate: true })],
     modifiers: [],
     conditions: [],
-    modelStatus: 'unmodelled',
     modelNotes:
-      'Not counted (gate ruling R5: unmodelled until the mark mechanic is settled). Unsettled: which prop is the cone blast and which the follow-up ' +
-      '(Damage, which T3 raises, or FlareDamage); and whether the follow-up on a marked enemy is spent on Celeste\'s first attack (the page: a melee "detonates" the full bonus) ' +
-      'or repeats per attack, at most every TickRate, for AbilityDuration. A per-attack follow-up would also need a timed proc window (AE4). The old automatic one-hit row is removed.',
+      'One spirit hit of Damage per cast (gate ruling): a lower bound whether Damage is the cone blast or the follow-up on a marked enemy, since at least one attack triggers it. T3 adds to Damage. ' +
+      'Not counted: FlareDamage (which part it is is not settled); repeat follow-ups, at most every TickRate for AbilityDuration (unsettled, and they would need AE4); ' +
+      'the melee detonation of the full bonus (page).',
   },
 };

@@ -109,15 +109,29 @@ describe('batch 3: curated abilities', () => {
   });
 });
 
+describe('batch 3: Light Eater (gate ruling, amends R5)', () => {
+  it('one conservative spirit hit of Damage per cast; FlareDamage, repeats and melee detonation named as not counted', () => {
+    const key = 'ability_unicorn_radiantblast';
+    const a = curatedAbility(B, key);
+    expect(a.modelStatus).toBe('curated');
+    expect(kinds(key)).toEqual([['hit', 'instant', 0]]);
+    expect(a.damage[0]).toMatchObject({ amount: { prop: 'Damage' }, hits: { const: 1 }, damageType: 'spirit', approximate: true });
+    expect(a.modelNotes).toMatch(/Not counted: FlareDamage.*TickRate.*melee detonation/);
+    // T0, SP 50: Damage = 15 + 0.34 x 50 = 32
+    expect(abilityRow(B, key, 'hit', { tier: 0, spiritPower: 50 }).perUse).toBeCloseTo(32, 6);
+    // T3 adds +22 and a 0.2 spirit scale: SP 100: 15 + 22 + (0.34 + 0.2) x 100 = 91
+    expect(abilityRow(B, key, 'hit', { tier: 3, spiritPower: 100 }).perUse).toBeCloseTo(91, 6);
+  });
+});
+
 describe('batch 3: unmodelled abilities (R3, R4, R5)', () => {
   const cases: Array<[string, RegExp]> = [
     ['ability_familiar_attach', /Buff-only \(R4\).*\(AE5\)/],
-    ['ability_familiar_helpinghands', /Damage prop.*neither the page nor the card/],
-    ['ability_frank_painaura', /how long the climb takes.*how long the aura stays on/],
+    ['ability_familiar_helpinghands', /The page does not say what Damage hits/],
+    ['ability_frank_painaura', /gives the tick.*no hold time/],
     ['ability_fencer_lunge', /T3.*multiply.*x65.*hold timing/],
     ['ability_necro_fear', /Buff-only \(R4\).*\(AE5/],
     ['mirage_sand_phantom', /what applies a mark/],
-    ['ability_unicorn_radiantblast', /mark mechanic is settled.*which prop is the cone blast.*first attack.*TickRate/],
   ];
   it.each(cases)('%s is unmodelled with no rows and names the reason', (key, reason) => {
     const a = curatedAbility(B, key);

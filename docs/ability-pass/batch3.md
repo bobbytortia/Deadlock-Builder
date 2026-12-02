@@ -4,10 +4,23 @@ Heroes: Baba, Rem, Victor, Apollo, Graves, Nurse Harrow, Mirage, Celeste. Curati
 `packages/ingest/src/curation/abilities/batch3.ts`; tests: `packages/ingest/test/curation/abilities-batch3.test.ts`.
 Pages read from the ingest cache with `scripts/show-ability-page.ts <key> --props` (revids as in data/ability-pages.json).
 
-Result: 8 curated (6 partial), 7 unmodelled, 0 no_damage. No literal numbers: every value is a prop on the ability.
+Result: 9 curated (7 partial), 6 unmodelled, 0 no_damage. No literal numbers: every value is a prop on the ability.
 
 Assumption ids: AP4 = A139 and AP6 = A141 as R11 assigns them. The batch-specific proposals below (B3-1 …) have no
 number yet.
+
+## Gate rulings applied
+
+- **Light Eater (ability_unicorn_radiantblast), amends R5.** Curated with one conservative row: an `instant` spirit hit
+  of `Damage` (15 + 0.34 × SP; T3 adds through its delta), one hit per cast, `approximate: true`. It is a lower bound under
+  every reading of the page: if `Damage` is the blast, it is the blast; if it is the per-attack follow-up, one attack
+  triggers it at least once. Proposed assumption: "At least one of Celeste's attacks lands on the marked target within the
+  mark's duration; only one follow-up is counted." Not counted: `FlareDamage` (which part it is is not settled), repeat
+  follow-ups every `TickRate` (unsettled; would need AE4), and the melee detonation.
+- **Lil Helpers (ability_familiar_helpinghands).** `unmodelled` stands (not `no_damage`): the page does not say what
+  `Damage` hits.
+- **Shocking Reanimation (ability_frank_revive).** The blast's toggle "Victor has just revived", default off, is the gate
+  ruling R5 (no separate assumption).
 
 ## Curated
 
@@ -17,7 +30,8 @@ number yet.
 - Not counted: the per-bullet spirit damage while Baba holds stolen spirit (`MagicDamagePerBullet`, lasting
   `DebuffDuration`; T1 and T2 change only these), AE4. The stolen spirit power (`TechPowerGain` ×
   `StolenSpiritEffectiveness`%, capped by `MaxStacks`), AE5. T3's extra charge, AE6 (R8).
-- Assumption: none new.
+- Proposed assumption B3-T: "Threadsap: one burst per cast is counted, although `ExplodeTimeInterval` suggests the
+  thread bursts repeatedly along its path."
 - Data: `TechPowerGain` and `StolenSpiritEffectiveness` are unit `unknown` in the dataset (a count of spirit points and
   a percent).
 
@@ -30,23 +44,25 @@ number yet.
 - Tiers change only utility.
 
 ### Feed The Birds (ability_baba_ultimate_2), Baba 245406: curated
-- Counted: one pigeon barrage of `BarrageMaxDamage` per cast, as an instant hit at the end of the channel (not a dot:
-  the damage is dealt once, when the channel ends). T3 adds +125 and a 1.5 spirit scale through the prop.
+- Counted: one pigeon barrage of `BarrageMaxDamage` per cast, as an `instant` hit at the end of the channel. This
+  departs from R6 (a channel is a dot over the channel): the card says the pigeons strike when the channel ends, so the
+  damage is one hit, not spread over the channel. In the fight measure the hit lands at cast time, not after the channel
+  (`AbilityChannelTime` earlier than in game). T3 adds +125 and a 1.5 spirit scale through the prop.
 - Assumption: AP4 (A139), full channel: the page's per-tick table reaches 100% of the max after 8 bread ticks.
 - One pigeon per target (`MaxLockonStacks` 1).
 
 ### Naptime (ability_familiar_ability01), Rem 247424: curated
 - Counted: one wake hit (`AwakeDamage`) per cast. Tiers change only utility (T3 cooldown).
 - Left out: the slow and the sleep (not damage).
+- Proposed assumption B3-N: "Naptime: the wake damage is counted on every cast, because the card says a sleeping target
+  takes it on waking, however it wakes."
+
 
 ### Shocking Reanimation (ability_frank_revive), Victor 244427: partial
 - Counted: the revive blast (`Damage`, T3 +175 through the prop), behind the toggle `ability.ability_frank_revive.just_revived`
   "Victor has just revived", default off (gate ruling R5). When on, it counts once per cooldown like any ability.
 - Not counted: T1's fire rate (`BonusFireRate`) and per-bullet spirit damage (`BonusDamagePerBullet`) while the ability
   is on cooldown after a revive (AE4, AE5).
-- Proposed assumption B3-2: "Shocking Reanimation's blast needs Victor to die and revive, so it is off by default
-  (toggle "Victor has just revived"); when on it counts once per cooldown." (AP2's rule: a trigger that needs your death
-  is off.)
 - Data: `BonusFireRate` exists only as a T1 delta (no base prop).
 
 ### Itani Lo Sahn (ability_fencer_ultimate), Apollo 247416: partial
@@ -69,6 +85,12 @@ number yet.
 - Data: the card description starts "Innate: Abilities can summon Ghouls …", which reads like Graves's innate, not this
   ability. `MaxGravestones` is unit `unknown` (a count).
 
+### Light Eater (ability_unicorn_radiantblast), Celeste 246748: partial (gate ruling, see above)
+- Counted: one `instant` spirit hit of `Damage` per cast. Hand check: T0, SP 50: 15 + 0.34 × 50 = 32; T3, SP 100:
+  15 + 22 + (0.34 + 0.2) × 100 = 91 (the test pins both).
+- Not counted: `FlareDamage`, repeat follow-ups every `TickRate` for `AbilityDuration`, the melee detonation. The old
+  automatic row read the same `Damage` once, so the number is unchanged; the status is now curated with its reason.
+
 ### Leech Therapy (ability_nurse_leech_therapy), Nurse Harrow 245216: partial
 - Counted: a `dot` of `DPS` (per second, card "Damage Per Second") for `AbilityDuration`, ticking every `TickRate`
   (A5). Not a zone: the leeches attach to the target (R7). T3 adds a 0.3 spirit scale through the prop.
@@ -85,16 +107,15 @@ number yet.
 No damage. The T3 spirit power buff (+`TechPowerPercent`%, +`BonusSpiritPower`, for `HopOffEffecDuration` after
 napping) waits for AE5. Heals are out of scope.
 
-### Lil Helpers (ability_familiar_helpinghands), Rem: unsettled (R5)
+### Lil Helpers (ability_familiar_helpinghands), Rem: unsettled (R5, ruled unmodelled)
 `Damage` 20 (flat, no scaling) is on the card, but neither page nor card says what it hits. The only hero damage the page
 names is 1 per available helper when Rem is killed (a death trigger; `DPSPerSprite` 1 may be it). The trooper buff helps
-troopers only. The automatic one-hit row is removed. **Ruling wanted:** the table proposed `no_damage`; this batch uses
-`unmodelled` because `no_damage` is only for abilities with nothing damage-relevant, and `Damage` is unexplained.
+troopers only. The automatic one-hit row is removed. Ruled `unmodelled` (see Gate rulings applied).
 
 ### Aura of Suffering (ability_frank_painaura), Victor: unsettled (R5)
-A toggled aura, damage every `TickRate` (page), DPS climbing from `MinDPS` to `MaxDPS`. Unsettled: the climb time
-(`AbilityDuration` 8 s, no duration scale, may be it; nothing says so) and how long the aura is on (a toggle, no
-duration), so a per-use total needs a guess. Unsettled: `Damage` (0 + 1.1 × SP), which the old automatic row counted;
+A toggled aura, DPS climbing from `MinDPS` to `MaxDPS`. The page gives the tick (every `TickRate`). The blocker is
+that a toggled aura has no hold time: nothing says how long it stays on, so a per-use total needs a guess. Also open:
+the climb time (`AbilityDuration` 8 s, no duration scale, may be it; nothing says so). Unsettled: `Damage` (0 + 1.1 × SP), which the old automatic row counted;
 removed. T3's +16% damage taken waits for AE5. **Ruling wanted** if a floor is acceptable, for example a passive
 `pulse` (M30) of `MinDPS` every 1 s with no duration (the aura held all fight, no ramp). Not done here: the 1 s interval
 is a unit, not a page figure, and "held all fight" is a positioning choice.
@@ -118,12 +139,6 @@ The page gives the payoff (1/2/4/8/16 × `ProcDamageBase` at 1–5 marks, consum
 applies a mark or how often (`ProcChance` 100 and a per-target `ProcCooldown` suggest a hit trigger it does not name), nor
 when marks pay out without the active.
 - Data: `DMarkMultiplierPerStack` 2 is unit `unknown` (a multiplier).
-
-### Light Eater (ability_unicorn_radiantblast), Celeste: gate ruling R5
-Unmodelled until the mark mechanic is settled. Unsettled: which prop is the cone blast and which the follow-up
-(`Damage`, which T3 raises, or `FlareDamage`); whether the follow-up is spent on Celeste's first attack (the page: a
-melee "detonates" the full bonus) or repeats per attack, at most every `TickRate`, for `AbilityDuration`. A per-attack
-follow-up would need AE4. The old automatic one-hit row (`Damage`) is removed.
 
 ## Proposed mechanics text
 

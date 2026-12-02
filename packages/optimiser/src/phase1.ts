@@ -15,12 +15,24 @@ export interface Phase1Options {
   singleSeed?: boolean;
 }
 
+export type SeedName = 'mixed' | 'spirit' | 'weapon';
+
+/** One seed's own search: its best build at search tiers (null when its greedy start found no feasible build). */
+export interface SeedRun {
+  seed: SeedName;
+  best: Scored | null;
+  /** Measure evaluations this seed's construction and search performed (cache hits not counted). */
+  evaluated: number;
+}
+
 export interface Phase1Result {
   best: Scored;
   /** Up to 5 distinct item sets, best first, with exhaustive ability tiers. */
   top: Scored[];
   /** Measure evaluations performed (cache hits not counted). */
   evaluated: number;
+  /** Each seed that ran, in order (the mixed seed first). Empty with `greedyOnly`. */
+  seeds: SeedRun[];
 }
 
 export interface Ev {
@@ -34,6 +46,13 @@ const SWAP_IN = 30; // best-ranked outside items tried per swap
 const PAIR_IN = 8; // best-ranked outside items combined into pairs
 const FINAL_TOP = 8; // search-ranked builds given exhaustive tiers
 const OUT_TOP = 5;
+/**
+ * Evaluation budget of each extra seed (spirit, weapon): at most what the mixed seed used (construction and search), and at
+ * most this many. On the review's benchmark (six heroes at 48,600 souls, fight 10 s, min green 0 and 3) the mixed seed used
+ * 3,300 to 6,100 evaluations and the extra seeds 600 to 3,900 to reach their fixpoints, so neither limit cut a benchmark
+ * seed short; the cap only bounds a pathological seed (about 0.6 s of search on this data).
+ */
+const SEED_EVAL_CAP = 6000;
 
 /** Remove `outs` from `cur`, then add each of `ins` after dropping owned (non-locked) components of it. */
 export function applyMove(problem: Problem, cur: string[], outs: string[], ins: string[]): string[] {
@@ -57,15 +76,23 @@ export interface RankedCandidate {
 }
 
 /**
- * Outside candidates ranked for the next move into `cur`, best first, with the budget relaxed (a swap may free souls).
+ * Outside candidates ranked for the next move into `cur`, best first.
  *
- * - A candidate that fits the slots (a free slot, or an upgrade that drops an owned component) is ranked by `cur + c`.
+ * - A candidate that fits the slots (a free slot, or an upgrade that drops an owned component) is ranked by `cur + c`, with
+ *   the budget relaxed (unchanged behaviour: a later swap may free the souls).
  * - With every slot full, `cur + c` is one item over the slots. The engine keeps only the first 12 items, so that set would
  *   score `cur` itself and every candidate would tie (review 2026-12-02, section 3, finding 1). Such a candidate is ranked by
- *   `cur − w + c` instead, where `w` is the weakest movable item: the one whose removal loses the least (EHP shortfall first,
- *   then value), skipping greens the green minimum still needs. `w` is found once per call (one evaluation per owned
- *   item, the same sets the drop move scores), so ranking stays one evaluation per candidate. It is a cheap proxy for "the
- *   best swap of `c` for some owned item": the swap move itself then tries every owned item against the top candidates.
+ *   `cur − w + c` instead, where `w` is the weakest movable item: the first in the order of least loss on removal (EHP
+ *   shortfall first, then value) that keeps the greens the minimum needs.
+ * - A full-build candidate that no single removal brings within the souls is skipped: it cannot enter by a single swap, and
+ *   ranking it would push legal swaps out of the top. When `cur − w + c` itself is over the souls but another removal is
+ *   not, the candidate is still ranked by `cur − w + c` (the swap move then tries every owned item). Ranking by the first
+ *   affordable removal instead was measured on the review's 12 benchmark cases: 3 came out lower (up to 3.4%) and 1 higher,
+ *   because it ranks dear candidates against dear removals rather than by what they add.
+ *
+ * The removal order is found once per call (one evaluation per owned item, the same sets the drop move scores) and the budget
+ * check is arithmetic, so ranking stays one evaluation per candidate. It is a cheap proxy for "the best swap of `c` for some
+ * owned item": the swap move itself then tries every owned item against the top candidates.
  *
  * No set over the slots is ever evaluated.
  */
@@ -86,8 +113,11 @@ export function rankCandidates(problem: Problem, cur: string[], valOf: (items: s
     let next = applyMove(problem, cur, [], [c.key]);
     if (next.length > problem.slots) {
       const greens = next.filter(isGreen).length;
-      const w = removalOrder().find((o) => !isGreen(o) || greens - 1 >= problem.req.minGreen);
-      if (w === undefined) continue; // nothing can make room: no single move brings `c` in
+      const cost = next.reduce((a, k) => a + problem.byKey[k]!.cost, 0);
+      const greenOk = (o: string): boolean => !isGreen(o) || greens - 1 >= problem.req.minGreen;
+      // no single swap brings `c` in within the slots, the green minimum and the souls: not ranked
+      if (!removalOrder().some((o) => greenOk(o) && cost - problem.byKey[o]!.cost <= problem.req.souls)) continue;
+      const w = removalOrder().find(greenOk)!;
       next = next.filter((k) => k !== w);
     }
     const e = valOf(next);
@@ -106,13 +136,16 @@ export function rankCandidates(problem: Problem, cur: string[], valOf: (items: s
  * build, so after the search from the mixed greedy (every candidate), the same search runs again from a greedy over spirit
  * items only and one over weapon items only (each with the green minimum filled first). The mixed seed runs first, exactly
  * as a single-seed search would, and its top builds get their exhaustive tiers before the other seeds start, so the result
- * is never below the single-seed one. The other seeds share what is left of the deadline, keeping back as long as the first
- * finish took for their own finish. `greedyOnly` uses the mixed seed alone.
+ * is never below the single-seed one. Each extra seed stops at an evaluation budget (`SEED_EVAL_CAP`), not a share of the
+ * time, so the result does not depend on machine speed unless the deadline (a hard stop) is reached. `greedyOnly` uses the
+ * mixed seed alone.
  */
 export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options = {}): Phase1Result | Infeasible {
   const t0 = performance.now();
-  let deadline = opts.deadlineMs; // narrowed per extra seed
-  const timeUp = (): boolean => deadline !== undefined && performance.now() - t0 >= deadline;
+  // The wall-clock deadline is a hard stop. An extra seed also stops at its evaluation budget (`evalStop`), which keeps the
+  // result independent of machine speed whenever the deadline is not reached.
+  let evalStop = Infinity;
+  const timeUp = (): boolean => evaluated >= evalStop || (opts.deadlineMs !== undefined && performance.now() - t0 >= opts.deadlineMs);
   const { req, slots } = problem;
   const minEhp = req.minEhp;
   const lockedKeys = problem.locked.map((c) => c.key);
@@ -176,8 +209,10 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   // Every feasible set visited, for the top-5 selection. `value` and `abilities` are the search-tier ones (fixed or greedy
   // tiers at the time), not exhaustive; they only rank builds and serve as the fallback tiers at the end.
   const visited = new Map<string, Scored>();
+  let seedBest: Scored | null = null; // the current seed's best feasible build (search tiers)
   const record = (items: string[], e: Ev): void => {
     if (e.sf > 0) return;
+    if (seedBest === null || e.v > seedBest.value) seedBest = { items: [...items], abilities: ab, value: e.v, ehp: 0 };
     const k = keyOf(items);
     const old = visited.get(k);
     if (!old || e.v > old.value) visited.set(k, { items: [...items], abilities: ab, value: e.v, ehp: 0 });
@@ -240,6 +275,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   };
   /** Greedy start from the locks over `pool` (tiers reset first). False when it found no feasible build. */
   const construct = (pool: Candidate[]): boolean => {
+    seedBest = null;
     cur = [...lockedKeys];
     ab = ['locked', 'locked', 'locked', 'locked'];
     curEv = valOf(cur);
@@ -303,8 +339,18 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   curEv = valOf(cur);
   record(cur, curEv);
 
+  // Progress is monotone: a report never shows a value below one already reported for a build meeting the EHP floor, so a
+  // later seed's search (which starts lower) reports only once it passes the best so far.
   let bestSoFar = curEv;
-  opts.onProgress?.(evaluated, { items: [...cur], abilities: ab, value: curEv.v, ehp: 0 });
+  let reportedTop = -Infinity;
+  const report = (e: Ev): void => {
+    if (e.sf === 0) {
+      if (e.v < reportedTop) return;
+      reportedTop = e.v;
+    } else if (Number.isFinite(reportedTop)) return;
+    opts.onProgress?.(evaluated, { items: [...cur], abilities: ab, value: e.v, ehp: 0 });
+  };
+  report(curEv);
   const accept = (items: string[], e: Ev): boolean => {
     if (!better(e, curEv)) return false;
     cur = items;
@@ -312,7 +358,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     record(cur, e);
     if (better(e, bestSoFar)) {
       bestSoFar = e;
-      opts.onProgress?.(evaluated, { items: [...cur], abilities: ab, value: e.v, ehp: 0 });
+      report(e);
     }
     return true;
   };
@@ -430,37 +476,38 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   };
 
   const finals: Scored[] = [];
+  const seedRuns: SeedRun[] = [];
   if (opts.greedyOnly) finish(topVisited(1, new Set()), finals);
   else {
     localSearch();
-    const tFinish = performance.now();
+    const mixedEvals = evaluated;
+    seedRuns.push({ seed: 'mixed', best: seedBest, evaluated: mixedEvals });
     const first = topVisited(FINAL_TOP, new Set());
     finish(first, finals);
-    const finishMs = performance.now() - tFinish;
 
-    // ---- more seeds: spirit items, then weapon items (each with the green minimum) ----
-    const seeds = opts.singleSeed ? [] : [cands.filter((c) => c.slot === 'spirit'), cands.filter((c) => c.slot === 'weapon')];
-    const end = opts.deadlineMs === undefined ? undefined : opts.deadlineMs - finishMs;
+    // ---- more seeds: spirit items, then weapon items (each with the green minimum), each on an evaluation budget ----
+    const seeds: Array<[SeedName, Candidate[]]> = opts.singleSeed ? [] : [['spirit', cands.filter((c) => c.slot === 'spirit')], ['weapon', cands.filter((c) => c.slot === 'weapon')]];
+    const budget = Math.min(mixedEvals, SEED_EVAL_CAP);
     let ran = false;
-    for (let i = 0; i < seeds.length; i++) {
-      if (end !== undefined) {
-        // an equal share of the time left before the reserve for each seed still to run
-        const now = performance.now() - t0;
-        if (now >= end) break;
-        deadline = now + (end - now) / (seeds.length - i);
+    for (const [name, pool] of seeds) {
+      if (timeUp()) break;
+      const start = evaluated;
+      evalStop = start + budget;
+      const ok = construct(pool);
+      if (ok) {
+        ran = true;
+        if (!timeUp()) refreshTiers();
+        curEv = valOf(cur);
+        record(cur, curEv);
+        localSearch();
       }
-      if (!construct(seeds[i]!)) continue;
-      ran = true;
-      if (!timeUp()) refreshTiers();
-      curEv = valOf(cur);
-      record(cur, curEv);
-      localSearch();
+      seedRuns.push({ seed: name, best: ok ? seedBest : null, evaluated: evaluated - start });
+      evalStop = Infinity;
     }
-    deadline = opts.deadlineMs;
     if (ran) finish(topVisited(FINAL_TOP, new Set(first.map((s) => keyOf(s.items)))), finals);
   }
   if (finals.length === 0) return noBuild();
   finals.sort((a, b) => b.value - a.value);
   const top = finals.slice(0, OUT_TOP);
-  return { best: top[0]!, top, evaluated };
+  return { best: top[0]!, top, evaluated, seeds: seedRuns };
 }

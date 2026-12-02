@@ -60,12 +60,16 @@ export function isLegalBuild(dataset: Dataset, req: OptimiseRequest, items: stri
   return true;
 }
 
-/** True outside production when Node's `process` is visible (tests, scripts); false in the browser bundle. */
+/**
+ * True only when Node's `process` is visible and `NODE_ENV` is set to something other than `production` (vitest sets
+ * `test`). Unset `NODE_ENV` (a plain `node` script) and the browser bundle and worker (no `process`) leave it off, so the guard
+ * never throws in the web app.
+ */
 const CHECKS = ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_ENV ?? 'production') !== 'production';
 
 /**
  * The engine input for an item set and ability tiers under the problem's boons and settings. Every optimiser evaluation goes
- * through here. In tests and scripts it throws on more items than the problem's slots: the engine would silently keep only
+ * through here. When `CHECKS` is on (tests) it throws on more items than the problem's slots: the engine would silently keep only
  * the first 12, so such a value is the value of another build (review 2026-12-02, section 3, finding 1).
  */
 export function toInput(problem: Problem, items: string[], abilities: Abilities): BuildInputDraft {

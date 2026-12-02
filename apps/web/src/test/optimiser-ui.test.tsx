@@ -632,6 +632,29 @@ describe('Best build: always-on only (request and link)', () => {
     expect(viewDraftFor(dataset, off, { items: ITEMS, abilities: ABILITIES }).conditions).toEqual({ 'global.target_parried': true });
   });
 
+  it('the Conditions chips set the option; the ramp window shows for a non-fight measure only when on', () => {
+    const m = mockWorker();
+    render(<Harness initial={{ ...DEFAULT_OPT, measure: 'weapon' }} factory={m.factory} />);
+    const group = screen.getByRole('group', { name: 'Conditions' });
+    expect(within(group).getByRole('button', { name: 'As set' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByLabelText('Ramp window (s)')).toBeNull();
+    fireEvent.click(within(group).getByRole('button', { name: 'Always-on only' }));
+    expect(within(group).getByRole('button', { name: 'Always-on only' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.change(screen.getByLabelText('Ramp window (s)'), { target: { value: '14' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+    expect((m.sent[0] as Extract<InMsg, { type: 'run' }>).req).toMatchObject({ alwaysOnOnly: true, rampWindowSeconds: 14 });
+  });
+
+  it('an always-on result says what it counts, and that Open uses the Build tab settings', async () => {
+    const req = { ...baseReq({ alwaysOn: true }), alwaysOnOnly: true, rampWindowSeconds: 10 };
+    await runWith(doneFor(req, { proven: true, status: 'done', gapPct: null, conditionsRelied: [] }), { alwaysOn: true });
+    expect(screen.getByTestId('opt-label')).toHaveTextContent(/for always-on effects/);
+    const card = screen.getByTestId('opt-result');
+    expect(card).toHaveTextContent('Counts always-on effects only');
+    expect(card).toHaveTextContent(/Open uses your Build-tab settings/);
+    expect(within(card).queryByText('This result assumes')).toBeNull();
+  });
+
   it('a proven always-on result says what it is proven for', () => {
     const r = { status: 'done', proven: true, gapPct: null } as unknown as Parameters<typeof resultLabel>[0];
     expect(resultLabel(r, 10_000, false, true).detail).toBe('for always-on effects');

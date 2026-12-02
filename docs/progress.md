@@ -18,6 +18,12 @@ Resume here. Most recent at the top.
 
 ## Log
 
+### 2026-12-02: Always-on only (branch `always-on-only`, not merged)
+- Best build option that scores with every condition off; ramps averaged over the window (docs/specs/always-on-only.md,
+  plan docs/plans/2026-12-02-always-on-only.md, A124). `scoringView` (packages/optimiser) gives one "conditions off" copy of
+  the dataset and request that `optimise`, the bound, the result card, buy order and item cards all score on, so "Proven
+  best" covers it; brute-force soundness tests run with the option on.
+
 ### 2026-12-01: Build optimiser and UI overhaul (branch `build-optimiser`)
 - **Shipped:**
   - `packages/optimiser`: two-phase search (greedy with exhaustive tiers, then branch-and-bound with a proof bound, M40),

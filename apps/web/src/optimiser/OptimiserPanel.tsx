@@ -146,7 +146,7 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
           hero={hero}
           req={runReq}
           best={best}
-          label={found ? resultLabel(found, o.resultMs, o.resultExtended) : null}
+          label={found ? resultLabel(found, o.resultMs, o.resultExtended, runReq.alwaysOnOnly === true) : null}
           noGreenEhp={found ? found.noGreenEhp : null}
           searchPhase={found ? null : (o.progress?.phase ?? 1)}
           conditionsRelied={found ? found.conditionsRelied : null}

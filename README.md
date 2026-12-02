@@ -119,13 +119,18 @@ The **Lane** tab recommends items that win a particular lane. You pick:
 - **Match data:** games since the latest patch, or the last 14 days.
 
 The trade: *out* is your side's damage (you and your partner) into each enemy as a share of its max health, averaged over
-the enemies. *In* is both enemies' damage to you as a share of your max health. **Trade = out / in**, so above 1 you win
-the lane. Debuffs cross between teammates, heavy melee is counted (1 per 10 s; 3 per 10 s for the melee-heavy heroes
+the enemies. *In* is both enemies' damage to you as a share of your max health. **Trade = out / in**, so above 1 your side wins
+the trade. Debuffs cross between teammates, heavy melee is counted (1 per 10 s; 3 per 10 s for the melee-heavy heroes
 Abrams, Billy, Calico and Yamato), and items that cut an enemy's weapon damage or fire rate are valued by how much of the
 window they are up.
 
 The result is a **Suggested buy** and a ranked table with Trade, Offence, Defence and Why columns. Each item also shows its
 deadlock-api match win rate; items the maths cannot value but the data likes appear marked as data-only.
+
+Under the suggested buy, the Lane tab shows its **Sustained DPS incl. procs** and **Full combo damage** against enemy 1's
+stats. **Open in calculator** loads the suggested buy into the Build tab with enemy 1 as the target (its max health,
+resists and crit reduction, at 100% current health), where those two cards show the same numbers; like the calculator,
+they leave out enemy 1's cuts on you and your partner's debuffs. **Copy link** shares the build with the lane picks.
 
 Match data and its limits:
 - These are match win rates, not lane results: the share of games won by players who bought the item by 10:00 against
@@ -137,7 +142,7 @@ Assumptions (A125 to A133 in [docs/assumptions.md](docs/assumptions.md)):
 - A125: both enemies hit only you, for the whole window. A126: heavy melee hits per 10 s. A127: debuff uptime.
 - A128: healing, shields, crowd control, slows and movement are not counted. A129: your side splits its damage evenly.
 - A130: a debuff both teammates own counts once. A131: Disarming Hex is a 100% weapon damage cut.
-- A132: partner and enemies use default conditions. A133: the tier search assumes unlocking or raising an ability never lowers the trade.
+- A132: partner and enemies use default conditions; every hero in the trade is at 100% current health. A133: the tier search assumes unlocking or raising an ability never lowers the trade.
 
 ## Corporate networks
 

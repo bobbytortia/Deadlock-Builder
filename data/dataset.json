@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T03:13:43.178Z",
+    "pulledAt": "2026-12-02T04:18:16.760Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -65513,7 +65513,7 @@
         {
           "kind": "toggle",
           "id": "item.upgrade_suppressor.active",
-          "label": "Suppressor is slowing the target (you deal it spirit damage)",
+          "label": "Suppressor is slowing the target (lane mode: you deal it spirit damage)",
           "default": true
         }
       ],
@@ -77424,7 +77424,7 @@
         {
           "kind": "toggle",
           "id": "item.upgrade_juggernaut.shot_at",
-          "label": "The enemy is shooting you (Juggernaut slows its fire rate)",
+          "label": "The enemy is shooting you (lane mode: Juggernaut slows its fire rate)",
           "default": true
         }
       ],

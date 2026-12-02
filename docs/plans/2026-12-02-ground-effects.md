@@ -15,7 +15,7 @@
 - Default `groundStaySeconds` = 1.5; allowed 0–30; UI slider 0–10 step 0.5; label "Time in ground effects: {n} s"; hint "Raise it if they're stunned, rooted or slowed."
 - Share field `gs`, written only when ≠ 1.5; missing = 1.5.
 - Warning copy: "Not counted yet: {A, B and C}. Their damage isn't modelled, so spirit items score lower than they should for this hero." Singular: "Not counted yet: {A}. Its damage isn't modelled, so spirit items score lower than they should for this hero."
-- New assumption and mechanics section: next free numbers on main that don't clash with lane-mode (lane-mode holds A125–A133). Use A134 unless told otherwise; mechanics: next free M number after the highest on main and lane-mode (use M45).
+- New assumption and mechanics section: next free numbers on main that don't clash with lane-mode (lane-mode holds A125–A133). Use A134 unless told otherwise; mechanics: next free M number after the highest on main and lane-mode (use M42; lane-mode holds M41).
 - Every mechanic cites its source like the rest of mechanics.md; new numbers get rows in docs/assumptions.md.
 - The optimiser upper bound must stay ≥ every real value.
 
@@ -38,14 +38,14 @@
 
 ### Task 2: Ground effects in schema, engine, curation and optimiser
 
-**Files:** `packages/schema/src/effects.ts` (`zone?: true` on dot and pulse profiles and on toggle conditions), `packages/schema/src/engine-api.ts` (`combat.groundStaySeconds` default 1.5), engine (where dot/pulse `perUse` is computed; `packages/engine/src/fight.ts` for zone-condition coverage), `packages/ingest/src/curation/items/upgrade_thermal_detonator.ts` (mark the flask profile and the flask toggle `zone: true`), regenerate `data/dataset.json` offline (`pnpm ingest --offline`), `packages/optimiser/src/bound.ts` if the bound needs it, docs/mechanics.md (M45), docs/assumptions.md (A134). Tests in engine, ingest, optimiser.
+**Files:** `packages/schema/src/effects.ts` (`zone?: true` on dot and pulse profiles and on toggle conditions), `packages/schema/src/engine-api.ts` (`combat.groundStaySeconds` default 1.5), engine (where dot/pulse `perUse` is computed; `packages/engine/src/fight.ts` for zone-condition coverage), `packages/ingest/src/curation/items/upgrade_thermal_detonator.ts` (mark the flask profile and the flask toggle `zone: true`), regenerate `data/dataset.json` offline (`pnpm ingest --offline`), `packages/optimiser/src/bound.ts` if the bound needs it, docs/mechanics.md (M42), docs/assumptions.md (A134). Tests in engine, ingest, optimiser.
 
 **Interfaces — Produces:** `BuildInput.combat.groundStaySeconds: number` (default 1.5); `zone?: true` on `dot`/`pulse` profiles and toggle conditions.
 
 - [ ] Engine tests (hand-computed, W-style): Alchemical Fire with stay 1.5 s vs today's full-duration number; stay ≥ duration equals today's number exactly; stay 0 → first tick only; a non-zone DoT is unchanged; fight measure with the flask toggle on: weapon damage = on for covered seconds + off for the rest (hand-computed for one cast in a 10 s window); toggle off → no blending.
 - [ ] Optimiser tests: soundness/bound-property cases include Alchemical Fire with stay 1.5 s and the zone toggle on.
 - [ ] Ingest test: Alchemical Fire's flask profile and toggle carry `zone: true` in the built dataset; data QA unchanged otherwise.
-- [ ] Implement; `pnpm ingest --offline`; run `pnpm -r typecheck` and all tests; commit `engine: time in ground effects (M45, A134)`.
+- [ ] Implement; `pnpm ingest --offline`; run `pnpm -r typecheck` and all tests; commit `engine: time in ground effects (M42, A134)`.
 
 ### Task 3: Ground-effect setting in the web app
 

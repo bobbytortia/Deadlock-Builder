@@ -677,3 +677,44 @@ describe('Best build: always-on only (request and link)', () => {
     expect(resultLabel(r, 10_000).detail).toBe('for these settings');
   });
 });
+
+describe('Best build: abilities that are not counted', () => {
+  const heroAbilities = dataset.abilities.filter((a) => a.heroKey === HERO);
+  function withStatuses(statuses: Array<'unmodelled' | 'no_damage' | 'auto'>) {
+    const abilities = dataset.abilities.map((a) => ({ ...a }));
+    const mine = abilities.filter((a) => a.heroKey === HERO);
+    mine.forEach((a, i) => { a.modelStatus = (statuses[i] ?? 'auto') as typeof a.modelStatus; if (statuses[i]) a.name = `Ability ${'ABCD'[i]}`; });
+    return indexDataset({ ...dataset, abilities } as Dataset);
+  }
+  function mount(index: ReturnType<typeof indexDataset>) {
+    render(
+      <ToastProvider>
+        <DatasetProvider value={index}>
+          <OptimiserPanel hero={index.heroByKey.get(HERO)!} left={inferno()} opt={DEFAULT_OPT} onOptChange={() => {}} onOpen={() => {}} makeWorker={mockWorker().factory} />
+        </DatasetProvider>
+      </ToastProvider>,
+    );
+  }
+  const TAIL = "damage isn't modelled, so spirit items score lower than they should for this hero.";
+
+  it('lists exactly the unmodelled abilities, joined with "and", ignoring no_damage', () => {
+    expect(heroAbilities.length).toBeGreaterThanOrEqual(3);
+    mount(withStatuses(['unmodelled', 'unmodelled', 'no_damage']));
+    expect(screen.getByText(`Not counted yet: Ability A and Ability B. Their ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('joins three as "A, B and C"', () => {
+    mount(withStatuses(['unmodelled', 'unmodelled', 'unmodelled']));
+    expect(screen.getByText(`Not counted yet: Ability A, Ability B and Ability C. Their ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('uses the singular for one', () => {
+    mount(withStatuses(['unmodelled', 'no_damage']));
+    expect(screen.getByText(`Not counted yet: Ability A. Its ${TAIL}`)).toBeInTheDocument();
+  });
+
+  it('shows nothing when there are none', () => {
+    mount(withStatuses(['no_damage']));
+    expect(screen.queryByText(/Not counted yet/)).toBeNull();
+  });
+});

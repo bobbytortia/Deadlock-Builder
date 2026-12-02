@@ -21,7 +21,7 @@ export interface Phase1Result {
   evaluated: number;
 }
 
-interface Ev {
+export interface Ev {
   v: number;
   /** Relative shortfall under `minEhp`; 0 when the floor is met or there is none. */
   sf: number;
@@ -32,6 +32,67 @@ const SWAP_IN = 30; // best-ranked outside items tried per swap
 const PAIR_IN = 8; // best-ranked outside items combined into pairs
 const FINAL_TOP = 8; // search-ranked builds given exhaustive tiers
 const OUT_TOP = 5;
+
+/** Remove `outs` from `cur`, then add each of `ins` after dropping owned (non-locked) components of it. */
+export function applyMove(problem: Problem, cur: string[], outs: string[], ins: string[]): string[] {
+  const locked = problem.locked;
+  const drop = new Set(outs);
+  for (const c of ins) for (const d of problem.byKey[c]!.componentsDeep) if (!locked.some((l) => l.key === d)) drop.add(d);
+  const next = cur.filter((k) => !drop.has(k));
+  for (const c of ins) if (!next.includes(c)) next.push(c);
+  return next;
+}
+
+/** True if some owned item already includes `c` as a component (adding `c` would be a downgrade, not a move). */
+const ownsUpgradeOf = (problem: Problem, items: string[], c: string): boolean => items.some((k) => problem.byKey[k]!.componentsDeep.includes(c));
+
+export interface RankedCandidate {
+  key: string;
+  /** The value the candidate was ranked by. */
+  v: number;
+  /** Relative EHP shortfall of the ranked set (see `Ev`). */
+  sf: number;
+}
+
+/**
+ * Outside candidates ranked for the next move into `cur`, best first, with the budget relaxed (a swap may free souls).
+ *
+ * - A candidate that fits the slots (a free slot, or an upgrade that drops an owned component) is ranked by `cur + c`.
+ * - With every slot full, `cur + c` is one item over the slots. The engine keeps only the first 12 items, so that set would
+ *   score `cur` itself and every candidate would tie (review 2026-12-02, section 3, finding 1). Such a candidate is ranked by
+ *   `cur − w + c` instead, where `w` is the weakest movable item: the one whose removal loses the least (EHP shortfall first,
+ *   then value), skipping greens the green minimum still needs. `w` is found once per call (one evaluation per owned
+ *   item, the same sets the drop move scores), so ranking stays one evaluation per candidate. It is a cheap proxy for "the
+ *   best swap of `c` for some owned item": the swap move itself then tries every owned item against the top candidates.
+ *
+ * No set over the slots is ever evaluated.
+ */
+export function rankCandidates(problem: Problem, cur: string[], valOf: (items: string[]) => Ev, timeUp: () => boolean = () => false): RankedCandidate[] {
+  const locked = new Set(problem.locked.map((l) => l.key));
+  const isGreen = (k: string): boolean => problem.byKey[k]!.slot === 'vitality';
+  let removals: string[] | null = null;
+  const removalOrder = (): string[] =>
+    (removals ??= cur
+      .filter((k) => !locked.has(k))
+      .map((k) => ({ k, e: valOf(cur.filter((x) => x !== k)) }))
+      .sort((a, b) => a.e.sf - b.e.sf || b.e.v - a.e.v) // stable: owned order breaks ties
+      .map((o) => o.k));
+  const scored: RankedCandidate[] = [];
+  for (const c of problem.candidates) {
+    if (timeUp()) break;
+    if (cur.includes(c.key) || ownsUpgradeOf(problem, cur, c.key)) continue;
+    let next = applyMove(problem, cur, [], [c.key]);
+    if (next.length > problem.slots) {
+      const greens = next.filter(isGreen).length;
+      const w = removalOrder().find((o) => !isGreen(o) || greens - 1 >= problem.req.minGreen);
+      if (w === undefined) continue; // nothing can make room: no single move brings `c` in
+      next = next.filter((k) => k !== w);
+    }
+    const e = valOf(next);
+    scored.push({ key: c.key, v: e.v, sf: e.sf });
+  }
+  return scored.sort((a, b) => a.sf - b.sf || b.v - a.v); // stable: candidate order breaks ties
+}
 
 /**
  * Phase 1 (spec 4, 6.6.1): greedy construction, then first-improvement local search (add, drop, swap, upgrade/downgrade,
@@ -112,17 +173,9 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
     if (!old || e.v > old.value) visited.set(k, { items: [...items], abilities: ab, value: e.v, ehp: 0 });
   };
 
-  /** Remove `outs`, then add each of `ins` after dropping owned (non-locked) components of it. */
-  const apply = (cur: string[], outs: string[], ins: string[]): string[] => {
-    const drop = new Set(outs);
-    for (const c of ins) for (const d of problem.byKey[c]!.componentsDeep) if (!lockedSet.has(d)) drop.add(d);
-    const next = cur.filter((k) => !drop.has(k));
-    for (const c of ins) if (!next.includes(c)) next.push(c);
-    return next;
-  };
+  const apply = (cur: string[], outs: string[], ins: string[]): string[] => applyMove(problem, cur, outs, ins);
   const owns = (items: string[], c: string): boolean => items.includes(c);
-  /** True if some owned item already includes `c` as a component (adding `c` would be a downgrade, not a move). */
-  const ownedUpgradeOf = (items: string[], c: string): boolean => items.some((k) => problem.byKey[k]!.componentsDeep.includes(c));
+  const ownedUpgradeOf = (items: string[], c: string): boolean => ownsUpgradeOf(problem, items, c);
 
   // ---- greedy ----
   let cur: string[] = [...lockedKeys];
@@ -254,17 +307,7 @@ export function phase1(dataset: Dataset, problem: Problem, opts: Phase1Options =
   };
 
   // ---- local search ----
-  /** Outside candidates ranked by their value if added to `cur` with the slot and budget limits relaxed. */
-  const rankIn = (): string[] => {
-    const scored: Array<{ k: string; v: number; sf: number }> = [];
-    for (const c of cands) {
-      if (timeUp()) break;
-      if (owns(cur, c.key) || ownedUpgradeOf(cur, c.key)) continue;
-      const e = valOf(apply(cur, [], [c.key]));
-      scored.push({ k: c.key, v: e.v, sf: e.sf });
-    }
-    return scored.sort((a, b) => a.sf - b.sf || b.v - a.v).map((s) => s.k); // stable: candidate order breaks ties
-  };
+  const rankIn = (): string[] => rankCandidates(problem, cur, valOf, timeUp).map((s) => s.key);
 
   const movable = (): string[] => cur.filter((k) => !lockedSet.has(k));
 

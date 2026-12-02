@@ -60,8 +60,16 @@ export function isLegalBuild(dataset: Dataset, req: OptimiseRequest, items: stri
   return true;
 }
 
-/** The engine input for an item set and ability tiers under the problem's boons and settings. */
+/** True outside production when Node's `process` is visible (tests, scripts); false in the browser bundle. */
+const CHECKS = ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_ENV ?? 'production') !== 'production';
+
+/**
+ * The engine input for an item set and ability tiers under the problem's boons and settings. Every optimiser evaluation goes
+ * through here. In tests and scripts it throws on more items than the problem's slots: the engine would silently keep only
+ * the first 12, so such a value is the value of another build (review 2026-12-02, section 3, finding 1).
+ */
 export function toInput(problem: Problem, items: string[], abilities: Abilities): BuildInputDraft {
+  if (CHECKS && items.length > problem.slots) throw new Error(`Optimiser bug: ${items.length} items evaluated with ${problem.slots} slots.`);
   const s = problem.req.settings;
   return { heroKey: problem.req.heroKey, boons: problem.boons, abilities, items, conditions: s.conditions, combat: s.combat, target: s.target };
 }

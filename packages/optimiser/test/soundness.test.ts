@@ -3,7 +3,7 @@
  * true optimum (or a stale incumbent) would let phase 2 report a false "proven".
  */
 import { describe, expect, it } from 'vitest';
-import { effectiveHp } from '@dbm/engine';
+import { effectiveHp, fightDamage } from '@dbm/engine';
 import type { Dataset, MeasureSpec } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, optimise, pageChainRateCeil, phase2, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
@@ -256,5 +256,35 @@ describe('M42: ground effects (Alchemical Fire at 1.5 s, zone toggle on)', () =>
     const prep = prepareBound(data, p);
     expect(prep.ok).toBe(true);
     atLeast(boundWith(prep, [AF], compatible(p, [AF])), truthOver(data, p, [AF]));
+  });
+});
+
+describe('M49: channel weapon locks (A157)', () => {
+  // Channel heroes with their ultimate unlocked: more cooldown reduction means more channel casts and so less firing time. The
+  // weapon term (M40.7) bounds the weapon at its full firing time, which a lock only lowers, so no bound term relies on the
+  // fight value rising with cooldown reduction.
+  const POOL = [CDR, 'upgrade_imbued_duration_extender', 'upgrade_improved_spirit', HV_MAG, TESLA, MYSTIC_VULN];
+  for (const hero of ['hero_bebop', 'hero_dynamo', 'hero_gigawatt', 'hero_krill', 'hero_yamato']) {
+    it(`${hero}: the weapon falls with cooldown reduction while the bound stays at least the optimum (any / gun / spirit)`, { timeout: 300_000 }, () => {
+      for (const damage of ['any', 'gun', 'spirit'] as const) {
+        const spec: MeasureSpec = { kind: 'fight', windowSeconds: 30, damage };
+        const p = restricted(ds, { heroKey: hero, souls: 16000, measure: spec }, POOL);
+        const prep = prepareBound(ds, p);
+        expect(prep.ok).toBe(true);
+        for (const partial of [[], [CDR], [TESLA]]) {
+          const truth = truthOver(ds, p, partial);
+          const ub = boundWith(prep, partial, compatible(p, partial));
+          expect(ub, `${hero} ${damage} [${partial.join(',')}]`).toBeGreaterThanOrEqual(truth - 1e-9 * Math.max(1, Math.abs(truth)));
+        }
+      }
+    });
+  }
+  it('the lock is real: Bebop at T3 over 90 s loses weapon damage with Superior Cooldown (a second Hyper Beam at 80 s)', () => {
+    const p = restricted(ds, { heroKey: 'hero_bebop', souls: 16000, measure: { kind: 'fight', windowSeconds: 30 } }, POOL);
+    const fight = (items: string[]) => fightDamage(ds, toInput(p, items, [3, 3, 3, 3]), 90);
+    const plain = fight([]);
+    const cdr = fight([CDR]);
+    expect(cdr.abilities).toBeGreaterThan(plain.abilities);
+    expect(cdr.gun).toBeLessThan(plain.gun);
   });
 });

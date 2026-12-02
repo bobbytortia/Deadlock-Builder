@@ -82,3 +82,17 @@ describe('Ability pass: the bound with the curated ability rows (channels, zones
     }
   });
 });
+
+describe('M49: the bound with channel weapon locks (cooldown reduction adds casts and so locks more)', () => {
+  it('is at least the brute-force optimum for channel heroes with cooldown and duration items owned, each build type', { timeout: 180_000 }, () => {
+    const heroes = ['hero_bebop', 'hero_dynamo', 'hero_gigawatt', 'hero_krill', 'hero_yamato', 'hero_baba'];
+    const always = ['upgrade_cooldown_reduction', 'upgrade_imbued_duration_extender'];
+    for (const [seed, damage] of [[20261207, 'any'], [20261208, 'gun'], [20261209, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 7000, soulsMax: 16000, heroes, always, damage, measures: ['fight'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});

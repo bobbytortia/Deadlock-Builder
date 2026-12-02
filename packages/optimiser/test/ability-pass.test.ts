@@ -36,10 +36,12 @@ const LANE_POOL = ['upgrade_improved_spirit', 'upgrade_high_velocity_mag', 'upgr
 const EARLY_POOL = ['upgrade_improved_spirit', 'upgrade_arcane_extension', 'upgrade_imbued_duration_extender', 'upgrade_cooldown_reduction', 'upgrade_chain_lightning', 'upgrade_magic_vulnerability'];
 
 const HEROES: Array<{ hero: string; name: string; conditions?: Record<string, boolean> }> = [
-  { hero: 'hero_gigawatt', name: 'Seven (Lightning Ball zone, Storm Cloud channel)' },
+  { hero: 'hero_gigawatt', name: 'Seven (Lightning Ball zone, Storm Cloud channel and lock)' },
   { hero: 'hero_ghost', name: 'Lady Geist (Life Drain, Malice shards)' },
-  { hero: 'hero_dynamo', name: 'Dynamo (Singularity channel, T3 max-health)' },
-  { hero: 'hero_bebop', name: 'Bebop (Hyper Beam channel)' },
+  { hero: 'hero_dynamo', name: 'Dynamo (Singularity channel and lock, T3 max-health)' },
+  { hero: 'hero_bebop', name: 'Bebop (Hyper Beam channel, M49 weapon lock)' },
+  { hero: 'hero_krill', name: 'Mo & Krill (Combo channel, M49 weapon lock)' },
+  { hero: 'hero_yamato', name: 'Yamato (Power Slash charge-up lock every 8-12 s)' },
   { hero: 'hero_forge', name: 'McGinnis (Mini Turret zone)' },
   { hero: 'hero_unicorn', name: 'Celeste (Light Eater floor)' },
   { hero: 'hero_baba', name: "Baba (Baba's Brew burn toggle, default on)" },

@@ -134,3 +134,48 @@ Each edits only its two batch modules, their two test files, and `docs/ability-p
 - [ ] Before/after Best build table (Any, Gun and Spirit; Full; fight 10 s; min green 3) for Seven, Lady Geist, Celeste, Bebop, Billy, Viscous, Yamato, Venator, Vyper, McGinnis, Shiv, Paradox.
 - [ ] Update `docs/ability-effects.md` ("Stage 2 outcome", the still-unmodelled list), `docs/progress.md`, README counts.
 - [ ] Whole-branch review (fresh reviewer), one fix wave, browser check of two heroes.
+
+---
+
+## Amendments at the Task 1 gate (2026-12-03)
+
+Evidence: `docs/ability-pass/stage2-research.md` (sections 2, 3, 5, 6). These rulings bind Tasks 3–8. Order of work: Task 2 → Task 3 → Task 3b → Task 4 → Tasks 5–7 → Task 8.
+
+### Rulings (S1–S16)
+
+- **S1 `melee`, `heavy_melee` (settled).** amount = base + coef × L, or base + coef × H, where L and H are the hero's light and heavy melee before mitigation exactly as `sources/melee.ts` computes them (boons, weapon % at 50%, melee %, and for heavy the hero's spirit scaling and heavy melee %). No flat weapon damage, no crit, no falloff inside the scale.
+- **S2 `weapon_damage_increase`: reading W1, as an assumption.** amount = base + coef × weapon_damage_pct (percent points: items, investment, active conditional weapon items). No boons, no flat weapon damage. No wiki page shows a worked number, so every value resolved through this scale is `approximate` and carries a new assumption (A158).
+- **S3 `weapon_power`: reading P1, as an assumption.** A prop with a `weapon_power` scale resolves to B × burst × (1 + Σcoef / 100): B = per-bullet damage without flat weapon damage, burst = the weapon's bullets per burst; the prop's own base is not added. It matches the wiki card's rendered numbers; the patch-note wording disagrees, so it is `approximate` with its own assumption (A159).
+- **S4 `weapon_damage` (coefficient 1 beside boon scaling): reading D1.** A category marker with no numeric effect. The value stays `approximate` with A16 noted. Ira Domini's `BonusDamage` is curated as base + boon scaling (an exception to M47). Consecrating Grenade's burn stays out (it hits the burning target's allies).
+- **S5 Charges rule (settled).** As the intended model in Task 3, with two corrections: `AbilityCooldownBetweenCharge` is **not** reduced by cooldown reduction (the `charge_cooldown` scale resolves to the base value; A14 narrowed); and bonus charges (`ability_charges`) apply to every ability whose `AbilityCharges` at its tier, before bonuses, is ≥ 1, with or without a `max_charges` scale on the prop, and never to one with 0. No double counting where the scale is present. Rapid Recharge's 30% gap cut is not modelled (an under-count; noted in M53).
+- **S6 Event-charged abilities are outside AE6.** An ability with `AbilityCooldown` ≤ 0 or an `AbilityChargesConditionally` prop (Card Trick, Jar of Dead, Healing Needles) casts as today.
+- **S7 Charges are automatic.** They come from the props for every ability, curated or auto; 13 auto abilities change. Regression pins use heroes with no charged ability at any tier (not Holliday, Paige, The Doorman, Dynamo, Rem, Infernus, Kelvin, Grey Talon, Venator, Ivy, Celeste, nor any worklist hero).
+- **S8 Scale-only `Multiply` (R10) is fixed in this stage (Task 3b).** Ingest: a delta whose `Multiply` is only on its Scale keeps `op: 'add'` and the scale keeps `multiply: true`. Engine A6: under `op: 'add'`, a delta scale with `multiply: true` multiplies the existing coefficient of the same scale type instead of appending. Entry-level `Multiply` is unchanged.
+- **S9 Executes.** The ruled pattern stands (gate on the input target health before the hit; the page checks after the hit, so it under-counts; said in M52). Ira Domini's execute is not a kill: an `instant` with `amountPctOfHealth: { percent: { prop: 'ExecuteThreshold' }, of: 'max' }`, pure, gated by the context condition `targetHealthPct lte ExecuteThreshold`.
+- **S10 Missing-health hits.** `amountPctOfHealth.of` gains `'missing'` = maxHealth × (1 − currentHealthPct / 100) (added in Task 3). Rake's missing-health part is curated with it.
+- **S11 Percent-of-health parts with no stated damage type** (Paradoxical Swap T3, Borrowed Decree T3): curated only if the prop's `cardType` or the page names the type; otherwise still "Not counted" (R5).
+- **S12 Left out, with a note:** Screwjab Dagger's per-stack bonus (depends on the cast index); Serrated Knives' shared refreshed bleed (separate overlapping dots are counted, an under-count); Slam Fire (AE3, Stage 3); Close The Deal's fall damage (no height); Assassinate's low-health bonus, Boot Kick's `BonusDamage`, Rat Swarm, Card Trick, Time Wall, Fixation (still R5 or Stage 3); Splatter's bounces (whether they land on the same hero is not stated).
+- **S13 Mini Turret T3:** dps = product [`TurretDPS`, `AttackSpeedMult`, const 0.01] (DPS proportional to fire rate, stated as an assumption).
+- **S14 Heavy Barrage:** a zone `dot`, dps = product [`DamagePerRocket`, `GrenadesPerSecond`] for `AbilityDuration`; the ramp-up is ignored (slight over-count, `approximate`, assumption). Marked `channel` only if the page or card says McGinnis cannot shoot (M49 rule).
+- **S15 Vexing Bolt copy:** a second `instant`, amount = product [`MinDamage`, `CloneDamagePercentage`, const 0.01], behind a toggle "Spectral Assistant out", default off.
+- **S16 Scrap Grenade:** the lower reading. Shrapnel row `hits: { const: 3 }` (the base `Detonations`), plus one `BigExplosionDamage` row with `minTier: 3`; curated only if the page supports one target taking each detonation, otherwise R5.
+
+### Task 3 (charges) — amended
+
+As written, with S5–S7. Also in this task: `amountPctOfHealth.of: 'missing'` (S10) in schema, engine, validation and M52, with a test. The cast timeline: N charges at t = 0; cast when a charge is held and the gap since the last cast has passed; a recharge timer of one cooldown runs whenever below N (one charge at a time). Docs: M53; A14 text.
+
+### Task 3b: Scale-only `Multiply` (new)
+
+**Owner:** engine (touches ingest too). **Files:** the ingest's value parser (`parseValue` in `packages/ingest/src`), `packages/engine/src/resolve/index.ts` (`applyUpgrades`), tests in both packages, `data/dataset.json` regenerated with `pnpm ingest --offline`, `docs/mechanics.md` / `docs/assumptions.md` (A6 text), `docs/progress.md` (remove the fixed R10 items).
+
+- [ ] Tests first: ingest, a delta with `Multiply` only on its scale parses to `op: 'add'` with `multiply: true` on the scale, and entry-level `Multiply` still gives `op: 'multiply'`; engine, Puddle Punch-shaped props (base 20 + melee 0.6, T1 +20, T3 −40 with melee scale 0 multiply) resolve `Damage` to base 0 with a melee coefficient of 0 at T3, and a Flawless Advance-shaped delta (+65, spirit ×1.15) gives +65 with the spirit coefficient × 1.15.
+- [ ] Implement; regenerate the dataset; list every ability prop whose resolved value changes at any tier (a script run, output in the report) and confirm each against its wiki card text.
+- [ ] Commit `ingest, engine: scale-only Multiply on upgrade deltas (A6)`.
+
+### Task 4 (weapon and melee scales) — amended
+
+Implements S1–S4 exactly. Values through S2 and S3 carry A158 / A159 and `approximate`; S4 keeps A16. The scales apply to every ability, curated or auto (Hook, Rule, Ratannia! and Consecrating Grenade's impact change without curation). Bound: non-negative coefficients on `melee`, `heavy_melee`, `weapon_damage_increase`, `weapon_power` are an M40.1 precondition; L, H, B and weapon_damage_pct are non-decreasing in the boosters.
+
+### Tasks 5–7 (curation) — amended
+
+Worklist: `docs/ability-pass/stage2-research.md` section 4, as ruled by S9–S16. Task 7 also checks the four auto abilities that change through Task 4 (Hook, Consecrating Grenade, Rule, Ratannia!, plus Rake's missing-health part): curate an entry only where the auto row is wrong after Task 4 (damage type, falloff, crit); otherwise leave it auto and say so.

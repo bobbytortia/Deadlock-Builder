@@ -41,6 +41,12 @@ describe('full build ranking (review finding 1)', () => {
     const differ = ranked.filter((r) => Math.abs(r.v - own) > 1e-9 * Math.max(1, own)).length;
     expect(differ).toBeGreaterThan(ranked.length / 2);
     expect(largest).toBeLessThanOrEqual(p.slots);
+    // every ranked candidate can enter by a legal single swap (slots, green minimum and souls)
+    const locked = new Set(p.locked.map((l) => l.key));
+    for (const r of ranked) {
+      const legal = cur.some((o) => !locked.has(o) && isSearchFeasible(p, applyMove(p, cur, [o], [r.key])));
+      expect(legal, r.key).toBe(true);
+    }
   });
 
   it('never hands the engine more items than the slots', () => {
@@ -81,19 +87,45 @@ describe('phase 1 seeds (review finding 1 follow-up)', () => {
     req({ heroKey: 'hero_haze', souls: 18_000, measure: { kind: 'combo' }, minGreen: 2 }),
     req({ heroKey: 'hero_atlas', souls: 9000, measure: { kind: 'weapon' }, minGreen: 1, locks: ['upgrade_kinetic_sash'] }),
   ];
-  it('is never below the single-seed search, keeps locks and the green minimum, and is deterministic', () => {
+  it('is never below the single-seed search, keeps locks and the green minimum, and does not depend on the deadline', () => {
     for (const r of cases) {
       const p = problemOf(r);
       const one = phase1(ds, p, { singleSeed: true });
-      const all = phase1(ds, p);
-      const again = phase1(ds, p);
-      if ('status' in one || 'status' in all || 'status' in again) throw new Error('infeasible');
+      const all = phase1(ds, p, { deadlineMs: 60_000 });
+      const again = phase1(ds, p, { deadlineMs: 60_000 });
+      const unbounded = phase1(ds, p, { deadlineMs: Infinity });
+      if ('status' in one || 'status' in all || 'status' in again || 'status' in unbounded) throw new Error('infeasible');
       expect(all.best.value).toBeGreaterThanOrEqual(one.best.value - 1e-9);
+      // the extra seeds stop at an evaluation budget, so a generous deadline and none give the same builds
       expect(again.best).toEqual(all.best);
+      expect(unbounded.best).toEqual(all.best);
+      expect(unbounded.top).toEqual(all.top);
+      expect(unbounded.seeds).toEqual(all.seeds);
+      expect(all.seeds.map((s) => s.seed)).toEqual(['mixed', 'spirit', 'weapon']);
       for (const s of all.top) {
         expect(isSearchFeasible(p, s.items, s.ehp)).toBe(true);
         expect(s.items.length).toBeLessThanOrEqual(p.slots);
       }
     }
   }, 120_000);
+
+  // A real case where an extra seed matters: from the weapon-only greedy the search reaches a build the mixed seed's search
+  // does not (the spirit-only seed never won on the review's benchmark cases; Seven and Infernus at
+  // min green 3 are other weapon-seed wins).
+  it('Haze at 48,600 souls, fight 10 s, min green 3: the weapon seed beats the mixed seed and its build is returned', () => {
+    const p = problemOf(req({ heroKey: 'hero_haze', souls: 48_600, measure: FIGHT, minGreen: 3 }));
+    const progress: number[] = [];
+    const all = phase1(ds, p, { onProgress: (_n, b) => progress.push(b.value) });
+    const one = phase1(ds, p, { singleSeed: true });
+    if ('status' in all || 'status' in one) throw new Error('infeasible');
+    const by = Object.fromEntries(all.seeds.map((s) => [s.seed, s.best]));
+    expect(by.weapon!.value).toBeGreaterThan(by.mixed!.value * 1.01);
+    for (const s of all.seeds) if (s.best) expect(isSearchFeasible(p, s.best.items)).toBe(true);
+    // the returned build is at least every seed's own best (the finish only raises values with better tiers)
+    for (const s of all.seeds) if (s.best) expect(all.best.value).toBeGreaterThanOrEqual(s.best.value - 1e-9);
+    expect(all.best.value).toBeGreaterThan(one.best.value * 1.01);
+    // progress never reports below a best already reported, though the later seeds start lower
+    expect(progress.length).toBeGreaterThan(1);
+    for (let i = 1; i < progress.length; i++) expect(progress[i]!).toBeGreaterThanOrEqual(progress[i - 1]!);
+  }, 60_000);
 });

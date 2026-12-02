@@ -1,6 +1,8 @@
-import type { BuildInputDraft, Dataset, DamageSourceResult, FightResult } from '@dbm/schema';
+import type { BuildInputDraft, Dataset, DamageProfile, DamageSourceResult, FightResult } from '@dbm/schema';
 import { computeCore } from './compute.ts';
 import type { CoreOpts, CoreResult, FightMeta } from './compute.ts';
+import { deliveryOf } from './delivery.ts';
+import type { Delivery } from './delivery.ts';
 
 /**
  * M38: the average of a stacks ramp over a fight of `seconds`, starting from zero stacks at t = 0.
@@ -76,6 +78,41 @@ function lengthIn(a: number, b: number, mask: NonNullable<Mask>): number {
 }
 const inMask = (t: number, mask: NonNullable<Mask>): boolean => mask.some(([lo, hi]) => t >= lo && t < hi);
 
+/** M43: each counted source id's class; `ability` is a spirit row from the hero's own ability. */
+type RowClass = Delivery | 'ability';
+type Classes = Map<string, RowClass>;
+/** An item row's own data profile, by source id (`<item_key>.<profile_id>`); null when it has none (an extra cast). */
+type ProfileOf = (s: DamageSourceResult) => DamageProfile | null;
+
+const profileIndex = new WeakMap<Dataset['items'], Map<string, DamageProfile>>();
+function itemProfiles(dataset: Dataset): ProfileOf {
+  let idx = profileIndex.get(dataset.items);
+  if (idx === undefined) {
+    idx = new Map();
+    for (const it of dataset.items) for (const p of it.damage as DamageProfile[]) idx.set(`${it.key}.${p.id}`, p);
+    profileIndex.set(dataset.items, idx);
+  }
+  const m = idx;
+  return (s) => m.get(s.id) ?? null;
+}
+
+/** M43: the class totals of a fight's `bySource`. */
+function classTotals(bySource: Record<string, number>, classes: Classes): { gun: number; spirit: number; abilities: number } {
+  let gun = 0;
+  let spirit = 0;
+  let abilities = 0;
+  for (const [id, v] of Object.entries(bySource)) {
+    const c = classes.get(id);
+    if (c === 'gun') gun += v;
+    else if (c === 'spirit') spirit += v;
+    else if (c === 'ability') {
+      spirit += v;
+      abilities += v;
+    }
+  }
+  return { gun, spirit, abilities };
+}
+
 /**
  * M38: damage over a fight window, from one computeBuild report.
  * ASSUMPTION(A121): ideal rotation. The weapon fires from t = 0 (full magazine, reload between), every ability and item active is cast at t = 0
@@ -86,9 +123,18 @@ const inMask = (t: number, mask: NonNullable<Mask>): boolean => mask.some(([lo, 
  * seconds inside it, cast damage spread over its duration inside it, proc fires inside it. `timeline` is the weapon's firing
  * timeline (the build with its conditions as set), shared by every part.
  */
-function fromReport(core: CoreResult, seconds: number, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon): FightResult {
+function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon): Record<string, number> {
   const { report, meta } = core;
   const bySource: Record<string, number> = {};
+  // M43 (A135): the delivery class of each row the fight counts; a nested row follows its parent proc
+  const classify = (s: DamageSourceResult): void => {
+    if (s.origin.kind === 'ability') {
+      classes.set(s.id, 'ability');
+      return;
+    }
+    const d = deliveryOf(s.origin.kind, s.origin.kind === 'item' ? profileOf(s) : null);
+    if (d !== null) classes.set(s.id, d);
+  };
   const fire = timeline ? fireSeconds(timeline, seconds) : 0;
   // M42: firing seconds inside the mask, and their share of all firing seconds
   let fireShare = 1;
@@ -131,9 +177,11 @@ function fromReport(core: CoreResult, seconds: number, mask: Mask = null, timeli
     if (s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy' || s.origin.kind === 'alt_fire') continue; // excluded
     if (s.origin.kind === 'weapon') {
       bySource[s.id] = (s.perSecond ?? 0) * fireMasked;
+      classify(s);
       continue;
     }
     const role = meta.roles.get(s.id);
+    if (role?.kind !== 'skip') classify(s); // a skipped row's damage is inside its parent
     if (role === undefined) {
       bySource[s.id] = castDamage(s);
     } else if (role.kind === 'rate') {
@@ -150,13 +198,22 @@ function fromReport(core: CoreResult, seconds: number, mask: Mask = null, timeli
       const at = procFires(times, role.period);
       const fires = mask === null ? at.length : at.filter((t) => inMask(t, mask)).length;
       bySource[s.id] = fires * role.perFire;
-      for (const n of role.nested) bySource[n.id] = fires * n.perFire;
+      const parent = classes.get(s.id);
+      for (const n of role.nested) {
+        bySource[n.id] = fires * n.perFire;
+        if (parent !== undefined) classes.set(n.id, parent);
+      }
     }
     // role skip: nothing (its damage is inside its parent)
   }
+  return bySource;
+}
+
+/** The fight result of one `bySource`: today's total (summed in the same order) and the M43 class totals. */
+function result(bySource: Record<string, number>, classes: Classes): FightResult {
   let total = 0;
   for (const v of Object.values(bySource)) total += v;
-  return { total, bySource };
+  return { total, bySource, ...classTotals(bySource, classes) };
 }
 
 /** A combo repeats when its slowest ability is back: the cast times of the key with the longest cooldown. */
@@ -199,8 +256,10 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
     opts = { stackOverrides: new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const)) };
     core = computeCore(dataset, input, opts);
   }
+  const profileOf = itemProfiles(dataset);
+  const classes: Classes = new Map();
   const zones = core.meta.zoneConds;
-  if (zones.length === 0 || !(seconds > 0)) return { fight: fromReport(core, seconds), core };
+  if (zones.length === 0 || !(seconds > 0)) return { fight: result(fromReport(core, seconds, profileOf, classes), classes), core };
 
   // M42: a zone condition that is on counts as on only while the target stands in the area. The window splits at every edge
   // of the covered seconds; each piece is scored with the build whose zone conditions outside their coverage are off.
@@ -219,7 +278,7 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
     m.push([a, b]);
     masks.set(key, m);
   }
-  const total: FightResult = { total: 0, bySource: {} };
+  const bySource: Record<string, number> = {};
   for (const [key, m] of masks) {
     let part = core;
     if (key !== '') {
@@ -227,11 +286,10 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
       for (const id of key.split('\n')) conditions[id] = false;
       part = computeCore(dataset, { ...input, conditions }, opts);
     }
-    const r = fromReport(part, seconds, mergeIntervals(m), core.meta.weapon);
-    for (const [id, v] of Object.entries(r.bySource)) total.bySource[id] = (total.bySource[id] ?? 0) + v;
+    const r = fromReport(part, seconds, profileOf, classes, mergeIntervals(m), core.meta.weapon);
+    for (const [id, v] of Object.entries(r)) bySource[id] = (bySource[id] ?? 0) + v;
   }
-  for (const v of Object.values(total.bySource)) total.total += v;
-  return { fight: total, core };
+  return { fight: result(bySource, classes), core };
 }
 
 export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): FightResult {

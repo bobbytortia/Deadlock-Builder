@@ -1,0 +1,45 @@
+/*
+ * Home page top (docs/specs/home-banner.md, amendment 2026-12-02). The stage is as wide as <main>, which is the full
+ * viewport width less any scrollbar, so the skyline is full-bleed without 100vw and cannot cause sideways scroll;
+ * .sky clips the SVG to its own box. The stage ends at the banner's bottom margin, so the scene fades out within
+ * that margin (24 px, 16 px on phones) and the hero picker below sits on the plain page.
+ */
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+.stage > .top { padding-bottom: 0; }
+div.below { padding-top: 0; }
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: #110f0c; /* the sky's top colour, for any strip above the SVG on narrow screens */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent 100%);
+}
+
+/*
+ * Below 1280 px the banner's text fills its width, so the city shows in an open band along the banner's bottom
+ * (HomeBanner.module.css). The SVG keeps a fixed height, anchored to the bottom, so the spires land in that band.
+ * `xMidYMax slice` crops to the centre.
+ */
+.svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: 240px;
+}
+@media (max-width: 600px) {
+  .svg { height: 220px; }
+}
+/* Wide: the scene fills the stage; the text column is on the left and the city shows crisply on the right. */
+@media (min-width: 1280px) {
+  .svg { height: 100%; }
+}

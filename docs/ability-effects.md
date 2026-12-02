@@ -334,3 +334,60 @@ NaN, infinite or negative figure.
 - **R5, an open question first (7):** Flow State (trail vs flick, which figure), Lil Helpers (what `Damage` hits), Flawless
   Advance (R10: T3 multiply deltas; the stab figure), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark
   (what applies a mark; AE9), Rat Swarm (rats per target; AE7), Card Trick (card rate; AE6).
+
+## Channels (weapon locked)
+
+M49 / A157 (2026-12-02): a curated row marked `channel` keeps the hero from shooting for its lock after each cast in the fight.
+Each of the 45 curated abilities was checked against its cached wiki section (`show-ability-page.ts`) and the dataset props
+(card text and description included). A row is marked only when the page, card or props say it is a channel or that the hero
+cannot act; the lock length is a prop, never a guess, and where the page gives no length for part of the commitment, that part is
+left out (under-marking). No upgrade lifts a lock on any marked row, so none needs a tier gate.
+
+**Marked (18).** Lock at T0 (T3 where it differs).
+
+| Ability (hero) | Row | Lock | Evidence |
+|---|---|---|---|
+| Singularity (Dynamo) | `channel` dot | its duration, `AbilityChannelTime` 2.75 s (3.5 s from T2) | `AbilityChannelTime`; R6 channel |
+| Combo (Mo & Krill) | `channel` dot | its duration, 2.4 s (3.1 s at T3) | card: "dealing damage during the channel" |
+| Storm Cloud (Seven) | `cloud` dot | its duration, 7 s (14 s from T2) | card: "Channel an expanding storm cloud" |
+| Hyper Beam (Bebop) | `beam` dot | its duration, 11 s | card: "Channel a powerful torrent" |
+| Still Life (Violet) | `sketch` dot | its duration, 2.6 s | `AbilityChannelTime`; page: "Violet can still use items while channeling" |
+| Feed The Birds (Baba) | `pigeons` instant | `AbilityChannelTime` 6.5 s | card: "When the channel ends" |
+| Baba's Brew (Baba) | `burn` dot | `AbilityChannelTime` 1 s | page: "Baba cannot shoot … while brewing" (the brewing time to the burn is not given; 1 s is the data's channel time) |
+| Naptime (Rem) | `wake` instant | `AbilityChannelTime` 1.9 s | card: "When the channel ends" |
+| Hotel Guest (Doorman) | `damage` instant | `AbilityChannelTime` 1 s | page: during the channel the Doorman "is restricted from any other action" |
+| Borrowed Decree (Graves) | `ghoul_explosion` instant | `AbilityChannelTime` 0.66 s | `AbilityChannelTime` |
+| Bashdown (Billy) | `shockwave` instant | `AbilityChannelTime` 0.3 s | page: "a minimum cast time of AbilityChannelTime"; holding longer is not counted |
+| Serrated Knives (Shiv) | `bleed` dot | `AbilityChannelTime` 0.2 s | `AbilityChannelTime` |
+| Power Slash (Yamato) | `slash` instant | `AbilityCastDelay` 1.4 s | card: "Channel to increase damage over 1.4 seconds" |
+| Itani Lo Sahn (Apollo) | `impact` instant | `AbilityCastDelay` 1.5 s | page: "Apollo must channel Itani Lo Sahn for AbilityCastDelay s"; holding to delay is not counted |
+| Last Stand (Warden) | `pulses` dot | `AbilityCastDelay` 2 s | page: "while channeling" means the AbilityCastDelay casting period; nothing says Warden cannot shoot while the pulses run |
+| Guided Owl (Grey Talon) | `damage` instant | `AbilityCastDelay` 1.5 s | card: "After 1.5s cast time"; the owl flight is channelled (page) but its length is the player's, so it is not locked |
+| Jettison Fuel (Danny) | `backblast` instant | `AbilityDuration` 2 s | page: "while Jettison Fuel is being channeled"; the spray's own weapon damage is not counted yet (AE2) |
+| Paradoxical Swap (Paradox) | `swap` instant | `MinSwapTime` 0.6 s | page: during the swap (~1.25 s) "neither Paradox nor her target(s) are able to perform any actions"; only the shortest swap is locked |
+
+**Checked, not marked.**
+- **Life Drain (Lady Geist):** the card says "You can shoot and use other abilities during the drain, but your move speed is
+  reduced." No upgrade changes that (T1 DPS, T2 duration, T3 charges and scaling). A tether, not a channel.
+- **Burrow (Mo & Krill):** `AbilityChannelTime` is the time underground, and the page lists what can be used while burrowed
+  (Scorn, Sand Blast, items), not the weapon; but the counted damage is the spin on surfacing, which the player can trigger at
+  any time, so no lock length is fixed by the page. Under-marked.
+- **Assassinate (Vindicta):** the page says she can use Crow Familiar and Stake while scoped, but not whether the weapon can
+  fire; `TimeToFullCharge` (1 s) is the scope's damage ramp, not a stated commitment. Under-marked.
+- **Chimera Mk1 (Danny):** `AbilityChannelTime` 5 s is the jetpack flight; neither card nor page says Danny cannot shoot while
+  flying, and the counted explosion follows an overheat whose timing is not modelled.
+- **Air Drop (Ivy):** the page says Ivy can reload, cast abilities and use items while flying (the card's "cannot attack" is
+  about the lifted ally); the flight length is the player's choice.
+- **Shocking Reanimation (Victor):** "unable to move or act during channel", but the counted blast is behind "Victor has just
+  revived": the channel is over when it lands, and it starts from Victor's death, not a cast.
+- **Close The Deal (Danny), Shoulder Charge (Abrams), Granny Long Legs (Baba):** no statement that the hero cannot shoot
+  (Granny Long Legs: shooting is interrupted by melee only).
+- **The rest** (Living Ink, Threadsap, Pulse Grenade, Strix Salvo (the 1 s aim hold is optional), Luggage Cart, Rend, Mini
+  Turret, Malice, Lightning Ball, Crow Familiar, Ground Strike, Vexing Bolt, Leech Therapy, Light Eater, Screwjab Dagger,
+  Lethal Venom, Petrifying Bola, Alchemical Flask): no channel prop and nothing on the page or card about a channel or a
+  lockout (a `ChannelMoveSpeed` prop alone is the cast move speed of many abilities and is not taken as evidence).
+
+**Not marked (auto)**, rows left as they are: Abstract Landscape (0.6 s), Rallying Charge (0.7 s), Riposte (0.8 s), Death Slam
+(2.3 s), Return to Shadows (3 s), Lurking Terrors (7 s), Barrage (2 s), Enchanter's Satchel (1.5 s), Shining Wonder (9999),
+Telekinesis (1.25 s) carry `AbilityChannelTime` but are `auto`. Rejuvenating Aurora, Jumpstart and Shadow Transformation
+(`no_damage`) and Flight and Boot Kick (`unmodelled`) have no rows.

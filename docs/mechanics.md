@@ -895,3 +895,34 @@ An ability curation may set `modelStatus: 'unmodelled' | 'no_damage'`; the inges
 `damage` and `modifiers` and a non-empty `modelNotes` (it fails otherwise). Ability curations set no `modifiers` in Stage 1,
 so M40.1's "no ability carries a stat modifier" precondition still holds. The seven batches are merged in
 `curation/abilities/index.ts`; a key in two batches fails at import.
+
+## Channels (2026-12-02)
+
+## M49. The weapon is locked while a channel runs (`fightDamage`; ability-effects.md "Channels (weapon locked)")
+In the game a hero cannot shoot while channelling. A `dot` or `instant` profile may carry `channel`: `true` on a dot (the lock
+is the row's own duration, after duration scaling) or `{ duration: ValueRef }` (an instant that ends a channel or charge-up, or
+a dot whose lock differs from its damage time; the ref resolves like any other prop of the owner, with the ability's own M19
+stats). **A157** covers all of it.
+- **Locks:** for each channel row the build counts (unlocked tier, its condition on), each M38 cast at t locks [t, t + lock),
+  clipped to [0, T); the locks of every channel row merge into one sorted set L. With no channel row L is empty and the fight
+  is M38/M42 unchanged, bit for bit (`channel.test.ts` holds goldens from the code before M49).
+- **Firing timeline:** it pauses during a lock: neither firing nor reloading advances. With u(t) = t − |L ∩ [0, t)| the
+  unlocked time before t, the firing seconds in [0, t) are M38's firing seconds of u(t), and in [a, b) the difference. Only the
+  rows that read firing seconds change: the weapon row and every bullet- or headshot-triggered rate row (procs, build-ups, the
+  magazine-limited cap of M35 unchanged). Casts (ability rows, the channel itself, item actives, extra casts) and
+  ability-triggered procs are unchanged; so are `fullComboDamage` and the weapon-DPS measure.
+- **With M42 zones:** the window still splits at the zone edges; each piece takes its firing seconds from the locked timeline
+  (the locks come from the build as set, like the firing timeline). The class totals (M43) still sum to the total.
+  Example (W-C1): Haze fixture, a 2 s channel cast at t = 0, T = 10: unlocked time 8, firing 2.625 + min(8 − 4.975, 2.625) =
+  5.25 s instead of 5.3; weapon = 5.26 × 9.5238 × 5.25. A channel of 12 s locks the whole window: weapon and bullet procs 0.
+- **Bound** (M40.7): the weapon term is hit × pellets × A, A the rounds fired in [0, T) with no lock at the stat ceilings, and
+  rate rows use firing seconds ≤ min(T, A_max ÷ base fire rate). A lock only removes firing time (u(T) ≤ T and M38's firing
+  seconds are non-decreasing in time), so for every completion and tier set the locked weapon and rate rows are at most their
+  unlocked value at the same stats, which the terms already bound; casts and procs are unchanged. More cooldown reduction (or a
+  longer channel) adds locks and lowers the weapon, so the fight is no longer non-decreasing in ability cooldown % or duration %
+  as a whole. No bound step relies on that: M40.4's monotonicity is used for the engine steps that set stats and row values
+  (unchanged), the weapon and rate terms are built from ceilings that ignore abilities, and the ability terms (M40.5, M40.7)
+  bound each cast row by its own envelope. So the bound needs no change and stays valid. Evidence: `soundness.test.ts` (M49:
+  Bebop, Dynamo, Seven, Mo & Krill, Yamato with Superior Cooldown and Superior Duration in a brute-forced pool, any / gun /
+  spirit, and a check that cooldown reduction lowers Bebop's weapon damage), `ability-pass.test.ts` (Mo & Krill and Yamato
+  added), `bound-property.test.ts` (channel heroes with cooldown and duration items owned, each build type): 0 violations.

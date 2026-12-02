@@ -57,9 +57,14 @@ function prepare(dataset: Dataset, lh: LaneHero, role: string): Prepared {
   return { lh, core, target, mods: ownTargetMods(core) };
 }
 
-/** M41: a teammate's target debuffs that cross to this hero (everything but the `noCross` owners). */
-function crossing(teammate: Prepared | null, noCross: ReadonlySet<string>): TargetMod[] {
-  return teammate === null ? [] : teammate.mods.filter((m) => !noCross.has(m.ownerKey));
+/**
+ * M41: a teammate's target debuffs that cross to `receiver`: everything but the `noCross` owners and, by
+ * ASSUMPTION(A129) (ruling R4), the mods of an item the receiver owns too (its own copy already applies; one item's debuff counts once).
+ */
+function crossing(teammate: Prepared | null, receiver: Prepared, noCross: ReadonlySet<string>): TargetMod[] {
+  if (teammate === null) return [];
+  const owned = new Set(receiver.lh.input.items ?? []);
+  return teammate.mods.filter((m) => !noCross.has(m.ownerKey) && !owned.has(m.ownerKey));
 }
 
 interface Cut {
@@ -68,21 +73,31 @@ interface Cut {
 }
 
 /**
- * M41: what one side's enemy-output debuffs take off each hero of the other side: Σ value × uptime of the owning item.
+ * M41: what one side's enemy-output debuffs take off each hero of the other side: Σ value × uptime of the owning item (each owner key once, A129).
  * ASSUMPTION(A126): uptime from the item's AbilityDuration and AbilityCooldown (cooldown after the owner's item cooldown %,
  * M18), cast from t = 0; an item without both props is always on; the result adds into the victim's weapon damage % and
  * fire rate %.
  */
 function outputCut(side: Prepared[], windowS: number): Cut {
   const sum = (stat: StatKey): number => {
-    let total = 0;
+    // ASSUMPTION(A129) (ruling R4): each owner key counts once per side. Per hero, the item's mods of this stat add up; across
+    // teammates the copy with the larger magnitude counts (equal magnitudes: the longer uptime), × its own owner's uptime.
+    const best = new Map<string, { value: number; uptime: number }>();
     for (const h of side) {
-      for (const m of h.mods) {
-        if (m.stat !== stat) continue;
-        const timing = h.core.itemTiming?.(m.ownerKey) ?? null;
-        total += m.value * (timing === null ? 1 : debuffUptime(timing.durationS, timing.cooldownS, windowS));
+      const perOwner = new Map<string, number>();
+      for (const m of h.mods) if (m.stat === stat) perOwner.set(m.ownerKey, (perOwner.get(m.ownerKey) ?? 0) + m.value);
+      for (const [ownerKey, value] of perOwner) {
+        const timing = h.core.itemTiming?.(ownerKey) ?? null;
+        // ASSUMPTION(A126): no item timing (a non-item owner, or an item without both props) is always on
+        const uptime = timing === null ? 1 : debuffUptime(timing.durationS, timing.cooldownS, windowS);
+        const cur = best.get(ownerKey);
+        if (cur === undefined || Math.abs(value) > Math.abs(cur.value) || (Math.abs(value) === Math.abs(cur.value) && uptime > cur.uptime)) {
+          best.set(ownerKey, { value, uptime });
+        }
       }
     }
+    let total = 0;
+    for (const b of best.values()) total += b.value * b.uptime;
     return total;
   };
   return { weaponDamagePct: sum('enemy_weapon_damage_pct'), fireRatePct: sum('enemy_fire_rate_pct') };
@@ -131,15 +146,15 @@ export function laneTrade(dataset: Dataset, t: LaneTradeInput): LaneTradeResult 
 
   // M41: outgoing into enemy i: you with your partner's crossing debuffs, your partner with yours
   const toEnemy = enemies.map((e) => ({
-    you: hit(dataset, you, e, crossing(partner, t.noCross), cutOnYourSide, T),
-    partner: partner === null ? null : hit(dataset, partner, e, crossing(you, t.noCross), cutOnYourSide, T),
+    you: hit(dataset, you, e, crossing(partner, you, t.noCross), cutOnYourSide, T),
+    partner: partner === null ? null : hit(dataset, partner, e, crossing(you, partner, t.noCross), cutOnYourSide, T),
     maxHealth: e.target.maxHealth,
   }));
   // M41: incoming from enemy i, with the other enemy's crossing debuffs on you
   const fromEnemy = enemies.map((e, i) => {
     const other = enemies.length === 2 ? enemies[1 - i]! : null;
     return {
-      ...hit(dataset, e, you, crossing(other, t.noCross), cutOnEnemies, T),
+      ...hit(dataset, e, you, crossing(other, e, t.noCross), cutOnEnemies, T),
       weaponCutPct: 0 - cutOnEnemies.weaponDamagePct,
       fireRateCutPct: 0 - cutOnEnemies.fireRatePct,
     };

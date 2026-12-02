@@ -122,6 +122,44 @@ describe.skipIf(!hasDataset)('laneTrade (M41)', () => {
     expect(owned.toEnemy[0]!.you.fight).toBeCloseTo(crossed.toEnemy[0]!.you.fight, 9);
   });
 
+  it('R4: a shred both teammates own counts once', () => {
+    const enemy = lh(build(HAZE, { boons: 9, abilities: ABIL }));
+    const p = (items: string[]) => lh(build(INFERNUS, { boons: 9, abilities: ABIL, items }));
+    const y = (items: string[]) => lh(build(HAZE, { boons: 9, abilities: ABIL, items }));
+    const both = laneTrade(noInvest, lane({ you: y([MYSTIC_VULN]), partner: p([MYSTIC_VULN]), enemies: [enemy] }));
+    const partnerAlone = laneTrade(noInvest, lane({ you: y([]), partner: p([MYSTIC_VULN]), enemies: [enemy] }));
+    const youAlone = laneTrade(noInvest, lane({ you: y([MYSTIC_VULN]), partner: p([]), enemies: [enemy] }));
+    expect(both.toEnemy[0]!.partner!.fight).toBeCloseTo(partnerAlone.toEnemy[0]!.partner!.fight, 9);
+    expect(both.toEnemy[0]!.you.fight).toBeCloseTo(youAlone.toEnemy[0]!.you.fight, 9);
+    // the enemy side too: two enemies with the same shred
+    const e = (items: string[]) => lh(build(ABRAMS, { boons: 9, abilities: ABIL, items }));
+    const e1 = lh(build(INFERNUS, { boons: 9, abilities: ABIL, items: [MYSTIC_VULN] }));
+    const eBoth = laneTrade(noInvest, lane({ you: y([]), enemies: [e1, e([MYSTIC_VULN])] }));
+    const eOne = laneTrade(noInvest, lane({ you: y([]), enemies: [e1, e([])] }));
+    expect(eBoth.fromEnemy[0]!.fight).toBeCloseTo(eOne.fromEnemy[0]!.fight, 9);
+  });
+
+  it('R4: an enemy-output debuff both teammates own counts once', () => {
+    const d = withRustedFireRate(ds);
+    const enemy = lh(build(ABRAMS, { boons: 9, abilities: ABIL }));
+    const youRB = lh(build(INFERNUS, { boons: 9, abilities: ABIL, items: [RUSTED] }));
+    const partnerRB = lh(build(HAZE, { boons: 9, abilities: ABIL, items: [RUSTED] }));
+    const one = laneTrade(d, lane({ you: youRB, partner: lh(build(HAZE, { boons: 9, abilities: ABIL })), enemies: [enemy] }));
+    const both = laneTrade(d, lane({ you: youRB, partner: partnerRB, enemies: [enemy] }));
+    expect(one.fromEnemy[0]!.fireRateCutPct).toBeCloseTo(16, 12);
+    expect(both.fromEnemy[0]!.fireRateCutPct).toBe(one.fromEnemy[0]!.fireRateCutPct);
+    expect(both.fromEnemy[0]!.weaponCutPct).toBe(one.fromEnemy[0]!.weaponCutPct);
+    expect(both.fromEnemy[0]!.fight).toBeCloseTo(one.fromEnemy[0]!.fight, 9);
+    // equal values: the copy with the longer uptime counts (the partner's, with item cooldown %)
+    const cdItem = d.items.find((i) => i.modifiers.some((m) => m.stat === 'item_cooldown_pct' && m.target === 'self' && m.condition === null && 'prop' in m.value))!;
+    const cdMod = cdItem.modifiers.find((m) => m.stat === 'item_cooldown_pct')!;
+    const pct = cdItem.props[(cdMod.value as { prop: string }).prop]!.value.base;
+    const partnerFast = lh(build(HAZE, { boons: 9, abilities: ABIL, items: [RUSTED, cdItem.key] }));
+    const fast = laneTrade(d, lane({ you: youRB, partner: partnerFast, enemies: [enemy], windowSeconds: 30 }));
+    const up = Math.max(debuffUptime(5, 16, 30), debuffUptime(5, 16 * (1 - pct / 100), 30));
+    expect(fast.fromEnemy[0]!.fireRateCutPct).toBeCloseTo(32 * up, 9);
+  });
+
   it('noCross keeps an amp with its owner', () => {
     const enemy = lh(build(HAZE, { boons: 9, abilities: ABIL }));
     const partner = lh(build(INFERNUS, { boons: 9, abilities: ABIL }));

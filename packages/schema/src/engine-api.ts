@@ -9,8 +9,9 @@
  */
 import { z } from 'zod';
 import type { AssumptionId, CitationId } from './citations.ts';
-import { InternalKey } from './common.ts';
-import type { DamageProfileKind, StatKey } from './effects.ts';
+import { DamageScope, InternalKey } from './common.ts';
+import { StatKey } from './effects.ts';
+import type { DamageProfileKind } from './effects.ts';
 import type { DamageType, ModelStatus, Unit } from './common.ts';
 
 /* ───────────────────────────── inputs ───────────────────────────── */
@@ -30,6 +31,10 @@ export const TargetInput = z.object({
   critReductionPct: z.number().min(-100).max(100).default(0),
 });
 export type TargetInput = z.infer<typeof TargetInput>;
+
+/** A debuff a teammate already puts on the target (lane mode); merged into the enemy mods so it combines like an owned one. */
+export const TargetMod = z.object({ stat: StatKey, scope: DamageScope, value: z.number(), ownerKey: z.string() });
+export type TargetMod = z.infer<typeof TargetMod>;
 
 export const BuildInput = z.object({
   heroKey: InternalKey,
@@ -58,8 +63,10 @@ export const BuildInput = z.object({
   }),
   /** "What if" extras used by sweeps and charts; 0 in normal builds. */
   extra: z
-    .object({ spiritPower: z.number().default(0), weaponDamagePct: z.number().default(0) })
-    .default({ spiritPower: 0, weaponDamagePct: 0 }),
+    .object({ spiritPower: z.number().default(0), weaponDamagePct: z.number().default(0), fireRatePct: z.number().default(0) })
+    .default({ spiritPower: 0, weaponDamagePct: 0, fireRatePct: 0 }),
+  /** Debuffs teammates already put on the target; they combine by M8/M9 as if this build owned them. */
+  targetMods: z.array(TargetMod).default([]),
 });
 export type BuildInput = z.infer<typeof BuildInput>;
 /** What callers may pass in (defaults not yet applied). */
@@ -216,6 +223,8 @@ export interface EhpResult {
 }
 
 export interface EngineApi {
+  /** The build's own active `target: 'enemy'` modifiers (without the parry amp and without `input.targetMods`). */
+  targetDebuffs(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): TargetMod[];
   computeBuild(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): BuildReport;
   sweep(
     dataset: import('./dataset.ts').Dataset,

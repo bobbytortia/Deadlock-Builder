@@ -25,6 +25,8 @@ const STAT: Record<StatKey, { unit: '%' | ''; text: string }> = {
   item_cooldown_pct: { unit: '%', text: 'item cooldown reduction' },
   bullet_resist_shred: { unit: '%', text: 'bullet resist reduction' },
   spirit_resist_shred: { unit: '%', text: 'spirit resist reduction' },
+  enemy_weapon_damage_pct: { unit: '%', text: 'weapon damage on the target' },
+  enemy_fire_rate_pct: { unit: '%', text: 'fire rate on the target' },
   amp_additive: { unit: '%', text: 'damage amplification (additive)' },
   amp_multiplicative: { unit: '%', text: 'damage amplification (multiplicative)' },
   amp_instance: { unit: '%', text: 'damage amplification (instance)' },

@@ -152,6 +152,8 @@ export interface FightMeta {
 export interface CoreResult {
   report: BuildReport;
   meta: FightMeta;
+  /** The build's own enemy-side mods: no parry amp, none from `input.targetMods`. */
+  ownEnemyMods?: EnemyMod[];
 }
 
 /** Everything `computeTierVariants` resolves once for an item set. */
@@ -371,6 +373,8 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   const enemyMods: EnemyMod[] = [...res.enemyMods];
   const parryMod: EnemyMod = { stat: 'amp_multiplicative', scope: 'all', value: 25, ownerKey: 'global.target_parried', citation: 'damage_amplification' };
   if (condValue('global.target_parried').on) enemyMods.push(parryMod);
+  // lane mode: debuffs teammates already put on the target combine as if this build owned them (M8, M9)
+  for (const t of input.targetMods) enemyMods.push({ stat: t.stat, scope: t.scope, value: t.value, ownerKey: t.ownerKey, citation: null });
 
   const mit: MitEnv = {
     distance: input.combat.distanceMeters,
@@ -927,6 +931,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
 
   return {
     meta,
+    ownEnemyMods: res.enemyMods,
     report: {
       heroKey: hero.key,
       stats,

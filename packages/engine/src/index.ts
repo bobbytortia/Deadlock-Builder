@@ -4,6 +4,7 @@
  */
 import type { EngineApi } from '@dbm/schema';
 import { computeBuild as compute, sweep as sweepImpl } from './compute.ts';
+import { targetDebuffs as debuffsImpl } from './debuffs.ts';
 import { fightDamage as fightImpl } from './fight.ts';
 import { computeTierVariants as variantsImpl, effectiveHp as ehpImpl, measure as measureImpl } from './measures.ts';
 
@@ -13,3 +14,4 @@ export const fightDamage: EngineApi['fightDamage'] = fightImpl;
 export const measure: EngineApi['measure'] = measureImpl;
 export const effectiveHp: EngineApi['effectiveHp'] = ehpImpl;
 export const computeTierVariants: EngineApi['computeTierVariants'] = variantsImpl;
+export const targetDebuffs: EngineApi['targetDebuffs'] = debuffsImpl;

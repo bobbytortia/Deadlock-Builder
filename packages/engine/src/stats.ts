@@ -25,13 +25,15 @@ export const ENEMY_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
   'amp_multiplicative',
   'amp_instance',
   'spirit_damage_reduction',
+  'enemy_weapon_damage_pct',
+  'enemy_fire_rate_pct',
 ]);
 
 const PERCENT_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
   'weapon_damage_pct', 'fire_rate_pct', 'clip_size_pct', 'bullet_speed_pct', 'falloff_range_pct', 'crit_bonus_scale_pct',
   'melee_damage_pct', 'heavy_melee_damage_pct', 'reload_time_pct', 'item_cooldown_pct', 'spirit_power_pct', 'ability_duration_pct', 'ability_range_pct', 'ability_cooldown_pct',
   'bullet_resist_shred', 'spirit_resist_shred', 'amp_additive', 'amp_multiplicative', 'amp_instance',
-  'spirit_damage_reduction', 'max_health_pct', 'bullet_resist', 'spirit_resist', 'melee_resist',
+  'spirit_damage_reduction', 'enemy_weapon_damage_pct', 'enemy_fire_rate_pct', 'max_health_pct', 'bullet_resist', 'spirit_resist', 'melee_resist',
   'bullet_lifesteal_pct', 'spirit_lifesteal_pct',
 ]);
 
@@ -158,6 +160,7 @@ export function resolveStats(a: StatsArgs): StatsResult {
   // A8: hero spirit scaling
   const ss = hero.spiritScaling;
   const fireRate = traceFor('fire_rate_pct');
+  if (input.extra.fireRatePct !== 0) fireRate.add('Extra fire rate % (what-if)', input.extra.fireRatePct, { citation: 'weapon_damage' });
   // ASSUMPTION(A8): when both roundsPerSecond and fireRatePct scaling exist they are the same effect; apply only roundsPerSecond.
   if (ss.fireRatePct !== 0 && ss.roundsPerSecond === 0) {
     fireRate.add(`Hero spirit scaling: ${ss.fireRatePct} × ${round(totalSP)} SP`, ss.fireRatePct * totalSP, { sourceKey: hero.key, assumption: 'A8' });

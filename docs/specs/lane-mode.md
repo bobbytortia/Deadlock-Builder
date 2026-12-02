@@ -157,8 +157,8 @@ Rusted Barrel, Disarming Hex and similar items weaken the enemy they hit. They a
 
 - **Checked against the live API (2026-12-02):** `item-stats` takes `hero_id`, `enemy_hero_ids`, `same_lane_filter` and
   `max_bought_at_s`, and returns `wins`, `losses` and `matches` per `item_id` (Infernus vs Abrams: 90 items, the most-bought
-  at 118,298 games). The plan's first match-data task confirms that `same_lane_filter` really narrows the games (the counts
-  look high for one lane) and drops it if it does not.
+  at 118,298 games). `same_lane_filter=true` does narrow the games to buyers in an enemy's assigned lane (checked
+  2026-12-02, last 14 days: the top item falls from 145,200 to 50,133 games), so it stays.
 - **It is a match win rate, labelled so:** "won 53% of games where it was bought by 10:00 vs Abrams". Not a lane outcome.
 - **Per item:** `GET /v1/analytics/item-stats?hero_id={you}&enemy_hero_ids={enemy i}&same_lane_filter=true&max_bought_at_s={lane
   end}&min_unix_timestamp={since}`, once per enemy. Shown: win rate and games. Below a minimum number of games the cell shows

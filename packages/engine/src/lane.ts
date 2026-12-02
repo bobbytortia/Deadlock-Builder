@@ -59,7 +59,7 @@ function prepare(dataset: Dataset, lh: LaneHero, role: string): Prepared {
 
 /**
  * M41: a teammate's target debuffs that cross to `receiver`: everything but the `noCross` owners and, by
- * ASSUMPTION(A129) (ruling R4), the mods of an item the receiver owns too (its own copy already applies; one item's debuff counts once).
+ * ASSUMPTION(A130) (ruling R4), the mods of an item the receiver owns too (its own copy already applies; one item's debuff counts once).
  */
 function crossing(teammate: Prepared | null, receiver: Prepared, noCross: ReadonlySet<string>): TargetMod[] {
   if (teammate === null) return [];
@@ -73,14 +73,14 @@ interface Cut {
 }
 
 /**
- * M41: what one side's enemy-output debuffs take off each hero of the other side: Σ value × uptime of the owning item (each owner key once, A129).
- * ASSUMPTION(A126): uptime from the item's AbilityDuration and AbilityCooldown (cooldown after the owner's item cooldown %,
+ * M41: what one side's enemy-output debuffs take off each hero of the other side: Σ value × uptime of the owning item (each owner key once, A130).
+ * ASSUMPTION(A127): uptime from the item's AbilityDuration and AbilityCooldown (cooldown after the owner's item cooldown %,
  * M18), cast from t = 0; an item without both props is always on; the result adds into the victim's weapon damage % and
  * fire rate %.
  */
 function outputCut(side: Prepared[], windowS: number): Cut {
   const sum = (stat: StatKey): number => {
-    // ASSUMPTION(A129) (ruling R4): each owner key counts once per side. Per hero, the item's mods of this stat add up; across
+    // ASSUMPTION(A130) (ruling R4): each owner key counts once per side. Per hero, the item's mods of this stat add up; across
     // teammates the copy with the larger magnitude counts (equal magnitudes: the longer uptime), × its own owner's uptime.
     const best = new Map<string, { value: number; uptime: number }>();
     for (const h of side) {
@@ -88,7 +88,7 @@ function outputCut(side: Prepared[], windowS: number): Cut {
       for (const m of h.mods) if (m.stat === stat) perOwner.set(m.ownerKey, (perOwner.get(m.ownerKey) ?? 0) + m.value);
       for (const [ownerKey, value] of perOwner) {
         const timing = h.core.itemTiming?.(ownerKey) ?? null;
-        // ASSUMPTION(A126): no item timing (a non-item owner, or an item without both props) is always on
+        // ASSUMPTION(A127): no item timing (a non-item owner, or an item without both props) is always on
         const uptime = timing === null ? 1 : debuffUptime(timing.durationS, timing.cooldownS, windowS);
         const cur = best.get(ownerKey);
         if (cur === undefined || Math.abs(value) > Math.abs(cur.value) || (Math.abs(value) === Math.abs(cur.value) && uptime > cur.uptime)) {
@@ -118,7 +118,7 @@ function hit(dataset: Dataset, attacker: Prepared, victim: Prepared, targetMods:
     },
   };
   const { fight, core } = fightWithCore(dataset, input, windowS);
-  // M41 + ASSUMPTION(A125): heavyMeleePer10s × T / 10 heavy hits, each the `melee.heavy` row's final damage (M5, M8) from the
+  // M41 + ASSUMPTION(A126): heavyMeleePer10s × T / 10 heavy hits, each the `melee.heavy` row's final damage (M5, M8) from the
   // evaluation the fight used, against this victim with the same target debuffs
   const heavy = core.report.sources.find((s) => s.origin.kind === 'melee_heavy');
   const hits = (attacker.lh.heavyMeleePer10s * windowS) / 10;
@@ -127,10 +127,10 @@ function hit(dataset: Dataset, attacker: Prepared, victim: Prepared, targetMods:
 
 /** M41: the scores from the per-target damages (shared by `laneTrade` and `laneTrader`). */
 function score(toEnemy: LaneTradeResult['toEnemy'], fromEnemy: LaneTradeResult['fromEnemy'], yourMaxHealth: number): LaneTradeResult {
-  // M41 + ASSUMPTION(A128): your side splits evenly: out is the mean over the enemies present
+  // M41 + ASSUMPTION(A129): your side splits evenly: out is the mean over the enemies present
   const side = (d: LaneSideDamage | null): number => (d === null ? 0 : d.fight + d.melee);
   const out = toEnemy.reduce((acc, x) => acc + (side(x.you) + side(x.partner)) / x.maxHealth, 0) / toEnemy.length;
-  // M41 + ASSUMPTION(A124): every enemy present hits you for the whole window
+  // M41 + ASSUMPTION(A125): every enemy present hits you for the whole window
   const incoming = fromEnemy.reduce((acc, x) => acc + x.fight + x.melee, 0);
   const inn = incoming / yourMaxHealth;
   return { trade: inn === 0 ? Infinity : out / inn, out, in: inn, yourMaxHealth, toEnemy, fromEnemy };
@@ -193,8 +193,8 @@ export function laneTrader(dataset: Dataset, lane: Omit<LaneTradeInput, 'you'>):
 
 /**
  * M41: a lane trade over a window T. Your side's damage into each enemy as a share of its max health (mean over enemies,
- * A128) against both enemies' damage into you as a share of your max health (A124); trade = out ÷ in.
- * ASSUMPTION(A127): healing, lifesteal, barriers, crowd control and mobility are not counted.
+ * A129) against both enemies' damage into you as a share of your max health (A125); trade = out ÷ in.
+ * ASSUMPTION(A128): healing, lifesteal, barriers, crowd control and mobility are not counted.
  */
 export function laneTrade(dataset: Dataset, t: LaneTradeInput): LaneTradeResult {
   checkLane(t);

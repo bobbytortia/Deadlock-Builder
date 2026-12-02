@@ -44,7 +44,7 @@ export interface LaneResult {
   ranked: RankedItem[];
   /** Partner (if any), then the enemies in order. */
   loadouts: Loadout[];
-  /** Hero keys in this lane counted as melee-heavy (A125). */
+  /** Hero keys in this lane counted as melee-heavy (A126). */
   meleeHeavy: string[];
   /** Your suggested build against enemy 1 alone, for the normal calculator: enemy 1's resolved stats as the target, no target mods. */
   youVsEnemy1: BuildInputDraft;
@@ -56,7 +56,7 @@ export interface LaneHooks {
   meleeHeavy?: Readonly<Record<string, string>>;
   /** true: no candidates at all (the "nothing helps" case). */
   excludeCandidates?: boolean;
-  /** true: search every valid tier set instead of the non-dominated ones (the A132 equality test). */
+  /** true: search every valid tier set instead of the non-dominated ones (the A133 equality test). */
   exhaustiveTiers?: boolean;
   /** true: leave out the best-single comparison after the greedy buy and swaps (ruling R9's test). */
   skipBestSingleGuard?: boolean;

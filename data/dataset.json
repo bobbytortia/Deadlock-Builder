@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T02:38:55.130Z",
+    "pulledAt": "2026-12-02T03:13:43.178Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -65915,7 +65915,7 @@
           "minTier": 0,
           "citation": "items",
           "assumptions": [
-            "A130"
+            "A131"
           ],
           "approximate": true,
           "stat": "enemy_weapon_damage_pct",
@@ -65936,7 +65936,7 @@
         }
       ],
       "modelStatus": "curated",
-      "modelNotes": "You cast it yourself, so it is on by default (PA4). The disarm does not change your damage. Lane mode models it as -100% of the target's weapon damage for the disarm's duration (A130); the page notes it does not stop weapon damage that is not primary fire."
+      "modelNotes": "You cast it yourself, so it is on by default (PA4). The disarm does not change your damage. Lane mode models it as -100% of the target's weapon damage for the disarm's duration (A131); the page notes it does not stop weapon damage that is not primary fire."
     },
     {
       "id": 1193964439,
@@ -77429,7 +77429,7 @@
         }
       ],
       "modelStatus": "curated",
-      "modelNotes": "Tooltip: enemies that shoot you have their Fire Rate slowed. It does not change your damage; lane mode uses it to cut what an enemy deals to you. It only works on enemies shooting the owner, so the toggle defaults on (lane mode assumes every enemy shoots you, A124; the stat is inert for your own damage) and it never crosses to a teammate. The innate resists and health regen are applied automatically."
+      "modelNotes": "Tooltip: enemies that shoot you have their Fire Rate slowed. It does not change your damage; lane mode uses it to cut what an enemy deals to you. It only works on enemies shooting the owner, so the toggle defaults on (lane mode assumes every enemy shoots you, A125; the stat is inert for your own damage) and it never crosses to a teammate. The innate resists and health regen are applied automatically."
     },
     {
       "id": 865846625,

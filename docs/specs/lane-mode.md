@@ -78,7 +78,7 @@ each patch.
 
 ## 5. The trade (engine)
 
-A new engine function, `laneTrade`, with its own mechanics section (M41) and assumptions (A124 onward).
+A new engine function, `laneTrade`, with its own mechanics section (M41) and assumptions (A125 onward).
 
 ### 5.1 The four heroes
 - **You:** the hero, the evaluated item set and ability tiers, the boons at the budget (M10).
@@ -114,7 +114,7 @@ never single out Abrams. The trade adds heavy melee hits for all four heroes:
 - **Everyone:** 1 heavy melee per 10 s of window (so 1 at the default T = 10 s), at that hero's `melee.heavy` final damage
   per hit against the target.
 - **Melee-heavy heroes:** a short hand-kept list (Abrams and similar) throws 3 per 10 s instead. The list lives in a curation
-  file with a one-line reason per hero, is an assumption (A124 or nearby), and is shown in the UI ("Abrams counted as
+  file with a one-line reason per hero, is an assumption (A125 or nearby), and is shown in the UI ("Abrams counted as
   melee-heavy"). The builder proposes the list; the user reviews it with the plan.
 - Light melee is not counted (Claude's call: lane trades are heavy-melee punishes).
 - Melee items count both ways: melee resist cuts incoming melee, melee damage items raise outgoing melee.
@@ -215,7 +215,7 @@ A fourth tab next to **My build**, **Community builds** and **Best build**: **La
 
 ## 10. Who builds what
 
-- **engine:** `laneTrade`, the debuffs-on-target input, the melee term, the enemy-output debuff stats, M41 and A124+, tests.
+- **engine:** `laneTrade`, the debuffs-on-target input, the melee term, the enemy-output debuff stats, M41 and A125+, tests.
 - **curation (scraper):** the melee-heavy hero list and the enemy-output debuff items, with citations and tests.
 - **optimiser package:** `lane/` module (candidates via the existing problem rules, tier search, ranking, greedy buy, why
   lines). New files only.

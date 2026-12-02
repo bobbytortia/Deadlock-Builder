@@ -65,7 +65,7 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
 
   const meleeList = hooks.meleeHeavy ?? MELEE_HEAVY;
   const s = req.settings;
-  // spec lane-mode §5.1: distance and headshot rate come from My build; conditions are the dataset defaults (A131)
+  // spec lane-mode §5.1: distance and headshot rate come from My build; conditions are the dataset defaults (A132)
   const withCombat = (l: Loadout): Loadout => ({ ...l, input: { ...l.input, combat: s.combat } });
   const loadouts = others.map((k) => withCombat(laneLoadout(dataset, k, req.builds[k] ?? null, req.souls)));
   const lh = (l: Loadout): LaneHero => ({ input: l.input, heavyMeleePer10s: heavyMeleePer10s(l.heroKey, meleeList) });
@@ -100,7 +100,7 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
   });
 
   // spec lane-mode §6: for each evaluated item set, the tier set maximising the trade (exact ties: preferTiers).
-  // ASSUMPTION(A132): the trade does not decrease when an ability is unlocked or upgraded, so only the tier sets no other valid
+  // ASSUMPTION(A133): the trade does not decrease when an ability is unlocked or upgraded, so only the tier sets no other valid
   // set dominates are searched (a dominated set can at best tie, and ties already go to more unlocks and points)
   const tierSets = hooks.exhaustiveTiers === true ? problem.tierSets : nonDominatedTierSets(problem.tierSets);
   const memo = new Map<string, Evaluated>();

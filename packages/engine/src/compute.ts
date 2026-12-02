@@ -156,7 +156,7 @@ export interface CoreResult {
   ownEnemyMods?: EnemyMod[];
   /**
    * M41: an owned item's `AbilityDuration` and `AbilityCooldown` at the build's stats (cooldown after M18), for the uptime of
-   * its enemy-output debuffs. Null when the build does not own the item or the item lacks either prop (A126: always on).
+   * its enemy-output debuffs. Null when the build does not own the item or the item lacks either prop (A127: always on).
    */
   itemTiming?: (itemKey: string) => { durationS: number; cooldownS: number } | null;
 }

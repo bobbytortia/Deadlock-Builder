@@ -180,7 +180,7 @@ describe('recommendLane: edge cases', () => {
   });
 });
 
-describe("A132: the non-dominated tier sets give the exhaustive search's answer", () => {
+describe("A133: the non-dominated tier sets give the exhaustive search's answer", () => {
   const lanes: Array<[string, Partial<LaneRequest>]> = [
     ['Infernus + Haze vs Abrams + Lash at 3,000', {}],
     ['Haze vs Yamato at 6,000 (1v1)', { heroKey: HAZE, partnerKey: null, enemyKeys: ['hero_yamato'], souls: 6000 }],

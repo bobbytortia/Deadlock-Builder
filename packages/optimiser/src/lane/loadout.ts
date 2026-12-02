@@ -16,7 +16,7 @@ export function tierCostsOf(dataset: Dataset, heroKey: string): Array<[number, n
 const rank = (s: Abilities[number]): number => (s === 'locked' ? -1 : s);
 
 /**
- * ASSUMPTION(A131): a hero with no community build: the valid tier set (M10) spending the most ability points; ties go to the
+ * ASSUMPTION(A132): a hero with no community build: the valid tier set (M10) spending the most ability points; ties go to the
  * lowest slot (compared slot by slot from slot 1, unlocked over locked, higher tier first).
  */
 export function defaultTiers(dataset: Dataset, heroKey: string, souls: number): Abilities {

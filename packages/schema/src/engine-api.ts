@@ -224,7 +224,7 @@ export interface EhpResult {
 
 /* ───────────────────────────── lane mode (M41) ───────────────────────────── */
 
-/** One hero in a lane trade: its build and how many heavy melee hits it throws per 10 s (A125). */
+/** One hero in a lane trade: its build and how many heavy melee hits it throws per 10 s (A126). */
 export interface LaneHero {
   input: BuildInputDraft;
   heavyMeleePer10s: number;
@@ -248,7 +248,7 @@ export interface LaneTradeResult {
   in: number; // incoming / your max health
   yourMaxHealth: number;
   toEnemy: Array<{ you: LaneSideDamage; partner: LaneSideDamage | null; maxHealth: number }>;
-  /** Each enemy's damage to you; the cuts are positive percents your side's enemy-output debuffs take off (M41, A126). */
+  /** Each enemy's damage to you; the cuts are positive percents your side's enemy-output debuffs take off (M41, A127). */
   fromEnemy: Array<LaneSideDamage & { weaponCutPct: number; fireRateCutPct: number }>;
 }
 

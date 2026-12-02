@@ -249,6 +249,115 @@ describe('M49 a channel is cast only when it raises the measured value', () => {
   });
 });
 
+describe('M49 extra casts never repeat a channel', () => {
+  /**
+   * The channel fixture plus the ultimate (slot 4) as one 100 hit, cooldown 30, and a Refresher-style item (M31): one extra cast
+   * of every ability, toggle on, cooldown 200 (one use at t = 0). The extra-cast row's per-use is beam + 100 (the combo keeps
+   * it); in the fight only the ultimate's 100 counts, whether the channel is cast or not.
+   */
+  function refresher(o: { duration: number; cooldown: number }): Dataset {
+    const ds = channelHaze(o);
+    const ult = ds.abilities[3]!;
+    ult.props = { AbilityCooldown: P('AbilityCooldown', 30) };
+    ult.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Hit', damageType: 'spirit', amount: { const: 100 }, hits: { const: 1 } }];
+    ult.modelStatus = 'curated';
+    const toggle: ConditionDef = { kind: 'toggle', id: 'item.upgrade_e20.on', label: 'Used', default: true };
+    return addItem(ds, 'upgrade_e20', {
+      activation: 'active', props: { AbilityCooldown: P('AbilityCooldown', 200) }, conditions: [toggle],
+      modifiers: [{ id: 'x', stat: 'ability_charges', target: 'self', value: { const: 0 }, scope: 'all', condition: toggle.id, minTier: 0, citation: null, assumptions: [], approximate: false, extraCast: true } as Modifier],
+    });
+  }
+  const go = (ds: Dataset, damage: BuildType) => run(ds, { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_e20'] }, 10, damage);
+  it('W-C18 channel cast (2 s, 20; any and spirit): the extra cast counts the ultimate only, 100 (its row per-use is 120)', () => {
+    const ds = refresher({ duration: 2, cooldown: 30 });
+    const row = computeBuild(ds, build('hero_haze', { abilities: [0, 'locked', 'locked', 0], items: ['upgrade_e20'] })).sources.find((x) => x.id === 'upgrade_e20.extra_cast')!;
+    expect(row.perUse).toBeCloseTo(120, 9); // computeBuild's row and the combo are unchanged
+    for (const damage of ['any', 'spirit'] as const) {
+      const r = go(ds, damage);
+      expect(r.bySource['ability_sleep_dagger.beam']).toBeCloseTo(20, 9);
+      expect(r.bySource['upgrade_e20.extra_cast']).toBeCloseTo(100, 9);
+      expect(r.spirit).toBeCloseTo(20 + 100 + 100, 9);
+      expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(8), 9);
+      sums(r);
+    }
+  });
+  it('W-C19 channel not cast (1.5 s every 6 s; any and gun): still only the ultimate\'s 100 (its row per-use is 115)', () => {
+    const ds = refresher({ duration: 1.5, cooldown: 6 });
+    for (const damage of ['any', 'gun'] as const) {
+      const r = go(ds, damage);
+      expect(r.bySource['ability_sleep_dagger.beam']).toBe(0);
+      expect(r.bySource['upgrade_e20.extra_cast']).toBeCloseTo(100, 9);
+      expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * 5.3, 9);
+      expect(r.gun).toBeCloseTo(HAZE_DPS * 5.3, 9);
+      expect(r.total).toBeCloseTo(HAZE_DPS * 5.3 + 100 + 100, 9);
+    }
+    // Spirit casts it: beam 2 × 15, extra cast still 100
+    const sp = go(ds, 'spirit');
+    expect(sp.bySource['ability_sleep_dagger.beam']).toBeCloseTo(30, 9);
+    expect(sp.bySource['upgrade_e20.extra_cast']).toBeCloseTo(100, 9);
+    expect(sp.spirit).toBeCloseTo(230, 9);
+  });
+  it.skipIf(!hasDataset)('W-C20 review probe: Bebop, Refresher used, gun: the extra cast leaves out Hyper Beam\'s share', () => {
+    const live = loadDataset();
+    const input = build('hero_bebop', { abilities: [3, 3, 3, 3], items: ['upgrade_ability_refresher'], conditions: { 'item.upgrade_ability_refresher.used': true } });
+    const row = computeBuild(live, input).sources.find((x) => x.id === 'upgrade_ability_refresher.extra_cast')!;
+    const beamShare = computeBuild(live, input).sources.filter((x) => x.origin.kind === 'ability' && x.origin.key === 'citadel_ability_bebop_laser_beam').reduce((a, x) => a + (x.perUse ?? 0), 0);
+    expect(beamShare).toBeGreaterThan(0);
+    const values: Record<string, number> = {};
+    for (const damage of ['any', 'gun', 'spirit'] as const) {
+      const f = fightDamage(live, input, 10, damage);
+      // one use at t = 0: the extra cast is the row's per-use without the beam's share, whether the beam is cast or not
+      expect(f.bySource['upgrade_ability_refresher.extra_cast']!, damage).toBeCloseTo(row.perUse! - beamShare, 6);
+      values[damage] = damage === 'gun' ? f.gun : damage === 'spirit' ? f.spirit : f.total;
+    }
+    expect(fightDamage(live, input, 10, 'gun').bySource['citadel_ability_bebop_laser_beam.beam']).toBe(0);
+    // b04cbe0 counted the beam's share too: any 8476 / gun 472 / spirit 8476 with extra_cast 4428; now 4285 / 472 / 4285, 238
+    expect(values.gun).toBeGreaterThan(0);
+  });
+});
+
+describe('M49 the not-cast path with other fight parts', () => {
+  it('W-C21 an ability-triggered proc gets no cast times from an uncast channel (any: 30 + 2 < 32.56, not cast); spirit casts it', () => {
+    const ds = addItem(channelHaze({ duration: 1.5, cooldown: 6 }), 'upgrade_burst', {
+      damage: [{ ...common, kind: 'on_hit_proc', id: 'burst', label: 'Burst', damageType: 'spirit', trigger: 'ability_damage', amount: { const: 1 }, procChancePct: null, cooldown: null, extraTargets: null } as DamageProfile],
+    });
+    const any = run(ds, { items: ['upgrade_burst'] }, 10, 'any');
+    expect(any.bySource['ability_sleep_dagger.beam']).toBe(0);
+    expect(any.bySource['upgrade_burst.burst']).toBe(0);
+    expect(any.total).toBeCloseTo(HAZE_DPS * 5.3, 9);
+    const sp = run(ds, { items: ['upgrade_burst'] }, 10, 'spirit');
+    expect(sp.bySource['upgrade_burst.burst']).toBeCloseTo(2, 9); // 2 casts × 1
+    expect(sp.spirit).toBeCloseTo(32, 9);
+  });
+  it('W-C22 the cast choice with zone blending: a 1.5 s zone at t = 0 and a 1.5 s channel every 6 s', () => {
+    // not cast: the W-G7 split, firing 1.5 s covered (× 1.2) and 3.8 s not: weapon W × 5.6, zap HPS × 5.6, area 20.
+    // cast: locks [0, 1.5), [6, 7.5): no firing while covered, 4.65 s after: W × 4.65 + HPS × 4.65 + 30 + 20, lower.
+    const ZONE = 'item.upgrade_zone.in_area';
+    const toggle: ConditionDef = { kind: 'toggle', id: ZONE, label: 'Target stands in the area', default: true, zone: true };
+    const shred: Modifier = { id: 'shred', stat: 'bullet_resist_shred', target: 'enemy', value: { const: 20 }, scope: 'weapon', condition: ZONE, minTier: 0, citation: null, assumptions: [], approximate: false };
+    const ds = addItem(channelHaze({ duration: 1.5, cooldown: 6 }), 'upgrade_zone', {
+      slot: 'weapon', activation: 'active', props: { AbilityCooldown: P('AbilityCooldown', 30) }, conditions: [toggle], modifiers: [shred],
+      damage: [
+        { ...common, kind: 'dot', id: 'area', label: 'Area', damageType: 'spirit', dps: { const: 10 }, duration: { const: 5 }, tickInterval: { const: 0.5 }, zone: true },
+        { ...common, kind: 'on_hit_proc', id: 'zap', label: 'Zap', damageType: 'bullet', trigger: 'bullet', amount: { const: 1 }, procChancePct: null, cooldown: null, extraTargets: null } as DamageProfile,
+      ],
+    });
+    const z = (damage: BuildType) => fightDamage(ds, build('hero_haze', { abilities: [...dagger], items: ['upgrade_zone'] }), 10, damage);
+    const any = z('any');
+    expect(any.bySource['ability_sleep_dagger.beam']).toBe(0);
+    expect(any.bySource.weapon).toBeCloseTo(HAZE_DPS * (1.2 * 1.5 + 3.8), 9);
+    expect(any.bySource['upgrade_zone.zap']).toBeCloseTo(HPS * (1.2 * 1.5 + 3.8), 9);
+    expect(any.bySource['upgrade_zone.area']).toBeCloseTo(20, 9);
+    sums(any);
+    const sp = z('spirit');
+    expect(sp.bySource['ability_sleep_dagger.beam']).toBeCloseTo(30, 9);
+    expect(sp.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(7), 9);
+    expect(sp.bySource['upgrade_zone.zap']).toBeCloseTo(HPS * fireSec(7), 9);
+    expect(sp.spirit).toBeCloseTo(50, 9);
+    sums(sp);
+  });
+});
+
 describe('M49 with M42 zone blending', () => {
   const ZONE = 'item.upgrade_zone.in_area';
   /** The ground test's zone item: a zone toggle (20% bullet shred while on), a 10 dps zone DoT, a 1-per-bullet proc; cooldown 30. */

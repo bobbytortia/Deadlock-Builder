@@ -21,18 +21,17 @@ const MARKED: Record<string, [string, string]> = {
   ability_doorman_hotel: ['damage', 'AbilityChannelTime'],
   ability_necro_gravestone: ['ghoul_explosion', 'AbilityChannelTime'],
   ability_punkgoat_ult: ['shockwave', 'AbilityChannelTime'],
-  citadel_ability_shiv_dagger: ['bleed', 'AbilityChannelTime'],
   citadel_ability_power_slash: ['slash', 'AbilityCastDelay'],
   ability_fencer_ultimate: ['impact', 'AbilityCastDelay'],
   ability_warden_riot_protocol: ['pulses', 'AbilityCastDelay'],
   ability_guided_arrow: ['damage', 'AbilityCastDelay'],
-  ability_deadpack_flamethrower: ['backblast', 'AbilityDuration'],
   citadel_ability_chrono_swap: ['swap', 'MinSwapTime'],
 };
 /** Checked and not marked (reasons in docs/ability-effects.md). Life Drain: the card says you can shoot during the drain. */
 const NOT_MARKED = [
   'ability_life_drain', 'ability_burrow', 'citadel_ability_hornet_snipe', 'ability_deadpack_rocketeer', 'citadel_ability_tengu_airlift',
   'ability_frank_revive', 'ability_deadpack_ultimate', 'citadel_ability_bull_charge', 'ability_baba_bench_run',
+  'citadel_ability_shiv_dagger', 'ability_deadpack_flamethrower',
 ];
 
 const channelOf = (p: DamageProfile): unknown => ('channel' in p ? p.channel : undefined);
@@ -76,7 +75,7 @@ describe('channel marks (M49)', () => {
       const on = fightDamage(ds, input, 10, 'spirit');
       const off = fightDamage(stripped, input, 10, 'spirit');
       // a short lock (under 1 s) can fall where the timeline would be reloading anyway at the window's end: not lower then
-      if (['ability_punkgoat_ult', 'citadel_ability_shiv_dagger', 'ability_necro_gravestone', 'citadel_ability_chrono_swap'].includes(key)) {
+      if (['ability_punkgoat_ult', 'ability_necro_gravestone', 'citadel_ability_chrono_swap'].includes(key)) {
         expect(on.bySource.weapon!, key).toBeLessThanOrEqual(off.bySource.weapon!);
       } else expect(on.bySource.weapon!, key).toBeLessThan(off.bySource.weapon!);
       expect(on.abilities, key).toBe(off.abilities); // the ability's own damage is unchanged

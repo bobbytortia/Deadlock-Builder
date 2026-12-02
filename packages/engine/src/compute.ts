@@ -155,6 +155,8 @@ export interface FightMeta {
   groundStaySeconds: number;
   /** M49: source ids of channel rows (the hero cannot shoot while they run), with the lock length per cast in seconds. */
   channels: Map<string, number>;
+  /** M49: each extra-cast row (M31) by source id: its per-use damage by the ability it repeats (the shares sum to its perUse). */
+  extraCastShares: Map<string, Map<string, number>>;
 }
 
 export interface CoreResult {
@@ -256,7 +258,7 @@ function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] 
 
 export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
   const sh = opts.shared;
-  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map() };
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map() };
   let input: BuildInput;
   let tooMany = false;
   if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
@@ -669,10 +671,17 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   for (const m of extraCasts) {
     let extra = 0;
     let matched = 0;
+    const shares = new Map<string, number>();
     for (const a of abilityOwners) {
       if (m.mod.appliesTo !== undefined && !matchesAbility(m.mod.appliesTo, a, condValue)) continue;
       matched++;
-      for (const x of sources) if (x.origin.kind === 'ability' && x.origin.key === a.key) extra += x.perUse ?? 0;
+      let share = 0;
+      for (const x of sources) {
+        if (x.origin.kind !== 'ability' || x.origin.key !== a.key) continue;
+        extra += x.perUse ?? 0; // summed row by row as before (bit for bit)
+        share += x.perUse ?? 0;
+      }
+      shares.set(a.key, share);
     }
     const o = m.owner;
     const cdRes = 'AbilityCooldown' in o.props ? resolveValue(o, { prop: 'AbilityCooldown' }, ctx) : null;
@@ -680,6 +689,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     const cooldown = cdRes && cdRes.value > 0 ? cdRes.value * Math.max(0, 1 - itemCdPct / 100) : null;
     if (matched === 0 || extra === 0) continue; // M7: every matching ability locked or damage-free: no row
     combo += extra;
+    meta.extraCastShares.set(`${o.key}.extra_cast`, shares);
     sources.push({
       id: `${o.key}.extra_cast`,
       label: `${o.name} — extra cast`,

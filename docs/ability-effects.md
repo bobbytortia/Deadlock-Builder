@@ -343,7 +343,7 @@ Each of the 45 curated abilities was checked against its cached wiki section (`s
 cannot act; the lock length is a prop, never a guess, and where the page gives no length for part of the commitment, that part is
 left out (under-marking). No upgrade lifts a lock on any marked row, so none needs a tier gate.
 
-**Marked (18).** Lock at T0 (T3 where it differs).
+**Marked (16).** Lock at T0 (T3 where it differs).
 
 | Ability (hero) | Row | Lock | Evidence |
 |---|---|---|---|
@@ -358,12 +358,10 @@ left out (under-marking). No upgrade lifts a lock on any marked row, so none nee
 | Hotel Guest (Doorman) | `damage` instant | `AbilityChannelTime` 1 s | page: during the channel the Doorman "is restricted from any other action" |
 | Borrowed Decree (Graves) | `ghoul_explosion` instant | `AbilityChannelTime` 0.66 s | `AbilityChannelTime` |
 | Bashdown (Billy) | `shockwave` instant | `AbilityChannelTime` 0.3 s | page: "a minimum cast time of AbilityChannelTime"; holding longer is not counted |
-| Serrated Knives (Shiv) | `bleed` dot | `AbilityChannelTime` 0.2 s | `AbilityChannelTime` |
 | Power Slash (Yamato) | `slash` instant | `AbilityCastDelay` 1.4 s | card: "Channel to increase damage over 1.4 seconds" |
 | Itani Lo Sahn (Apollo) | `impact` instant | `AbilityCastDelay` 1.5 s | page: "Apollo must channel Itani Lo Sahn for AbilityCastDelay s"; holding to delay is not counted |
 | Last Stand (Warden) | `pulses` dot | `AbilityCastDelay` 2 s | page: "while channeling" means the AbilityCastDelay casting period; nothing says Warden cannot shoot while the pulses run |
 | Guided Owl (Grey Talon) | `damage` instant | `AbilityCastDelay` 1.5 s | card: "After 1.5s cast time"; the owl flight is channelled (page) but its length is the player's, so it is not locked |
-| Jettison Fuel (Danny) | `backblast` instant | `AbilityDuration` 2 s | page: "while Jettison Fuel is being channeled"; the spray's own weapon damage is not counted yet (AE2) |
 | Paradoxical Swap (Paradox) | `swap` instant | `MinSwapTime` 0.6 s | page: during the swap (~1.25 s) "neither Paradox nor her target(s) are able to perform any actions"; only the shortest swap is locked |
 
 **Checked, not marked.**
@@ -380,6 +378,10 @@ left out (under-marking). No upgrade lifts a lock on any marked row, so none nee
   about the lifted ally); the flight length is the player's choice.
 - **Shocking Reanimation (Victor):** "unable to move or act during channel", but the counted blast is behind "Victor has just
   revived": the channel is over when it lands, and it starts from Victor's death, not a cast.
+- **Serrated Knives (Shiv)** (unmarked at review): only `AbilityChannelTime` (0.2 s) suggests a channel; the page is silent.
+  A prop alone is not enough, as for Burrow and Chimera Mk1.
+- **Jettison Fuel (Danny)** (unmarked at review): the page's "while Jettison Fuel is being channeled" is about grounded dashes,
+  not shooting, and the spray's own weapon damage is not counted yet (AE2), so a lock would only take gun time away.
 - **Close The Deal (Danny), Shoulder Charge (Abrams), Granny Long Legs (Baba):** no statement that the hero cannot shoot
   (Granny Long Legs: shooting is interrupted by melee only).
 - **The rest** (Living Ink, Threadsap, Pulse Grenade, Strix Salvo (the 1 s aim hold is optional), Luggage Cart, Rend, Mini

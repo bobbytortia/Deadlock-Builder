@@ -44,7 +44,7 @@ describe('ability curation assumption ids', () => {
     expect(idsOf('ability_deadpack_chargeblast', 'missile')).toEqual(['A152']);
     expect(idsOf('ability_deadpack_chargeblast', 'marked')).toEqual(['A137', 'A152']);
     expect(idsOf('ability_deadpack_rocketeer', 'explosion')).toEqual(['A153']);
-    expect(idsOf('ability_deadpack_flamethrower', 'backblast')).toEqual(['A153', 'A157']);
+    expect(idsOf('ability_deadpack_flamethrower', 'backblast')).toEqual(['A153']);
     expect(idsOf('citadel_ability_chrono_pulse_grenade', 'pulses')).toEqual(['A154']);
     expect(idsOf('ability_baba_hexing_brew', 'burn')).toEqual(['A155', 'A157']);
     expect(idsOf('citadel_ability_hornet_sting', 'bleed')).toEqual(['A28', 'A156']);

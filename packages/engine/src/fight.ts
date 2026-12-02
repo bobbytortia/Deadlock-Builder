@@ -182,12 +182,21 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
   // M49: a channel ability that is not cast has no cast times (it fires no ability-triggered proc)
   const timesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds));
 
+  // M49: an extra cast (M31) never repeats a channel: the shares of abilities with a channel row count 0, cast or not
+  const channelKeys = meta.channels.size === 0 ? null : new Set(channelAbilities(core));
+  const extraPerUse = (s: DamageSourceResult): number => {
+    const shares = channelKeys === null ? undefined : meta.extraCastShares.get(s.id);
+    if (shares === undefined || ![...shares.keys()].some((k) => channelKeys!.has(k))) return s.perUse ?? 0;
+    let n = 0;
+    for (const [k, v] of shares) if (!channelKeys!.has(k)) n += v;
+    return n;
+  };
   const castDamage = (s: DamageSourceResult): number => {
     // M30: a passive pulse with no end deals its per-second figure for the whole window
     if (s.profileKind === 'pulse' && s.durationSeconds === null && s.cooldownSeconds === null && s.perSecond !== null) {
       return s.perSecond * (mask === null ? seconds : lengthIn(0, seconds, mask));
     }
-    const perUse = s.perUse ?? 0;
+    const perUse = extraPerUse(s);
     if (perUse <= 0) return 0;
     // M42: a zone profile's damage per use falls in the first min(duration, stay) seconds (0: the contact tick only)
     const spread = s.durationSeconds !== null && meta.zoneRows.has(s.id) ? Math.min(s.durationSeconds, Math.max(0, stay)) : s.durationSeconds;
@@ -367,7 +376,8 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
   for (const m of subsets) {
     const f = score(m === 0 ? null : new Set(keys.filter((_, i) => (m >> i) & 1)));
     const v = value(f);
-    if (v > bestValue) {
+    // on a tie (within a relative 1e-9) the subset found first, the one that casts more, stays
+    if (best === null || v > bestValue + 1e-9 * Math.max(1, Math.abs(bestValue))) {
       best = f;
       bestValue = v;
     }

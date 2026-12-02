@@ -909,22 +909,34 @@ stats). **A157** covers all of it.
 - **Firing timeline:** it pauses during a lock: neither firing nor reloading advances. With u(t) = t − |L ∩ [0, t)| the
   unlocked time before t, the firing seconds in [0, t) are M38's firing seconds of u(t), and in [a, b) the difference. Only the
   rows that read firing seconds change: the weapon row and every bullet- or headshot-triggered rate row (procs, build-ups, the
-  magazine-limited cap of M35 unchanged). Casts (ability rows, the channel itself, item actives, extra casts) and
-  ability-triggered procs are unchanged; so are `fullComboDamage` and the weapon-DPS measure.
+  magazine-limited cap of M35 unchanged). Casts (ability rows, the channel itself, item actives) and ability-triggered procs
+  are unchanged; so are `fullComboDamage` and the weapon-DPS measure.
+- **Extra casts never repeat a channel.** In the fight, the part of an extra-cast row (M31: Refresher, Echo Shard, Recharging
+  Rush) that comes from an ability with a counted channel row counts 0, whether that ability is cast or not: a second channel
+  would need its own lock and its own time in the window, and the fight has no timeline for it. The other abilities' shares
+  are unchanged. The engine meta keeps each extra-cast row's per-ability shares (`extraCastShares`); `computeBuild`'s row and
+  the combo measure keep the full per-use. Example (W-C18): a 20-damage channel and a 100 ultimate under a one-use Refresher:
+  the extra-cast row is 120 per use, the fight counts 100.
 - **A channel is cast only when it helps.** For the build's abilities that own a counted channel row (k of them, at most a
   few), the fight is scored for every subset of them cast, and the subset with the largest measured value wins: the build
-  type's class (`gun`, `spirit`) when `fightDamage(…, damage)` or `measure` gives one, else the total. On equal value the
-  subset that casts more wins, then the first in bit order. An ability left uncast counts 0 for every one of its rows (all
+  type's class (`gun`, `spirit`) when `fightDamage(…, damage)` or `measure` gives one, else the total. Subsets are tried from
+  the most cast to the fewest (then in bit order), and a later one replaces the best only when its value is higher by more
+  than a relative 1e-9, so on a tie the subset that casts more wins. An ability left uncast counts 0 for every one of its rows (all
   rows of an ability move together: every curated row next to a channel depends on it, such as Singularity's T3 max-health
   damage, Still Life's completion hit, Hotel Guest's late checkout and Itani Lo Sahn's delayed hit), adds no lock and gives no
-  cast time to ability-triggered procs. Under Gun a channel is never cast (its rows are spirit, its lock only costs gun);
-  under Spirit it always is. The choice lives in `fightWithCore`, which `fightDamage` and `measure` both read, so the
+  cast time to ability-triggered procs. Under Gun a channel is cast only when its locks cost no gun damage (within the
+  tolerance, e.g. a lock that falls wholly where the weapon would be reloading or past its last firing), since its rows are
+  spirit; under Spirit it is always cast, since casting adds spirit rows and a lock only lowers gun rows. Toggle-gated
+  modifiers and zone coverage owned by an uncast ability would still apply (the cast choice does not reach conditions); no
+  marked ability owns one today, and the ingest validation test asserts that, with no `channel` on an item profile. The choice lives in `fightWithCore`, which `fightDamage` and `measure` both read, so the
   `FightResult` (its `gun`, `spirit`, `abilities` and `bySource`) is that of the chosen casts and `measure(…, damage)` is
   always the matching field; the optimiser passes the build type to `fightDamage` for the result it reports. No extra
   `computeCore` runs: each subset reuses the same reports (and M42 pieces) with other locks. Cost: about +0% per
   evaluation with one channel ability (Bebop: 41.5 µs against 43.0 µs per `fightDamage`), +28% with two (Baba: 48.4 against
   37.9 µs); one 10 s Full optimise run evaluates 103,188 builds for Bebop (102,294 before) and 81,313 for Baba (84,448).
-  Example (W-C16): a 1.5 s, 10 dps beam every 6 s and a 200 hit after a 1 s channel: only the hit is cast.
+  Example (W-C16): a 1.5 s, 10 dps beam every 6 s and a 200 hit after a 1 s channel: only the hit is cast. Evidence also
+  covers an ability-triggered proc keyed on an uncast channel (W-C21, no fires from it) and the choice under M42 zone
+  blending (W-C22).
 - **With M42 zones:** the window still splits at the zone edges; each piece takes its firing seconds from the locked timeline
   (the locks come from the build as set, like the firing timeline). The class totals (M43) still sum to the total.
   Example (W-C1): Haze fixture, a 2 s channel cast at t = 0, T = 10: unlocked time 8, firing 2.625 + min(8 − 4.975, 2.625) =
@@ -938,7 +950,8 @@ stats). **A157** covers all of it.
   (unchanged), the weapon and rate terms are built from ceilings that ignore abilities, and the ability terms (M40.5, M40.7)
   bound each cast row by its own envelope. So the bound needs no change and stays valid. The cast choice keeps it valid: each
   subset's value is at most the sum of the row ceilings (an uncast ability's rows are 0 ≤ their envelope, and fewer casts
-  only lower the proc fire counts), so the maximum over subsets is too. Evidence: `soundness.test.ts` (M49:
+  only lower the proc fire counts), so the maximum over subsets is too. The bound's extra-cast term (M40.7) still counts every
+  matching ability, channel ones included, so it over-estimates the fight's extra casts and stays valid; it is left as is. Evidence: `soundness.test.ts` (M49:
   Bebop, Dynamo, Seven, Mo & Krill, Yamato with Superior Cooldown and Superior Duration in a brute-forced pool, any / gun /
   spirit, and a check that cooldown reduction lowers Bebop's weapon damage), `ability-pass.test.ts` (Mo & Krill and Yamato
   added), `bound-property.test.ts` (channel heroes with cooldown and duration items owned, each build type): 0 violations.

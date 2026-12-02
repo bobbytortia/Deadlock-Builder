@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T09:34:01.422Z",
+    "pulledAt": "2026-12-02T09:59:47.728Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -16327,8 +16327,7 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A153",
-            "A157"
+            "A153"
           ],
           "approximate": true,
           "label": "Backblast",
@@ -16343,11 +16342,6 @@
           },
           "hits": {
             "const": 1
-          },
-          "channel": {
-            "duration": {
-              "prop": "AbilityDuration"
-            }
           }
         }
       ],
@@ -43725,8 +43719,7 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A5",
-            "A157"
+            "A5"
           ],
           "approximate": true,
           "label": "Bleed (one knife)",
@@ -43744,11 +43737,6 @@
           },
           "tickInterval": {
             "prop": "BleedTickRate"
-          },
-          "channel": {
-            "duration": {
-              "prop": "AbilityChannelTime"
-            }
           }
         }
       ],

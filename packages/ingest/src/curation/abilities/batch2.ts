@@ -312,13 +312,12 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'bleed',
         label: 'Bleed (one knife)',
-        // M49 + ASSUMPTION(A157): the throw is an AbilityChannelTime channel (0.2 s): no shooting during it.
-        assumptions: ['A5', 'A157'],
+        // Not a channel for M49: only the AbilityChannelTime prop (0.2 s) suggests one and the page is silent (review).
+        assumptions: ['A5'],
         approximate: true, // extra stacks from charges and the rage part are not counted
         dps: { prop: 'BleedDPSPerStack' },
         duration: { prop: 'BleedDuration' },
         tickInterval: { prop: 'BleedTickRate' },
-        channel: { duration: { prop: 'AbilityChannelTime' } },
       },
     ],
     modifiers: [],

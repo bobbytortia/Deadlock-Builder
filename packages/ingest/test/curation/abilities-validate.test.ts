@@ -127,3 +127,22 @@ describe('ability-helpers self-test (throwaway Singularity channel)', () => {
     expect(() => abilityRow(batch, key, 'nope')).toThrow(/rows: citadel_ability_self_vacuum.channel/);
   });
 });
+
+describe('M49 channel marks: where `channel` may appear', () => {
+  // Read loosely (a spread or cast could slip a `channel` past the types).
+  const hasChannel = (d: unknown): boolean => (d as { channel?: unknown }).channel !== undefined;
+  it('no item profile carries `channel` (curations and data/dataset.json): item channels would lock outside the cast choice', async () => {
+    const { registry } = await import('../../src/curation/index.ts');
+    const fromCurations = Object.entries(registry.items).flatMap(([k, c]) => c.damage.filter(hasChannel).map((d) => `${k}.${d.id}`));
+    const fromData = ds.items.flatMap((i) => (i.damage as unknown[]).filter(hasChannel).map((d) => `${i.key}.${(d as { id: string }).id}`));
+    expect([...fromCurations, ...fromData]).toEqual([]);
+  });
+  it('a channel ability owns no modifiers and no zone condition (they would still apply while it is left uncast)', () => {
+    const owners = entries.filter(([, c]) => c.damage.some(hasChannel));
+    expect(owners.length).toBeGreaterThan(0);
+    for (const [k, c] of owners) {
+      expect(c.modifiers, k).toEqual([]);
+      expect((c.conditions ?? []).filter((x) => 'zone' in x && x.zone === true), k).toEqual([]);
+    }
+  });
+});

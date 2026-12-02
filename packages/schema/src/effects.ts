@@ -198,6 +198,8 @@ const DamageCommon = {
 /**
  * M49: the hero cannot shoot while this row's ability runs (a channel, or a charge-up the hero is committed to). Each cast at t
  * locks the weapon for [t, t + duration) in the fight measure. On a `dot`, `true` means "for this row's own duration".
+ * Ability rows only for now (the ingest validation test fails on an item profile with it): an item channel would lock on
+ * every cast and never enter the fight's cast choice, which picks among abilities.
  */
 const ChannelLock = z.object({ duration: ValueRef }).strict();
 

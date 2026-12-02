@@ -129,9 +129,8 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // (ScorchDamage 35 + 0.95 SP, T2 +60).
   ability_deadpack_flamethrower: {
     source: DANNY,
-    // M49 + ASSUMPTION(A157): the spray is channelled for AbilityDuration ("while Jettison Fuel is being channeled", page); no
-    // shooting then. The backblast ends it.
-    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153', 'A157'], channelProp: 'AbilityDuration' })],
+    // Not a channel for M49: the page's "being channeled" note is about dashes, and the spray is not counted yet (AE2; review).
+    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153'] })],
     modifiers: [],
     conditions: [],
     modelNotes:

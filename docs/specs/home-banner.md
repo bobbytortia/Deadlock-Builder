@@ -53,7 +53,7 @@ The user asked for "a simple but cool background image that fits the deadlocks a
 
 - An original vector illustration (hand-authored SVG, nothing traced or copied from Valve art): 1920s New York at night. Layered art-deco tower silhouettes with setbacks and spires, rooftop water tanks, an elevated railway in the foreground, scattered warm-gold lit windows, a low fog band at street level, a faint moon behind thin cloud. Palette: the site's dark and gold tokens (`--c-page` #0f0d0b, `--c-panel` #17140f, `--c-gold` #c8a463).
 - Placement: full viewport width behind the top of the home page (behind the banner), fading into the page background where the hero grid begins. The grid area stays clean.
-- The banner panel becomes semi-transparent so the city shows through; text stays readable (contrast of title, tagline and notes must hold).
+- The banner panel becomes semi-transparent so the city shows through; text stays readable (contrast of title, tagline and notes must hold). As built (after a browser check): at ≥ 1280 px a left-to-right gradient, 85% panel colour behind the text column falling to ~12% at the right edge, no blur; below 1280 px, 85% behind the text with a near-clear band along the bottom where the skyline shows.
 - The hero-portrait strip is removed (the grid below already shows the heroes).
 - Phones: the scene is cropped to its centre and kept shorter.
 - Still image; no animation. Decorative: hidden from assistive technology.

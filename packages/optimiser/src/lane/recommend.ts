@@ -60,7 +60,8 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
     skipRelevance: true,
   });
   if ('status' in problem) return problem;
-  const candidates: Candidate[] = hooks.excludeCandidates === true ? [] : problem.candidates;
+  const only = hooks.onlyCandidates === undefined ? null : new Set(hooks.onlyCandidates);
+  const candidates: Candidate[] = hooks.excludeCandidates === true ? [] : problem.candidates.filter((c) => only === null || only.has(c.key));
 
   const meleeList = hooks.meleeHeavy ?? MELEE_HEAVY;
   const s = req.settings;
@@ -136,7 +137,7 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
   const costOf = (k: string): number => problem.byKey[k]!.cost;
   ranked.sort((a, b) => b.valuePct - a.valuePct || costOf(a.key) - costOf(b.key) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
-  const suggested = suggestBuy(problem, candidates, evaluate, req.souls);
+  const suggested = suggestBuy(problem, candidates, evaluate, req.souls, hooks.skipBestSingleGuard !== true);
 
   // the suggested build against enemy 1 alone, for the normal calculator (enemy 1's resolved stats, as laneTrade's target)
   const e1 = enemies[0]!;
@@ -169,9 +170,11 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
  * Spec lane-mode §6, suggested buy: repeatedly add the candidate with the largest trade gain per soul of its price difference
  * (an upgrade replaces its owned components and costs the difference) among those that fit the budget and slots, until the
  * best gain is ≤ 0; then one pass of single swaps (remove one, add one) taking the first strict improvement for each owned
- * item. Candidates are tried in the problem's order, so ties go to the earlier one.
+ * item. Candidates are tried in the problem's order, so ties go to the earlier one. Ruling R9: greedy by gain per soul can let
+ * cheap picks block an expensive best single item, so the result is then compared with the best single affordable item and
+ * the higher trade is kept (a tie keeps the greedy set).
  */
-function suggestBuy(problem: Problem, candidates: Candidate[], evaluate: (items: string[]) => Evaluated, souls: number): { items: string[]; e: Evaluated } {
+function suggestBuy(problem: Problem, candidates: Candidate[], evaluate: (items: string[]) => Evaluated, souls: number, guard: boolean): { items: string[]; e: Evaluated } {
   const cost = (items: string[]): number => items.reduce((a, k) => a + problem.byKey[k]!.cost, 0);
   /** `items` with `c` added (its owned components replaced), or null when that is not a legal buy within budget and slots. */
   const add = (items: string[], c: Candidate): string[] | null => {
@@ -216,6 +219,15 @@ function suggestBuy(problem: Problem, candidates: Candidate[], evaluate: (items:
         break;
       }
     }
+  }
+  // R9: never worse than the best single item (every candidate is affordable alone and one item always fits the slots)
+  if (guard) {
+    let single: { items: string[]; e: Evaluated } | null = null;
+    for (const c of candidates) {
+      const e = evaluate([c.key]);
+      if (single === null || better(e.r, single.e.r) > 0) single = { items: [c.key], e };
+    }
+    if (single !== null && better(single.e.r, cur.r) > 0) return single;
   }
   return { items, e: cur };
 }

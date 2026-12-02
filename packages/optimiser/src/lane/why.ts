@@ -26,7 +26,7 @@ export function fmtPct(x: number): string {
 const fmtSeconds = (s: number): string => (s >= 0.05 ? s.toFixed(1) : '<0.1');
 const sum = (d: { fight: number; melee: number } | null): number => (d === null ? 0 : d.fight + d.melee);
 
-type Part = 'damage' | 'cut' | 'melee' | 'survival';
+type Part = 'damage' | 'cut' | 'melee' | 'resist' | 'survival';
 interface Option {
   /** Share of the trade's relative change this part accounts for (the parts are compared on this). */
   weight: number;
@@ -76,10 +76,10 @@ function partsMoved(a: LaneTradeResult, b: LaneTradeResult, T: number, enemyName
 
   // incoming: each part's drop as a share of what you take after
   const incomingAfter = b.fromEnemy.reduce((acc, x) => acc + x.fight + x.melee, 0);
-  let survival = 0;
   if (incomingAfter > 0) {
     const cuts: Array<{ name: string; pct: number; abs: number }> = [];
     const melee: Array<{ name: string; pct: number; abs: number }> = [];
+    const resist: Array<{ name: string; pct: number; abs: number }> = [];
     a.fromEnemy.forEach((x, i) => {
       const y = b.fromEnemy[i]!;
       if (x.weaponCutPct !== y.weaponCutPct || x.fireRateCutPct !== y.fireRateCutPct) {
@@ -90,16 +90,19 @@ function partsMoved(a: LaneTradeResult, b: LaneTradeResult, T: number, enemyName
         return;
       }
       melee.push({ name: enemyNames[i]!, pct: x.melee > 0 ? (1 - y.melee / x.melee) * 100 : 0, abs: x.melee - y.melee });
-      survival += (x.fight - y.fight) / incomingAfter; // resists
+      // no output cut moved, so a drop in this enemy's weapon and ability damage (fightDamage, M38) comes from your resists
+      resist.push({ name: enemyNames[i]!, pct: x.fight > 0 ? (1 - y.fight / x.fight) * 100 : 0, abs: x.fight - y.fight });
     });
     const cutWeight = cuts.reduce((acc, c) => acc + c.abs, 0) / incomingAfter;
     if (cutWeight > 0 && cuts.some((c) => c.abs > 0)) options.set('cut', { weight: cutWeight, text: () => perEnemy(cuts, (who, pct) => `cuts ${who} damage to you by ${pct}%`) });
     const meleeWeight = melee.reduce((acc, c) => acc + c.abs, 0) / incomingAfter;
     if (meleeWeight > 0 && melee.some((c) => c.abs > 0)) options.set('melee', { weight: meleeWeight, text: () => perEnemy(melee, (who, pct) => `cuts ${who} melee damage to you by ${pct}%`) });
+    const resistWeight = resist.reduce((acc, c) => acc + c.abs, 0) / incomingAfter;
+    if (resistWeight > 0 && resist.some((c) => c.abs > 0)) options.set('resist', { weight: resistWeight, text: () => perEnemy(resist, (who, pct) => `cuts ${who} weapon and ability damage to you by ${pct}%`) });
   }
   // M41: in = incoming ÷ your max health, so more health lowers it by the ratio
   const healthGain = b.yourMaxHealth - a.yourMaxHealth;
-  survival += b.yourMaxHealth / a.yourMaxHealth - 1;
+  const survival = b.yourMaxHealth / a.yourMaxHealth - 1;
   if (survival > 0 && b.in < a.in) {
     options.set('survival', {
       weight: survival,
@@ -131,11 +134,11 @@ function largest(options: Map<Part, Option>, weightOf: (p: Part, o: Option) => n
 /**
  * Spec lane-mode §6: one line saying which part of the trade the item moved most, from the trade's own numbers (never the
  * item's stats, controller ruling on why lines): damage into the enemies (naming your partner when your debuffs on their
- * damage are most of it), a cut to the enemies' melee, a cut to the enemies' damage from your enemy-output debuffs, or
- * survival (health and resists). Ruling R8: the parts the item's own effects move (measured from `investmentOnly`) are named
- * ahead of the generic slot-investment gain, and among them a mechanism (damage, an output cut, a melee cut) ahead of
- * survival, which an item's own health or resists only win when they are all it moves; the whole change decides only when
- * the item's own effects move nothing.
+ * damage are most of it), a cut to the enemies' damage from your enemy-output debuffs, a cut to their melee, a cut to their
+ * weapon and ability damage from your resists, or survival (health). Ruling R8: the parts the item's own effects move
+ * (measured from `investmentOnly`) are named ahead of the generic slot-investment gain, and among them the largest mechanism
+ * (damage, an output cut, a melee cut, resists) ahead of survival, which an item's own health only wins when it is all the
+ * item moves; the whole change decides only when the item's own effects move nothing.
  * The line's numbers are always the whole change from `without` to `with`. `_item` is the item's key; the templates describe
  * the trade, so they do not read it.
  */
@@ -146,8 +149,8 @@ export function whyLine(dataset: Dataset, _item: string, parts: WhyParts): strin
   const whole = partsMoved(a, b, T, enemyNames);
   if (parts.investmentOnly !== undefined) {
     const own = partsMoved(parts.investmentOnly, b, T, enemyNames);
-    // the item's own largest mechanism (damage, an output cut, a melee cut), said with the whole change (a part the whole
-    // change did not move is not claimed); health and resists (survival) only when the item's own effects move nothing else
+    // the item's own largest mechanism (damage, an output cut, a melee cut, resists), said with the whole change (a part the whole
+    // change did not move is not claimed); health (survival) only when the item's own effects move nothing else
     const pick = largest(own, (p, o) => (p !== 'survival' && whole.has(p) ? o.weight : 0)) ?? largest(own, (p, o) => (whole.has(p) ? o.weight : 0));
     if (pick !== null) return whole.get(pick)!.text();
   }

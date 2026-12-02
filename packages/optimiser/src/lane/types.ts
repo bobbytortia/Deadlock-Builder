@@ -58,4 +58,8 @@ export interface LaneHooks {
   excludeCandidates?: boolean;
   /** true: search every valid tier set instead of the non-dominated ones (the A132 equality test). */
   exhaustiveTiers?: boolean;
+  /** true: leave out the best-single comparison after the greedy buy and swaps (ruling R9's test). */
+  skipBestSingleGuard?: boolean;
+  /** Keep only these candidate keys (problem order kept): builds a lane where greedy alone loses (ruling R9's test). */
+  onlyCandidates?: readonly string[];
 }

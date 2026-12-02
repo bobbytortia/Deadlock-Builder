@@ -106,6 +106,10 @@ describe('recommendLane: Infernus + Haze vs Abrams + Lash at 3,000', () => {
     expect(r2.meleeHeavy).not.toContain(ABRAMS);
   });
 
+  it("Battle Vest's why line names its resists, not the melee side effect", () => {
+    expect(r.ranked.find((x) => x.key === 'upgrade_regenerating_bullet_shield')!.why).toMatch(/^cuts .*weapon and ability damage to you by/);
+  });
+
   it("R8: Rebuttal's why line names the melee cut on Abrams, not the generic investment health", () => {
     const why = r.ranked.find((x) => x.key === REBUTTAL)!.why;
     expect(why).toMatch(/Abrams/);
@@ -135,6 +139,19 @@ describe('recommendLane: edge cases', () => {
     expect(r.suggested.items).toEqual([]);
     expect(r.ranked).toEqual([]);
     expect(r.suggested.verdict).toEqual(r.base);
+  });
+
+  it('R9: when cheap greedy picks block the best single item, the best single item is kept', () => {
+    // at 1,600 souls Extra Health has the best gain per soul, then a weak 800 item fills the budget; no single swap can fit
+    // Battle Vest (1,600) beside an 800 item, yet Battle Vest alone trades better
+    const only = ['upgrade_health', 'upgrade_extra_charge', 'upgrade_regenerating_bullet_shield'];
+    const q = laneReq({ souls: 1600 });
+    const greedy = ok(recommendLane(ds, q, { onlyCandidates: only, skipBestSingleGuard: true }));
+    expect([...greedy.suggested.items].sort()).toEqual(['upgrade_extra_charge', 'upgrade_health']);
+    const r = ok(recommendLane(ds, q, { onlyCandidates: only }));
+    expect(r.suggested.items).toEqual(['upgrade_regenerating_bullet_shield']);
+    expect(r.suggested.verdict.trade).toBeGreaterThan(greedy.suggested.verdict.trade);
+    expect(r.ranked[0]!.key).toBe('upgrade_regenerating_bullet_shield');
   });
 
   it('1v1 with no partner works, and youVsEnemy1 gives the fight damage the trade used for you into enemy 1', () => {

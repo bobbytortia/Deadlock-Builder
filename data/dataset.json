@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T04:41:07.357Z",
+    "pulledAt": "2026-12-02T08:50:39.381Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -136,6 +136,228 @@
         "title": "Module:ItemInvestmentTable",
         "revid": 194435,
         "timestamp": "2026-10-15T17:09:38Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "The_Doorman",
+        "revid": 244438,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Dynamo",
+        "revid": 244406,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mo_&_Krill",
+        "revid": 245412,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Seven",
+        "revid": 246824,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Lady_Geist",
+        "revid": 245403,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "McGinnis",
+        "revid": 244415,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Sinclair",
+        "revid": 246829,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Vyper",
+        "revid": 244464,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Shiv",
+        "revid": 244423,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Baba",
+        "revid": 245406,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Rem",
+        "revid": 247424,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Victor",
+        "revid": 244427,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Apollo",
+        "revid": 247416,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Graves",
+        "revid": 245407,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Nurse_Harrow",
+        "revid": 245216,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mirage",
+        "revid": 244417,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Celeste",
+        "revid": 246748,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Bebop",
+        "revid": 247426,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Drifter",
+        "revid": 244405,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Billy",
+        "revid": 246716,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Viscous",
+        "revid": 244430,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Yamato",
+        "revid": 244434,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Silver",
+        "revid": 245338,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Venator",
+        "revid": 246620,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Rat_King",
+        "revid": 247406,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Deadman_Danny",
+        "revid": 246578,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Paradox",
+        "revid": 244420,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Wraith",
+        "revid": 244433,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Violet",
+        "revid": 245413,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Abrams",
+        "revid": 244399,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Haze",
+        "revid": 244409,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Vindicta",
+        "revid": 244428,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Grey_Talon",
+        "revid": 247463,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Lash",
+        "revid": 244414,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Mina",
+        "revid": 245411,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Warden",
+        "revid": 244432,
+        "timestamp": "1970-01-01T00:00:00Z",
+        "deadbotBuild": null
+      },
+      {
+        "title": "Ivy",
+        "revid": 244439,
+        "timestamp": "1970-01-01T00:00:00Z",
         "deadbotBuild": null
       },
       {
@@ -5191,13 +5413,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "splash",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A138"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Empowered bullet splash",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -5208,14 +5432,14 @@
             "prop": "Damage"
           },
           "hits": {
-            "const": 1
+            "prop": "MaxShots"
           }
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletDamageMultiplier"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the spirit splash of each of the MaxShots (3) empowered bullets, Damage per bullet, all landing on the target. Not counted: the empowered bullets' own weapon damage (BulletDamageMultiplier, the page's 1.2x on top of weapon damage; whether that is 1.2x or 2.2x is an open gate question) (AE3); the T2 fire rate per stack (BonusFireRatePerStack, MaxStacks, StackDuration) and the -20% FireRateSlow while empowered (AE5); the second charge and Draw, which spends a charge (AE6). One Empower per cooldown (R8)."
     },
     {
       "id": 3389503777,
@@ -5557,7 +5781,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxDamage, MinDamage"
+      "modelNotes": "Not counted: the trail and flick damage (MinDamage to MaxDamage over MaxDamageTime of travel). Neither the page nor the card says whether a target crossed by the trail and then caught by the flick takes one hit or two, or which figure applies, so nothing is counted until the gate rules (R5). Also not counted: the T3 self damage amp while sliding (OutgoingDamagePercent over DamageAmpBuildDuration, for DamageAmpDuration) (AE5)."
     },
     {
       "id": 3612874202,
@@ -5916,13 +6140,41 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "sketch",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A139"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Sketch (channel)",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": {
+            "prop": "TickInterval"
+          }
+        },
+        {
+          "id": "finish",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A139"
+          ],
+          "approximate": true,
+          "label": "Completed sketch",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -5939,8 +6191,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the channel DoT (DPS, a tick every TickInterval for AbilityChannelTime) and, when the sketch completes, the extra Damage hit; the full channel is assumed. Not counted: the permanent sketch stats (they need pickups and self modifiers; 0 sketches assumed, A141) (AE5). T2's -35% damage dealt by the subject is lane only (AE5)."
     },
     {
       "id": 2516700978,
@@ -7970,7 +8222,7 @@
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Charge hit",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -7987,8 +8239,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDamageBonus"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the charge's spirit hit (Damage). Not counted: the T3 on-hero-collide buff, +WeaponDamageBonus flat weapon damage per bullet (every pellet, not melee, per the page) for WeaponPowerIncreaseDuration (AE5)."
     },
     {
       "id": 715762406,
@@ -8635,13 +8887,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "burst",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A145"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Thread burst",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -8658,8 +8912,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MagicDamagePerBullet"
+      "modelStatus": "curated",
+      "modelNotes": "One thread burst per cast for Damage (flat, it has no spirit scaling in the data). Not counted: the spirit damage each bullet adds while Baba holds stolen spirit (MagicDamagePerBullet for DebuffDuration after a hit; T1 raises it) (AE4). Not counted: the stolen spirit power itself (TechPowerGain x StolenSpiritEffectiveness% per hit, up to MaxStacks) (AE5). Not counted: the T3 extra charge (AE6, R8: one cast per cooldown)."
     },
     {
       "id": 3122124161,
@@ -9125,11 +9379,35 @@
           "description": "+15% Resists +50% Melee Lifesteal"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "ground_pound",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A146"
+          ],
+          "approximate": true,
+          "label": "Heavy melee ground pound",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "HeavyMeleeSpiritDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeavyMeleeSpiritDamage, MeleeSpiritDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One heavy-melee ground pound (HeavyMeleeSpiritDamage) per cast, as heavy melee counts once per combo elsewhere (PA6). Not counted: further light-melee kicks (MeleeSpiritDamage) and ground pounds during AbilityDuration (no AE yet: the engine has no melee hit rate)."
     },
     {
       "id": 2003165630,
@@ -9433,13 +9711,15 @@
       ],
       "damage": [
         {
-          "id": "damage_per_second",
-          "condition": null,
+          "id": "burn",
+          "condition": "ability.ability_baba_hexing_brew.burn_brew",
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A155"
+          ],
           "approximate": true,
-          "label": "Burn DPS",
+          "label": "Burn",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -9456,9 +9736,16 @@
         }
       ],
       "modifiers": [],
-      "conditions": [],
-      "modelStatus": "auto",
-      "modelNotes": null
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "ability.ability_baba_hexing_brew.burn_brew",
+          "label": "Brew thrown while it is on the burn",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The brew cycles at random between a barrier, a silence and a burn, and only the burn deals damage; the burn (DamagePerSecond for BurnDuration) is counted when the toggle is on (default on: the player can hold the brew on the burn). Not counted: the burn's spirit resist reduction (SpiritResistReduction) (AE5). No tick rate is given, so the burn is continuous."
     },
     {
       "id": 299875845,
@@ -9786,11 +10073,35 @@
           "description": "+125 Max Damage +1.5 Spirit Scaling +0.5s Max Duration"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "pigeons",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A139"
+          ],
+          "approximate": false,
+          "label": "Pigeon barrage (full channel)",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "BarrageMaxDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BarrageMaxDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One pigeon barrage per cast at the end of a full channel: the page's per-tick table reaches 100% of BarrageMaxDamage after 8 bread ticks (A139). One pigeon per target (MaxLockonStacks). A shorter channel deals less (the page's table); that choice is not offered."
     },
     {
       "id": 3089858203,
@@ -10067,7 +10378,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: LandingDamage, UppercutDamage"
+      "modelNotes": "Not counted: the uppercut hit, UppercutDamage, is 0.01 + 1 x light melee damage (AE2, melee scale). The landing damage (LandingDamage) hits only other enemies near the landing spot (the page: launched enemies do not take it), so it is out for one target. Not counted: T2 +30% weapon damage for 9 s after a hero hit (AE5). The fire-rate slow only affects the enemy (lane mode)."
     },
     {
       "id": 2521902222,
@@ -10894,11 +11205,40 @@
           "description": "Hyper Beam heals Bebop for 65% of its damage on Heroes. 20% on non-hero"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "beam",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A139",
+            "A140",
+            "A151"
+          ],
+          "approximate": false,
+          "label": "Beam",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": {
+            "prop": "Interval"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "Channelled beam: DPS per second, dealt every Interval for AbilityChannelTime, with the target in the beam for the whole channel. The page says damage within about 9 m of the beam arm is cut to BeamCloseDamagePercent (75%); the target is taken to be beyond that range (the 9 m is only on the page). The 1 s cast delay before the beam starts is not counted against the fight. T3 lifesteal is healing only."
     },
     {
       "id": 604448162,
@@ -14113,31 +14453,37 @@
       ],
       "damage": [
         {
-          "id": "pulse_damage",
+          "id": "pulses",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A154"
+          ],
           "approximate": true,
-          "label": "Pulse Damage",
+          "label": "Pulses",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
           "critBonusPct": null,
           "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
+          "kind": "pulse",
+          "perPulse": {
             "prop": "PulseDamage"
           },
-          "hits": {
-            "const": 1
-          }
+          "interval": {
+            "prop": "PulseInterval"
+          },
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "zone": true
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "auto",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Spirit damage every PulseInterval for AbilityDuration (4 pulses at base, 6 with T3), as a ground area: in a fight only the pulses while the target stays in it count (M42). Not counted: the damage amp each pulse stacks on the target for Paradox (DamageAmplificationPerStack per pulse for DebuffDuration, T3 +4 per stack) (AE5). The page says any ability duration bonus adds a pulse; the engine counts floor(duration ÷ interval), so a small duration bonus adds none (understates)."
     },
     {
       "id": 1366719170,
@@ -14435,7 +14781,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: FriendlyBulletDamageBonus"
+      "modelNotes": "Not counted: the weapon-damage bonus for bullets fired through the wall (FriendlyBulletDamageBonus, a percent per the T2 text, for AbilityDuration). No damage of its own; a self/ally weapon buff waits for ability modifiers (AE5), and the T3 charges for AE6."
     },
     {
       "id": 1128670012,
@@ -14763,7 +15109,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeadshotBonus, MaxBonusBulletDamage, MinBonusBulletDamage"
+      "modelNotes": "Not counted: the charged shot. MaxBonusBulletDamage is spirit damage sized by the weapon damage of a full burst (the page), a weapon_power scale (AE2); its flat base alone (5) would misstate it. HeadshotBonus is its own crit bonus for when AE2 lands."
     },
     {
       "id": 2917891787,
@@ -15002,11 +15348,33 @@
           "description": "Swaps all enemies within 7m of hit target and +10% Max Health Damage"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "swap",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": true,
+          "label": "Swap damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "SwapDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SwapDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of SwapDamage when the swap ends (the page). Not counted: the T3 one-off MaxHealthDamage (10% of max health, AE10)."
     },
     {
       "id": 2603013853,
@@ -15288,13 +15656,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "missile",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
+          "assumptions": [
+            "A152"
+          ],
+          "approximate": false,
+          "label": "Missile explosion",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -15307,12 +15677,43 @@
           "hits": {
             "const": 1
           }
+        },
+        {
+          "id": "marked",
+          "condition": "ability.ability_deadpack_chargeblast.spend_mark",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A137",
+            "A152"
+          ],
+          "approximate": false,
+          "label": "Marked charged shot",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "CoatedDamage"
+          },
+          "hits": {
+            "const": 1
+          }
         }
       ],
       "modifiers": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CoatedDamage"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "ability.ability_deadpack_chargeblast.spend_mark",
+          "label": "Charged shot spends the Strix Salvo mark",
+          "default": true
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "One missile explodes on the target per cast (Damage), and one charged shot spends its mark for CoatedDamage (toggle, default on). Extra missiles (MarksTotal, +2 at T3) are taken to reach other targets; the page allows one target to trigger several, which would add hits and marks. The charged shot's own weapon damage is the weapon's."
     },
     {
       "id": 1904698842,
@@ -15625,13 +16026,15 @@
       ],
       "damage": [
         {
-          "id": "explosion_damage",
+          "id": "explosion",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A153"
+          ],
           "approximate": true,
-          "label": "Explosion Damage",
+          "label": "Overheat explosion",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -15648,8 +16051,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ExplosionBulletDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One overheat explosion per cooldown hits the target for ExplosionDamage (spirit; the T3 +120 applies on a hero hit, which this row is). Not counted: weapon-scaled part ExplosionBulletDamage (AE2). Not counted: the T3 -50% lockout on a hero hit (a conditional cooldown cut, no engine addition planned yet)."
     },
     {
       "id": 374042410,
@@ -15896,34 +16299,33 @@
       ],
       "damage": [
         {
-          "id": "dps",
+          "id": "backblast",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A153"
+          ],
           "approximate": true,
-          "label": "Damage Per Second",
-          "damageType": "bullet",
-          "falloff": true,
+          "label": "Backblast",
+          "damageType": "spirit",
+          "falloff": false,
           "canCrit": false,
           "critBonusPct": null,
           "additiveAmpsApply": true,
-          "kind": "dot",
-          "dps": {
-            "prop": "DPS"
+          "kind": "instant",
+          "amount": {
+            "prop": "ScorchDamage"
           },
-          "duration": {
-            "prop": "AbilityDuration"
-          },
-          "tickInterval": {
-            "prop": "TickRate"
+          "hits": {
+            "const": 1
           }
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ScorchDamage"
+      "modelStatus": "curated",
+      "modelNotes": "The backblast hits the target once per cast for ScorchDamage (spirit). Not counted: weapon-scaled part, the spray's weapon DPS (DPS over AbilityDuration, AE2). Not counted: the bullet-resist shred (BulletResistReduction) and the T2 fire-rate buff on a backblast hit (AE5)."
     },
     {
       "id": 1026127931,
@@ -16154,13 +16556,13 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "impact",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Impact",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -16177,8 +16579,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerMeter"
+      "modelStatus": "curated",
+      "modelNotes": "The impact hits the target once per cast for Damage (spirit). Not counted: the falling damage, DamagePerMeter over the fall height (a product of two props, AE7; MaxHeight is the only height in the data). Not counted: the BonusDamagePercent increase against targets below LowHealthEnemyThresholdPct health (AE7)."
     },
     {
       "id": 103496908,
@@ -16884,11 +17286,65 @@
           "description": "-18s Cooldown and 1.25s Stun on wall impact"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "cart",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A142"
+          ],
+          "approximate": false,
+          "label": "Cart Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "CartDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        },
+        {
+          "id": "wall_impact",
+          "condition": "ability.ability_doorman_luggage_cart.wall_impact",
+          "minTier": 2,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A137"
+          ],
+          "approximate": false,
+          "label": "Wall Impact Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "WallImpactDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: CartDamage, WallImpactDamage"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "ability.ability_doorman_luggage_cart.wall_impact",
+          "label": "Luggage Cart slams the target into a wall (T2)",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "One cart hit of CartDamage per cast. From T2, slamming the target into a wall adds WallImpactDamage (toggle, off by default: it depends on where the target stands)."
     },
     {
       "id": 1703045691,
@@ -17106,7 +17562,7 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
-          "approximate": true,
+          "approximate": false,
           "label": "Damage",
           "damageType": "spirit",
           "falloff": false,
@@ -17120,12 +17576,42 @@
           "hits": {
             "const": 1
           }
+        },
+        {
+          "id": "late_checkout",
+          "condition": "ability.ability_doorman_hotel.late_checkout",
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A137"
+          ],
+          "approximate": false,
+          "label": "Late Checkout Damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "LateCheckoutDamage"
+          },
+          "hits": {
+            "const": 1
+          }
         }
       ],
       "modifiers": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: LateCheckoutDamage"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "ability.ability_doorman_hotel.late_checkout",
+          "label": "Hotel Guest target fails to check out in time",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The stay deals Damage. A target that fails to check out in time takes LateCheckoutDamage as well (toggle, off by default: it needs the enemy to fail)."
     },
     {
       "id": 3120550633,
@@ -17417,21 +17903,21 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "swipe",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
-          "damageType": "melee",
+          "label": "Swipe",
+          "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
           "critBonusPct": null,
           "additiveAmpsApply": true,
           "kind": "instant",
           "amount": {
-            "prop": "Damage"
+            "prop": "BonusDamage"
           },
           "hits": {
             "const": 1
@@ -17440,8 +17926,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamage, DamageHeavyMelee"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the cone swipe's spirit damage (BonusDamage, +40 at T1), one hit per cast. Not counted: the bonus melee damage within RangeForBonusDamage (8 m), Damage = 1.2 x light melee, or from T3 DamageHeavyMelee = 0.55 x heavy melee (AE2, melee scales). The prop names are swapped against their meaning: BonusDamage is the base spirit hit and Damage the close-range melee bonus."
     },
     {
       "id": 1264175662,
@@ -17932,7 +18418,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDmgPerIsolationKill"
+      "modelNotes": "Buff only (R4). Not counted: +AmpDamagePercent amplified damage against heroes below LowHealthThreshold health (T3 +12) and +WeaponDmgPerIsolationKill permanent weapon damage per isolated kill (AE5, ability modifiers; kill stacks would default to 0, A141). No damage of its own."
     },
     {
       "id": 1168182161,
@@ -19051,11 +19537,69 @@
           "description": null
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "channel",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5",
+            "A139",
+            "A140"
+          ],
+          "approximate": false,
+          "label": "Damage Per Second",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        },
+        {
+          "id": "max_health",
+          "condition": null,
+          "minTier": 3,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5",
+            "A139",
+            "A140"
+          ],
+          "approximate": false,
+          "label": "Max Health Damage Per Second",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "DPSPercentHealth"
+          },
+          "of": "max",
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "A channelled spirit DoT: DPS per second in TickRate ticks for the full AbilityChannelTime; the pull keeps the target inside. T3 adds DPSPercentHealth % of the target's max health per second on the same ticks."
     },
     {
       "id": 3692321247,
@@ -19603,7 +20147,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusSpiritPower"
+      "modelNotes": "Buff-only (R4): no damage of its own. Not counted: the T3 self buff of +TechPowerPercent% and +BonusSpiritPower spirit power while napping and for HopOffEffecDuration after (AE5). The heals and regen are out of scope."
     },
     {
       "id": 536278136,
@@ -19964,33 +20508,11 @@
           "description": "+1 Helper +15% Spirit Resist"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "spirit",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPSPerSprite"
+      "modelNotes": "Not counted: the flat Damage prop. The page does not say what Damage hits, and neither does the card (R5). The only hero damage the page names is 1 damage per available helper when Rem is killed (a death trigger; DPSPerSprite may be that). The trooper damage and resist buff only helps troopers. The automatic one-hit row is removed."
     },
     {
       "id": 2396527575,
@@ -20257,11 +20779,35 @@
           "description": "-55s cooldown Reduced damage and unstoppable while channeling"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "wake",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A147"
+          ],
+          "approximate": false,
+          "label": "Wake damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "AwakeDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: AwakeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One wake hit (AwakeDamage) per cast, when the target wakes after the channel and sleep. The slow and sleep are not damage; the sleep can end early on damage past SleepDamageThreshold."
     },
     {
       "id": 725153709,
@@ -21358,33 +21904,11 @@
           "description": "+65 Perfect Damage with improved Spirit scaling. Increased lunge speed & distance."
         }
       ],
-      "damage": [
-        {
-          "id": "base_damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Base Hold Damage",
-          "damageType": "spirit",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "BaseDamage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxDamageBeforePerfect, PerfectDamage"
+      "modelNotes": "Not counted (R5). Unsettled: T3's deltas multiply BaseDamage x30, MaxDamageBeforePerfect x45 and PerfectDamage x65 (and their spirit scales), while the upgrade text says \"+65 Perfect Damage\"; read as data (A6) T3 PerfectDamage would be 65 x 65, so any row reading these props is wrong at T3 until the data question is settled (R10). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. The old automatic one-hit row (BaseDamage, x30 at T3) is removed."
     },
     {
       "id": 494112189,
@@ -21786,13 +22310,13 @@
       ],
       "damage": [
         {
-          "id": "impact_damage",
+          "id": "impact",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
-          "approximate": true,
-          "label": "Impact Damage",
+          "approximate": false,
+          "label": "Impact",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -21805,12 +22329,33 @@
           "hits": {
             "const": 1
           }
+        },
+        {
+          "id": "delayed",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": true,
+          "label": "Delayed damage",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "DelayedDamage"
+          },
+          "hits": {
+            "const": 1
+          }
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DelayedDamage"
+      "modelStatus": "curated",
+      "modelNotes": "Both hits land on the target: the impact on the slash and the delayed hit when the time slow ends. Not counted: the delayed hit's +BonusDamagePercent% against targets below LowHealthEnemyThresholdPct health (AE7). T3 only raises BonusDamagePercent in the data (its text is a placeholder that reads as max-health damage), so T3 changes nothing counted here. The time slow's damage reduction (IncomingDamageReductionPercent) cuts other damage taken during the slow; it is not modelled."
     },
     {
       "id": 3133377790,
@@ -22195,11 +22740,37 @@
           "description": "+25% Turret Fire Rate and +12s Turret Lifetime"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "turret",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A143"
+          ],
+          "approximate": true,
+          "label": "Mini Turret",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "TurretDPS"
+          },
+          "duration": {
+            "prop": "TurretLifetime"
+          },
+          "tickInterval": null,
+          "zone": true
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: TurretDPS"
+      "modelStatus": "curated",
+      "modelNotes": "One turret per cooldown shoots the target at TurretDPS per second (continuous: the page does not say what TickRate is) for as long as the target stays in its range, at most TurretLifetime. By gate ruling a stationary summon is an area the target can leave (M42), so each use counts the ground-stay time (default 1.5 s), not the whole lifetime. Not counted: the T2 extra charges (AE6, R8); the T3 +25% turret fire rate (AttackSpeedMult, a percent on the DPS, AE7); the falloff from TurretAttackFalloffStart to TurretAttackFalloffEnd measured from the turret (the target is assumed within 20 m of it)."
     },
     {
       "id": 2142734020,
@@ -23010,7 +23581,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerRocket"
+      "modelNotes": "Not counted: the rockets (DamagePerRocket each, GrenadesPerSecond per second for AbilityDuration, on a ground area). The rocket interval or count is a product of two props, which needs AE7; the page states no interval. The data also has a fire-rate ramp at the start (IntervalRampUpStart, IntervalRampUpTime) that neither page nor card explains."
     },
     {
       "id": 2043074967,
@@ -23748,33 +24319,11 @@
           "description": "+1m Radius Enemies take +16% Damage"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "spirit",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxDPS, MinDPS"
+      "modelNotes": "Not counted (R5): a toggled aura whose DPS climbs from MinDPS to MaxDPS; the page gives the tick (every TickRate). The blocker: a toggled aura has no hold time (no duration prop for how long it stays on), so no total per use can be formed without a guess. Also unsettled: how long the climb takes (AbilityDuration 8 s has no duration scaling and may be it; neither page nor card says), and what the Damage prop (0 + 1.1 x SP) is; the old automatic row counted it and is removed. Not counted: T3 +IncomingDamagePercent% damage taken by enemies in the aura (AE5). Data: T2 adds to \"MinDps\" while the base prop is \"MinDPS\"."
     },
     {
       "id": 3493884851,
@@ -24072,13 +24621,13 @@
       ],
       "damage": [
         {
-          "id": "damage",
-          "condition": null,
+          "id": "blast",
+          "condition": "ability.ability_frank_revive.just_revived",
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Revive blast",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -24094,9 +24643,16 @@
         }
       ],
       "modifiers": [],
-      "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamagePerBullet"
+      "conditions": [
+        {
+          "kind": "toggle",
+          "id": "ability.ability_frank_revive.just_revived",
+          "label": "Victor has just revived",
+          "default": false
+        }
+      ],
+      "modelStatus": "curated",
+      "modelNotes": "The blast fires only after Victor takes lethal damage and revives, so it is behind the toggle \"Victor has just revived\", default off (gate ruling R5). When on, it counts once per cooldown like other abilities. T3 adds to Damage. Not counted: T1's +BonusFireRate% fire rate and BonusDamagePerBullet spirit damage per bullet while the ability is on cooldown after a revive (AE4, AE5)."
     },
     {
       "id": 715325746,
@@ -24513,11 +25069,39 @@
           "description": "Enables and Grants +2 Charges. Increases spirit scaling."
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "drain",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5",
+            "A140"
+          ],
+          "approximate": true,
+          "label": "Life Drain",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "LifeDrainPerSecond"
+          },
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: LifeDrainPerSecond"
+      "modelStatus": "curated",
+      "modelNotes": "Spirit DoT on the tethered target: LifeDrainPerSecond per second, every TickRate s, for AbilityDuration (T1 +13 DPS, T2 +2.5 s, T3 +0.45 spirit scaling). Assumed (A140): the target stays in sight and within range for the whole duration; the card drains only then, and the page says only that the tether stays attached. Not counted: the T3 charges (AE6; one cast per cooldown, R8). Healing is out of scope."
     },
     {
       "id": 3230530872,
@@ -24745,11 +25329,35 @@
           "description": "+8% Damage Amp"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "shards",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A138"
+          ],
+          "approximate": true,
+          "label": "Blood shards",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "HealthToDamage"
+          },
+          "hits": {
+            "prop": "NumBloodShards"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HealthToDamage"
+      "modelStatus": "curated",
+      "modelNotes": "NumBloodShards spirit hits of HealthToDamage each, all on the target (A138). Not counted: the Malice stacks, each raising Geist's damage on the target by VulnerabilityPerStack% up to MaxStacks for DebuffDuration (AE5). The health cost and slow are out of scope."
     },
     {
       "id": 1307289689,
@@ -25186,11 +25794,39 @@
           "description": "+58.5 DPS and +1.75m radius"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "ball",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5"
+          ],
+          "approximate": true,
+          "label": "Lightning Ball",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "MaxLifetime"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          },
+          "zone": true
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "Spirit DoT: DPS per second, dealt every TickRate s for MaxLifetime (T2 +1 s), as a ground area the target can leave (M42). Not counted: the T1 extra charge (AE6; one cast per cooldown, R8). The T2 slow is utility."
     },
     {
       "id": 1074714947,
@@ -25622,7 +26258,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerChain"
+      "modelNotes": "Not counted: the per-shot shock (DamagePerChain, with falloff per the page) during AbilityDuration after each cast needs a timed proc window (AE4). The T3 spirit resist reduction needs ability modifiers (AE5). Bounce shocks (BonusPerChain) hit other targets only and stay out (A121)."
     },
     {
       "id": 2061574352,
@@ -25928,11 +26564,40 @@
           "description": "+65 DPS +4m Flight Speed"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "cloud",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5",
+            "A139",
+            "A140"
+          ],
+          "approximate": true,
+          "label": "Storm Cloud",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": {
+            "prop": "DamageInterval"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS, LightningStrikeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "Channelled spirit DoT: DPS per second, dealt every DamageInterval s for AbilityChannelTime (T2 +7 s, T3 +65 DPS); the full channel with the target inside and in line of sight throughout (A139, A140). Not counted: LightningStrikeDamage. The data has LightningStrikes = 1 and LightningStrikeDelay 0.25 s, but nothing states when in the channel the strike falls or where (it has its own LightningStrikeRadius), so whether it hits the target is unknown (R5)."
     },
     {
       "id": 2948410412,
@@ -26541,7 +27206,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamageBonusFixedPerStack, ProcDamage"
+      "modelNotes": "Not counted: the stacking weapon buff, +DamageBonusFixedPerStack flat weapon damage per stack on the fixated target (bullets only, with falloff), up to MaxStacks, stacks lasting AbilityDuration (AE5, with the per-bullet stack ramp AE9); the T1 spirit hit (ProcDamage) every ProcDamageStackCount stacks, without falloff (AE9); the T3 weapon_damage_increase scale on the per-stack bonus (AE2)."
     },
     {
       "id": 731943444,
@@ -26783,7 +27448,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDamageBonus"
+      "modelNotes": "Not counted: Bullet Dance fires Haze's weapon for AbilityDuration with perfect accuracy (AE3), with +BonusFireRate fire rate and +WeaponDamageBonus flat bullet damage while it lasts (AE5); it procs on-hit items (page)."
     },
     {
       "id": 537527508,
@@ -27193,7 +27858,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MagicDamagePerBullet"
+      "modelNotes": "Not counted: while flying (AbilityDuration), each bullet adds MagicDamagePerBullet spirit damage, which falls off like weapon damage (page). A bullet proc limited to a window after each cast needs AE4; the engine has no ability-owned bullet procs today."
     },
     {
       "id": 2048438176,
@@ -27399,7 +28064,7 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
-          "approximate": true,
+          "approximate": false,
           "label": "Impact Damage",
           "damageType": "spirit",
           "falloff": false,
@@ -27413,12 +28078,41 @@
           "hits": {
             "const": 1
           }
+        },
+        {
+          "id": "bleed",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A28",
+            "A156"
+          ],
+          "approximate": true,
+          "label": "Bleed",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "percent_health",
+          "percentPerSecond": {
+            "prop": "DotHealthPercent"
+          },
+          "of": "current",
+          "duration": {
+            "prop": "DebuffDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          },
+          "compounding": true
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "auto",
-      "modelNotes": null
+      "modelStatus": "curated",
+      "modelNotes": "Impact hit (ImpactDamage) plus a bleed of DotHealthPercent of the target's current health every TickRate (1 s) for DebuffDuration, each tick taken from the health left (compounding, as M25). The bleed's base is the health before the impact hit lands (A28). Not counted: the bullet and spirit resist reductions on the target (BulletResistReduction, TechArmorDamageReduction) (AE5)."
     },
     {
       "id": 775377419,
@@ -27688,13 +28382,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "shot",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A139"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Assassinate shot",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -27711,8 +28407,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeadshotBonus, LowHealthEnemyDamageBonus, WeaponDamageBonusPerKill"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the scoped shot, one spirit hit of Damage (its card type is spirit damage; hitscan, no falloff, page), at full charge (the page: 50% to 100% over the first TimeToFullCharge of scoping). Not counted: LowHealthEnemyDamageBonus below LowHealthEnemyThresholdPct (flat or scaling with missing health is open) (AE7/AE8); HeadshotBonus (whether it is a crit % for this shot is open); the second charge (AE6); the weapon damage per kill stacks, 0 stacks assumed (AE5, A141)."
     },
     {
       "id": 491391007,
@@ -30431,11 +31127,39 @@
           "description": "-20 Cooldown and +4m/s Move Speed"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "spin",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A5",
+            "A140"
+          ],
+          "approximate": false,
+          "label": "Spin Damage Per Second",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "SpinDuration"
+          },
+          "tickInterval": {
+            "prop": "TickRate"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "The spin on leaving the ground deals DPS per second in TickRate ticks for SpinDuration; the target is assumed to stay in the spin for all of it. The burrow itself deals no damage."
     },
     {
       "id": 1914797280,
@@ -30818,11 +31542,36 @@
           "description": "+0.7s Duration and +35 Damage Per Second and increased scaling"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "channel",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A139"
+          ],
+          "approximate": false,
+          "label": "Damage Per Second",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "DPS"
+          },
+          "duration": {
+            "prop": "AbilityChannelTime"
+          },
+          "tickInterval": null
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DPS"
+      "modelStatus": "curated",
+      "modelNotes": "A channelled spirit DoT: DPS per second for the full AbilityChannelTime (the target is held). The permanent max health per kill is not damage."
     },
     {
       "id": 3561817145,
@@ -31069,13 +31818,15 @@
       ],
       "damage": [
         {
-          "id": "stomp_damage",
+          "id": "stomp",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A144"
+          ],
           "approximate": true,
-          "label": "Stomp Damage",
+          "label": "Stomp",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -31092,8 +31843,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: StompDamagePerMeterPrimary, StompDamagePerMeterSecondary"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the stomp (StompDamage), as from the ground. Not counted: the dive bonus per meter fallen (StompDamagePerMeterPrimary up to StompDamagePrimaryRange, StompDamagePerMeterSecondary beyond): no fall height is given and the T3 page note (+0.03255 spirit per meter) disagrees with the T3 data (x2.2 and an added 0.04 scale)."
     },
     {
       "id": 2670099061,
@@ -31285,7 +32036,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDamageBonus"
+      "modelNotes": "Buff only. Not counted: the T2 buff after a grapple, +WeaponDamageBonus flat weapon damage for WeaponDamageBonusDuration (AE5)."
     },
     {
       "id": 519124136,
@@ -32172,11 +32923,35 @@
           "description": "+126 Max Damage. +50% Assistant Damage."
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "bolt",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A144"
+          ],
+          "approximate": true,
+          "label": "Vexing Bolt (minimum)",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "MinDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxDamage, MinDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One bolt at MinDamage (contact with no travel time). Not counted: the growth to MaxDamage over MaxDamageTime of flight (needs a ruling on flight time, R5), so T3's +126 MaxDamage adds nothing yet; the Spectral Assistant's copy at CloneDamagePercentage% (AE7). The T1 fire-rate slow is lane only."
     },
     {
       "id": 12456023,
@@ -33592,7 +34367,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ProcDamageBase"
+      "modelNotes": "Not counted (R5, AE9). The page gives the payoff (1/2/4/8/16 times ProcDamageBase at 1-5 marks, consumed by the active) but neither page nor card says what applies a mark or how often (ProcChance and a per-target ProcCooldown suggest a hit trigger, unnamed), nor when marks deal damage without the active, so the number of marks at the time of a cast cannot be formed without a guess."
     },
     {
       "id": 2604653402,
@@ -35741,7 +36516,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MaxStolenAttackDamage"
+      "modelNotes": "Buff-only (R4): no damage of its own. Not counted: Graves gains up to MaxStolenAttackDamage weapon damage and the target loses up to MaxStolenSpiritResist spirit resist, built per bullet over ShootDurationForMax of shooting (AE5, and AE9 for the build-up)."
     },
     {
       "id": 4110547059,
@@ -36404,13 +37179,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "ghoul_explosion",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A148"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Ghoul explosion",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -36427,8 +37204,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SummonMeleeDamage, TechPower"
+      "modelStatus": "curated",
+      "modelNotes": "One ghoul explodes on the target per cast for Damage (ghouls explode near heroes and only melee troopers, page). Not counted: further ghouls; the gravestone summons SummonBurstCount every SummonFrequency for AbilityDuration, but neither page nor card says how many reach one target (R5). Not counted: T3's +CurrentHealthDamagePercentage% current health on ghoul death (AE10). Not counted: BonusSpiritDamagePercentage and the per-stack spirit-resist props, whose meaning neither page nor card gives (R5)."
     },
     {
       "id": 267712790,
@@ -36940,13 +37717,15 @@
       ],
       "damage": [
         {
-          "id": "dps",
+          "id": "leech",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A149"
+          ],
           "approximate": true,
-          "label": "Damage Per Second",
+          "label": "Leech",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -36966,8 +37745,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpiritPowerPerLeechStack"
+      "modelStatus": "curated",
+      "modelNotes": "One DPS (per second) for AbilityDuration, in TickRate steps (A5), from leeches attached to the target; T3 adds spirit scaling to DPS. Not counted: more than one DPS on one target; neither page nor card says whether DPS is per leech or for the jar, nor how many of LeechCount attach to one hero (R5). Not counted: T2 spirit power per picked-up leech stack; stacks default to 0 (A141) and the buff waits for AE5."
     },
     {
       "id": 3621314027,
@@ -38530,7 +39309,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponDamageBonus"
+      "modelNotes": "Buff only. Not counted: while airborne (AbilityDuration), +WeaponDamageBonus flat weapon damage per bullet (AE5). The multishot adds nothing against one target (the page: a target is hit once per multishot)."
     },
     {
       "id": 512733154,
@@ -38983,7 +39762,7 @@
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Owl explosion",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -39000,8 +39779,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusTechPowerPerKill"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the owl's spirit explosion (Damage; T1 +85). Not counted: the T3 execute of targets left below LowHealthEnemyThresholdPct (pure damage, after the hit) (AE10); the permanent spirit power per kill (BonusTechPowerPerKill), 0 stacks assumed (AE5, A141)."
     },
     {
       "id": 911307831,
@@ -39588,33 +40367,11 @@
           "description": "On Wall Stun: Your next heavy melee is blessed"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "bullet",
-          "falloff": true,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamage"
+      "modelNotes": "Not counted: the whole blast. Damage and the near-wall BonusDamage are weapon damage that scales with weapon damage (AE2); counting only their flat bases would understate them. The T3 blessed heavy melee reads Ira Domini's BonusDamage and execute (another ability's props, AE10)."
     },
     {
       "id": 11154161,
@@ -40137,33 +40894,11 @@
           "description": "All Stakes are Blessed"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "bullet",
-          "falloff": true,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamage"
+      "modelNotes": "Not counted: the stakes. Each stake's Damage and the blessed stake's pure BonusDamage scale with weapon damage (AE2); the low-health execute (ExecuteThreshold % of max health) needs AE10. The page gives the stakes a 30% headshot crit, for when AE2 lands."
     },
     {
       "id": 1841661392,
@@ -40543,13 +41278,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "shockwave",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A138"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Shockwave",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -40566,8 +41303,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: HeavyMeleeDamage, MeleeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the shockwave's spirit damage (Damage), one hit per cast. Not counted: the bat slam's melee damage, MeleeDamage = 0.9 x light melee, or from T3 HeavyMeleeDamage = 0.5 x heavy melee (AE2, melee scales). Not counted: the second charge from T2 (AE6); one cast per cooldown (R8)."
     },
     {
       "id": 1792773251,
@@ -41241,7 +41978,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BulletDamageAmp"
+      "modelNotes": "Buff only (R4). Not counted: wrecked, +BulletDamageAmp bullet damage taken for BulletDamageAmpDuration after a melee hit (T2 +7) (AE5, ability modifiers). Bonus health and ammo restored on melee hits are not damage. No damage of its own."
     },
     {
       "id": 3762861984,
@@ -41908,7 +42645,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BigExplosionDamage, DamagePerShrapnel"
+      "modelNotes": "Not counted: every detonation. DamagePerShrapnel and the T3 BigExplosionDamage are bullet damage that scales with weapon damage (AE2). The page says the grenade also takes conditional weapon-damage item bonuses (range, target health), which needs the same addition."
     },
     {
       "id": 3681399397,
@@ -42245,7 +42982,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerBite"
+      "modelNotes": "Not counted: the bites. The per-target count (rats attached x bites per rat) is not given: neither the page nor the card says how many rats attach to one target or whether they stay for AbilityDuration or the refreshed DebuffDuration (gate question, R5); the count also needs a product of props (AE7) and charges (AE6). The bullet-resist cut per bite needs AE5."
     },
     {
       "id": 690412829,
@@ -42909,31 +43646,36 @@
       ],
       "damage": [
         {
-          "id": "impact_damage",
+          "id": "bleed",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A5"
+          ],
           "approximate": true,
-          "label": "Impact Damage",
+          "label": "Bleed (one knife)",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
           "critBonusPct": null,
           "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "ImpactDamage"
+          "kind": "dot",
+          "dps": {
+            "prop": "BleedDPSPerStack"
           },
-          "hits": {
-            "const": 1
+          "duration": {
+            "prop": "BleedDuration"
+          },
+          "tickInterval": {
+            "prop": "BleedTickRate"
           }
         }
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BleedDPSPerStack"
+      "modelStatus": "curated",
+      "modelNotes": "One knife per cooldown gives one bleed stack: BleedDPSPerStack per second, ticking every BleedTickRate s for BleedDuration (T1 +2 s, T3 +12 DPS and more scaling). Not counted: more stacks from the other charges (AE6, R8); FullRageCurrentHealthDamagePct, as neither page nor card says when it applies (R5). ImpactDamage is 0 and is not a row."
     },
     {
       "id": 1458044103,
@@ -45690,11 +46432,33 @@
           "description": "Silence for 3s on enemies hit. Increases damage and barrier scaling."
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "explosion",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [],
+          "approximate": true,
+          "label": "Drop explosion",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "ExplodeDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: ExplodeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the drop explosion (ExplodeDamage; T3 adds 1.5 spirit scaling). Not counted: the outgoing damage bonus for Ivy after flying ends, +AirDropOutgoingDamagePercent for BuffDuration (AE5)."
     },
     {
       "id": 3443575800,
@@ -45920,13 +46684,15 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "hit",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A150"
+          ],
           "approximate": true,
-          "label": "Damage",
+          "label": "Light Eater (one hit)",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -45943,8 +46709,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: FlareDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One spirit hit of Damage per cast (gate ruling): a lower bound whether Damage is the cone blast or the follow-up on a marked enemy, since at least one attack triggers it. T3 adds to Damage. Not counted: FlareDamage (which part it is is not settled); repeat follow-ups, at most every TickRate for AbilityDuration (unsettled, and they would need AE4); the melee detonation of the full bonus (page)."
     },
     {
       "id": 1950738949,
@@ -47409,7 +48175,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamage, MagicDamagePerBullet"
+      "modelNotes": "Not counted: the always-on per-bullet spirit damage (MagicDamagePerBullet; +50% on weak-point hits, page), because bullet procs owned by an ability do not exist in the engine yet; the bite burst (BonusDamage) from weapon build-up (BuildUpPerShot, reduced by falloff) limited by PerTargetCooldown (AE9); the T3 fire rate after a bite, +BonusFireRate for BuffDuration (AE5)."
     },
     {
       "id": 3379486147,
@@ -48115,13 +48881,13 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "dagger",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Dagger",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -48138,8 +48904,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamagePerStack"
+      "modelStatus": "curated",
+      "modelNotes": "One dagger of Damage per cooldown. Not counted: the charges (AE6, R8); the extra DamagePerStack per stack that later daggers on the same target add, up to MaxStacks (AE6, AE7); the T2 bullet resist reduction (AE5)."
     },
     {
       "id": 3428732129,
@@ -48339,11 +49105,35 @@
           "description": "Bullets also build up Lethal Venom"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "venom",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A144"
+          ],
+          "approximate": true,
+          "label": "Lethal Venom (full-health target)",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "VenomMinDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: VenomMaxDamage, VenomMinDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One venom hit at VenomMinDamage, its value against a target at full health. Not counted: the growth with missing health up to VenomMaxDamage at VenomMaxDamageHealthPercentage% health (AE8), so T1 (+31.5 max damage) adds nothing yet; the T3 bullet build-up (BuildUpPerShot) that triggers more venom (AE8, AE9). T2 anti-heal is out of scope (its cooldown cut counts)."
     },
     {
       "id": 1469918191,
@@ -48652,13 +49442,13 @@
       ],
       "damage": [
         {
-          "id": "damage",
+          "id": "explosion",
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Bola explosion",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -48675,8 +49465,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: PetrifyDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One explosion hit of Damage. Not counted: PetrifyDamage on a direct hit (T1 +49.5), pending a ruling on whether it adds to Damage or replaces it and on the petrify damage block (PetrifyDamageBreakThreshold) (R5)."
     },
     {
       "id": 3247040238,
@@ -49584,33 +50374,11 @@
           "description": "-14s Cooldown and now deals Heavy Melee Damage"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "melee",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: DamageHeavyMelee"
+      "modelNotes": "Not counted: the punch, Damage = 20 + 0.6 x light melee as melee damage (T1 +20), from T3 DamageHeavyMelee = 40 + 0.6 x heavy melee (AE2, melee scales). It has no separate spirit part, so its flat base alone is not counted. Not counted: the second charge from T1 (AE6). Data: the T3 upgrade multiplies Damage by -40, which needs the ingest fix in docs/ability-effects.md (Data observations) before AE2 reads it."
     },
     {
       "id": 4206531918,
@@ -50216,7 +50984,7 @@
           "citation": "spirit_power",
           "assumptions": [],
           "approximate": true,
-          "label": "Damage",
+          "label": "Flask hit",
           "damageType": "spirit",
           "falloff": false,
           "canCrit": false,
@@ -50233,8 +51001,8 @@
       ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: WeaponPowerDebuff"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the flask's spirit hit (Damage; T2 +35). Not counted: the cut to the target's weapon damage (WeaponPowerDebuff) and T3 fire rate (FireRateSlow), which only change the enemy's output (lane mode) (AE5)."
     },
     {
       "id": 2751689917,
@@ -50854,11 +51622,38 @@
           "description": "+4s Duration Unstoppable and +30% Resists while channeling"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "pulses",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A140"
+          ],
+          "approximate": true,
+          "label": "Pulses",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "dot",
+          "dps": {
+            "prop": "PulseDPS"
+          },
+          "duration": {
+            "prop": "AbilityDuration"
+          },
+          "tickInterval": {
+            "prop": "PulseInterval"
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: PulseDPS"
+      "modelStatus": "curated",
+      "modelNotes": "Counted: the pulses, PulseDPS per second dealt every PulseInterval for AbilityDuration after the cast delay, with the target in the cone in front of Warden throughout. Nothing else damage-relevant (resists and lifesteal only)."
     },
     {
       "id": 1385849824,
@@ -51194,7 +51989,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: NonPlayerBonusWeaponPower"
+      "modelNotes": "Not counted: the next MaxShots shots fire faster (BonusFireRate) and add CurrentHealthDamagePercentage of the target's current health as weapon damage (AE3, weapon-fire ability; AE10, percent-of-health hits); T1 +BaseAttackDamagePercent weapon damage while active (AE5); T3 +BonusCurrentHealthDamagePercentage when every shot hits (AE10). The prop Damage (40, no scaling) is unexplained by the page and the card, so it is not counted (R5)."
     },
     {
       "id": 2717130900,
@@ -51522,33 +52317,11 @@
           "description": "+80 Bonus Damage and kicked enemies deal -35% Damage for 5s"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "spirit",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: BonusDamage"
+      "modelNotes": "Not counted: the kick, Damage = 0.9 x light melee (AE2, melee scale; the page: the kick is melee damage despite the card's spirit icon). Not counted: BonusDamage, the spirit damage on a marked target (T3 +80): neither page nor card says whether the kick itself or Silver's next hit within MarkDuration triggers it (R5, escalated). T3's cut to the kicked enemy's damage is lane mode only."
     },
     {
       "id": 3983754897,
@@ -52607,33 +53380,11 @@
           "description": "All suits are improved and higher chance for Jokers +8% Card Summon Rate"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "spirit",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpadeDamageBonus"
+      "modelNotes": "Not counted: the thrown cards. Cards are made by landing weapon and melee hits, not by the 0.6 s cooldown, so one card per cooldown over-counts (gate ruling R5). It waits for charges (AE6) and a card generation rate: the page builds it from the CardResource* props per bodyshot, headshot and melee, which needs a hit-rate model the engine does not have. The suit effects (Spade bonus damage, Diamond resist shred) are random per card."
     },
     {
       "id": 4147641675,
@@ -52949,7 +53700,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: MagicDamagePerBullet"
+      "modelNotes": "Not counted: the per-bullet spirit damage (MagicDamagePerBullet) for AbilityDuration after each cast needs a timed proc window (AE4); the fire-rate buff (BonusFireRate) needs ability modifiers (AE5)."
     },
     {
       "id": 2981692841,
@@ -53465,11 +54216,35 @@
           "description": "+8m Cast Range +150 Damage and Increases Spirit Power scaling"
         }
       ],
-      "damage": [],
+      "damage": [
+        {
+          "id": "slash",
+          "condition": null,
+          "minTier": 0,
+          "citation": "spirit_power",
+          "assumptions": [
+            "A139"
+          ],
+          "approximate": false,
+          "label": "Full charge slash",
+          "damageType": "spirit",
+          "falloff": false,
+          "canCrit": false,
+          "critBonusPct": null,
+          "additiveAmpsApply": true,
+          "kind": "instant",
+          "amount": {
+            "prop": "FullChargeDamage"
+          },
+          "hits": {
+            "const": 1
+          }
+        }
+      ],
       "modifiers": [],
       "conditions": [],
-      "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: FullChargeDamage"
+      "modelStatus": "curated",
+      "modelNotes": "One fully charged slash per cast (FullChargeDamage, T3 +150 and more spirit scaling). The page's earlier stages (ShortChargeDamagePct, MediumChargeDamagePct) are not used: the charge runs to the end."
     },
     {
       "id": 2566573207,
@@ -53641,33 +54416,11 @@
           "description": "Alt-Cast to Grapple allies +8m Cast Range Gains 1 extra charge"
         }
       ],
-      "damage": [
-        {
-          "id": "damage",
-          "condition": null,
-          "minTier": 0,
-          "citation": "spirit_power",
-          "assumptions": [],
-          "approximate": true,
-          "label": "Damage",
-          "damageType": "melee",
-          "falloff": false,
-          "canCrit": false,
-          "critBonusPct": null,
-          "additiveAmpsApply": true,
-          "kind": "instant",
-          "amount": {
-            "prop": "Damage"
-          },
-          "hits": {
-            "const": 1
-          }
-        }
-      ],
+      "damage": [],
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not modelled: SpiritBonus"
+      "modelNotes": "Not counted: the arrival slash, Damage = 1.2 x light melee (AE2, melee scale); it has no spirit part. Not counted: T2 +SpiritBonus spirit power for BuffDuration after the slash (AE5) and T3 extra charges (AE6)."
     },
     {
       "id": 2366960452,

@@ -304,3 +304,33 @@ The table needs ten engine additions (AE1–AE10); only 18 of 72 abilities need 
 - **Crow Familiar's bleed compounds (batch 7).** Read as Decay (M25), the lower reading (A156).
 - **Assumption numbering (R11, applied at Task 11).** AP1–AP6 are A136–A141; batch-specific assumptions are A142–A156
   (docs/assumptions.md). Mechanics M44–M48 (docs/mechanics.md).
+
+## Stage 1 outcome (Task 11, 2026-12-02)
+
+`pnpm ingest --offline` after the seven batches: `abilities 176 · curated 45 · auto 66 · unmodelled 30 · no_damage 35`
+(the ingest's summary line counts items too: curated 45/92 abilities/items, unmodelled 31 = 30 abilities + 1 item).
+
+| group | curated (full) | curated (partial, `approximate`) | unmodelled | no_damage | auto kept |
+|---|---|---|---|---|---|
+| The 72 unmodelled abilities (batches 1–6) | 10 | 32 | 30 | 0 | — |
+| Mis-modelled `auto` abilities (batch 7, R9) | 0 | 3 (Pulse Grenade, Baba's Brew, Crow Familiar) | 0 | 0 | 8 |
+
+Fully curated: Luggage Cart, Hotel Guest, Singularity, Burrow, Combo, Hyper Beam, Power Slash, Feed The Birds, Naptime,
+Strix Salvo. Data checks (a script, not kept): every curated ability has at least one row and its rows are exactly its
+curation's (no leftover auto row); every `zone` row is a `dot` or `pulse`; `computeBuild` and `fightDamage` (10 s) for all 44
+heroes with every ability at T3, at 0 and 100 spirit power, with default conditions and with every ability toggle on, give no
+NaN, infinite or negative figure.
+
+### Still `unmodelled` (30), by what they wait for
+
+- **AE2, weapon and melee scales (8):** Exploding Uppercut, Kinetic Carbine, Gutshot, Ira Domini, Scrap Grenade, Puddle Punch
+  (also R10: its T3 coefficient), Flying Slash, Boot Kick (also R5: the bonus's trigger).
+- **AE3, weapon-fire abilities (2):** Bullet Dance, Slam Fire (also AE10, and R5: `Damage`).
+- **AE4, timed bullet-proc windows (3):** Power Surge, Flight, Full Auto.
+- **AE5, ability modifiers; buff-only, R4 (7):** Time Wall, Bloodscent, Tag Along, Grapple, Essence Theft, Rain of Arrows,
+  Blasted.
+- **AE7, products (1):** Heavy Barrage.
+- **AE9 and ability-owned bullet procs (2):** Fixation, Love Bites.
+- **R5, an open question first (7):** Flow State (trail vs flick, which figure), Lil Helpers (what `Damage` hits), Flawless
+  Advance (R10: T3 multiply deltas; the stab figure), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark
+  (what applies a mark; AE9), Rat Swarm (rats per target; AE7), Card Trick (card rate; AE6).

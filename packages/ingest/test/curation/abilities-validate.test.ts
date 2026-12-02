@@ -111,7 +111,8 @@ describe('ability-helpers self-test (throwaway Singularity channel)', () => {
     const a = curatedAbility(batch, key);
     expect(a.modelStatus).toBe('curated');
     expect(a.damage.map((d) => d.id)).toEqual(['channel']);
-    expect(loadDataset().abilities.find((x) => x.key === key)?.modelStatus).toBe('unmodelled');
+    // The shipped dataset keeps its own model (batch 1's curation, with the T3 max-health row), not the throwaway one.
+    expect(loadDataset().abilities.find((x) => x.key === key)?.damage.map((d) => d.id)).toEqual(['channel', 'max_health']);
   });
 
   it('abilityRow honours spiritPower and tier', () => {

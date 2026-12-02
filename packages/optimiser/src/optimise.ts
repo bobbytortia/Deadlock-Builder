@@ -174,10 +174,16 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
   }
   // M42: a zone effect (ground area) in the build rests on the time-in-ground-effects setting
   const heroAbilities = dataset.abilities.filter((a) => a.heroKey === req.heroKey && best.abilities[a.slot - 1] !== undefined && best.abilities[a.slot - 1] !== 'locked');
-  if ([...owned, ...heroAbilities].some((x) => JSON.stringify(x).includes('"zone":true'))) {
+  if ([...owned, ...heroAbilities].some(hasZone)) {
     out.push(`assumes ${Math.round(s.combat.groundStaySeconds * 100) / 100} s in ground effects`);
   }
   return out;
+}
+
+/** True when an item or ability has a `zone` damage profile or a `zone` condition (M42). */
+export function hasZone(x: { damage: ReadonlyArray<object>; conditions: ReadonlyArray<object> }): boolean {
+  const z = (o: object): boolean => (o as { zone?: unknown }).zone === true;
+  return x.damage.some(z) || x.conditions.some(z);
 }
 
 /** "Ramp (assumes full stacks)" → "Ramp": a ramp line says how the stacks build, so the label's own assumption goes. */

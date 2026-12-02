@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveHp } from '@dbm/engine';
 import type { Dataset, MeasureSpec } from '@dbm/schema';
-import { boundWith, bruteForce, bestTiers, buildProblem, compatible, conditionsRelied, gap, isSearchFeasible, lpKnapsack, optimise, phase1, phase2, prepareBound, tangentBound, toInput, upperBound, weaponRows } from '../src/index.ts';
+import { boundWith, bruteForce, bestTiers, buildProblem, compatible, conditionsRelied, gap, hasZone, isSearchFeasible, lpKnapsack, optimise, phase1, phase2, prepareBound, tangentBound, toInput, upperBound, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
 
@@ -351,6 +351,12 @@ describe('optimise', () => {
     const lines = conditionsRelied(ds, p, { items: [PENALTY], abilities: ['locked', 'locked', 'locked', 'locked'], value: 0, ehp: 0 });
     expect(lines.some((l) => l.includes('Cursed Relic') && l.endsWith(': off'))).toBe(true);
     expect(lines.some((l) => l.includes('parried'))).toBe(false);
+  });
+
+  it('hasZone reads zone on damage profiles and conditions', () => {
+    expect(hasZone({ damage: [{ zone: true }], conditions: [] })).toBe(true);
+    expect(hasZone({ damage: [{}], conditions: [{ zone: true }] })).toBe(true);
+    expect(hasZone({ damage: [{ zone: false }], conditions: [{}] })).toBe(false);
   });
 
   it('mentions time in ground effects only when a zone effect is in the build', () => {

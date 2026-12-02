@@ -1036,6 +1036,8 @@ class Evaluator {
     let rho = Infinity;
     if (r.durationSeconds !== null && r.durationSeconds > 0 && r.perSecond !== null && p !== undefined) {
       const steady = (p.kind === 'dot' && p.ramp === undefined) || p.kind === 'pulse' || (p.kind === 'percent_health' && !(p.of === 'current' && p.compounding === true));
+      // Assumption the bound relies on: a zone toggle only ever raises damage (it is counted on for the whole fight here, which is
+      // >= the blended real value); a zone condition that lowers damage would need the bound revisited.
       const zone = (p.kind === 'dot' || p.kind === 'pulse') && p.zone === true;
       if (steady && !zone) rho = r.perSecond;
     }

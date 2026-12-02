@@ -176,7 +176,7 @@ function longestCooldownTimes(keys: string[], cd: Map<string, number | null>, ti
 /**
  * M42: the seconds a zone condition is on in [0, T): each cast of its owner covers min(duration, stay) seconds from its cast
  * time (clipped to the window, overlaps merged). The owner's casts and duration are read from its zone row, else its first row
- * with a cooldown, else its first row; an owner with no row (or a global condition) is one cast at t = 0 with no end.
+ * with a cooldown, else its first row; an owner with no row (or a global condition) is one cast at t = 0 that covers [0, stay).
  * ASSUMPTION(A134).
  */
 function zoneCoverage(core: CoreResult, ownerKey: string | null, stay: number, seconds: number): Array<[number, number]> {

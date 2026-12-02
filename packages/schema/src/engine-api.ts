@@ -9,8 +9,9 @@
  */
 import { z } from 'zod';
 import type { AssumptionId, CitationId } from './citations.ts';
-import { InternalKey } from './common.ts';
-import type { DamageProfileKind, StatKey } from './effects.ts';
+import { DamageScope, InternalKey } from './common.ts';
+import { StatKey } from './effects.ts';
+import type { DamageProfileKind } from './effects.ts';
 import type { DamageType, ModelStatus, Unit } from './common.ts';
 
 /* ───────────────────────────── inputs ───────────────────────────── */
@@ -30,6 +31,10 @@ export const TargetInput = z.object({
   critReductionPct: z.number().min(-100).max(100).default(0),
 });
 export type TargetInput = z.infer<typeof TargetInput>;
+
+/** A debuff a teammate already puts on the target (lane mode); merged into the enemy mods so it combines like an owned one. */
+export const TargetMod = z.object({ stat: StatKey, scope: DamageScope, value: z.number(), ownerKey: z.string() });
+export type TargetMod = z.infer<typeof TargetMod>;
 
 export const BuildInput = z.object({
   heroKey: InternalKey,
@@ -58,8 +63,10 @@ export const BuildInput = z.object({
   }),
   /** "What if" extras used by sweeps and charts; 0 in normal builds. */
   extra: z
-    .object({ spiritPower: z.number().default(0), weaponDamagePct: z.number().default(0) })
-    .default({ spiritPower: 0, weaponDamagePct: 0 }),
+    .object({ spiritPower: z.number().default(0), weaponDamagePct: z.number().default(0), fireRatePct: z.number().default(0) })
+    .default({ spiritPower: 0, weaponDamagePct: 0, fireRatePct: 0 }),
+  /** Debuffs teammates already put on the target; they combine by M8/M9 as if this build owned them. */
+  targetMods: z.array(TargetMod).default([]),
 });
 export type BuildInput = z.infer<typeof BuildInput>;
 /** What callers may pass in (defaults not yet applied). */
@@ -215,7 +222,48 @@ export interface EhpResult {
   spiritResistPct: number;
 }
 
+/* ───────────────────────────── lane mode (M41) ───────────────────────────── */
+
+/** One hero in a lane trade: its build and how many heavy melee hits it throws per 10 s (A126). */
+export interface LaneHero {
+  input: BuildInputDraft;
+  heavyMeleePer10s: number;
+}
+export interface LaneTradeInput {
+  you: LaneHero;
+  partner: LaneHero | null;
+  enemies: [LaneHero] | [LaneHero, LaneHero];
+  windowSeconds: number; // 3..30
+  /** Owner keys (item keys) whose target mods stay with their owner (do not cross to a teammate). */
+  noCross: ReadonlySet<string>;
+}
+/** Damage one hero deals to one target over the window: `fightDamage` (M38) and heavy melee (M41). */
+export interface LaneSideDamage {
+  fight: number;
+  melee: number;
+}
+export interface LaneTradeResult {
+  trade: number; // out / in; Infinity when in = 0
+  out: number; // mean over enemies of outgoing_i / enemy_i max health
+  in: number; // incoming / your max health
+  yourMaxHealth: number;
+  toEnemy: Array<{ you: LaneSideDamage; partner: LaneSideDamage | null; maxHealth: number }>;
+  /** Each enemy's damage to you; the cuts are positive percents your side's enemy-output debuffs take off (M41, A127). */
+  fromEnemy: Array<LaneSideDamage & { weaponCutPct: number; fireRateCutPct: number }>;
+}
+
 export interface EngineApi {
+  /** A lane trade over a window (M41): your side's damage share against the enemies' damage share. */
+  laneTrade(dataset: import('./dataset.ts').Dataset, t: LaneTradeInput): LaneTradeResult;
+  /**
+   * `laneTrade` for many builds of "you" in one fixed lane: the partner and enemies are evaluated once and their damages are
+   * cached by what your build changes about them. `laneTrader(dataset, lane)(you)` equals `laneTrade(dataset, { ...lane, you })`.
+   */
+  laneTrader(dataset: import('./dataset.ts').Dataset, lane: Omit<LaneTradeInput, 'you'>): (you: LaneHero) => LaneTradeResult;
+  /** Share of a window (0..1) a debuff of `durationS`, cast at t = 0 and every `cooldownS`, is up (M41). */
+  debuffUptime(durationS: number, cooldownS: number, windowS: number): number;
+  /** The build's own active `target: 'enemy'` modifiers (without the parry amp and without `input.targetMods`). */
+  targetDebuffs(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): TargetMod[];
   computeBuild(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): BuildReport;
   sweep(
     dataset: import('./dataset.ts').Dataset,

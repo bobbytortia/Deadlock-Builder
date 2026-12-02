@@ -39,6 +39,8 @@ import { curation as upgrade_mystic_reverb } from './upgrade_mystic_reverb.ts';
 import { curation as upgrade_ability_refresher } from './upgrade_ability_refresher.ts';
 import { curation as upgrade_absorbing_armor } from './upgrade_absorbing_armor.ts';
 import { curation as upgrade_rechargingbullets } from './upgrade_rechargingbullets.ts';
+import { curation as upgrade_suppressor } from './upgrade_suppressor.ts';
+import { curation as upgrade_juggernaut } from './upgrade_juggernaut.ts';
 
 /** Return Fire (rev 215726): ruling 8, stays unmodelled; no effects, the innate modifiers still come from the normaliser. */
 const upgrade_return_fire: Curation = {
@@ -84,5 +86,7 @@ export const items: Record<string, Curation> = {
   upgrade_absorbing_armor,
   upgrade_rechargingbullets,
   upgrade_return_fire,
+  upgrade_suppressor,
+  upgrade_juggernaut,
   ...noDamageItems,
 };

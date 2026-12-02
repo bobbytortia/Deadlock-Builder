@@ -1,6 +1,7 @@
 import { ShareableBuild, ShareableCompare, SHARE_VERSION } from '@dbm/schema';
 import type { AbilityState, ConditionDef } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
+import { decodeLane, encodeLane, normaliseLane } from '../lane/settings';
 import { decodeOpt, encodeOpt } from '../optimiser/settings';
 import { DEFAULT_TARGET, emptyBuild, MAX_ITEMS } from './build';
 import type { Abilities, AppState, BuildState } from './build';
@@ -117,7 +118,9 @@ export function encodeHash(idx: DatasetIndex, app: AppState): string {
   if (!b) return '';
   // `o` (Best build settings) is optional and left out at the defaults (a link without it opens Best build at the default, Full)
   const o = encodeOpt(idx, app.opt);
-  return '#b=' + toBase64Url(JSON.stringify(o ? { ...b, o } : b));
+  // `l` (Lane tab settings) likewise: optional, left out at the defaults
+  const l = app.lane ? encodeLane(idx, normaliseLane(app.lane, app.left.heroKey)) : null;
+  return '#b=' + toBase64Url(JSON.stringify({ ...b, ...(o ? { o } : {}), ...(l ? { l } : {}) }));
 }
 
 export type HashResult =
@@ -149,7 +152,10 @@ export function parseHash(idx: DatasetIndex, hash: string): HashResult {
       const d = decodeBuild(idx, parsed.data);
       // ShareableBuild drops unknown keys, so `o` is read from the raw JSON; a malformed `o` is ignored, not an error
       const opt = decodeOpt(idx, (json as { o?: unknown }).o);
-      const state: AppState = { mode: 'build', left: d.state, right: emptyBuild(), ...(opt ? { opt } : {}) };
+      // `l` the same way; a hero picked twice (e.g. your own hero as an enemy) is dropped
+      const decodedLane = decodeLane(idx, (json as { l?: unknown }).l);
+      const lane = decodedLane ? normaliseLane(decodedLane, d.state.heroKey) : null;
+      const state: AppState = { mode: 'build', left: d.state, right: emptyBuild(), ...(opt ? { opt } : {}), ...(lane ? { lane } : {}) };
       return { kind: 'ok', state, droppedItems: d.droppedItems };
     }
     const parsed = ShareableCompare.safeParse(json);

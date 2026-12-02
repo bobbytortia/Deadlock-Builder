@@ -4,7 +4,9 @@
  */
 import type { EngineApi } from '@dbm/schema';
 import { computeBuild as compute, sweep as sweepImpl } from './compute.ts';
+import { targetDebuffs as debuffsImpl } from './debuffs.ts';
 import { fightDamage as fightImpl } from './fight.ts';
+import { debuffUptime as uptimeImpl, laneTrade as laneImpl, laneTrader as traderImpl } from './lane.ts';
 import { computeTierVariants as variantsImpl, effectiveHp as ehpImpl, measure as measureImpl } from './measures.ts';
 
 export const computeBuild: EngineApi['computeBuild'] = compute;
@@ -13,6 +15,13 @@ export const fightDamage: EngineApi['fightDamage'] = fightImpl;
 export const measure: EngineApi['measure'] = measureImpl;
 export const effectiveHp: EngineApi['effectiveHp'] = ehpImpl;
 export const computeTierVariants: EngineApi['computeTierVariants'] = variantsImpl;
+export const targetDebuffs: EngineApi['targetDebuffs'] = debuffsImpl;
+export const laneTrade: EngineApi['laneTrade'] = laneImpl;
+export const laneTrader: EngineApi['laneTrader'] = traderImpl;
+export const debuffUptime: EngineApi['debuffUptime'] = uptimeImpl;
+
+/** M41 item 2: a build as a lane victim (resolved max health, resists, crit reduction; 100% current health, ruling R14). */
+export { heroAsTarget } from './lane.ts';
 
 /** M38's time-averaged stack count of a ramp (used by the optimiser's always-on view). */
 export { averageRampStacks } from './fight.ts';

@@ -249,7 +249,7 @@ interface NumberFieldProps {
  * A number input that keeps what is being typed: a value in range is committed at once, anything else waits for blur,
  * where it is clamped (or cleared, with `allowEmpty`). Typing "15" never passes through a clamped "3".
  */
-function NumberField({ label, value, min, max, step = 1, allowEmpty, onCommit, id, className, placeholder, disabled }: NumberFieldProps) {
+export function NumberField({ label, value, min, max, step = 1, allowEmpty, onCommit, id, className, placeholder, disabled }: NumberFieldProps) {
   const shown = value === null ? '' : String(value);
   const [text, setText] = useState(shown);
   useEffect(() => setText(shown), [shown]);

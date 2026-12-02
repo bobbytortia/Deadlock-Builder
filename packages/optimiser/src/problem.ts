@@ -1,7 +1,7 @@
 import { levelAtSouls } from '@dbm/builds';
 import type { Dataset } from '@dbm/schema';
 import { isItemRelevant, relevanceContext } from './relevance.ts';
-import { validTierSets } from './tiers.ts';
+import { tierCostsOf, validTierSets } from './tiers.ts';
 import type { RelevanceContext } from './relevance.ts';
 import type { Candidate, Infeasible, OptimiseRequest, Problem } from './types.ts';
 
@@ -88,10 +88,13 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
     if (lockCost + greenCost > req.souls) return bad(`The green minimum of ${req.minGreen} needs at least ${lockCost + greenCost} souls (locks included), over the budget of ${req.souls}.`);
   }
 
-  // measure-irrelevant pruning (spec 5.1). Greens always stay.
-  // the context reads every modelled, non-excluded item (not just the affordable pool), so it matches a whole-dataset check
-  const ctx: RelevanceContext = relevanceContext(dataset, req.heroKey, dataset.items.filter((i) => !excluded.has(i.key) && i.modelStatus !== 'unmodelled'), req.minEhp !== undefined);
-  const relevant = pool.filter((i) => i.slot === 'vitality' || isItemRelevant(i, req.measure.kind, ctx));
+  // measure-irrelevant pruning (spec 5.1). Greens always stay. Lane mode skips it (defence and enemy-output debuffs count there).
+  let relevant = pool;
+  if (req.skipRelevance !== true) {
+    // the context reads every modelled, non-excluded item (not just the affordable pool), so it matches a whole-dataset check
+    const ctx: RelevanceContext = relevanceContext(dataset, req.heroKey, dataset.items.filter((i) => !excluded.has(i.key) && i.modelStatus !== 'unmodelled'), req.minEhp !== undefined);
+    relevant = pool.filter((i) => i.slot === 'vitality' || isItemRelevant(i, req.measure.kind, ctx));
+  }
 
   // No dominance pruning: an item that is no better than another can still belong to an optimal build that owns both
   // (the brute-force soundness test found this), so only measure-irrelevant items are dropped.
@@ -101,10 +104,7 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
   const locked = locks.map(toCandidate);
   const byKey: Record<string, Candidate> = {};
   for (const c of [...candidates, ...locked]) byKey[c.key] = c;
-  const tierCosts = [1, 2, 3, 4].map((slot) => {
-    const a = dataset.abilities.find((x) => x.heroKey === req.heroKey && x.slot === slot);
-    return [a?.upgrades[0].cost ?? 1, a?.upgrades[1].cost ?? 2, a?.upgrades[2].cost ?? 5] as [number, number, number];
-  });
+  const tierCosts = tierCostsOf(dataset, req.heroKey);
   const tierSets = validTierSets(tierCosts, level.abilityPoints, level.abilityUnlocks);
   return { req, boons: level.boons, abilityPoints: level.abilityPoints, unlocks: level.abilityUnlocks, slots, candidates, locked, byKey, tierCosts, tierSets };
 }

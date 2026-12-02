@@ -131,7 +131,8 @@ function longestCooldownTimes(keys: string[], cd: Map<string, number | null>, ti
   return best === null ? [] : timesOf(best);
 }
 
-export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): FightResult {
+/** M38: the fight total plus the evaluation it was read from (ramp stacks averaged over the window). */
+export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): { fight: FightResult; core: CoreResult } {
   if (!Number.isFinite(windowSeconds)) throw new RangeError('windowSeconds must be a finite number');
   const seconds = Math.max(0, windowSeconds);
   let core = computeCore(dataset, input, {});
@@ -141,5 +142,9 @@ export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeco
     const stackOverrides = new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const));
     core = computeCore(dataset, input, { stackOverrides });
   }
-  return fromReport(core, seconds);
+  return { fight: fromReport(core, seconds), core };
+}
+
+export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): FightResult {
+  return fightWithCore(dataset, input, windowSeconds).fight;
 }

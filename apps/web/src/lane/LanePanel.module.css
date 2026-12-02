@@ -1,0 +1,147 @@
+/*
+ * Lane tab (docs/specs/lane-mode.md §8). Mobile first: everything stacks and the ranked items are cards; from 768 px the
+ * items are a table. Nothing scrolls sideways: long text wraps.
+ */
+
+.panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
+.intro { margin: 0; max-width: 72ch; color: var(--c-text-muted); line-height: 1.6; }
+.section { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.section > p { margin: 0; }
+
+/* ───────── settings ───────── */
+
+.settingsPanel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.picks,
+.numbers { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); min-width: 0; }
+.pickGroup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.pick { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.fieldLabel {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.inlineLabel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--c-text-muted); font-size: var(--fs-sm); min-width: 0; }
+.select,
+.selectWide,
+.number,
+.numberSm {
+  min-height: 32px;
+  padding: 4px var(--space-2);
+  background: var(--c-raised);
+  color: var(--c-text);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-sm);
+  max-width: 100%;
+}
+.select { min-width: 0; max-width: 180px; }
+/* the match data select keeps its full option text ("Since patch (2026-11-30)") */
+.selectWide { min-width: 0; max-width: 100%; }
+.number { width: 7em; font-variant-numeric: tabular-nums; }
+.numberSm { width: 4.5em; font-variant-numeric: tabular-nums; }
+.select:focus-visible,
+.selectWide:focus-visible,
+.number:focus-visible,
+.numberSm:focus-visible { outline: none; box-shadow: var(--focus); }
+.select:disabled { opacity: 0.5; }
+.unpick {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--c-hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+  line-height: 1;
+}
+.unpick:hover { color: var(--c-text); border-color: var(--c-gold); }
+.unpick:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.loadouts { margin: 0; font-size: var(--fs-sm); line-height: 1.6; overflow-wrap: anywhere; }
+.status { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.alert {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--c-danger) 60%, transparent);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-danger) 8%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ───────── verdicts and the suggested buy ───────── */
+
+.result { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.verdict { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.verdictLabel {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+.verdictInline { overflow-wrap: anywhere; line-height: 1.6; }
+.buyRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; }
+.buyItems { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.arrow { color: var(--c-text-muted); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* ───────── ranked items ───────── */
+
+.tableWrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); table-layout: auto; }
+.table th,
+.table td { padding: 6px var(--space-2); border-bottom: 1px solid var(--c-hairline); text-align: left; vertical-align: middle; }
+.table thead th {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .trade { color: var(--c-gold); }
+.itemCell { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 500; }
+.itemName { overflow-wrap: anywhere; }
+.why { color: var(--c-text-muted); overflow-wrap: anywhere; }
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); width: 100%; }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--c-panel);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--radius-md);
+}
+.cardHead { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cardHead .itemName { flex: 1; font-weight: 500; }
+.cardTrade { font-family: var(--font-display); font-size: var(--fs-md); color: var(--c-gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cardTradeLabel { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--c-text-muted); }
+.cardStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px var(--space-3); margin: 0; font-size: var(--fs-sm); }
+.cardStats > div { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.cardStats dt { color: var(--c-text-muted); overflow-wrap: anywhere; }
+.cardStats dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.card .why { margin: 0; font-size: var(--fs-sm); }
+
+.note { font-size: var(--fs-sm); color: var(--c-text-muted); line-height: 1.6; max-width: 90ch; }
+.note p { margin: 0 0 var(--space-2); }
+.warn { color: var(--c-text); border-left: 3px solid var(--c-approx); padding-left: var(--space-2); }
+
+/* ───────── data-only list and assumptions ───────── */
+
+.dataOnly { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+.dataOnly li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.assumptions { margin: 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.6; color: var(--c-text-muted); overflow-wrap: anywhere; }
+.assumptions strong { color: var(--c-text); }

@@ -714,3 +714,51 @@ partials; seeds 21 and 22, weapon only, 11 candidates and 12 partials), 4,577 pa
 0 violations; the smallest bound ÷ optimum is 1 − 3e-16 (float noise at leaves). The same run on the bound before the gate
 fixes finds 6, 4 and 18 violations on seeds 1 to 3, every one at a 100% resist. `dpRoom` equals a brute-force integer knapsack
 (souls, slots, green quota) on 400 random instances and never exceeds the LP.
+
+## Lane mode (2026-12-02)
+
+## M41. Lane trade (`laneTrade`, `debuffUptime`; spec lane-mode §5.2–5.4)
+Not a new game formula: it combines existing engine figures (M5, M8, M9, M18, M38) for up to four heroes over a window T
+(3 to 30 s). Code: `packages/engine/src/lane.ts`. **A125** to **A133** cover the modelling choices (A125 to A130 the trade,
+A131 Disarming Hex, A132 the loadouts, conditions and current health, A133 the recommender's tier search).
+1. **Each hero once.** `computeBuild` of its own build gives its resolved stats and its own target debuffs (`targetDebuffs`: its
+   active `target: 'enemy'` modifiers, without the parry amp).
+2. **A hero as a target** is the victim's resolved stats: `maxHealth`, `bullet_resist`, `spirit_resist`, `melee_resist` (M8)
+   and `critReductionPct` = the victim hero's `base.critDamageReceivedPct` (M7, A12), at 100% current health whatever the
+   attacker's own target says (controller ruling R14, **A132**). `heroAsTarget(dataset, input)` gives this target for a build.
+3. **Debuffs cross between teammates, both ways, on both sides.** Damage into enemy i: `fightDamage(you, target_i)` with
+   `targetMods` = your partner's debuffs, plus `fightDamage(partner, target_i)` with `targetMods` = yours. Incoming:
+   `fightDamage(enemy_i, you)` with `targetMods` = the other enemy's debuffs. Received mods combine with the attacker's own by
+   M8 (shred, `combineMultiplicative`) and M9 (amps), as if the attacker owned them. Mods whose owner key is in `noCross`
+   (self-amps the data stores as enemy mods, such as Rebuttal's parry amp) do not cross. **Ruling R4 (A130):** a debuff from an
+   item both teammates own counts once: a teammate's mod does not cross to an attacker who owns an item with the same owner key
+   (the attacker's own copy already applies).
+4. **Heavy melee.** `heavyMeleePer10s × T ÷ 10` hits, each the `melee.heavy` row's `perHit.final` (M5, M8: melee takes the
+   victim's bullet and melee resist combined) from the evaluation `fightDamage` used for that attacker and target (same
+   `targetMods`; M38's averaged ramp stacks). `fightDamage` itself leaves melee out (A121). Cadence: **A126**.
+5. **Enemy-output debuffs, both ways (controller ruling R3).** For each hero on the other side, every
+   `enemy_weapon_damage_pct` (`enemy_fire_rate_pct`) mod of one side, × `debuffUptime` of its owning item, is summed and added to
+   that hero's `extra.weaponDamagePct` (`extra.fireRatePct`) for its damage in the trade: your side's mods cut each enemy's
+   damage to you, the enemy side's mods cut your and your partner's damage into the enemies. So a mirror match where both
+   sides own the same debuff item still gives trade = 1. The uptime reads the item's `AbilityDuration` and `AbilityCooldown`
+   at the owner's stats (A14 on the props), the cooldown × (1 − the owner's `item_cooldown_pct` ÷ 100) (M18; not for charge-up
+   items); an item without both props, or a debuff whose owner is not an item, is always on (**A127**). **Ruling R4 (A130):**
+   each owner key counts once per side: if both teammates own the item, the copy with the larger magnitude counts (equal
+   magnitudes: the longer uptime), × its own owner's uptime. A `noCross` owner's enemy-output mods (Juggernaut, which slows
+   only enemies shooting its owner) count only from a hero the other side shoots: the enemies shoot only you (A125), so your
+   partner's cut nothing; your side shoots both enemies (A129), so each enemy's count. `fromEnemy[i].weaponCutPct` and
+   `fireRateCutPct` are the cuts as positive percents.
+6. **`debuffUptime(d, cd, T)`:** casts at t = 0, cd, 2·cd, … while t < T (as M38), each covering min(d, T − t); covered time ÷ T,
+   capped at 1; cd ≤ 0 gives 1. Examples: (5, 16, 10) = 0.5; (5, 4, 10) = 1; (3, 4, 10) = (3 + 3 + 2) ÷ 10 = 0.8. When d ≥ cd the
+   casts tile the window, so the result is 1.
+7. **Scores.** outgoing_i = your `fight + melee` + your partner's `fight + melee` into enemy i;
+   out = mean over the enemies present of outgoing_i ÷ enemy i's max health (**A129**); in = Σ over the enemies present of
+   their `fight + melee` into you ÷ your max health (**A125**); trade = out ÷ in, `Infinity` when in = 0. A missing partner
+   adds nothing; a missing enemy 2 drops out of the mean and the sum. Healing and the rest: **A128**.
+8. **`laneTrader(dataset, lane)`** gives the same numbers as `laneTrade` for many builds of you in one lane: the partner and
+   enemies are evaluated once, the partner's damage is cached by the debuffs that cross to it from you, and each enemy's damage
+   to you by your target stats (item 2) and your side's enemy-output cuts (item 5). No new formula.
+9. **Lane recommender tier search** (`recommendLane`, spec §6): each evaluated item set takes the ability-tier set that
+   maximises the trade, ties by `preferTiers`, searched over the valid tier sets (M10) that no other valid set dominates (at
+   least as high in every slot, locked < 0 < 1 < 2 < 3). **A133** (ruling R7): the trade is taken as non-decreasing in unlocks
+   and upgrades, so the dominated sets cannot win.

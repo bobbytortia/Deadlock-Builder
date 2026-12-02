@@ -42,6 +42,8 @@ export const StatKey = z.enum([
   'amp_additive', //             Damage Amplification § additive pool (percent; negative = reduction)
   'amp_multiplicative', //       Damage Amplification § multiplicative (percent)
   'amp_instance', //             Damage Amplification § instance (percent)
+  'enemy_weapon_damage_pct', //  percent, negative = the debuffed hero's weapon damage is cut; inert for your own damage
+  'enemy_fire_rate_pct', //      percent, negative = the debuffed hero's fire rate is cut; inert for your own damage
   'spirit_damage_reduction', //  Silencer / Afterburn T2: adds with itself, multiplies against everything else
   // defensive / sustain (displayed; not used in outgoing damage)
   'max_health',

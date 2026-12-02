@@ -25,6 +25,8 @@ export interface OptimiseRequest {
   alwaysOnOnly?: boolean;
   /** With `alwaysOnOnly` and a non-fight measure: the window a stored ramp is averaged over (M38). Default 10. */
   rampWindowSeconds?: number;
+  /** Keep measure-irrelevant items in the candidates (lane mode values defence and enemy-output debuffs). Default false. */
+  skipRelevance?: boolean;
 }
 
 export interface Candidate {

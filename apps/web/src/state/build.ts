@@ -1,5 +1,6 @@
 import type { AbilityState, BuildInputDraft, Dataset, StageId, TargetInput } from '@dbm/schema';
 import type { OptSettings } from '../optimiser/settings';
+import { normaliseLane, type LaneSettings } from '../lane/settings';
 
 export const MAX_ITEMS = 12;
 export const BASE_SLOTS = 9;
@@ -159,6 +160,8 @@ export interface AppState {
   right: BuildState;
   /** Best build tab settings (shared as `o` in a `#b=` link). Absent means the defaults. */
   opt?: OptSettings;
+  /** Lane tab settings (shared as `l` in a `#b=` link). Absent means the defaults. */
+  lane?: LaneSettings;
 }
 
 export type AppAction =
@@ -167,7 +170,8 @@ export type AppAction =
   | { type: 'exitCompare' }
   | { type: 'swap' }
   | { type: 'replace'; state: AppState }
-  | { type: 'setOpt'; opt: OptSettings };
+  | { type: 'setOpt'; opt: OptSettings }
+  | { type: 'setLane'; lane: LaneSettings };
 
 export function initialApp(): AppState {
   return { mode: 'build', left: emptyBuild(), right: emptyBuild() };
@@ -178,6 +182,10 @@ export function appReducer(state: AppState, a: AppAction): AppState {
     case 'build': {
       const next = buildReducer(state[a.side], a.action);
       let result: AppState = { ...state, [a.side]: next };
+      // A hero is unique in a match: changing your hero clears a lane pick that now duplicates it.
+      if (a.side === 'left' && state.lane && next.heroKey !== state.left.heroKey) {
+        result = { ...result, lane: normaliseLane(state.lane, next.heroKey) };
+      }
       // Compare mode shares the target and combat settings.
       if (state.mode === 'compare' && (a.action.type === 'setTarget' || a.action.type === 'setCombat')) {
         const other = a.side === 'left' ? 'right' : 'left';
@@ -195,6 +203,8 @@ export function appReducer(state: AppState, a: AppAction): AppState {
       return a.state;
     case 'setOpt':
       return { ...state, opt: a.opt };
+    case 'setLane':
+      return { ...state, lane: normaliseLane(a.lane, state.left.heroKey) };
   }
 }
 

@@ -21,7 +21,11 @@ type Scope = Modifier['scope'];
 type AppliesTo = Modifier['appliesTo'];
 type Proc = Extract<DamageProfile, { kind: 'on_hit_proc' }>;
 
-/** Enemy-side stats (mirror of the engine's ENEMY_STATS): only `target: 'enemy'` modifiers on these reach the engine. */
+/**
+ * Enemy-side stats: only `target: 'enemy'` modifiers on these reach the engine. The engine's ENEMY_STATS less its two
+ * enemy-output stats (`enemy_weapon_damage_pct`, `enemy_fire_rate_pct`), left out on purpose: they cut what an enemy deals
+ * (lane mode, M41) and are inert for your own damage, which is all this bound measures.
+ */
 const ENEMY_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['bullet_resist_shred', 'spirit_resist_shred', 'amp_additive', 'amp_multiplicative', 'amp_instance', 'spirit_damage_reduction']);
 /** Percent stats that combine multiplicatively in the engine (M2 spirit power %, M9 multiplicative and instance amps). */
 const LOG_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['spirit_power_pct', 'amp_multiplicative', 'amp_instance']);

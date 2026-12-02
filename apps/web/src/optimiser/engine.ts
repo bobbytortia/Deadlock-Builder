@@ -1,5 +1,5 @@
 import type { Dataset } from '@dbm/schema';
-import { breakdown, buildProblem, buyOrder, optimise as runOptimise } from '@dbm/optimiser';
+import { breakdown, buildProblem, buyOrder, optimise as runOptimise, scoringView } from '@dbm/optimiser';
 import type { BuyStage, ItemBreakdown, OptimiseRequest, OptimiseResult, Scored } from '@dbm/optimiser';
 
 export interface ProgressInfo {
@@ -35,7 +35,9 @@ export function optimise(dataset: Dataset, req: OptimiseRequest, opts: OptimiseO
   });
 }
 
-export const details: DetailsFn = (dataset, req, best) => {
+export const details: DetailsFn = (source, request, best) => {
+  // always-on only: the buy order and breakdown score on the same view the search did
+  const { dataset, req } = scoringView(source, request);
   const problem = buildProblem(dataset, req);
   if ('status' in problem) return { status: 'error', message: problem.reason };
   const order = buyOrder(dataset, problem, best);

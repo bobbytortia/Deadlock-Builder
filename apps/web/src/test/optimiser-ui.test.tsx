@@ -12,7 +12,8 @@ import { DatasetProvider, indexDataset } from '../data/dataset';
 import { fmt } from '../format';
 import OptimiserPanel from '../optimiser/OptimiserPanel';
 import { details as realDetails } from '../optimiser/engine';
-import { DEFAULT_OPT, type OptSettings } from '../optimiser/settings';
+import { DEFAULT_OPT, toRequest, type OptSettings } from '../optimiser/settings';
+import { draftFor as viewDraftFor, resultLabel } from '../optimiser/view';
 import type { WorkerLike } from '../optimiser/useOptimiser';
 import { createHandler, type InMsg, type OutMsg } from '../optimiser/worker';
 import { emptyBuild, toDraft, type BuildState } from '../state/build';
@@ -180,12 +181,12 @@ function mockWorker() {
   return { sent, made, factory, emit };
 }
 
-function Harness({ initial, factory, onOpen }: { initial: OptSettings; factory: () => WorkerLike; onOpen?: (s: BuildState) => void }) {
+function Harness({ initial, factory, onOpen, left }: { initial: OptSettings; factory: () => WorkerLike; onOpen?: (s: BuildState) => void; left?: BuildState }) {
   const [opt, setOpt] = useState(initial);
   return (
     <ToastProvider>
       <DatasetProvider value={idx}>
-        <OptimiserPanel hero={idx.heroByKey.get(HERO)!} left={inferno()} opt={opt} onOptChange={setOpt} onOpen={onOpen ?? (() => {})} makeWorker={factory} />
+        <OptimiserPanel hero={idx.heroByKey.get(HERO)!} left={left ?? inferno()} opt={opt} onOptChange={setOpt} onOpen={onOpen ?? (() => {})} makeWorker={factory} />
       </DatasetProvider>
     </ToastProvider>
   );
@@ -534,7 +535,7 @@ describe('Best build: the o share field', () => {
   const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
 
   it('o round-trips in the share link; old links decode', () => {
-    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'] };
+    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'], alwaysOn: false };
     const hash = encodeHash(idx, app(opt));
     expect(payload(hash).o).toEqual({ s: 18000, m: 'c', t: 20, g: 2, w: 70, e: 3000, l: [1548066885], x: [3696726732] });
     const r = parseHash(idx, hash);
@@ -586,5 +587,93 @@ describe('Best build: the o share field', () => {
     const base = payload(encodeHash(idx, app()));
     const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { l: [1548066885, 424242] } })));
     expect(r.kind === 'ok' && r.state.opt?.locks).toEqual(['upgrade_clip_size']);
+  });
+});
+
+describe('Best build: always-on only (request and link)', () => {
+  const app = (opt?: OptSettings) => ({ mode: 'build' as const, left: inferno(), right: emptyBuild(), ...(opt ? { opt } : {}) });
+  const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
+  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0 }, target: inferno().target };
+
+  it('o.a is written only when on, and read back', () => {
+    const on = encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: true }));
+    // once anything is written, s is written too (an o without s means the legacy souls)
+    expect(payload(on).o).toEqual({ s: DEFAULT_OPT.souls, a: 1 });
+    const r = parseHash(idx, on);
+    expect(r.kind === 'ok' && r.state.opt?.alwaysOn).toBe(true);
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: false })))).not.toHaveProperty('o');
+    // a link with o but no a opens with the option off
+    const base = payload(encodeHash(idx, app()));
+    const noA = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 18000 } })));
+    expect(noA.kind === 'ok' && noA.state.opt?.alwaysOn).toBe(false);
+  });
+
+  it('a malformed a makes o invalid', () => {
+    const base = payload(encodeHash(idx, app()));
+    for (const a of [0, 2, '1', true]) {
+      const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { a } })));
+      expect(r.kind).toBe('ok');
+      expect(r.kind === 'ok' && r.state.opt).toBeUndefined();
+    }
+  });
+
+  it('the request carries the option and the ramp window only when on', () => {
+    const on = toRequest(HERO, { ...DEFAULT_OPT, measure: 'weapon', window: 12, alwaysOn: true }, RUN);
+    expect(on).toMatchObject({ alwaysOnOnly: true, rampWindowSeconds: 12 });
+    const off = toRequest(HERO, { ...DEFAULT_OPT, measure: 'weapon', window: 12 }, RUN);
+    expect(off).not.toHaveProperty('alwaysOnOnly');
+    expect(off).not.toHaveProperty('rampWindowSeconds');
+  });
+
+  it('result figures are scored under the view', () => {
+    const on = toRequest(HERO, { ...DEFAULT_OPT, alwaysOn: true }, RUN);
+    expect(viewDraftFor(dataset, on, { items: ITEMS, abilities: ABILITIES }).conditions).toEqual({});
+    const off = toRequest(HERO, DEFAULT_OPT, RUN);
+    expect(viewDraftFor(dataset, off, { items: ITEMS, abilities: ABILITIES }).conditions).toEqual({ 'global.target_parried': true });
+  });
+
+  it('the Conditions chips set the option; the ramp window shows for a non-fight measure only when on', () => {
+    const m = mockWorker();
+    render(<Harness initial={{ ...DEFAULT_OPT, measure: 'weapon' }} factory={m.factory} />);
+    const group = screen.getByRole('group', { name: 'Conditions' });
+    expect(within(group).getByRole('button', { name: 'As set' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByLabelText('Ramp window (s)')).toBeNull();
+    fireEvent.click(within(group).getByRole('button', { name: 'Always-on only' }));
+    expect(within(group).getByRole('button', { name: 'Always-on only' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.change(screen.getByLabelText('Ramp window (s)'), { target: { value: '14' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+    expect((m.sent[0] as Extract<InMsg, { type: 'run' }>).req).toMatchObject({ alwaysOnOnly: true, rampWindowSeconds: 14 });
+  });
+
+  it('an always-on result says what it counts, and that Open uses the Build tab settings', async () => {
+    const req = { ...baseReq({ alwaysOn: true }), alwaysOnOnly: true, rampWindowSeconds: 10 };
+    await runWith(doneFor(req, { proven: true, status: 'done', gapPct: null, conditionsRelied: [] }), { alwaysOn: true });
+    expect(screen.getByTestId('opt-label')).toHaveTextContent(/for always-on effects/);
+    const card = screen.getByTestId('opt-result');
+    expect(card).toHaveTextContent('Counts always-on effects only');
+    expect(card).toHaveTextContent(/Open uses your Build-tab settings/);
+    expect(within(card).queryByText('This result assumes')).toBeNull();
+  });
+
+  it('a Build-tab condition change does not mark an always-on result stale (it is not scored)', () => {
+    for (const alwaysOn of [true, false]) {
+      const m = mockWorker();
+      const initial = { ...DEFAULT_OPT, souls: 9000, measure: 'weapon' as const, alwaysOn };
+      const { rerender, unmount } = render(<Harness initial={initial} factory={m.factory} left={inferno()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+      const run = m.sent[0] as Extract<InMsg, { type: 'run' }>;
+      m.emit({ type: 'result', id: 1, result: doneFor(run.req) });
+      rerender(<Harness initial={initial} factory={m.factory} left={{ ...inferno(), conditions: { 'global.target_parried': true } }} />);
+      const note = screen.queryByText(/Your settings have changed since this search/);
+      if (alwaysOn) expect(note).toBeNull();
+      else expect(note).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it('a proven always-on result says what it is proven for', () => {
+    const r = { status: 'done', proven: true, gapPct: null } as unknown as Parameters<typeof resultLabel>[0];
+    expect(resultLabel(r, 10_000, false, true).detail).toBe('for always-on effects');
+    expect(resultLabel(r, 10_000).detail).toBe('for these settings');
   });
 });

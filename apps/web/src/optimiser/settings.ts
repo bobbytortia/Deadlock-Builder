@@ -15,7 +15,7 @@ export type MeasureChoice = 'fight' | 'weapon' | 'combo';
 export interface OptSettings {
   souls: number;
   measure: MeasureChoice;
-  /** Fight window in seconds, 3–30 (used when `measure` is fight). */
+  /** Fight window in seconds, 3–30 (the fight measure; with `alwaysOn`, also the window a ramp is averaged over). */
   window: number;
   /** 0–4 green (vitality) items at least. */
   minGreen: number;
@@ -25,6 +25,8 @@ export interface OptSettings {
   minEhp: number | null;
   locks: string[];
   excludes: string[];
+  /** Count only effects that need no condition (docs/specs/always-on-only.md). */
+  alwaysOn: boolean;
 }
 
 export const MIN_WINDOW = 3;
@@ -42,6 +44,7 @@ export const DEFAULT_OPT: OptSettings = {
   minEhp: null,
   locks: [],
   excludes: [],
+  alwaysOn: false,
 };
 
 /**
@@ -65,6 +68,7 @@ export function normaliseOpt(o: OptSettings): OptSettings {
     minEhp: o.minEhp === null || !Number.isFinite(o.minEhp) || o.minEhp <= 0 ? null : Math.round(clamp(o.minEhp, 1, MAX_EHP)),
     locks,
     excludes: [...new Set(o.excludes)].filter((k) => !locks.includes(k)),
+    alwaysOn: o.alwaysOn === true,
   };
 }
 
@@ -108,6 +112,7 @@ export function toRequest(heroKey: string, opt: OptSettings, from: RunSettings):
     settings: { conditions: from.conditions, combat: from.combat, target: from.target },
     bulletShare: o.bulletShare,
     ...(o.minEhp !== null ? { minEhp: o.minEhp } : {}),
+    ...(o.alwaysOn ? { alwaysOnOnly: true, rampWindowSeconds: o.window } : {}),
     timeLimitMs: DEFAULT_MS,
   };
 }
@@ -116,10 +121,11 @@ export function toRequest(heroKey: string, opt: OptSettings, from: RunSettings):
 
 /**
  * Compact form: souls, measure (w/c/f), window, green minimum, bullet share in percent, EHP floor, locked and excluded
- * item ids. Fields equal to the default are left out; settings equal to the default give no `o` at all. Once any field is written, `s` is
- * written too (even at 48,600), because an `o` without `s` means LEGACY_O_SOULS.
+ * item ids, and `a: 1` for always-on only. Fields equal to the default are left out; settings equal to the default give no
+ * `o` at all. Once any field is written, `s` is written too (even at 48,600), because an `o` without `s` means LEGACY_O_SOULS.
  */
 export interface ShareOpt {
+  a?: 1;
   s?: number;
   m?: 'w' | 'c' | 'f';
   t?: number;
@@ -151,6 +157,7 @@ export function encodeOpt(idx: DatasetIndex, opt: OptSettings | undefined): Shar
   const x = ids(o.excludes);
   if (l.length) out.l = l;
   if (x.length) out.x = x;
+  if (o.alwaysOn) out.a = 1;
   if (Object.keys(out).length === 0 && o.souls === d.souls) return undefined;
   return { s: o.souls, ...out };
 }
@@ -187,7 +194,8 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
   const e = pick<number | null>('e', (v) => num(v, 1, MAX_EHP), null);
   const locks = pick('l', items, []);
   const excludes = pick('x', items, []);
-  const all = [souls, m, window, minGreen, w, e, locks, excludes];
+  const alwaysOn = pick('a', (v) => (v === 1 ? true : undefined), false);
+  const all = [souls, m, window, minGreen, w, e, locks, excludes, alwaysOn];
   if (all.some((v) => v === BAD)) return null;
   return normaliseOpt({
     souls: souls as number,
@@ -198,5 +206,6 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
     minEhp: e as number | null,
     locks: locks as string[],
     excludes: excludes as string[],
+    alwaysOn: alwaysOn as boolean,
   });
 }

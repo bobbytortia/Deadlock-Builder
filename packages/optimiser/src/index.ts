@@ -11,3 +11,4 @@ export * from './breakdown.ts';
 export * from './bound.ts';
 export * from './phase2.ts';
 export * from './optimise.ts';
+export * from './alwaysOn.ts';

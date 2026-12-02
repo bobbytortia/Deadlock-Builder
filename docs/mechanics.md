@@ -530,7 +530,8 @@ under the engine's model and the current settings.
 **M40.1 Data preconditions** (checked once per problem; if any fails the bound is +∞, so nothing is ever proven; none fails for
 any hero in today's dataset):
 - hero spirit scaling of bullet damage, rounds per second, fire rate % and clip size is ≥ 0;
-- every prop a damage profile reads (abilities at every upgrade tier, A6, and items): spirit, duration, range, radius and
+- every prop a damage profile reads (abilities at every upgrade tier, A6, read with the engine's own step `applyUpgradeDelta`
+  so a scale-only `Multiply` scales the existing coefficient as in the engine, and items): spirit, duration, range, radius and
   max-charges coefficients are ≥ 0 on damage inputs (amount, hits, DPS, per-pulse, percent, extra targets, % of hit, ramp, crit
   bonus, chance, build-up per hit, duration); tick and pulse intervals do not scale; cooldowns (a profile's cooldown,
   `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit coefficients ≤ 0, no other scale);
@@ -1097,3 +1098,13 @@ an ability makes in a fight window and in the combo.
 - Each charged row carries `charges: { count, gapSeconds }` in the report and a trace step "N charge(s), at least g s apart".
   Tests: `packages/engine/test/charges.test.ts`; the bound with `chargesStack: false` equals the uncharged
   case (`soundness.test.ts`, "S17").
+
+## A6 note (Stage 2, Task 3b, ruling S8). Scale-only `Multiply` on upgrade deltas
+Not a new formula: how a raw upgrade delta is read (A6). In `Data:AbilityData` a delta carries `Multiply` either on the entry
+(the value and every coefficient multiply: Baba Hexing Brew T3 ×1.3333, Ground Strike T3 ×2.2) or only on its Scale (Flawless
+Advance T3 {+30 / +45 / +65, spirit ×1.15}; Puddle Punch T3 `Damage` {−40, melee ×0}; Rend and Bashdown T3 {0, melee ×0}). The
+ingest keeps a scale-only `Multiply` as `op: 'add'` with `multiply: true` on that scale; the engine (`applyUpgradeDelta`) adds the
+value and multiplies the existing coefficient(s) of that scale type (none: nothing added). Flawless Advance T3 `PerfectDamage`
+is then 65 + 65 = 130 with spirit 1.55 × 1.15 = 1.7825 (the card's "+65 Perfect Damage with improved Spirit scaling"); Puddle
+Punch T3 `Damage` is 20 + 20 − 40 = 0 with melee 0.6 × 0 = 0 (its T3 hit is heavy melee, `DamageHeavyMelee`). The optimiser's
+bound (M40.1) and the web's upgrade text read deltas through the same step. Test: `packages/engine/test/upgrades.test.ts`.

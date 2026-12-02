@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T22:22:47.654Z",
+    "pulledAt": "2026-12-02T22:35:12.558Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -17917,7 +17917,7 @@
               ]
             },
             "Damage": {
-              "op": "multiply",
+              "op": "add",
               "value": 0,
               "scales": [
                 {
@@ -21896,7 +21896,7 @@
           "cost": 5,
           "deltas": {
             "BaseDamage": {
-              "op": "multiply",
+              "op": "add",
               "value": 30,
               "scales": [
                 {
@@ -21907,7 +21907,7 @@
               ]
             },
             "MaxDamageBeforePerfect": {
-              "op": "multiply",
+              "op": "add",
               "value": 45,
               "scales": [
                 {
@@ -21918,7 +21918,7 @@
               ]
             },
             "PerfectDamage": {
-              "op": "multiply",
+              "op": "add",
               "value": 65,
               "scales": [
                 {
@@ -21946,7 +21946,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not counted (R5). Unsettled: T3's deltas multiply BaseDamage x30, MaxDamageBeforePerfect x45 and PerfectDamage x65 (and their spirit scales), while the upgrade text says \"+65 Perfect Damage\"; read as data (A6) T3 PerfectDamage would be 65 x 65, so any row reading these props is wrong at T3 until the data question is settled (R10). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. The old automatic one-hit row (BaseDamage, x30 at T3) is removed."
+      "modelNotes": "Not counted (R5). T3 adds 30, 45 and 65 to BaseDamage, MaxDamageBeforePerfect and PerfectDamage and multiplies their spirit scaling by 1.15 (A6, scale-only Multiply; the card: \"+65 Perfect Damage with improved Spirit scaling\"). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. The old automatic one-hit row (BaseDamage, x30 at T3) is removed."
     },
     {
       "id": 494112189,
@@ -41320,7 +41320,7 @@
               ]
             },
             "MeleeDamage": {
-              "op": "multiply",
+              "op": "add",
               "value": 0,
               "scales": [
                 {
@@ -50429,7 +50429,7 @@
               ]
             },
             "Damage": {
-              "op": "multiply",
+              "op": "add",
               "value": -40,
               "scales": [
                 {
@@ -50447,7 +50447,7 @@
       "modifiers": [],
       "conditions": [],
       "modelStatus": "unmodelled",
-      "modelNotes": "Not counted: the punch, Damage = 20 + 0.6 x light melee as melee damage (T1 +20), from T3 DamageHeavyMelee = 40 + 0.6 x heavy melee (AE2, melee scales). It has no separate spirit part, so its flat base alone is not counted. Not counted: the second charge from T1 (AE6). Data: the T3 upgrade multiplies Damage by -40, which needs the ingest fix in docs/ability-effects.md (Data observations) before AE2 reads it."
+      "modelNotes": "Not counted: the punch, Damage = 20 + 0.6 x light melee as melee damage (T1 +20), from T3 DamageHeavyMelee = 40 + 0.6 x heavy melee (AE2, melee scales). It has no separate spirit part, so its flat base alone is not counted. Not counted: the second charge from T1 (AE6). From T3 the light-melee Damage is 0 (the T3 delta adds -40 to 20 + 20 and scales the melee coefficient by 0; A6, scale-only Multiply), so only the heavy-melee punch remains."
     },
     {
       "id": 4206531918,

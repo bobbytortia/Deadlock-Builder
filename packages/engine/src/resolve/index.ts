@@ -1,4 +1,4 @@
-import type { AssumptionId, Scale, ScaledValue, ValueRef } from '@dbm/schema';
+import type { AssumptionId, ScaledValue, UpgradeDelta, ValueRef } from '@dbm/schema';
 import { Trace, uniq } from '../trace.ts';
 import type { Owner, Resolved, ResolveCtx } from '../types.ts';
 
@@ -14,27 +14,36 @@ const A16_TYPES = new Set([
   'parry_cd',
 ]);
 
+/**
+ * A6: one upgrade delta on top of a value. `add`: the value adds; a delta scale with `multiply` (raw `Multiply` on the Scale
+ * only, ruling S8) multiplies the coefficient of every scale of the same type already there (none there: nothing added); the
+ * other delta scales are appended. `multiply` (raw `Multiply` on the entry): the value and every coefficient multiply.
+ * Shared with the optimiser's bound so a prop resolves to the same value and scales in both.
+ */
+export function applyUpgradeDelta(cur: ScaledValue, d: UpgradeDelta): ScaledValue {
+  if (d.op === 'add') {
+    // ASSUMPTION(A6): numbers add; {Value, Scale} adds Value and appends scales; a Scale with Multiply scales the existing
+    // coefficient(s) of its type (the multiply scales of one delta act on the scales before it, then its plain scales append)
+    let scales = cur.scales.map((s) => ({ ...s }));
+    for (const m of d.scales) if (m.multiply) scales = scales.map((s) => (s.type === m.type ? { ...s, coef: s.coef * m.coef } : s));
+    return { base: cur.base + d.value, scales: scales.concat(d.scales.filter((s) => !s.multiply).map((s) => ({ ...s }))) };
+  }
+  // ASSUMPTION(A6): Multiply multiplies the value and every scale coefficient.
+  return { base: cur.base * d.value, scales: cur.scales.map((s) => ({ ...s, coef: s.coef * d.value })) };
+}
+
 /** A6: upgrade deltas of tiers 1..state applied in order on top of the base prop. */
 export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgraded: boolean } {
   let upgraded = false;
   const baseProp = owner.props[key];
-  let value = baseProp ? baseProp.value.base : 0;
-  let scales: Scale[] = baseProp ? baseProp.value.scales.map((s) => ({ ...s })) : [];
+  let cur: ScaledValue = { base: baseProp ? baseProp.value.base : 0, scales: baseProp ? baseProp.value.scales.map((s) => ({ ...s })) : [] };
   for (let t = 0; t < owner.state && t < owner.upgrades.length; t++) {
     const d = owner.upgrades[t]?.deltas[key];
     if (!d) continue;
     upgraded = true;
-    if (d.op === 'add') {
-      // ASSUMPTION(A6): numbers add; {Value, Scale} adds Value and appends scales.
-      value += d.value;
-      scales = scales.concat(d.scales.map((s) => ({ ...s })));
-    } else {
-      // ASSUMPTION(A6): Multiply multiplies the value and every scale coefficient.
-      value *= d.value;
-      scales = scales.map((s) => ({ ...s, coef: s.coef * d.value }));
-    }
+    cur = applyUpgradeDelta(cur, d);
   }
-  return { base: value, scales, upgraded };
+  return { base: cur.base, scales: cur.scales, upgraded };
 }
 
 /**

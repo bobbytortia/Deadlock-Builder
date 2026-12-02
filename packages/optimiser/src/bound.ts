@@ -9,8 +9,8 @@
  * damage rows. The rows are combined by measure-specific envelopes that are monotone in every ingredient (M40.6–M40.8), the
  * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9).
  */
-import { abilityCastTimes, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
-import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, StatKey, ValueRef } from '@dbm/schema';
+import { abilityCastTimes, applyUpgradeDelta, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
+import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, ScaledValue, StatKey, ValueRef } from '@dbm/schema';
 import type { Problem } from './types.ts';
 
 type Item = Dataset['items'][number];
@@ -259,17 +259,19 @@ function formsOf(p: DamageProfile): { products: Array<{ field: string; factors: 
 
 type ScaleList = Array<{ type: string; coef: number }>;
 
-/** A prop at every reachable tier (A6 mirror): the base value and scales, upgrades applied in order ('add' adds, 'mul' multiplies both). */
+/**
+ * A prop at every reachable tier: the base value and scales, upgrades applied in order by the engine's own A6 step
+ * (`applyUpgradeDelta`: 'add' adds and appends, a scale with multiply scales the existing coefficient of its type; 'multiply'
+ * multiplies both).
+ */
 function propAtTiers(owner: Item | Ability, key: string): Array<{ base: number; scales: ScaleList }> {
   const p0 = owner.props[key]?.value;
   const ups = 'upgrades' in owner ? owner.upgrades : [];
-  let cur = { base: p0?.base ?? 0, scales: (p0?.scales ?? []).map((s) => ({ type: s.type, coef: s.coef })) };
+  let cur: ScaledValue = { base: p0?.base ?? 0, scales: (p0?.scales ?? []).map((s) => ({ ...s })) };
   const out = [cur];
   for (const u of ups) {
     const d = u.deltas[key];
-    if (d) cur = d.op === 'add'
-      ? { base: cur.base + d.value, scales: cur.scales.concat(d.scales.map((s) => ({ type: s.type, coef: s.coef }))) }
-      : { base: cur.base * d.value, scales: cur.scales.map((s) => ({ ...s, coef: s.coef * d.value })) };
+    if (d) cur = applyUpgradeDelta(cur, d);
     out.push(cur);
   }
   return out;

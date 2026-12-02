@@ -32,16 +32,12 @@ Resume here. Most recent at the top.
   `bound-property.test.ts`): Seven, Lady Geist, Dynamo, Bebop, McGinnis, Celeste, Baba, Victor (toggle on), fight 10 s,
   any / gun / spirit, Lane and Early souls: no violation.
 - **Web:** the "Not counted yet" note now says the abilities' effects (not only damage) aren't modelled yet.
-- **R10 data fixes: none made.** The ingest has a unit override (`UNIT_BY_KEY`, `fixUnits`) but no mechanism for upgrade
-  delta keys or operations, so none of these is a one-line fix; they stay open:
+- **R10 data fixes.** Stage 2 Task 3b fixed scale-only `Multiply` on upgrade deltas (A6, ruling S8: Flawless Advance T3,
+  Puddle Punch T3). Still open (the ingest has a unit override, `UNIT_BY_KEY` / `fixUnits`, but no mechanism for upgrade delta
+  keys or entry-level operations):
   - Aura of Suffering T2 adds to `MinDps` while the base prop is `MinDPS` (the T2 "+6 Min DPS" never lands).
-  - Flawless Advance T3 multiplies `BaseDamage` ×30, `MaxDamageBeforePerfect` ×45, `PerfectDamage` ×65 (and their spirit
-    scales ×1.15) where the upgrade text says "+65 Perfect Damage with improved Spirit scaling". Flawless Advance stays
-    `unmodelled` until this is fixed.
   - Ground Strike T3 (Lash's equivalent) multiplies the per-meter props ×2.2 and appends a 0.04 spirit scale; the page gives
     +0.03255 spirit per meter. Ground Strike counts the stomp only, so this does not affect a counted row yet.
-  - Puddle Punch T3 multiplies `Damage` by −40, a −24 `melee` coefficient. Harmless while `melee` is unresolved (A16); it
-    must be fixed before AE2, or M40.1 fails for Viscous.
 - **Other open data oddities:** Time Wall `FriendlyBulletDamageBonus` and Blasted `BulletDamageAmp` are percents stored as
   flat; `MaxShots` (Living Ink, Slam Fire) is a count stored as seconds; `MarksTotal`, `NumBloodShards`, `Detonations`,
   `MaxRats`, `MaxStabs`, `TargetsPerTick` are counts stored as unknown or metres; Itani Lo Sahn's T3 card text is a

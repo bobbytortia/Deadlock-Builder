@@ -73,7 +73,8 @@ export function heroScalesWithWeapon(dataset: Dataset, heroKey: string): boolean
     if (a.heroKey !== heroKey) continue;
     const check = (scales: ReadonlyArray<{ type: string }>): boolean => scales.some((s) => s.type === 'weapon_damage' || s.type === 'weapon_damage_increase' || s.type === 'weapon_power');
     for (const p of Object.values(a.props)) if (check(p.value.scales)) return true;
-    for (const u of a.upgrades) for (const d of Object.values(u.deltas)) if (check(d.scales)) return true;
+    // a delta scale with multiply only scales an existing scale of its type (A6, S8), which the checks above already see
+    for (const u of a.upgrades) for (const d of Object.values(u.deltas)) if (check(d.scales.filter((s) => !s.multiply))) return true;
   }
   return false;
 }

@@ -157,10 +157,10 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
   // ---- Viscous (page rev 244430) ----
 
   // Puddle Punch: Damage = 20 + 0.6 x light melee, dealt as melee damage (the page calls 20 the non-melee base). It has no
-  // separate spirit part, so nothing is curated (AE2). T3 multiplies Damage by -40 (data observation).
+  // separate spirit part, so nothing is curated (AE2). T3 adds -40 to Damage and scales its melee coefficient by 0 (A6, S8).
   viscous_telepunch: unmodelled(
     VISCOUS,
-    'Not counted: the punch, Damage = 20 + 0.6 x light melee as melee damage (T1 +20), from T3 DamageHeavyMelee = 40 + 0.6 x heavy melee (AE2, melee scales). It has no separate spirit part, so its flat base alone is not counted. Not counted: the second charge from T1 (AE6). Data: the T3 upgrade multiplies Damage by -40, which needs the ingest fix in docs/ability-effects.md (Data observations) before AE2 reads it.',
+    'Not counted: the punch, Damage = 20 + 0.6 x light melee as melee damage (T1 +20), from T3 DamageHeavyMelee = 40 + 0.6 x heavy melee (AE2, melee scales). It has no separate spirit part, so its flat base alone is not counted. Not counted: the second charge from T1 (AE6). From T3 the light-melee Damage is 0 (the T3 delta adds -40 to 20 + 20 and scales the melee coefficient by 0; A6, scale-only Multiply), so only the heavy-melee punch remains.',
   ),
 
   // ---- Yamato (page rev 244434) ----

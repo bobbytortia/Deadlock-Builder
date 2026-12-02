@@ -129,7 +129,7 @@ describe('batch 3: unmodelled abilities (R3, R4, R5)', () => {
     ['ability_familiar_attach', /Buff-only \(R4\).*\(AE5\)/],
     ['ability_familiar_helpinghands', /The page does not say what Damage hits/],
     ['ability_frank_painaura', /gives the tick.*no hold time/],
-    ['ability_fencer_lunge', /T3.*multiply.*x65.*hold timing/],
+    ['ability_fencer_lunge', /T3 adds 30, 45 and 65.*1\.15.*hold timing/],
     ['ability_necro_fear', /Buff-only \(R4\).*\(AE5/],
     ['mirage_sand_phantom', /what applies a mark/],
   ];

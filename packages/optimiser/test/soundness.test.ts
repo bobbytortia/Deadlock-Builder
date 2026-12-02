@@ -358,6 +358,18 @@ describe('M50–M52: products, percent bonuses, health scaling, percent-of-healt
     it('a product factor with a negative spirit coefficient (it falls as spirit power rises)', () => {
       fails(setProp('ability_incendiary_projectile', 'Hits', { base: 3, scales: [{ type: 'spirit', coef: -0.01, multiply: false }] }), 'ability_incendiary_projectile.Hits');
     });
+    it('A6 (S8): an upgrade scale with multiply scales the existing coefficient of its type, as in the engine (not appended)', () => {
+      const t3 = (prop: string, scales: Array<{ type: 'spirit'; coef: number; multiply: boolean }>) => mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.upgrades[2]!.deltas[prop] = { op: 'add', value: 0, scales };
+      });
+      // Hits has no spirit scale: the engine adds nothing, so a negative multiply coefficient is not a negative slope
+      const ok = t3('Hits', [{ type: 'spirit', coef: -1, multiply: true }]);
+      expect(() => DatasetSchema.parse(ok)).not.toThrow();
+      const p = restricted(ok, { heroKey: FORMS_HERO, souls: 9000, measure: { kind: 'combo' } }, [CDR]);
+      expect(prepareBound(ok, p).reasons).toEqual([]);
+      // Damage's 0.6 spirit coefficient × −1 at T3 is a negative slope in a product factor
+      fails(t3('Damage', [{ type: 'spirit', coef: -1, multiply: true }]), 'ability_incendiary_projectile.Damage');
+    });
     it('a product factor below 0 at zero stats (a negative factor turns a rising one into a falling product)', () => {
       fails(setProp('ability_incendiary_projectile', 'Hits', { base: -3, scales: [] }), 'ability_incendiary_projectile.Hits');
       fails(mapAbility(data, 'ability_flame_dash', (a) => {

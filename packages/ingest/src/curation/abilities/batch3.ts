@@ -177,7 +177,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   },
 
   // ---------------------------------------------------------------- Apollo
-  /** Flawless Advance: T3's multiply deltas and the hold timing are unsettled. */
+  /** Flawless Advance: the hold timing is unsettled. */
   ability_fencer_lunge: {
     source: APOLLO,
     damage: [],
@@ -185,9 +185,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     conditions: [],
     modelStatus: 'unmodelled',
     modelNotes:
-      'Not counted (R5). Unsettled: T3\'s deltas multiply BaseDamage x30, MaxDamageBeforePerfect x45 and PerfectDamage x65 (and their spirit scales), ' +
-      'while the upgrade text says "+65 Perfect Damage"; read as data (A6) T3 PerfectDamage would be 65 x 65, so any row reading these props is wrong at T3 ' +
-      'until the data question is settled (R10). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. ' +
+      'Not counted (R5). T3 adds 30, 45 and 65 to BaseDamage, MaxDamageBeforePerfect and PerfectDamage and multiplies their spirit scaling by 1.15 ' +
+      '(A6, scale-only Multiply; the card: "+65 Perfect Damage with improved Spirit scaling"). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. ' +
       'The old automatic one-hit row (BaseDamage, x30 at T3) is removed.',
   },
 

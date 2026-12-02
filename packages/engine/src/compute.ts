@@ -530,8 +530,8 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     }
     sources.push(...rows);
   }
-  // Negative ability damage (a prop whose upgrade deltas push it below 0, e.g. viscous_telepunch tier 3) is clamped to 0, so it
-  // can't flow into the combo, extra casts or the M34 sum as a negative number.
+  // Negative ability damage (a prop whose upgrade deltas push it below 0; viscous_telepunch tier 3 was one before the A6
+  // scale-only Multiply fix) is clamped to 0, so it can't flow into the combo, extra casts or the M34 sum as a negative number.
   for (const x of sources) {
     if (x.origin.kind !== 'ability') continue;
     const bad = x.perHit.raw < 0 || x.perHit.afterAmps < 0 || x.perHit.final < 0 || (x.perUse ?? 0) < 0 || (x.perSecond ?? 0) < 0 || (x.sustainedPerSecond ?? 0) < 0;

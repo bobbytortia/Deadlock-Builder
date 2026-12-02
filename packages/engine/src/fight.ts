@@ -78,6 +78,16 @@ function lengthIn(a: number, b: number, mask: NonNullable<Mask>): number {
 }
 const inMask = (t: number, mask: NonNullable<Mask>): boolean => mask.some(([lo, hi]) => t >= lo && t < hi);
 
+/**
+ * M49: seconds of firing in [0, t) with the weapon locked during `locks` (sorted, disjoint): the firing timeline pauses during a
+ * lock (neither fire nor reload advances), so it is the plain timeline read at the unlocked time before t. No locks: M38's.
+ */
+type FireAt = (t: number) => number;
+function firingClock(w: NonNullable<FightMeta['weapon']>, locks: Mask): FireAt {
+  if (locks === null || locks.length === 0) return (t) => fireSeconds(w, t);
+  return (t) => fireSeconds(w, t - lengthIn(0, t, locks));
+}
+
 /** M43: each counted source id's class; `ability` is a spirit row from the hero's own ability. */
 type RowClass = Delivery | 'ability';
 type Classes = Map<string, RowClass>;
@@ -129,14 +139,17 @@ function classTotals(bySource: Record<string, number>, classes: Classes): { gun:
 /**
  * M38: damage over a fight window, from one computeBuild report.
  * ASSUMPTION(A121): ideal rotation. The weapon fires from t = 0 (full magazine, reload between), every ability and item active is cast at t = 0
- * and again each cooldown while t < T, with no cast time, travel time or downtime; overlapping casts of a DoT stack.
+ * and again each cooldown while t < T, with no cast time, travel time or downtime; overlapping casts of a DoT stack. The weapon
+ * does not fire while a channel row runs (M49, A157).
  */
 /**
  * M42: with a `mask`, only the part of the fight inside the mask counts (the times when a set of zone conditions is on): firing
  * seconds inside it, cast damage spread over its duration inside it, proc fires inside it. `timeline` is the weapon's firing
  * timeline (the build with its conditions as set), shared by every part.
+ * M49: with `locks` (the seconds a channel runs, A157) the firing timeline pauses during each lock, so the weapon row and every
+ * bullet-triggered rate row count only firing outside them; casts and ability-triggered procs are unchanged.
  */
-function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon): Record<string, number> {
+function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon, locks: Mask = null): Record<string, number> {
   const { report, meta } = core;
   const bySource: Record<string, number> = {};
   // M43 (A135): the delivery class of each row the fight counts; a nested row follows its parent proc
@@ -148,12 +161,14 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
     const d = deliveryOf(s.origin.kind, s.origin.kind === 'item' ? profileOf(s) : null);
     if (d !== null) classes.set(s.id, d);
   };
-  const fire = timeline ? fireSeconds(timeline, seconds) : 0;
+  // M49: the firing timeline with the weapon locked while a channel runs (no locks: M38's timeline)
+  const fireAt: FireAt | null = timeline ? firingClock(timeline, locks) : null;
+  const fire = fireAt ? fireAt(seconds) : 0;
   // M42: firing seconds inside the mask, and their share of all firing seconds
   let fireShare = 1;
   let fireMasked = fire;
   if (mask !== null) {
-    fireMasked = timeline ? mask.reduce((n, [a, b]) => n + fireSeconds(timeline, b) - fireSeconds(timeline, a), 0) : 0;
+    fireMasked = fireAt ? mask.reduce((n, [a, b]) => n + fireAt(b) - fireAt(a), 0) : 0;
     fireShare = fire > 0 ? fireMasked / fire : 0;
   }
   const stay = meta.groundStaySeconds;
@@ -257,6 +272,24 @@ function zoneCoverage(core: CoreResult, ownerKey: string | null, stay: number, s
   return mergeIntervals(times.map((t) => [t, Math.min(seconds, t + length)] as const));
 }
 
+/**
+ * M49: the seconds of [0, T) during which the hero cannot shoot: each cast of a channel row at t (M38's cast times, the row's
+ * cooldown) locks [t, t + length), clipped to the window; overlapping locks merge. Null when the build has no channel row.
+ * ASSUMPTION(A157).
+ */
+function channelLocks(core: CoreResult, seconds: number): Mask {
+  const channels = core.meta.channels;
+  if (channels.size === 0 || !(seconds > 0)) return null;
+  const xs: Array<[number, number]> = [];
+  for (const s of core.report.sources) {
+    const len = channels.get(s.id);
+    if (len === undefined) continue;
+    for (const t of castTimes(s.cooldownSeconds, seconds)) xs.push([t, Math.min(seconds, t + len)]);
+  }
+  const merged = mergeIntervals(xs);
+  return merged.length === 0 ? null : merged;
+}
+
 /** M38: the fight total plus the evaluation it was read from (ramp stacks averaged over the window). */
 export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): { fight: FightResult; core: CoreResult } {
   if (!Number.isFinite(windowSeconds)) throw new RangeError('windowSeconds must be a finite number');
@@ -271,8 +304,9 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
   }
   const profileOf = itemProfiles(dataset);
   const classes: Classes = new Map();
+  const locks = channelLocks(core, seconds);
   const zones = core.meta.zoneConds;
-  if (zones.length === 0 || !(seconds > 0)) return { fight: result(fromReport(core, seconds, profileOf, classes), classes), core };
+  if (zones.length === 0 || !(seconds > 0)) return { fight: result(fromReport(core, seconds, profileOf, classes, null, core.meta.weapon, locks), classes), core };
 
   // M42: a zone condition that is on counts as on only while the target stands in the area. The window splits at every edge
   // of the covered seconds; each piece is scored with the build whose zone conditions outside their coverage are off.
@@ -299,7 +333,7 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
       for (const id of key.split('\n')) conditions[id] = false;
       part = computeCore(dataset, { ...input, conditions }, opts);
     }
-    const r = fromReport(part, seconds, profileOf, classes, mergeIntervals(m), core.meta.weapon);
+    const r = fromReport(part, seconds, profileOf, classes, mergeIntervals(m), core.meta.weapon, locks);
     for (const [id, v] of Object.entries(r)) bySource[id] = (bySource[id] ?? 0) + v;
   }
   return { fight: result(bySource, classes), core };

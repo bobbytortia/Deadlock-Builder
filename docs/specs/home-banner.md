@@ -46,3 +46,17 @@ The bare address shows only "Choose a hero" and a grid of hero cards. The user w
 
 - Which and how many portraits make up the strip (deterministic; spread across the roster).
 - Exact spacing, gradient and type sizes, using the existing tokens in `apps/web/src/styles`.
+
+## Amendment 2026-12-02: skyline backdrop (approved)
+
+The user asked for "a simple but cool background image that fits the deadlocks art style of their map / nyc", home page only.
+
+- An original vector illustration (hand-authored SVG, nothing traced or copied from Valve art): 1920s New York at night. Layered art-deco tower silhouettes with setbacks and spires, rooftop water tanks, an elevated railway in the foreground, scattered warm-gold lit windows, a low fog band at street level, a faint moon behind thin cloud. Palette: the site's dark and gold tokens (`--c-page` #0f0d0b, `--c-panel` #17140f, `--c-gold` #c8a463).
+- Placement: full viewport width behind the top of the home page (behind the banner), fading into the page background where the hero grid begins. The grid area stays clean.
+- The banner panel becomes semi-transparent so the city shows through; text stays readable (contrast of title, tagline and notes must hold).
+- The hero-portrait strip is removed (the grid below already shows the heroes).
+- Phones: the scene is cropped to its centre and kept shorter.
+- Still image; no animation. Decorative: hidden from assistive technology.
+- Only on the home page (same branch as the banner): not on build screens, Compare or shared links.
+
+Approaches considered: full-site dim backdrop (rejected for now by the user: "homepage for now"); skyline only inside the banner panel (rejected: user asked for a background, and a full-width scene reads better); raster/AI image (rejected: we hand-author original vector art, small and sharp at any size).

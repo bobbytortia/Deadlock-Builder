@@ -11,7 +11,7 @@ const NOTES: ReadonlyArray<readonly [string, string]> = [
   ['Compare', 'Two builds side by side.'],
 ];
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-11-30" -> "30 Nov 2026" (UTC, so the day never shifts); null when it is not a real date. */
 export function formatGameUpdate(iso: string): string | null {
@@ -20,7 +20,7 @@ export function formatGameUpdate(iso: string): string | null {
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const date = new Date(Date.UTC(y, mo - 1, d));
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
-  return dateFormat.format(date);
+  return `${d} ${MONTHS[mo - 1]} ${y}`;
 }
 
 export function HomeBanner() {
@@ -50,7 +50,7 @@ export function HomeBanner() {
         <ul className={css.notes}>
           {NOTES.map(([title, text]) => (
             <li key={title} className={css.note}>
-              <strong className={css.noteTitle}>{title}</strong> {text}
+              <strong className={css.noteTitle}>{title}</strong> <span className={css.noteText}>{text}</span>
             </li>
           ))}
         </ul>

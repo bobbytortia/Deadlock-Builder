@@ -4,6 +4,8 @@ import { makeFixture } from '@fixture';
 import { AppShell } from '../App';
 import { HomeBanner, formatGameUpdate } from '../components/HomeBanner';
 import { HeroPicker } from '../components/HeroPicker';
+import { emptyBuild } from '../state/build';
+import { encodeHash } from '../state/share';
 import { indexDataset } from '../data/dataset';
 import { toBase64Url } from '../state/share';
 import { fixtureIndex, renderWithData } from './utils';
@@ -33,6 +35,7 @@ describe('HomeBanner', () => {
 
   it('formats the game update date in UTC', () => {
     expect(formatGameUpdate('2026-11-30')).toBe('30 Nov 2026');
+    expect(formatGameUpdate('2026-09-05')).toBe('5 Sep 2026');
     expect(formatGameUpdate('')).toBeNull();
     expect(formatGameUpdate('nope')).toBeNull();
     expect(formatGameUpdate('2026-13-45')).toBeNull();
@@ -88,12 +91,23 @@ describe('HomeBanner in the app', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Choose a hero' })).toBeInTheDocument();
   });
 
-  it('is gone once a hero is chosen and in Compare', () => {
+  it('is gone once a hero is chosen', () => {
     render(ready());
     fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
     expect(screen.queryByRole('heading', { name: /Deadlock\s*Build Maker/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+  });
+
+  // Compare can only be reached with heroes on both sides (no UI or link gives it a null hero), so this proves the
+  // banner is absent in Compare; App checks mode === 'compare' before the picker branch.
+  it('is absent when a compare link opens', async () => {
+    const idx = indexDataset(makeFixture());
+    const left = { ...emptyBuild(), heroKey: 'hero_haze' };
+    history.replaceState(null, '', encodeHash(idx, { mode: 'compare', left, right: left }));
+    expect(location.hash.startsWith('#c=')).toBe(true);
+    render(ready());
+    await screen.findByRole('heading', { name: 'Compare builds' });
     expect(screen.queryByText('Plan item builds for any hero and see the real numbers.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Choose a hero' })).not.toBeInTheDocument();
   });
 
   it('is absent when a shared build link opens', async () => {

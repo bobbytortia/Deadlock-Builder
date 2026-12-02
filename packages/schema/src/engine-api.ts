@@ -222,7 +222,41 @@ export interface EhpResult {
   spiritResistPct: number;
 }
 
+/* ───────────────────────────── lane mode (M41) ───────────────────────────── */
+
+/** One hero in a lane trade: its build and how many heavy melee hits it throws per 10 s (A125). */
+export interface LaneHero {
+  input: BuildInputDraft;
+  heavyMeleePer10s: number;
+}
+export interface LaneTradeInput {
+  you: LaneHero;
+  partner: LaneHero | null;
+  enemies: [LaneHero] | [LaneHero, LaneHero];
+  windowSeconds: number; // 3..30
+  /** Owner keys (item keys) whose target mods stay with their owner (do not cross to a teammate). */
+  noCross: ReadonlySet<string>;
+}
+/** Damage one hero deals to one target over the window: `fightDamage` (M38) and heavy melee (M41). */
+export interface LaneSideDamage {
+  fight: number;
+  melee: number;
+}
+export interface LaneTradeResult {
+  trade: number; // out / in; Infinity when in = 0
+  out: number; // mean over enemies of outgoing_i / enemy_i max health
+  in: number; // incoming / your max health
+  yourMaxHealth: number;
+  toEnemy: Array<{ you: LaneSideDamage; partner: LaneSideDamage | null; maxHealth: number }>;
+  /** Each enemy's damage to you; the cuts are positive percents your side's enemy-output debuffs take off (M41, A126). */
+  fromEnemy: Array<LaneSideDamage & { weaponCutPct: number; fireRateCutPct: number }>;
+}
+
 export interface EngineApi {
+  /** A lane trade over a window (M41): your side's damage share against the enemies' damage share. */
+  laneTrade(dataset: import('./dataset.ts').Dataset, t: LaneTradeInput): LaneTradeResult;
+  /** Share of a window (0..1) a debuff of `durationS`, cast at t = 0 and every `cooldownS`, is up (M41). */
+  debuffUptime(durationS: number, cooldownS: number, windowS: number): number;
   /** The build's own active `target: 'enemy'` modifiers (without the parry amp and without `input.targetMods`). */
   targetDebuffs(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): TargetMod[];
   computeBuild(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft): BuildReport;

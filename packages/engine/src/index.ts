@@ -6,6 +6,7 @@ import type { EngineApi } from '@dbm/schema';
 import { computeBuild as compute, sweep as sweepImpl } from './compute.ts';
 import { targetDebuffs as debuffsImpl } from './debuffs.ts';
 import { fightDamage as fightImpl } from './fight.ts';
+import { debuffUptime as uptimeImpl, laneTrade as laneImpl } from './lane.ts';
 import { computeTierVariants as variantsImpl, effectiveHp as ehpImpl, measure as measureImpl } from './measures.ts';
 
 export const computeBuild: EngineApi['computeBuild'] = compute;
@@ -15,3 +16,5 @@ export const measure: EngineApi['measure'] = measureImpl;
 export const effectiveHp: EngineApi['effectiveHp'] = ehpImpl;
 export const computeTierVariants: EngineApi['computeTierVariants'] = variantsImpl;
 export const targetDebuffs: EngineApi['targetDebuffs'] = debuffsImpl;
+export const laneTrade: EngineApi['laneTrade'] = laneImpl;
+export const debuffUptime: EngineApi['debuffUptime'] = uptimeImpl;

@@ -154,6 +154,11 @@ export interface CoreResult {
   meta: FightMeta;
   /** The build's own enemy-side mods: no parry amp, none from `input.targetMods`. */
   ownEnemyMods?: EnemyMod[];
+  /**
+   * M41: an owned item's `AbilityDuration` and `AbilityCooldown` at the build's stats (cooldown after M18), for the uptime of
+   * its enemy-output debuffs. Null when the build does not own the item or the item lacks either prop (A126: always on).
+   */
+  itemTiming?: (itemKey: string) => { durationS: number; cooldownS: number } | null;
 }
 
 /** Everything `computeTierVariants` resolves once for an item set. */
@@ -929,9 +934,20 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
 
   const approximate = sources.some((s) => s.approximate || s.modelStatus === 'auto' || s.modelStatus === 'unmodelled') || unmodelled.length > 0;
 
+  // M41: debuff timing of an owned item, resolved on demand (only lane mode asks)
+  const itemTiming = (itemKey: string): { durationS: number; cooldownS: number } | null => {
+    const o = itemOwners.find((x) => x.key === itemKey);
+    if (!o || !('AbilityDuration' in o.props) || !('AbilityCooldown' in o.props)) return null;
+    const durationS = resolveValue(o, { prop: 'AbilityDuration' }, ctx).value;
+    const c = resolveValue(o, { prop: 'AbilityCooldown' }, ctx).value;
+    const itemCdPct = !('AbilityChargeUpTime' in o.props) ? stats.item_cooldown_pct.value : 0; // M18
+    return { durationS, cooldownS: c * Math.max(0, 1 - itemCdPct / 100) };
+  };
+
   return {
     meta,
     ownEnemyMods: res.enemyMods,
+    itemTiming,
     report: {
       heroKey: hero.key,
       stats,

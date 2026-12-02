@@ -77,7 +77,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
       'One thread burst per cast for Damage (flat, it has no spirit scaling in the data). ' +
       'Not counted: the spirit damage each bullet adds while Baba holds stolen spirit (MagicDamagePerBullet for DebuffDuration after a hit; T1 raises it) (AE4). ' +
       'Not counted: the stolen spirit power itself (TechPowerGain x StolenSpiritEffectiveness% per hit, up to MaxStacks) (AE5). ' +
-      'Not counted: the T3 extra charge (AE6, R8: one cast per cooldown).',
+      'Charges (M53): T3 makes it 2 charges, AbilityCooldownBetweenCharge apart, one burst each.',
   },
 
   /** Granny Long Legs: one heavy-melee ground pound per cast. Further kicks and pounds need a melee rate. */
@@ -190,20 +190,37 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
       'The old automatic one-hit row (BaseDamage, x30 at T3) is removed.',
   },
 
-  /** Itani Lo Sahn: the impact and the delayed hit. The low-health bonus waits for AE7. */
+  /**
+   * Itani Lo Sahn: the impact and the delayed hit. Stage 2 (AE7, M51): the delayed hit's +BonusDamagePercent% against
+   * targets at or below LowHealthEnemyThresholdPct health (card: "bonus damage against half-health enemies"), off at the
+   * default 100% target health.
+   */
   ability_fencer_ultimate: {
     source: APOLLO,
     damage: [
       // M49 + ASSUMPTION(A157): "Apollo must channel Itani Lo Sahn for AbilityCastDelay s" before the lunge (page); no shooting then
       hit('impact', 'Impact', 'ImpactDamage', { approximate: false, assumptions: ['A157'], channelProp: 'AbilityCastDelay' }),
-      hit('delayed', 'Delayed damage', 'DelayedDamage', { approximate: true }),
+      {
+        ...hit('delayed', 'Delayed damage', 'DelayedDamage', { approximate: false }),
+        multipliers: [{ pct: { prop: 'BonusDamagePercent' }, condition: 'ability.ability_fencer_ultimate.low_health', minTier: 0 }],
+      },
     ],
     modifiers: [],
-    conditions: [],
+    conditions: [
+      {
+        kind: 'context',
+        id: 'ability.ability_fencer_ultimate.low_health',
+        label: 'Target at or below the low-health threshold',
+        source: 'targetHealthPct',
+        op: 'lte',
+        threshold: { prop: 'LowHealthEnemyThresholdPct' },
+      },
+    ],
     modelNotes:
       'Both hits land on the target: the impact on the slash and the delayed hit when the time slow ends. ' +
-      'Not counted: the delayed hit\'s +BonusDamagePercent% against targets below LowHealthEnemyThresholdPct health (AE7). ' +
-      'T3 only raises BonusDamagePercent in the data (its text is a placeholder that reads as max-health damage), so T3 changes nothing counted here. ' +
+      'The delayed hit deals +BonusDamagePercent% when the target\'s health is at or below LowHealthEnemyThresholdPct (50%), read ' +
+      'from the target health setting before the hit (off at the default 100%). ' +
+      'T3 only raises BonusDamagePercent in the data (+60, to 120; its text is a placeholder that reads as max-health damage). ' +
       'The time slow\'s damage reduction (IncomingDamageReductionPercent) cuts other damage taken during the slow; it is not modelled.',
   },
 
@@ -231,7 +248,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     modelNotes:
       'One ghoul explodes on the target per cast for Damage (ghouls explode near heroes and only melee troopers, page). ' +
       'Not counted: further ghouls; the gravestone summons SummonBurstCount every SummonFrequency for AbilityDuration, but neither page nor card says how many reach one target (R5). ' +
-      'Not counted: T3\'s +CurrentHealthDamagePercentage% current health on ghoul death (AE10). ' +
+      'Not counted: T3\'s +CurrentHealthDamagePercentage% of current health on death (the card), because the prop has no card ' +
+      'type and neither page nor card names its damage type (gate ruling S11, R5). ' +
       'Not counted: BonusSpiritDamagePercentage and the per-stack spirit-resist props, whose meaning neither page nor card gives (R5).',
   },
 

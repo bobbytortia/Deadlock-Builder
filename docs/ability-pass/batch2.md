@@ -14,13 +14,21 @@ curated profile here is `approximate: true` because each ability leaves some par
 | citadel_ability_storm_cloud | curated (partial) | `cloud` dot | lightning strike (R5) |
 | ability_life_drain | curated (partial) | `drain` dot | T3 charges (AE6) |
 | ability_blood_shards | curated (partial) | `shards` instant × shards | Malice amp stacks (AE5) |
-| citadel_ability_shieldedsentry | curated (partial) | `turret` dot, continuous | T2 charges (AE6), T3 fire rate (AE7), falloff |
+| citadel_ability_shieldedsentry | curated (partial) | `turret` dot, continuous, zone | T2 charges (AE6), T3 fire rate (AE7), falloff |
 | citadel_ability_rocket_barrage | unmodelled | none | rockets (AE7) |
 | ability_magician_magicbolt | curated (partial) | `bolt` instant (minimum) | travel growth (R5), assistant copy (AE7) |
 | ability_viper_debuffdagger | curated (partial) | `dagger` instant | charges (AE6), stack damage (AE6, AE7), T2 shred (AE5) |
 | ability_viper_venom | curated (partial) | `venom` instant (full-health value) | missing-health growth (AE8), T3 build-up (AE8, AE9) |
 | ability_viper_petrifybola | curated (partial) | `explosion` instant | PetrifyDamage (R5, open question) |
 | citadel_ability_shiv_dagger | curated (partial) | `bleed` dot | extra stacks from charges (AE6), rage % (R5) |
+
+## Gate rulings applied
+
+- **Stationary summons are zones (amends R7; review of batch 2).** A stationary summon that damages targets inside its
+  range, such as McGinnis's Mini Turret, counts as an area the target can walk out of. Its damage row gets `zone: true`,
+  and M42's time in ground effects (`combat.groundStaySeconds`, default 1.5 s) limits each use. The reason: the target can
+  leave the turret's range, the turret retargets, and it can be destroyed, so counting the full lifetime per use is too
+  generous.
 
 ## Per ability
 
@@ -46,14 +54,17 @@ curated profile here is `approximate: true` because each ability leaves some par
   `DamageInterval`. The page confirms each tick deals that fraction of the per-second figure.
 - **Not a zone:** the cloud is centred on Seven while he channels (an aura on the caster, R7). The target stays in it and
   in line of sight for the full channel (AP4, AP5).
-- **Left out:** `LightningStrikeDamage`. Neither the page nor the card says when strikes fall or how many there are, so
-  it is not counted (R5; the classification table proposed the same).
+- **Left out:** `LightningStrikeDamage`. The data does have `LightningStrikes` = 1 (unit unknown) and
+  `LightningStrikeDelay` 0.25 s, and the strike has its own `LightningStrikeRadius`. But nothing states when in the
+  channel the strike falls or where it lands, so whether it hits the target is unknown and it is not counted (R5).
 - **Data oddity:** 7 s ÷ 0.3 s is not a whole number, so A5 gives 23 ticks (6.9 s of damage) at base and 46 at T2 (14 s).
 
 ### Life Drain (Lady Geist, slot 2)
 - **Counted:** a spirit DoT of `LifeDrainPerSecond` per second over `AbilityDuration`, ticking every `TickRate`. It is a
-  tether, not a ground area. The page says the tether holds even out of sight or past max range, so the target is
-  drained for the whole duration (AP5).
+  tether, not a ground area.
+- **Assumption (AP5), not page-stated:** the target stays in line of sight and within range for the whole duration. The
+  card drains only while both hold. The page says only that the tether stays attached outside them, not that it keeps
+  draining.
 - **Left out:** the T3 charges (AE6, R8). T3's spirit-scale increase is counted: the engine adds the delta's 0.45 scale
   (the test checks this at T3).
 - **Data oddity:** the T3 text says "+2 charges" while the delta is `AbilityCharges` +3 on an ability with no base
@@ -64,18 +75,22 @@ curated profile here is `approximate: true` because each ability leaves some par
 - **Left out:** each shard's Malice stack, which amplifies Geist's damage on the target (`VulnerabilityPerStack`% per
   stack, up to `MaxStacks`, for `DebuffDuration`). That needs an ability modifier with stacks (AE5). The health cost and
   the slow are out of scope.
+- **AP3 is weaker at T2:** T2 raises the shard count from 3 to 7 and widens the spread from 6° to 28°
+  (`SpreadAngleDegrees` +22). So the assumption that every shard hits one target holds less well at T2 than at base.
 - **Data oddity:** `NumBloodShards` and `VulnerabilityPerStack` have unit `unknown` (a count and a percent). At T2 there
   are 7 shards but at most 5 stacks; this matters only for AE5.
 
 ### Mini Turret (McGinnis, slot 1)
-- **Counted:** one turret per cooldown shoots the target at `TurretDPS` per second for its whole `TurretLifetime`. The
-  card labels the figure as DPS. The DoT is continuous (`tickInterval: null`) because the page does not say what
-  `TickRate` is, and the turret's shots may not follow it. Overlapping turrets stack in the fight (M38).
+- **Counted:** one turret per cooldown shoots the target at `TurretDPS` per second (the card calls the figure DPS). The
+  DoT is continuous (`tickInterval: null`) because the page does not say what `TickRate` is, and the turret's shots may
+  not follow it. By the gate ruling above, the row is a zone (M42). Each use counts `TurretDPS` × min(`TurretLifetime`,
+  stay): 99 at 100 spirit power with the default 1.5 s stay, and 1980 at the 30 s maximum stay (the stay setting cannot
+  reach the 35 s lifetime).
 - **Left out:** the T2 charges (AE6); the T3 +25% turret fire rate (`AttackSpeedMult` 100 → 125, a percent on the DPS,
   AE7); the falloff between `TurretAttackFalloffStart` and `TurretAttackFalloffEnd`. That falloff is measured from the
   turret, not from McGinnis, so the hero falloff flag would be wrong. The target is assumed within 20 m of the turret.
-- **Proposed assumption:** "A Mini Turret targets the enemy hero for its whole lifetime from within its full-damage range
-  (20 m); its DPS is continuous." (new, A136+)
+- **Proposed assumption:** "A Mini Turret damages the enemy hero continuously while the target stays in its range (the
+  ground stay, A134), from within its full-damage range (20 m)." (new, A136+)
 
 ### Heavy Barrage (McGinnis, slot 4): unmodelled
 - Rockets fall at `GrenadesPerSecond` per second for `AbilityDuration`, each `DamagePerRocket`, on a chosen spot. A pulse
@@ -121,8 +136,8 @@ curated profile here is `approximate: true` because each ability leaves some par
 - **Counted:** the explosion's `Damage` (the auto row, re-added).
 - **Left out:** `PetrifyDamage` on a direct hit. The open question from the classification table still stands: is it
   added to `Damage` or does it replace it? And does the petrify block (`PetrifyDamageBreakThreshold`) absorb other damage
-  in the combo? The card's wording ("Direct hits deal Additional Damage and Petrify instead") reads as added, with the
-  petrify replacing the slow. But the gate did not rule, so per R5 it is not counted.
+  in the combo? The card's wording suggests a direct hit deals extra damage on top of the explosion, with the petrify taking the place
+  of the slow. But the gate did not rule, so per R5 it is not counted.
 - **Ruling needed:** if the gate accepts "added", this becomes a second `instant` (`PetrifyDamage`) behind a toggle
   "Direct hit", default off (an aim outcome, AP2), from tier 0 (T1 +49.5).
 
@@ -130,6 +145,8 @@ curated profile here is `approximate: true` because each ability leaves some par
 - **Counted:** one knife per cooldown gives one bleed stack: `BleedDPSPerStack` per second, ticking every `BleedTickRate`
   (1 s) for `BleedDuration`. The page says it ticks once per second for the listed per-stack DPS.
 - **Replaced:** the auto row read `ImpactDamage`, which is 0 with a 0 scale. It is dropped.
+- **Data oddity:** `BleedDPSPerStack` has unit `flat` in the dataset, but the page (and its card label "Bleed DPS Per
+  Knife") makes it a per-second figure. The row reads it as per second.
 - **Left out:** extra stacks from the other charges (AE6, R8). `FullRageCurrentHealthDamagePct` is also out, because
   neither page nor card says when it applies (R5; the classification table proposed the same). Once ruled, it is AE10 or
   a `percent_health` of current.
@@ -143,4 +160,5 @@ curated profile here is `approximate: true` because each ability leaves some par
   the engine can express the growth." This covers Vexing Bolt and Lethal Venom.
 
 ## Mechanics
-No new mechanic. Every row uses existing `instant` and `dot` shapes; Lightning Ball uses M42.
+No new mechanic. Every row uses existing `instant` and `dot` shapes. Lightning Ball and Mini Turret use M42 (the turret
+by the gate ruling above).

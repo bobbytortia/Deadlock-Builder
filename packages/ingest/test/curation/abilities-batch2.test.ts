@@ -57,11 +57,12 @@ describe('batch 2 shape', () => {
     }
   });
 
-  it('only Lightning Ball is a ground zone', () => {
+  it('only Lightning Ball and Mini Turret (gate ruling: stationary summon) are zones', () => {
+    const zones = new Set(['citadel_ability_lightning_ball', 'citadel_ability_shieldedsentry']);
     for (const [k, c] of Object.entries(B)) {
       for (const d of c.damage) {
         const zone = (d as { zone?: true }).zone === true;
-        expect(zone, `${k}.${d.id}`).toBe(k === 'citadel_ability_lightning_ball');
+        expect(zone, `${k}.${d.id}`).toBe(zones.has(k));
       }
     }
   });
@@ -141,15 +142,22 @@ describe('Lady Geist', () => {
 });
 
 describe('McGinnis', () => {
-  it('Mini Turret T0, SP 100: 66 per second for 35 s = 2310 (continuous)', () => {
-    // TurretDPS 24 + 0.42 x 100 = 66; TurretLifetime 35 s
+  // Zone (M42), continuous: each use deals dps x L, L = min(TurretLifetime, groundStaySeconds).
+  it('Mini Turret T0, SP 100, default 1.5 s stay: 66 x 1.5 = 99', () => {
+    // TurretDPS 24 + 0.42 x 100 = 66; L = min(35, 1.5) = 1.5
     const r = abilityRow(B, 'citadel_ability_shieldedsentry', 'turret', { tier: 0, spiritPower: 100 });
     expect(r.perSecond).toBeCloseTo(66, 6);
-    expect(r.perUse).toBeCloseTo(2310, 6);
+    expect(r.perUse).toBeCloseTo(99, 6);
   });
-  it('Mini Turret T3, SP 0: 34 x 47 = 1598 (the T3 fire rate is not counted)', () => {
-    // TurretDPS 24 + 10 (T1) = 34; lifetime 35 + 12 (T3) = 47 s
-    expect(abilityRow(B, 'citadel_ability_shieldedsentry', 'turret', { tier: 3, spiritPower: 0 }).perUse).toBeCloseTo(1598, 6);
+  it('Mini Turret T0, SP 100, full stay setting (30 s, the maximum): 66 x 30 = 1980', () => {
+    // L = min(35, 30) = 30: the stay setting tops out at 30 s, below the 35 s lifetime
+    expect(abilityRow(B, 'citadel_ability_shieldedsentry', 'turret', { tier: 0, spiritPower: 100, combat: FULL_STAY }).perUse)
+      .toBeCloseTo(1980, 6);
+  });
+  it('Mini Turret T3, SP 0, 30 s stay: 34 x 30 = 1020 (the T3 fire rate is not counted)', () => {
+    // TurretDPS 24 + 10 (T1) = 34; lifetime 35 + 12 (T3) = 47 s; L = min(47, 30) = 30
+    expect(abilityRow(B, 'citadel_ability_shieldedsentry', 'turret', { tier: 3, spiritPower: 0, combat: FULL_STAY }).perUse)
+      .toBeCloseTo(1020, 6);
   });
 });
 

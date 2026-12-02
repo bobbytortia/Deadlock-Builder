@@ -104,12 +104,14 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Channelled spirit DoT: DPS per second, dealt every DamageInterval s for AbilityChannelTime (T2 +7 s, T3 +65 DPS); the ' +
-      'full channel with the target inside and in line of sight throughout (AP4, AP5). Not counted: LightningStrikeDamage, as ' +
-      'neither the page nor the card says when or how often strikes fall (R5).',
+      'full channel with the target inside and in line of sight throughout (AP4, AP5). Not counted: LightningStrikeDamage. The ' +
+      'data has LightningStrikes = 1 and LightningStrikeDelay 0.25 s, but nothing states when in the channel the strike falls ' +
+      'or where (it has its own LightningStrikeRadius), so whether it hits the target is unknown (R5).',
   },
 
-  // Lady Geist, Life Drain (slot 2). A tether, not a ground area (R7); the page says it holds even out of sight or range, so
-  // the target stays drained for the whole duration (AP5). LifeDrainPerSecond is per second (card), dealt every TickRate s.
+  // Lady Geist, Life Drain (slot 2). A tether, not a ground area (R7). The card says the target must be in sight and in range to
+  // be drained (the page: the tether itself stays attached outside them); a drain for the whole duration is assumption AP5.
+  // LifeDrainPerSecond is per second (card), dealt every TickRate s.
   ability_life_drain: {
     source: GEIST,
     damage: [
@@ -129,7 +131,8 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Spirit DoT on the tethered target: LifeDrainPerSecond per second, every TickRate s, for AbilityDuration (T1 +13 DPS, ' +
-      'T2 +2.5 s, T3 +0.45 spirit scaling). Not counted: the T3 charges (AE6; one cast per cooldown, R8). Healing is out of scope.',
+      'T2 +2.5 s, T3 +0.45 spirit scaling). Assumed (AP5): the target stays in sight and within range for the whole duration; ' +
+      'the card drains only then, and the page says only that the tether stays attached. Not counted: the T3 charges (AE6; one cast per cooldown, R8). Healing is out of scope.',
   },
 
   // Lady Geist, Malice (slot 3). Each shard is one spirit hit of HealthToDamage (card "Damage"); every shard lands on the one
@@ -157,7 +160,9 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
   },
 
   // McGinnis, Mini Turret (slot 1). Card: "Turret DPS", spirit damage per second until the turret expires. The page does not say
-  // what TickRate is (shot interval or not), so the DoT is continuous (dps x lifetime), no tick rounding.
+  // what TickRate is (shot interval or not), so the DoT is continuous, no tick rounding. Gate ruling (amends R7): a stationary
+  // summon that damages targets in its range is an area the target can walk out of, so the row is a zone (M42): each use
+  // counts dps x min(TurretLifetime, combat.groundStaySeconds).
   citadel_ability_shieldedsentry: {
     source: MCGINNIS,
     damage: [
@@ -171,13 +176,15 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         dps: { prop: 'TurretDPS' },
         duration: { prop: 'TurretLifetime' },
         tickInterval: null,
+        zone: true,
       },
     ],
     modifiers: [],
     conditions: [],
     modelNotes:
-      'One turret per cooldown shoots the target for its whole TurretLifetime at TurretDPS per second (continuous: the page does ' +
-      'not say what TickRate is). Not counted: the T2 extra charges (AE6, R8); the T3 +25% turret fire rate (AttackSpeedMult, ' +
+      'One turret per cooldown shoots the target at TurretDPS per second (continuous: the page does not say what TickRate is) ' +
+      'for as long as the target stays in its range, at most TurretLifetime. By gate ruling a stationary summon is an area the ' +
+      'target can leave (M42), so each use counts the ground-stay time (default 1.5 s), not the whole lifetime. Not counted: the T2 extra charges (AE6, R8); the T3 +25% turret fire rate (AttackSpeedMult, ' +
       'a percent on the DPS, AE7); the falloff from TurretAttackFalloffStart to TurretAttackFalloffEnd measured from the turret ' +
       '(the target is assumed within 20 m of it).',
   },

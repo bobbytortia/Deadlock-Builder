@@ -28,7 +28,8 @@ import { NON_APPROX, effectivePellets, reloadSeconds, weaponSource } from './sou
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates, StatsResult } from './stats.ts';
 import { uniq } from './trace.ts';
-import type { ActiveMod, EnemyMod, Env, Owner } from './types.ts';
+import { NO_WEAPON_SCALE } from './types.ts';
+import type { ActiveMod, EnemyMod, Env, Owner, ResolveCtx } from './types.ts';
 import { abilityWarnings } from './validate.ts';
 
 const MAX_ITEMS = 12;
@@ -116,8 +117,9 @@ function matchesAbility(
     case 'slot_condition':
       return condValue(f.condition).stacks === o.slot;
     case 'charged': {
-      // E19: charges come from the AbilityCharges prop at the current upgrade tier
-      const c = resolveValue(o, { prop: 'AbilityCharges' }, { sp: 0, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 });
+      // E19: charges come from the AbilityCharges prop at the current upgrade tier (no stats, M54: no weapon or melee figures;
+      // the filter decides which modifiers make the stats, so it cannot read them)
+      const c = resolveValue(o, { prop: 'AbilityCharges' }, { sp: 0, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE });
       return c.value > 0;
     }
   }
@@ -356,7 +358,8 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   const defOwner = new Map<string, Owner>();
   for (const c of dataset.globalConditions) defs.set(c.id, c);
   for (const o of owners) for (const c of o.conditions) { defs.set(c.id, c); defOwner.set(c.id, o); }
-  const condCtx = { sp: 0, boons: input.boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 };
+  // condition thresholds resolve at zero stats, and (M54) with no weapon or melee figures: the stats depend on the conditions
+  const condCtx: ResolveCtx = { sp: 0, boons: input.boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE };
   const condValue = (id: string) => {
     const def = defs.get(id);
     if (!def) return { on: false, stacks: 0, isStacks: false };
@@ -976,16 +979,24 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     const yes = { hit: true, taints: true };
     const no = { hit: false, taints: false };
     switch (stat) {
-      case 'weapon_damage_pct': case 'flat_weapon_damage': case 'headshot_flat_damage': case 'fire_rate_pct':
+      case 'weapon_damage_pct':
+        // M54: weapon % also reaches a row whose props carry a weapon or melee scale (melee at 50%, through L and H)
+        return isWeaponRow(s) || isBulletProc(s) || rowScales(s, 'melee', 'heavy_melee', 'weapon_damage_increase', 'weapon_power') ? yes : no;
+      case 'flat_weapon_damage': case 'headshot_flat_damage': case 'fire_rate_pct':
       case 'clip_size_pct': case 'clip_size_flat': case 'bullet_speed_pct': case 'falloff_range_pct':
       case 'crit_bonus_scale_pct': case 'reload_time_pct':
         return isWeaponRow(s) || isBulletProc(s) ? yes : no;
-      case 'melee_damage_pct': case 'heavy_melee_damage_pct':
-        return isMeleeRow(s) ? yes : no;
+      case 'melee_damage_pct':
+        return isMeleeRow(s) || rowScales(s, 'melee', 'heavy_melee') ? yes : no; // M54: through L and H
+      case 'heavy_melee_damage_pct':
+        return isMeleeRow(s) || rowScales(s, 'heavy_melee') ? yes : no; // M54: through H
       case 'spirit_power': case 'spirit_power_pct': {
-        // by the row's actual scaling: a referenced prop with a spirit scale, heavy melee's hero scaling, or the weapon's (A8)
+        // by the row's actual scaling: a referenced prop with a spirit scale, heavy melee's hero scaling, or the weapon's (A8);
+        // M54: a heavy_melee scale reads H (hero heavy melee spirit scaling), a weapon_power scale reads B (bullet spirit scaling)
         if (isWeaponRow(s)) { const k = hero.spiritScaling; return k.bulletDamage !== 0 || k.roundsPerSecond !== 0 || k.fireRatePct !== 0 || k.clipSize !== 0 ? yes : no; }
         if (s.origin.kind === 'melee_heavy') return hero.spiritScaling.heavyMelee !== 0 ? yes : no;
+        if (hero.spiritScaling.heavyMelee !== 0 && rowScales(s, 'heavy_melee')) return yes;
+        if (hero.spiritScaling.bulletDamage !== 0 && rowScales(s, 'weapon_power')) return yes;
         return rowScales(s, 'spirit') ? yes : no;
       }
       case 'ability_duration_pct': return rowDuration(s) ? yes : no;

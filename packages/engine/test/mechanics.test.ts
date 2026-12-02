@@ -4,10 +4,11 @@ import { makeFixture } from '../../schema/src/__tests__/fixture.ts';
 import { computeBuild } from '../src/index.ts';
 import { combineMultiplicative, critMultiplier, damageTakenFactor, falloffScale } from '../src/mitigation.ts';
 import { resolveValue } from '../src/resolve/index.ts';
+import { NO_WEAPON_SCALE } from '../src/types.ts';
 import type { Owner } from '../src/types.ts';
 import { build } from './helpers.ts';
 
-const ctx = (sp: number) => ({ sp, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 });
+const ctx = (sp: number) => ({ sp, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE });
 const owner = (props: Owner['props'], upgrades: Owner['upgrades'] = [], state = 0): Owner => ({
   kind: 'ability', key: 'x', name: 'x', props, upgrades, state, slot: 1, modelStatus: 'curated', modelNotes: null,
   conditions: [], damage: [], modifiers: [],

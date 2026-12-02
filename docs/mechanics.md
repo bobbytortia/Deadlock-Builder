@@ -533,8 +533,12 @@ any hero in today's dataset):
 - every prop a damage profile reads (abilities at every upgrade tier, A6, read with the engine's own step `applyUpgradeDelta`
   so a scale-only `Multiply` scales the existing coefficient as in the engine, and items): spirit, duration, range, radius and
   max-charges coefficients are ≥ 0 on damage inputs (amount, hits, DPS, per-pulse, percent, extra targets, % of hit, ramp, crit
-  bonus, chance, build-up per hit, duration); tick and pulse intervals do not scale; cooldowns (a profile's cooldown,
-  `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit coefficients ≤ 0, no other scale);
+  bonus, chance, build-up per hit, duration); **M54:** `melee`, `heavy_melee`, `weapon_damage_increase` and `weapon_power`
+  coefficients are ≥ 0 on damage inputs at every reachable tier (Puddle Punch's T3 `Damage` was −24 before the A6 fix; any
+  negative one makes the bound +∞ unless the ability is left `unmodelled`, whose props no row reads), and when a damage input
+  carries a `heavy_melee` scale the hero's heavy melee spirit scaling is ≥ 0; tick and pulse intervals do not scale; cooldowns
+  (a profile's cooldown, `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit
+  coefficients ≤ 0, no other scale, a weapon or melee scale included);
   an ability's gap between charges (`AbilityCooldownBetweenCharge`, M53) follows the same rule (it is not cut by cooldown
   reduction, so in practice it is fixed; a gap that grew with spirit power would give fewer casts at the ceiling);
   item props scale only with spirit power and boons;
@@ -628,10 +632,24 @@ bonus scale); M8 (damage taken rises with shred; with Armor Piercer and a resist
 the proc form 1 + Σshred is at least the normal form; with a negative resist the chance is dropped and one shred piece makes
 the normal form at least both forms, and past 100 shred there is no bound); M9; M11 (steps); M18; A14 and A15 (by M40.1);
 M19; M22 (linear in a non-decreasing triggering hit); M24–M26; and every row kind (ticks = floor(duration/interval) rise with
-duration). The engine steps that are not monotone are replaced by envelopes in M40.6–M40.8.
+duration). **M54:** the figures an ability prop's weapon or melee scale reads are non-decreasing in the boosters: L = (base +
+boons) × (1 + 0.5 W/100) × (1 + M/100) and H = (base + boons + h·SP) × (1 + 0.5 W/100) × (1 + (M + HM)/100) rise with weapon % W,
+melee % M, heavy melee % HM and (h ≥ 0, M40.1) spirit power, each factor positive (the boosters' percentages are ≥ 0, penalties
+counting 0, M40.2); B = (bullet + boons + b·SP) × (1 + W/100) rises with W and (b ≥ 0, M40.1) spirit power, and leaves out flat
+weapon damage; weapon % is itself a booster stat (items plus the M11 investment step of the weapon booster's spend ceiling);
+boons are fixed by the souls. With the coefficients ≥ 0 (M40.1) base + c·L, base + c·H, base + c·W and B × burst × (1 + Σc/100)
+are non-decreasing, and the row's mitigation after them is unchanged. The engine pass reads them from the boosters' own
+stats, so no new envelope is needed. The engine steps that are not monotone are replaced by envelopes in M40.6–M40.8.
 
 **M40.5 Ability tiers.** With no ability modifiers (M40.1), an ability's rows depend only on its own tier and the stats, so the
-engine runs once per uniform tier vector [t, t, t, t] and reads each ability's rows at each tier it can reach alone. A sum that
+engine runs once per uniform tier vector [t, t, t, t] and reads each ability's rows at each tier it can reach alone. "The stats"
+include, since M54, the weapon and melee figures (L, H, B, weapon %): they come from the node's boosters, not from any
+ability, so the rule holds. The bound never reuses an ability row across nodes: every node's engine pass (the tier variants
+with its boosters) builds them again, and the engine's own caches key rows by the resolved stats. An ability row stays
+spirit delivery (M43) whatever its damage type, so in a Spirit build the weapon, melee and heavy melee boosters now raise the
+weighted ability sums, and in a Gun build those rows weigh 0 as before; both are the engine's own weights, so no step changes.
+Item relevance (spec 5.1, `relevance.ts`) keeps weapon and melee items for a hero with such scales in every measure that reads
+ability rows and every build type, so no completion that owns them is dropped before the bound sees it. A sum that
 separates by ability (the combo's ability per-use × charges, the fight's ability casts) is maximised exactly over the problem's valid tier
 sets: tighter than spec 6.6.1's "each ability at its best tier on its own", and valid. Terms that couple abilities (extra casts,
 ability-triggered procs, the largest triggering hit) use each ability's best reachable tier on its own, summed over the best
@@ -910,7 +928,7 @@ An ability whose main damage is expressible today is curated now; any part that 
 ruling is left out and named in the ability's `modelNotes` as "Not counted: … (AEn)" or "(R5)" with the reason. Every
 profile of a curation that leaves a part out is `approximate: true`. Two batch rules follow from "nothing is guessed":
 - An amount with a `melee`, `heavy_melee`, `weapon_damage`, `weapon_damage_increase` or `weapon_power` scale (A16: not resolved
-  today) is never curated as its flat base alone, since that silently drops the larger part. Only a separate spirit prop of
+  at Stage 1; M54 resolves all but `weapon_damage`) is never curated as its flat base alone, since that silently drops the larger part. Only a separate spirit prop of
   its own is curated (Rend's `BonusDamage`, Bashdown's shockwave, Chimera Mk1's `ExplosionDamage`, Jettison Fuel's
   `ScorchDamage`, A153); with no such prop the ability is `unmodelled` (Puddle Punch, Gutshot, Scrap Grenade).
 - A curation replaces the ability's automatic rows entirely; an auto row that is still right is re-added in the curation.
@@ -1098,6 +1116,48 @@ an ability makes in a fight window and in the combo.
 - Each charged row carries `charges: { count, gapSeconds }` in the report and a trace step "N charge(s), at least g s apart".
   Tests: `packages/engine/test/charges.test.ts`; the bound with `chargesStack: false` equals the uncharged
   case (`soundness.test.ts`, "S17").
+
+## M54. Weapon and melee scales on ability values (AE2) (`scaling`, `weapon_damage`; gate rulings S1–S4)
+Wiki (Scaling rev 108383, Weapon Damage rev 246828 § Weapon Damage Scaling, Melee Damage 246822, Abilities 218990 § Melee Damage,
+Module:Abilities/card 215364; research and the worked card numbers in `docs/ability-pass/stage2-research.md` § 2). Every
+ability prop, curated or auto, wherever `resolveValue` reads it (rows, conditions' ability values, the unmodelled values
+list), resolves these scale types from the hero's own weapon and melee figures:
+- **`melee` (S1):** value = base + coef × L. **`heavy_melee`:** value = base + coef × H. L and H are the hero's light and heavy
+  melee before mitigation, built by the same function as the `melee.light` / `melee.heavy` rows (`meleeFigure`): (base + per
+  boon × boons [+ the hero's heavy melee spirit scaling × SP, A8]) × (1 + 0.5 × weapon %/100) × (1 + (melee % [+ heavy melee %,
+  A23])/100) (M5, A17). No flat weapon damage, no crit, no falloff inside the scale. Rend 1.2 × 51.5 = 61.8; Bashdown 0.9 × 50 =
+  45; Exploding Uppercut 0.01 + 63 = 63.01; the T3 switch to heavy melee (A6 note above): Rend T3 `Damage` 0 and
+  `DamageHeavyMelee` 0.55 × 120 = 66, Puddle Punch T3 `DamageHeavyMelee` 40 + 0.6 × 116 = 109.6. The value carries the
+  assumptions that change L or H in the build (A17 when weapon % or melee % is not 0, A8 with spirit power and hero heavy melee
+  scaling, A23 with a heavy melee %); with none it is exact.
+- **`weapon_damage_increase` (S2, reading W1):** value = base + coef × weapon %, the `weapon_damage_pct` stat in percent points
+  (items, weapon investment, active conditional weapon items, the what-if extra; A1). No boons, no flat weapon damage.
+  Gutshot at 50%: 60 + 0.7 × 50 = 95. Always `approximate` with A158 (no wiki number confirms the reading).
+- **`weapon_power` (S3, reading P1):** a prop with one or more `weapon_power` scales is B × burst × (1 + Σcoef/100) in place of
+  its base (the card adds no base), then its other scales as usual. B = the primary weapon's per-bullet damage without flat
+  weapon damage (M3: (bullet + per boon × boons [+ A8 spirit part]) × (1 + weapon %/100)), burst = `bulletsPerBurst`. Kinetic
+  Carbine: Min 7.07 × 5 × 1.1 = 38.885, Max 7.07 × 5 × 2.1 = 74.235, T3 (+40 appended) 7.07 × 5 × 2.5 = 88.375. Always
+  `approximate` with A159.
+- **`weapon_damage` (S4, reading D1):** a category marker, no numeric effect: base + its other scales; still noted under A16
+  (with `healing`, `damage`, `parry_cd`).
+- **Order, no cycle.** L, H, B and weapon % come from the resolved stats (M2, M3, M5), which are built from modifier values
+  resolved with no weapon or melee figures; ability props are read only after. Contexts that deliberately resolve "at zero
+  stats" (modifier values, condition thresholds, the M19 charged check) read every weapon and melee figure as 0. An ability's
+  own stats (M19 `appliesTo`) give its own L, H, B and weapon %.
+- **Mitigation afterwards, once.** The scaled amount is the row's amount; its damage type, amps, resist, crit and falloff then
+  apply as for any row. No step after the scale multiplies an ability row by weapon % or melee % (weapon % enters only the
+  weapon row, M3, and the melee rows, M5; amps are enemy-side, M9), so a melee- or weapon-scaled row counts weapon % once.
+- **Assumption propagation.** A weapon %, melee % or heavy melee % modifier's assumptions reach an ability row whose props carry
+  a matching scale; spirit power's reach a `heavy_melee` row when the hero's heavy melee scales with spirit power and a
+  `weapon_power` row when its bullet damage does.
+- Rows that read these scales today: Grapple Arm (Bebop, auto, melee 0.7: 0 → 44.1 at T0, no items), Leaping Slash (Calico,
+  auto, melee 0.8: 10 → 60.4), Consecrating Grenade impact (Venator, auto, weapon % 1.0) and Rule, Ratannia! (Rat King, auto,
+  weapon % 1.2): unchanged at 0 weapon %, approximate (A158). The curated and unmodelled abilities with such props (Rend,
+  Bashdown, Puddle Punch, Exploding Uppercut, Flying Slash, Boot Kick, Kinetic Carbine, Gutshot, Ira Domini, Scrap Grenade,
+  Chimera Mk1, Jettison Fuel, Fixation) show the values in their props and unmodelled lists; curation adds their rows (Tasks 5–7).
+- **Bound** (M40.1, M40.4): coefficients of these four types are ≥ 0 at every reachable tier on damage inputs and absent from
+  cooldowns, else the bound is +∞. Tests: `packages/engine/test/weapon-scales.test.ts` (hand-computed cases, the card numbers
+  above, three heroes pinned bit-identical); `packages/optimiser/test/soundness.test.ts` and `bound-property.test.ts` ("M54").
 
 ## A6 note (Stage 2, Task 3b, ruling S8). Scale-only `Multiply` on upgrade deltas
 Not a new formula: how a raw upgrade delta is read (A6). In `Data:AbilityData` a delta carries `Multiply` either on the entry

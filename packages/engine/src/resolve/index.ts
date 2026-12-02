@@ -2,13 +2,12 @@ import type { AssumptionId, ScaledValue, UpgradeDelta, ValueRef } from '@dbm/sch
 import { Trace, uniq } from '../trace.ts';
 import type { Owner, Resolved, ResolveCtx } from '../types.ts';
 
-/** Scale types that A16 says are not applied yet. */
+/**
+ * Scale types that A16 says are not applied. `weapon_damage` is a category marker with no numeric effect (M54, gate ruling S4);
+ * the others have no damage reading. `melee`, `heavy_melee`, `weapon_damage_increase` and `weapon_power` are applied (M54).
+ */
 const A16_TYPES = new Set([
   'weapon_damage',
-  'weapon_damage_increase',
-  'weapon_power',
-  'melee',
-  'heavy_melee',
   'healing',
   'damage',
   'parry_cd',
@@ -48,7 +47,8 @@ export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgrad
 
 /**
  * Resolve a ValueRef against an owner at its current upgrade state, then apply scaling.
- * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), A16 (not applied), M50 (product of refs).
+ * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), M54 (weapon and melee scales), A16 (not applied),
+ * M50 (product of refs).
  */
 export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Resolved {
   if ('product' in ref) {
@@ -85,10 +85,42 @@ export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Reso
   const notes: string[] = [];
   let approximate = false;
   if (sv.upgraded) assumptions.push('A6');
+  const w = ctx.weapon;
+
+  // M54 (S3, P1): Scaling § Kinetic Carbine. A prop with weapon_power scales is B × burst × (1 + Σcoef / 100) in place of its
+  // base (the card adds no base). ASSUMPTION(A159): the wiki card's reading, not the patch-note wording.
+  const wp = sv.scales.filter((s) => s.type === 'weapon_power');
+  if (wp.length > 0) {
+    const sum = wp.reduce((a, s) => a + s.coef, 0);
+    const v = w.bullet * w.bulletsPerBurst * (1 + sum / 100);
+    t.set(`Weapon power: ${round(w.bullet)} per bullet × ${w.bulletsPerBurst} per burst × (1 + ${round(sum)} / 100), the base not added (M54)`, v, { sourceKey: owner.key, citation: 'scaling', assumption: 'A159' });
+    assumptions.push('A159', ...w.bulletAssumptions);
+    approximate = true;
+  }
 
   // Additive scales first (they build the pre-multiplier value).
   for (const s of sv.scales) {
-    if (s.type === 'spirit') {
+    if (s.type === 'melee' || s.type === 'heavy_melee') {
+      // M54 (S1): Scaling, Abilities § Melee Damage: value = base + coef × the hero's light (heavy) melee before mitigation
+      const light = s.type === 'melee';
+      const m = light ? w.lightMelee : w.heavyMelee;
+      const add = s.coef * m;
+      if (add !== 0) {
+        t.add(`${light ? 'Light' : 'Heavy'} melee scaling: ${s.coef} × ${round(m)} ${light ? 'light' : 'heavy'} melee (M54)`, add, { sourceKey: owner.key, citation: 'scaling' });
+        const ma = light ? w.lightMeleeAssumptions : w.heavyMeleeAssumptions;
+        assumptions.push(...ma);
+        if (ma.length > 0) approximate = true;
+      }
+    } else if (s.type === 'weapon_damage_increase') {
+      // M54 (S2, W1): Weapon Damage § Weapon Damage Scaling: value = base + coef × weapon_damage_pct (percent points).
+      // ASSUMPTION(A158): no wiki number confirms the reading, so the value is approximate whenever the scale is there.
+      const add = s.coef * w.weaponDamagePct;
+      if (s.coef !== 0) {
+        t.add(`Weapon damage scaling: ${s.coef} × ${round(w.weaponDamagePct)}% weapon damage (M54)`, add, { sourceKey: owner.key, citation: 'weapon_damage', assumption: 'A158' });
+        assumptions.push('A158', ...(add !== 0 ? w.weaponDamageAssumptions : []));
+        approximate = true;
+      }
+    } else if (s.type === 'spirit') {
       // M1: spirit_power § Spirit scaling: value = base + SP × coef
       t.add(`Spirit scaling: ${s.coef} × ${round(ctx.sp)} SP`, s.coef * ctx.sp, { sourceKey: owner.key, citation: 'spirit_power' });
     } else if (s.type === 'power_increase') {

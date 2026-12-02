@@ -3,7 +3,7 @@ import { dpRoom, lpRoom } from '../src/index.ts';
 import type { Room } from '../src/index.ts';
 import { loadDataset } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
-import { CHARGES_HERO, FORMS_HERO, withAbilityForms, withChargedForms } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, SCALES_HERO, withAbilityForms, withChargedForms, withWeaponScales } from './abilityForms.ts';
 
 const ds = loadDataset();
 
@@ -131,6 +131,32 @@ describe('M53: the bound with ability charges', () => {
       const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 6000, soulsMax: 16000, heroes, always: ['upgrade_extra_charge', 'upgrade_rapid_recharge'], damage, measures: ['fight', 'combo'] });
       expect(res.violations).toEqual([]);
       expect(res.problems).toBe(4);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M54: the bound with weapon and melee scales on ability values', () => {
+  // Titan Round (weapon %) and Melee Charge (melee %, heavy melee %) always in the pool; random souls and items move weapon %,
+  // melee %, spirit power (heavy melee and bullet spirit scaling), cooldown and duration
+  const always = ['upgrade_titan_round', 'upgrade_melee_charge'];
+  it('is at least the brute-force optimum for a synthetic hero with every scale type, each build type', { timeout: 180_000 }, () => {
+    const data = withWeaponScales(ds);
+    for (const [seed, damage] of [[20261217, 'any'], [20261218, 'spirit'], [20261219, 'gun']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [SCALES_HERO], always, damage, measures: ['fight', 'fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+  it('is at least the brute-force optimum for real heroes whose rows read these scales (Bebop, Rat King, Venator, Calico)', { timeout: 180_000 }, () => {
+    const heroes = ['hero_bebop', 'hero_ratking', 'hero_priest', 'hero_nano'];
+    for (const [seed, damage] of [[20261220, 'any'], [20261221, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 4000, soulsMax: 16000, heroes, always, damage, measures: ['fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
     }
   });

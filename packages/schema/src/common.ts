@@ -52,7 +52,11 @@ export const Scale = z.object({
   type: ScaleType,
   /** Coefficient. For `spirit`: added value per point of spirit power. */
   coef: z.number().finite(),
-  /** Raw `Multiply: true`. When set, the value multiplies instead of adding (seen on some upgrade deltas). */
+  /**
+   * Raw `Multiply: true` on the Scale only (seen on some upgrade deltas). On an `add` delta such a scale multiplies the existing
+   * coefficient(s) of its type instead of being appended, and the delta's value still adds (A6, gate ruling S8). A `Multiply` on
+   * the whole entry is the delta's `op: 'multiply'` instead.
+   */
   multiply: z.boolean(),
 });
 export type Scale = z.infer<typeof Scale>;

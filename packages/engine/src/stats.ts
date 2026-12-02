@@ -15,7 +15,10 @@ import { StatKey as StatKeyEnum } from '@dbm/schema';
 import { resolveValue } from './resolve/index.ts';
 import { combineMultiplicative } from './mitigation.ts';
 import { Trace, uniq } from './trace.ts';
-import type { ActiveMod, BuildInput, EnemyMod, Owner, ResolveCtx } from './types.ts';
+import { meleeFigure } from './sources/melee.ts';
+import type { MeleeStats } from './sources/melee.ts';
+import { NO_WEAPON_SCALE } from './types.ts';
+import type { ActiveMod, BuildInput, EnemyMod, Owner, ResolveCtx, WeaponScaleInputs } from './types.ts';
 
 /** Stats that describe the enemy side; they come from `target: 'enemy'` modifiers. */
 export const ENEMY_STATS: ReadonlySet<StatKey> = new Set<StatKey>([
@@ -77,7 +80,8 @@ export interface StatsArgs {
   active: ActiveMod[];
 }
 
-const zeroCtx = (boons: number): ResolveCtx => ({ sp: 0, boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 });
+/** Modifier values resolve with no stats (M2's first pass) and, deliberately, no weapon or melee figures (M54: they are built from these values). */
+const zeroCtx = (boons: number): ResolveCtx => ({ sp: 0, boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE });
 
 export function resolveStats(a: StatsArgs): StatsResult {
   const { dataset, hero, input, items, active } = a;
@@ -238,6 +242,33 @@ export function resolveStats(a: StatsArgs): StatsResult {
     notApplied.push('headshot_flat_damage is not applied (no placement rule in mechanics.md)');
   }
 
+  // weapon stats for the primary weapon
+  const ws = weaponStats(hero, hero.weapon, false, boons, totalSP, out);
+  weaponAssumptions.push(...ws.assumptions);
+
+  // M54: the weapon and melee figures an ability prop's weapon or melee scale reads. They come from the stats above (built
+  // from modifier values resolved at zero weapon figures), never from an ability prop, so there is no cycle.
+  const ms: MeleeStats = {
+    weaponDamagePct: out.weapon_damage_pct.value,
+    meleeDamagePct: out.melee_damage_pct.value,
+    heavyMeleeDamagePct: out.heavy_melee_damage_pct.value,
+    spiritPower: totalSP,
+  };
+  const light = meleeFigure(hero, 'light', boons, ms);
+  const heavy = meleeFigure(hero, 'heavy', boons, ms);
+  const a1: AssumptionId[] = weaponAssumptions.includes('A1') ? ['A1'] : [];
+  const weapon: WeaponScaleInputs = {
+    lightMelee: light.trace.value,
+    lightMeleeAssumptions: light.changing,
+    heavyMelee: heavy.trace.value,
+    heavyMeleeAssumptions: heavy.changing,
+    bullet: ws.bulletBeforeFlat,
+    bulletAssumptions: [...a1, ...(hero.spiritScaling.bulletDamage !== 0 && totalSP !== 0 ? (['A8'] as const) : [])], // A8: the spirit part of B
+    bulletsPerBurst: hero.weapon.bulletsPerBurst,
+    weaponDamagePct: out.weapon_damage_pct.value,
+    weaponDamageAssumptions: a1,
+  };
+
   const ctx: ResolveCtx = {
     sp: totalSP,
     boons,
@@ -245,6 +276,7 @@ export function resolveStats(a: StatsArgs): StatsResult {
     rangePct: out.ability_range_pct.value,
     cooldownPct: out.ability_cooldown_pct.value,
     charges: out.ability_charges.value,
+    weapon,
   };
 
   const enemyMods: EnemyMod[] = enemyActive.map((am) => ({
@@ -254,10 +286,6 @@ export function resolveStats(a: StatsArgs): StatsResult {
     ownerKey: am.owner.key,
     citation: am.mod.citation,
   }));
-
-  // weapon stats for the primary weapon
-  const ws = weaponStats(hero, hero.weapon, false, boons, totalSP, out);
-  weaponAssumptions.push(...ws.assumptions);
 
   const stats = {
     ...out,
@@ -272,6 +300,8 @@ export function resolveStats(a: StatsArgs): StatsResult {
 
 export interface WeaponStats {
   bulletDamage: TracedNumber;
+  /** M3 per-bullet damage before flat weapon damage is added (M54's B). */
+  bulletBeforeFlat: number;
   roundsPerSecond: TracedNumber;
   /** Rate used for DPS: the max-spin rate for spin-up weapons (M4), else `roundsPerSecond`. */
   firingRps: TracedNumber;
@@ -301,6 +331,7 @@ export function weaponStats(
   }
   const wdPct = stat.weapon_damage_pct.value;
   if (wdPct !== 0) bd.mul(`Weapon damage ${round(wdPct)}%`, 1 + wdPct / 100, { citation: 'weapon_damage', assumption: 'A1' });
+  const bulletBeforeFlat = bd.value; // M54: B, what a weapon_power scale reads
   const flat = stat.flat_weapon_damage.value;
   if (flat !== 0) bd.add('Flat weapon damage', flat, { citation: 'weapon_damage' }); // M3
 
@@ -346,6 +377,7 @@ export function weaponStats(
 
   return {
     bulletDamage: { value: bd.value, unit: 'flat', trace: bd.steps },
+    bulletBeforeFlat,
     roundsPerSecond: { value: rps.value, unit: 'per_second', trace: rps.steps },
     firingRps: { value: firing.value, unit: 'per_second', trace: firing.steps },
     clipSize: { value: clip.value, unit: 'count', trace: clip.steps },

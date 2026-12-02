@@ -48,8 +48,13 @@ export const DEFENSIVE_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['max_heal
 export const MELEE_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['melee_damage_pct', 'heavy_melee_damage_pct']);
 
 export interface RelevanceContext {
-  /** Some ability of the hero, or some proc in the item pool, scales with weapon damage (so the combo reads weapon stats). */
+  /**
+   * Some ability of the hero, or some proc in the item pool, scales with weapon damage (so the combo reads weapon stats). M54: a
+   * melee-scaled ability counts (melee reads weapon % at 50%).
+   */
   weaponFeedsCombo: boolean;
+  /** M54: some ability of the hero has a `melee` or `heavy_melee` scale, so the melee stats feed its rows in every measure. */
+  meleeFeedsAbilities?: boolean;
   /** Some pooled proc takes a percentage of an ability hit, so ability stats feed it in every measure. */
   abilityFeedsProcs?: boolean;
   /** Some pooled proc takes a percentage of a melee hit, so melee stats feed it. */
@@ -62,21 +67,37 @@ export function relevantStats(kind: MeasureKind, ctx: RelevanceContext): Readonl
   const out = new Set<StatKey>(COMMON_STATS);
   if (kind === 'weapon' || kind === 'fight' || ctx.weaponFeedsCombo) for (const s of WEAPON_STATS) out.add(s);
   if (kind === 'combo' || kind === 'fight' || ctx.abilityFeedsProcs === true) for (const s of ABILITY_STATS) out.add(s);
-  if (ctx.meleeFeedsProcs === true) for (const s of MELEE_STATS) out.add(s);
+  if (ctx.meleeFeedsProcs === true || (ctx.meleeFeedsAbilities === true && kind !== 'weapon')) for (const s of MELEE_STATS) out.add(s);
   if (ctx.needsDefence) for (const s of DEFENSIVE_STATS) out.add(s);
   return out;
 }
 
-/** True when the hero has an ability that scales with weapon damage. */
-export function heroScalesWithWeapon(dataset: Dataset, heroKey: string): boolean {
+const WEAPON_SCALES: ReadonlySet<string> = new Set(['weapon_damage', 'weapon_damage_increase', 'weapon_power', 'melee', 'heavy_melee']);
+const MELEE_SCALES: ReadonlySet<string> = new Set(['melee', 'heavy_melee']);
+
+/** True when the hero has an ability prop (any tier) with a scale type in `types`. */
+function heroHasScale(dataset: Dataset, heroKey: string, types: ReadonlySet<string>): boolean {
   for (const a of dataset.abilities) {
     if (a.heroKey !== heroKey) continue;
-    const check = (scales: ReadonlyArray<{ type: string }>): boolean => scales.some((s) => s.type === 'weapon_damage' || s.type === 'weapon_damage_increase' || s.type === 'weapon_power');
+    const check = (scales: ReadonlyArray<{ type: string }>): boolean => scales.some((s) => types.has(s.type));
     for (const p of Object.values(a.props)) if (check(p.value.scales)) return true;
     // a delta scale with multiply only scales an existing scale of its type (A6, S8), which the checks above already see
     for (const u of a.upgrades) for (const d of Object.values(u.deltas)) if (check(d.scales.filter((s) => !s.multiply))) return true;
   }
   return false;
+}
+
+/**
+ * True when the hero has an ability that scales with weapon damage: a weapon scale, or (M54) a melee scale, since light and
+ * heavy melee read weapon % at 50%. Every ability prop counts, row or not (keeping an item is always safe).
+ */
+export function heroScalesWithWeapon(dataset: Dataset, heroKey: string): boolean {
+  return heroHasScale(dataset, heroKey, WEAPON_SCALES);
+}
+
+/** M54: true when the hero has an ability with a `melee` or `heavy_melee` scale (melee % and heavy melee % feed it). */
+export function heroScalesWithMelee(dataset: Dataset, heroKey: string): boolean {
+  return heroHasScale(dataset, heroKey, MELEE_SCALES);
 }
 
 /** The pool-dependent parts of the context: which %-of-hit procs exist (they read the stats of the hit that triggers them). */
@@ -85,6 +106,7 @@ export function relevanceContext(dataset: Dataset, heroKey: string, items: Reado
   const trig = (t: string): boolean => pct.some((p) => p.kind === 'on_hit_proc' && p.trigger === t);
   return {
     weaponFeedsCombo: heroScalesWithWeapon(dataset, heroKey) || trig('bullet') || trig('headshot'),
+    meleeFeedsAbilities: heroScalesWithMelee(dataset, heroKey),
     abilityFeedsProcs: trig('ability_damage'),
     meleeFeedsProcs: trig('melee'),
     needsDefence,

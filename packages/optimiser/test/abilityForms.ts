@@ -171,3 +171,33 @@ export function withMissingHealthHit(ds: Dataset): Dataset {
     } as DamageProfile];
   });
 }
+
+/**
+ * Ability pass Stage 2, Task 4 (M54): a copy of the dataset where Warden's abilities read every weapon and melee scale type,
+ * for the M40 bound tests. Warden gets 0.4 heavy melee and 0.05 bullet damage per spirit power (so spirit power moves H and B).
+ * - Alchemical Flask (slot 1): a melee instant `Kick` (10 + 0.8 × light melee) and a melee instant `Slam` (0.5 × heavy melee,
+ *   T3 appends another 0.2 × heavy melee).
+ * - Binding Word (slot 3): a bullet instant `Blast` (60 + 0.7 × weapon %) and a spirit instant `Shot` (weapon power 50, T2
+ *   appends 30: B × burst × 1.5, then × 1.8).
+ */
+export const SCALES_HERO = 'hero_warden';
+const sprop = (key: string, base: number, scales: Array<{ type: 'melee' | 'heavy_melee' | 'weapon_damage_increase' | 'weapon_power'; coef: number }>): Prop => ({
+  key, unit: 'flat', label: null, cardType: null, conditional: false, value: { base, scales: scales.map((s) => ({ ...s, multiply: false })) },
+});
+const shot = (id: string, prop: string, damageType: 'melee' | 'bullet' | 'spirit'): DamageProfile =>
+  ({ ...common, id, label: id, damageType, condition: null, kind: 'instant', amount: { prop }, hits: { const: 1 } }) as DamageProfile;
+
+export function withWeaponScales(ds: Dataset): Dataset {
+  let out: Dataset = { ...ds, heroes: ds.heroes.map((h) => (h.key === SCALES_HERO ? { ...h, spiritScaling: { ...h.spiritScaling, heavyMelee: 0.4, bulletDamage: 0.05 } } : h)) };
+  out = mapAbility(out, 'ability_warden_crowd_control', (a) => {
+    a.props = { ...a.props, Kick: sprop('Kick', 10, [{ type: 'melee', coef: 0.8 }]), Slam: sprop('Slam', 0, [{ type: 'heavy_melee', coef: 0.5 }]) };
+    a.upgrades[2]!.deltas.Slam = { op: 'add', value: 0, scales: [{ type: 'heavy_melee', coef: 0.2, multiply: false }] };
+    a.damage = [shot('kick', 'Kick', 'melee'), shot('slam', 'Slam', 'melee')];
+  });
+  out = mapAbility(out, 'ability_warden_lock_down', (a) => {
+    a.props = { ...a.props, Blast: sprop('Blast', 60, [{ type: 'weapon_damage_increase', coef: 0.7 }]), Shot: sprop('Shot', 5, [{ type: 'weapon_power', coef: 50 }]) };
+    a.upgrades[1]!.deltas.Shot = { op: 'add', value: 0, scales: [{ type: 'weapon_power', coef: 30, multiply: false }] };
+    a.damage = [shot('blast', 'Blast', 'bullet'), shot('shot', 'Shot', 'spirit')];
+  });
+  return out;
+}

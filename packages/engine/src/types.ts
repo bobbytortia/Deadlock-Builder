@@ -43,7 +43,41 @@ export interface ResolveCtx {
   rangePct: number;
   cooldownPct: number;
   charges: number;
+  /** M54: the weapon and melee figures the `melee`, `heavy_melee`, `weapon_damage_increase` and `weapon_power` scales read. */
+  weapon: WeaponScaleInputs;
 }
+
+/**
+ * M54 (gate rulings S1–S3): the hero's weapon and melee figures an ability prop's weapon or melee scale reads. Built from the
+ * resolved stats only (never from ability props), so there is no cycle. Each `…Assumptions` lists the assumptions that change
+ * that figure in this build (empty when none does), for the values that read it.
+ */
+export interface WeaponScaleInputs {
+  /** L: light melee before mitigation, exactly as the `melee.light` row builds it (M5, A17). */
+  lightMelee: number;
+  lightMeleeAssumptions: readonly AssumptionId[];
+  /** H: heavy melee before mitigation, exactly as the `melee.heavy` row builds it (M5, A17, A8, A23). */
+  heavyMelee: number;
+  heavyMeleeAssumptions: readonly AssumptionId[];
+  /** B: the primary weapon's per-bullet damage without flat weapon damage (M3: base + boons [+ A8 spirit part], × weapon %). */
+  bullet: number;
+  bulletAssumptions: readonly AssumptionId[];
+  /** The primary weapon's bullets per burst. */
+  bulletsPerBurst: number;
+  /** The `weapon_damage_pct` stat in percent points (items, investment, active conditional items, what-if extra; A1). */
+  weaponDamagePct: number;
+  weaponDamageAssumptions: readonly AssumptionId[];
+}
+
+/**
+ * M54: the inputs of a context that deliberately resolves "at zero stats" (stat modifier values, condition thresholds, the
+ * charged check): every weapon and melee figure 0, so a weapon or melee scale adds nothing there. The stats themselves are
+ * built from such values, so reading the weapon figures there would be a cycle.
+ */
+export const NO_WEAPON_SCALE: Readonly<WeaponScaleInputs> = Object.freeze({
+  lightMelee: 0, lightMeleeAssumptions: Object.freeze([]), heavyMelee: 0, heavyMeleeAssumptions: Object.freeze([]), bullet: 0,
+  bulletAssumptions: Object.freeze([]), bulletsPerBurst: 0, weaponDamagePct: 0, weaponDamageAssumptions: Object.freeze([]),
+});
 
 export interface Resolved {
   value: number;

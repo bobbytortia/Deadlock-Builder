@@ -278,6 +278,8 @@ function propAtTiers(owner: Item | Ability, key: string): Array<{ base: number; 
 }
 
 const MULT_SCALES = new Set(['duration', 'range', 'radius', 'cooldown', 'charge_cooldown']);
+/** M54: scale types that read the hero's weapon and melee figures (L, H, B, weapon %), each non-decreasing in the boosters. */
+const WEAPON_SCALES = new Set(['melee', 'heavy_melee', 'weapon_damage_increase', 'weapon_power']);
 
 /** Profile kinds whose per-second damage cannot fall as their duration grows (M37's refreshing build-up reads it). */
 const steadyRow = (p: DamageProfile | undefined): boolean =>
@@ -287,6 +289,8 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
   const bad: string[] = [];
   const ss = hero.spiritScaling;
   for (const k of ['bulletDamage', 'roundsPerSecond', 'fireRatePct', 'clipSize'] as const) if (ss[k] < 0) bad.push(`hero spirit scaling ${k} is negative`);
+  /** M54: a damage input reads heavy melee, which carries the hero's heavy melee spirit scaling (A8). */
+  let readsHeavy = false;
   // `negate` (M1) flips the resolved value, so every slope is read with the sign s = −1 for a negated ref
   /**
    * `nonneg` (M50 product factors, M51 percent bonuses): the value multiplies the row, so it must be ≥ 0 at zero stats (base +
@@ -314,9 +318,14 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
           if (s.type === 'spirit' && s.coef > 0) bad.push(`${where}: cooldown grows with spirit power`);
           if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef < 0) bad.push(`${where}: cooldown grows with cooldown reduction`);
           if (['duration', 'range', 'radius', 'max_charges'].includes(s.type)) bad.push(`${where}: cooldown scales with ${s.type}`);
+          // M54: a weapon or melee figure only rises with the boosters, so a cooldown that read one could grow
+          if (WEAPON_SCALES.has(s.type) && s.coef !== 0) bad.push(`${where}: cooldown scales with ${s.type}`);
         } else if (HIGHER_BETTER_FIELDS.has(field)) {
-          if (['spirit', 'duration', 'range', 'radius', 'max_charges'].includes(s.type) && s.coef < 0) bad.push(`${where}: a damage input falls as ${s.type} grows`);
+          // M54: melee / heavy_melee / weapon_damage_increase / weapon_power coefficients ≥ 0 at every reachable tier (L, H, B and
+          // weapon % are non-decreasing in the boosters, M40.4; weapon_power's B × burst × (1 + Σcoef/100) needs Σcoef ≥ −100)
+          if (['spirit', 'duration', 'range', 'radius', 'max_charges', ...WEAPON_SCALES].includes(s.type) && s.coef < 0) bad.push(`${where}: a damage input falls as ${s.type} grows`);
           if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef !== 0) bad.push(`${where}: a damage input scales with cooldown reduction`);
+          if (s.type === 'heavy_melee' && s.coef !== 0) readsHeavy = true;
         }
       }
       // a multiplicative scale (A14) multiplies the additive part: with that part below 0 a larger stat lowers the value
@@ -368,6 +377,8 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
       if (!steadyRow(t)) bad.push(`${o.key}: a refreshing build-up (M37) triggers a ${t?.kind ?? 'missing'} row whose per-second damage can fall as its duration grows (ramp or compounding)`);
     }
   }
+  // M54: H carries the hero's heavy melee spirit scaling (A8); with a negative one more spirit power would lower a heavy-melee-scaled row
+  if (readsHeavy && ss.heavyMelee < 0) bad.push('hero spirit scaling heavyMelee is negative and a damage input reads heavy melee (M54)');
   // M40.5: ability rows depend only on their own tier when abilities carry no stat modifiers (none do today)
   for (const a of abilities) if (a && a.modifiers.length > 0) bad.push(`${a.key}: ability modifiers would make one ability's tier change another's rows`);
   for (const it of items) {

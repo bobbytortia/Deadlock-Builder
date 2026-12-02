@@ -332,12 +332,13 @@ describe.runIf(hasDataset)('M53 on the real dataset', () => {
 
 describe.runIf(hasSnapshot)('regression pins: heroes with no charged ability at any tier (S7) are unchanged', () => {
   // recorded before M53 on testdata/dataset-2026-11-26.json: 10 boons; all T3 over 10 s, and tiers 1/2/0/1 with Extra Charge,
-  // Rapid Recharge and Refresher over 25 s
+  // Rapid Recharge and Refresher over 25 s. M54 (Task 4): Calico's Leaping Slash `ImpactDamage` now adds 0.8 × light melee
+  // (78.8 at 10 boons): +63.04 per cast (was 874.106696 / 383.786696 and 1690.904168 / 283.960168)
   const ds = hasSnapshot ? loadSnapshot() : (null as unknown as Dataset);
   const items = ['upgrade_extra_charge', 'upgrade_rapid_recharge', 'upgrade_ability_refresher'];
   const pins: Array<[string, BuildInputDraft['abilities'], string[], number, number, number]> = [
-    ['hero_nano', [3, 3, 3, 3], [], 10, 874.106696, 383.786696],
-    ['hero_nano', [1, 2, 0, 1], items, 25, 1690.904168, 283.960168],
+    ['hero_nano', [3, 3, 3, 3], [], 10, 937.146696, 446.82669599999997],
+    ['hero_nano', [1, 2, 0, 1], items, 25, 1816.984168, 347.00016800000003],
     ['hero_synth', [3, 3, 3, 3], [], 10, 1392.39120864, 993.845],
     ['hero_synth', [1, 2, 0, 1], items, 25, 2322.175, 875.795],
     ['hero_warden', [3, 3, 3, 3], [], 10, 888.6056543999999, 238.74078400000002],

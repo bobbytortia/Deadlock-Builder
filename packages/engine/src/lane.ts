@@ -125,15 +125,80 @@ function hit(dataset: Dataset, attacker: Prepared, victim: Prepared, targetMods:
   return { fight: fight.total, melee: hits > 0 && heavy ? hits * heavy.perHit.final : 0 };
 }
 
+/** M41: the scores from the per-target damages (shared by `laneTrade` and `laneTrader`). */
+function score(toEnemy: LaneTradeResult['toEnemy'], fromEnemy: LaneTradeResult['fromEnemy'], yourMaxHealth: number): LaneTradeResult {
+  // M41 + ASSUMPTION(A128): your side splits evenly: out is the mean over the enemies present
+  const side = (d: LaneSideDamage | null): number => (d === null ? 0 : d.fight + d.melee);
+  const out = toEnemy.reduce((acc, x) => acc + (side(x.you) + side(x.partner)) / x.maxHealth, 0) / toEnemy.length;
+  // M41 + ASSUMPTION(A124): every enemy present hits you for the whole window
+  const incoming = fromEnemy.reduce((acc, x) => acc + x.fight + x.melee, 0);
+  const inn = incoming / yourMaxHealth;
+  return { trade: inn === 0 ? Infinity : out / inn, out, in: inn, yourMaxHealth, toEnemy, fromEnemy };
+}
+
+function checkLane(t: Omit<LaneTradeInput, 'you'>): void {
+  const T = t.windowSeconds;
+  if (!Number.isFinite(T) || T < 3 || T > 30) throw new RangeError('laneTrade needs windowSeconds in [3, 30]');
+  if (t.enemies.length < 1 || t.enemies.length > 2) throw new RangeError('laneTrade needs one or two enemies');
+}
+
+/**
+ * M41: `laneTrade` for many builds of "you" in one fixed lane (the lane recommender's inner loop). The partner and the
+ * enemies are evaluated once. Your build reaches the partner's damage only through the debuffs that cross to it from you, and
+ * each enemy's damage to you only through your target stats and your side's enemy-output cuts, so those damages are cached
+ * by exactly those values. `laneTrader(dataset, lane)(you)` equals `laneTrade(dataset, { ...lane, you })`.
+ */
+export function laneTrader(dataset: Dataset, lane: Omit<LaneTradeInput, 'you'>): (you: LaneHero) => LaneTradeResult {
+  checkLane(lane);
+  const T = lane.windowSeconds;
+  const partner = lane.partner === null ? null : prepare(dataset, lane.partner, 'partner');
+  const enemies = lane.enemies.map((e, i) => prepare(dataset, e, `enemy ${i + 1}`));
+  const cutOnYourSide = outputCut(enemies, T);
+  // the other enemy's crossing debuffs on you do not depend on your build
+  const enemyMods = enemies.map((e, i) => crossing(enemies.length === 2 ? enemies[1 - i]! : null, e, lane.noCross));
+  const partnerCache = new Map<string, LaneSideDamage[]>();
+  const incomingCache = new Map<string, LaneSideDamage[]>();
+
+  return (youHero: LaneHero): LaneTradeResult => {
+    const you = prepare(dataset, youHero, 'you');
+    const cutOnEnemies = outputCut(partner === null ? [you] : [you, partner], T);
+    const toPartner = partner === null ? null : crossing(you, partner, lane.noCross);
+    let partnerHits: LaneSideDamage[] | null = null;
+    if (partner !== null) {
+      const key = JSON.stringify(toPartner);
+      partnerHits = partnerCache.get(key) ?? null;
+      if (partnerHits === null) {
+        partnerHits = enemies.map((e) => hit(dataset, partner, e, toPartner!, cutOnYourSide, T));
+        partnerCache.set(key, partnerHits);
+      }
+    }
+    const tg = you.target;
+    // every input of an enemy's hit on you that depends on your build: your target stats and your side's cuts
+    const inKey = [tg.maxHealth, tg.bulletResistPct, tg.spiritResistPct, tg.meleeResistPct, tg.critReductionPct, cutOnEnemies.weaponDamagePct, cutOnEnemies.fireRatePct].join('|');
+    let incoming = incomingCache.get(inKey);
+    if (incoming === undefined) {
+      incoming = enemies.map((e, i) => hit(dataset, e, you, enemyMods[i]!, cutOnEnemies, T));
+      incomingCache.set(inKey, incoming);
+    }
+    const fromYourPartner = crossing(partner, you, lane.noCross);
+    const toEnemy = enemies.map((e, i) => ({
+      you: hit(dataset, you, e, fromYourPartner, cutOnYourSide, T),
+      partner: partnerHits === null ? null : { ...partnerHits[i]! },
+      maxHealth: e.target.maxHealth,
+    }));
+    const fromEnemy = incoming.map((x) => ({ ...x, weaponCutPct: 0 - cutOnEnemies.weaponDamagePct, fireRateCutPct: 0 - cutOnEnemies.fireRatePct }));
+    return score(toEnemy, fromEnemy, you.target.maxHealth);
+  };
+}
+
 /**
  * M41: a lane trade over a window T. Your side's damage into each enemy as a share of its max health (mean over enemies,
  * A128) against both enemies' damage into you as a share of your max health (A124); trade = out ÷ in.
  * ASSUMPTION(A127): healing, lifesteal, barriers, crowd control and mobility are not counted.
  */
 export function laneTrade(dataset: Dataset, t: LaneTradeInput): LaneTradeResult {
+  checkLane(t);
   const T = t.windowSeconds;
-  if (!Number.isFinite(T) || T < 3 || T > 30) throw new RangeError('laneTrade needs windowSeconds in [3, 30]');
-  if (t.enemies.length < 1 || t.enemies.length > 2) throw new RangeError('laneTrade needs one or two enemies');
 
   const you = prepare(dataset, t.you, 'you');
   const partner = t.partner === null ? null : prepare(dataset, t.partner, 'partner');
@@ -160,12 +225,5 @@ export function laneTrade(dataset: Dataset, t: LaneTradeInput): LaneTradeResult 
     };
   });
 
-  // M41 + ASSUMPTION(A128): your side splits evenly: out is the mean over the enemies present
-  const side = (d: LaneSideDamage | null): number => (d === null ? 0 : d.fight + d.melee);
-  const out = toEnemy.reduce((acc, x) => acc + (side(x.you) + side(x.partner)) / x.maxHealth, 0) / toEnemy.length;
-  // M41 + ASSUMPTION(A124): every enemy present hits you for the whole window
-  const yourMaxHealth = you.target.maxHealth;
-  const incoming = fromEnemy.reduce((acc, x) => acc + x.fight + x.melee, 0);
-  const inn = incoming / yourMaxHealth;
-  return { trade: inn === 0 ? Infinity : out / inn, out, in: inn, yourMaxHealth, toEnemy, fromEnemy };
+  return score(toEnemy, fromEnemy, you.target.maxHealth);
 }

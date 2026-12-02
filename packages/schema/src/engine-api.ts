@@ -255,6 +255,11 @@ export interface LaneTradeResult {
 export interface EngineApi {
   /** A lane trade over a window (M41): your side's damage share against the enemies' damage share. */
   laneTrade(dataset: import('./dataset.ts').Dataset, t: LaneTradeInput): LaneTradeResult;
+  /**
+   * `laneTrade` for many builds of "you" in one fixed lane: the partner and enemies are evaluated once and their damages are
+   * cached by what your build changes about them. `laneTrader(dataset, lane)(you)` equals `laneTrade(dataset, { ...lane, you })`.
+   */
+  laneTrader(dataset: import('./dataset.ts').Dataset, lane: Omit<LaneTradeInput, 'you'>): (you: LaneHero) => LaneTradeResult;
   /** Share of a window (0..1) a debuff of `durationS`, cast at t = 0 and every `cooldownS`, is up (M41). */
   debuffUptime(durationS: number, cooldownS: number, windowS: number): number;
   /** The build's own active `target: 'enemy'` modifiers (without the parry amp and without `input.targetMods`). */

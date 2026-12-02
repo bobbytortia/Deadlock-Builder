@@ -12,7 +12,8 @@ import { DatasetProvider, indexDataset } from '../data/dataset';
 import { fmt } from '../format';
 import OptimiserPanel from '../optimiser/OptimiserPanel';
 import { details as realDetails } from '../optimiser/engine';
-import { DEFAULT_OPT, type OptSettings } from '../optimiser/settings';
+import { DEFAULT_OPT, toRequest, type OptSettings } from '../optimiser/settings';
+import { draftFor as viewDraftFor, resultLabel } from '../optimiser/view';
 import type { WorkerLike } from '../optimiser/useOptimiser';
 import { createHandler, type InMsg, type OutMsg } from '../optimiser/worker';
 import { emptyBuild, toDraft, type BuildState } from '../state/build';
@@ -534,7 +535,7 @@ describe('Best build: the o share field', () => {
   const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
 
   it('o round-trips in the share link; old links decode', () => {
-    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'] };
+    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'], alwaysOn: false };
     const hash = encodeHash(idx, app(opt));
     expect(payload(hash).o).toEqual({ s: 18000, m: 'c', t: 20, g: 2, w: 70, e: 3000, l: [1548066885], x: [3696726732] });
     const r = parseHash(idx, hash);
@@ -586,5 +587,54 @@ describe('Best build: the o share field', () => {
     const base = payload(encodeHash(idx, app()));
     const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { l: [1548066885, 424242] } })));
     expect(r.kind === 'ok' && r.state.opt?.locks).toEqual(['upgrade_clip_size']);
+  });
+});
+
+describe('Best build: always-on only (request and link)', () => {
+  const app = (opt?: OptSettings) => ({ mode: 'build' as const, left: inferno(), right: emptyBuild(), ...(opt ? { opt } : {}) });
+  const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
+  const RUN = { conditions: { 'global.target_parried': true }, combat: { distanceMeters: 0, headshotRate: 0 }, target: inferno().target };
+
+  it('o.a is written only when on, and read back', () => {
+    const on = encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: true }));
+    // once anything is written, s is written too (an o without s means the legacy souls)
+    expect(payload(on).o).toEqual({ s: DEFAULT_OPT.souls, a: 1 });
+    const r = parseHash(idx, on);
+    expect(r.kind === 'ok' && r.state.opt?.alwaysOn).toBe(true);
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, alwaysOn: false })))).not.toHaveProperty('o');
+    // a link with o but no a opens with the option off
+    const base = payload(encodeHash(idx, app()));
+    const noA = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 18000 } })));
+    expect(noA.kind === 'ok' && noA.state.opt?.alwaysOn).toBe(false);
+  });
+
+  it('a malformed a makes o invalid', () => {
+    const base = payload(encodeHash(idx, app()));
+    for (const a of [0, 2, '1', true]) {
+      const r = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { a } })));
+      expect(r.kind).toBe('ok');
+      expect(r.kind === 'ok' && r.state.opt).toBeUndefined();
+    }
+  });
+
+  it('the request carries the option and the ramp window only when on', () => {
+    const on = toRequest(HERO, { ...DEFAULT_OPT, measure: 'weapon', window: 12, alwaysOn: true }, RUN);
+    expect(on).toMatchObject({ alwaysOnOnly: true, rampWindowSeconds: 12 });
+    const off = toRequest(HERO, { ...DEFAULT_OPT, measure: 'weapon', window: 12 }, RUN);
+    expect(off).not.toHaveProperty('alwaysOnOnly');
+    expect(off).not.toHaveProperty('rampWindowSeconds');
+  });
+
+  it('result figures are scored under the view', () => {
+    const on = toRequest(HERO, { ...DEFAULT_OPT, alwaysOn: true }, RUN);
+    expect(viewDraftFor(dataset, on, { items: ITEMS, abilities: ABILITIES }).conditions).toEqual({});
+    const off = toRequest(HERO, DEFAULT_OPT, RUN);
+    expect(viewDraftFor(dataset, off, { items: ITEMS, abilities: ABILITIES }).conditions).toEqual({ 'global.target_parried': true });
+  });
+
+  it('a proven always-on result says what it is proven for', () => {
+    const r = { status: 'done', proven: true, gapPct: null } as unknown as Parameters<typeof resultLabel>[0];
+    expect(resultLabel(r, 10_000, false, true).detail).toBe('for always-on effects');
+    expect(resultLabel(r, 10_000).detail).toBe('for these settings');
   });
 });

@@ -14,11 +14,11 @@
  *   - Edit only this file and packages/ingest/test/curation/abilities-batch6.test.ts (plus docs/ability-pass/batch6.md).
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
  *
- * Batch 6 is mostly self weapon buffs (AE5), weapon-fire abilities (AE3) and bullet procs (AE4, AE9). Ability `modifiers`
+ * Batch 6 is mostly self weapon buffs (AE5), weapon-fire abilities (AE3) and bullet procs (ability-owned procs, AE4, AE9). Ability `modifiers`
  * stay empty in Stage 1 (the optimiser bound needs it), so those parts are named in `modelNotes` and not counted.
  *
  * Assumption ids: the proposed shared assumptions take A136-A141 in order (R11): AP3 = A138 (every hit of a multi-hit
- * lands), AP4 = A139 (full channel), AP5 = A140 (target stays in a caster-centred area), AP6 = A141 (kill/pickup stacks 0).
+ * lands), AP4 = A139 (full channel or charge), AP5 = A140 (target stays in an area the ability keeps on it), AP6 = A141 (kill/pickup stacks 0).
  * No values were changed; notes in docs/ability-pass/batch6.md.
  */
 import type { DamageProfile } from '@dbm/schema';
@@ -98,6 +98,19 @@ const stillLifeFinish: DamageProfile = {
   hits: { const: 1 },
 };
 
+/** Assassinate: the scoped shot. Spirit damage (Damage's card type is tech_damage); the page: hitscan, no falloff. */
+const assassinateShot: DamageProfile = {
+  ...spirit,
+  kind: 'instant',
+  id: 'shot',
+  label: 'Assassinate shot',
+  // ASSUMPTION(A139, AP4): fully scoped, so the full Damage (the page: 50% to 100% over the first second scoped)
+  assumptions: ['A139'],
+  approximate: true,
+  amount: { prop: 'Damage' },
+  hits: { const: 1 },
+};
+
 // ── Abrams, Grey Talon, Lash, Warden, Ivy: one spirit hit each ──────────────────────────────────────────────────────
 
 const oneHit = (id: string, label: string, prop: string, approximate: boolean, assumptions: string[] = []): DamageProfile => ({
@@ -117,8 +130,8 @@ const lastStandPulses: DamageProfile = {
   kind: 'dot',
   id: 'pulses',
   label: 'Pulses',
-  // ASSUMPTION(A140, AP5): the target stays in the cone around Warden for the whole duration. The pulses come from
-  // Warden himself (an aura on the caster), not a ground area (R7), so no zone.
+  // ASSUMPTION(A140, AP5): the target stays in the cone in front of Warden (ConeAngle) for the whole duration. The pulses
+  // come from Warden and move with him, not a ground area (R7), so no zone.
   assumptions: ['A140'],
   approximate: true,
   dps: { prop: 'PulseDPS' },
@@ -154,7 +167,7 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     modelNotes:
       'Counted: the channel DoT (DPS, a tick every TickInterval for AbilityChannelTime) and, when the sketch completes, ' +
       'the extra Damage hit; the full channel is assumed. Not counted: the permanent sketch stats (they need pickups and ' +
-      'self modifiers; 0 sketches assumed) (AE5). T2\'s -35% damage dealt by the subject is lane only (AE5).',
+      'self modifiers; 0 sketches assumed, A141) (AE5). T2\'s -35% damage dealt by the subject is lane only (AE5).',
   },
   citadel_ability_bull_charge: {
     source: ABRAMS,
@@ -183,13 +196,18 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
       'weapon damage (page). A bullet proc limited to a window after each cast needs AE4; the engine has no ability-owned ' +
       'bullet procs today.',
   ),
-  citadel_ability_hornet_snipe: unmodelled(
-    VINDICTA,
-    'Not counted: the scoped shot (Damage, 50% to 100% over TimeToFullCharge). Neither the page nor the card says whether ' +
-      'it deals spirit or bullet damage (gate question (a)), so it is not counted (R5). Also not counted: ' +
-      'LowHealthEnemyDamageBonus below LowHealthEnemyThresholdPct (flat or scaling with missing health is open; AE7/AE8), ' +
-      'HeadshotBonus (crit % open), the second charge (AE6) and the weapon damage per kill stacks (AE5; 0 stacks, A141).',
-  ),
+  citadel_ability_hornet_snipe: {
+    source: VINDICTA,
+    damage: [assassinateShot],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'Counted: the scoped shot, one spirit hit of Damage (its card type is spirit damage; hitscan, no falloff, page), at ' +
+      'full charge (the page: 50% to 100% over the first TimeToFullCharge of scoping). Not counted: LowHealthEnemyDamageBonus ' +
+      'below LowHealthEnemyThresholdPct (flat or scaling with missing health is open) (AE7/AE8); HeadshotBonus (whether it ' +
+      'is a crit % for this shot is open); the second charge (AE6); the weapon damage per kill stacks, 0 stacks assumed ' +
+      '(AE5, A141).',
+  },
   ability_power_jump: unmodelled(
     GREY_TALON,
     'Buff only. Not counted: while airborne (AbilityDuration), +WeaponDamageBonus flat weapon damage per bullet (AE5). ' +
@@ -197,7 +215,7 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
   ),
   ability_guided_arrow: {
     source: GREY_TALON,
-    damage: [oneHit('damage', 'Owl explosion', 'Damage', true, ['A141'])],
+    damage: [oneHit('damage', 'Owl explosion', 'Damage', true)],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -222,13 +240,13 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
   ),
   ability_vampirebat_lovebites: unmodelled(
     MINA,
-    'Not counted: the per-bullet spirit damage (MagicDamagePerBullet; +50% on weak-point hits, page), since the engine has ' +
-      'no ability-owned bullet procs (AE4); the bite burst (BonusDamage) from weapon build-up (BuildUpPerShot, reduced by ' +
+    'Not counted: the always-on per-bullet spirit damage (MagicDamagePerBullet; +50% on weak-point hits, page), because ' +
+      'bullet procs owned by an ability do not exist in the engine yet; the bite burst (BonusDamage) from weapon build-up (BuildUpPerShot, reduced by ' +
       'falloff) limited by PerTargetCooldown (AE9); the T3 fire rate after a bite, +BonusFireRate for BuffDuration (AE5).',
   ),
   ability_warden_crowd_control: {
     source: WARDEN,
-    damage: [oneHit('damage', 'Flask hit', 'Damage', false)],
+    damage: [oneHit('damage', 'Flask hit', 'Damage', true)],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -242,7 +260,7 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Counted: the pulses, PulseDPS per second dealt every PulseInterval for AbilityDuration after the cast delay, with ' +
-      'the target in range throughout. Nothing else damage-relevant (resists and lifesteal only).',
+      'the target in the cone in front of Warden throughout. Nothing else damage-relevant (resists and lifesteal only).',
   },
   citadel_ability_tengu_airlift: {
     source: IVY,

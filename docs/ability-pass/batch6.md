@@ -9,7 +9,7 @@ ability `modifiers` must stay empty and ability-owned bullet procs aren't wired 
 Assumption ids used: the proposed AP1–AP6 take A136–A141 in order (R11), so AP3 = A138, AP4 = A139, AP5 = A140 and
 AP6 = A141. If Task 11 numbers them differently, rename these ids in batch6.ts.
 
-**Outcome:** 8 curated (all partial or exact single rows) and 8 unmodelled. None are `no_damage`. No new mechanic is
+**Outcome:** 9 curated (all partial or exact single rows) and 7 unmodelled. None are `no_damage`. No new mechanic is
 needed.
 
 ## Curated
@@ -32,7 +32,8 @@ needed.
     scale). That is 17 ticks by A5.
   - `finish`: one `Damage` hit when the sketch completes.
 - **Left out:**
-  - The permanent sketch stats (pickups and self modifiers, AE5). Per AP6 (A141) this is 0 sketches.
+  - The permanent sketch stats (pickups and self modifiers, AE5). Per AP6 (A141) this is 0 sketches; A141 is cited in
+    modelNotes only, not on the profiles, since it describes a part that isn't counted.
   - T2's cut to the subject's damage, which is lane only (AE5).
 - **Assumption:** AP4 (A139), the full channel completes. Still Life is a tether on one hero, not a ground area, so it
   has no `zone`.
@@ -48,7 +49,8 @@ needed.
 - **Left out:**
   - T3's execute below `LowHealthEnemyThresholdPct` (AE10). Per the page, the execute is pure damage and is checked
     after the hit.
-  - Spirit power per kill (AE5), 0 stacks per AP6 (A141).
+  - Spirit power per kill (AE5), 0 stacks per AP6 (A141). A141 is named in modelNotes only, not on the profile (review
+    fix: an assumption about an uncounted part doesn't belong on the counted row).
 
 ### Ground Strike (`citadel_ability_lash_down_strike`, Lash rev 244414)
 - **Counted:** `stomp`, `StompDamage` only. This is the stomp as if cast from the ground.
@@ -65,17 +67,31 @@ needed.
 - **Counted:** `damage`, the flask hit (`Damage`; T2 adds +35).
 - **Left out:** the target's weapon damage cut (`WeaponPowerDebuff`) and the T3 fire rate cut (`FireRateSlow`). Both
   are enemy-output debuffs and matter only in lane mode (AE5).
-- I set `approximate: false` because the debuff doesn't change your own damage, so the counted number is complete for
-  the build owner. Say if R2 should be read more strictly here.
+- `approximate: true` (review fix): it names parts as not counted, so R2 applies even though those parts only change
+  the enemy's output.
 
 ### Last Stand (`ability_warden_riot_protocol`, Warden rev 244432)
 - **Counted:** `pulses`, a dot of `PulseDPS` (a per-second figure, per the card label "DPS") dealt every
   `PulseInterval` (0.5 s) for `AbilityDuration` (6 s; T3 adds 4 s). That gives 12 pulses at T0 and 20 at T3, each
   worth DPS × 0.5.
 - The 2 s cast delay happens before the pulses and is ignored, as the engine ignores cast time (A121).
-- **Assumption:** AP5 (A140), the target stays in Warden's cone for the whole duration. The pulses come from Warden,
-  so this is not a ground zone (R7).
+- **Assumption:** AP5 (A140), the target stays in the cone in front of Warden (`ConeAngle`) for the whole duration.
+  The pulses hit enemies in front of him and move with him, so this is not a ground zone (R7).
 - **Left out:** nothing that affects damage. The resists and lifesteal aren't damage.
+
+### Assassinate (`citadel_ability_hornet_snipe`, Vindicta rev 244428)
+- **Counted:** `shot`, one spirit instant of `Damage` (90 + 0.93 spirit), `falloff: false` (the page: hitscan, no
+  falloff). The damage type comes from the data: `Damage`'s card type is `tech_damage` (spirit), as for every other
+  spirit prop in this batch; only `HeadshotBonus` is `bullet_damage`. (My first pass missed this and left the ability
+  unmodelled; the review corrected it.)
+- **Assumption:** AP4 (A139), fully scoped. The page says the damage scales from 50% to 100% over the first second
+  scoped (`TimeToFullCharge`, `MinChargeDamagePercent`).
+- **Left out:**
+  - `LowHealthEnemyDamageBonus` below `LowHealthEnemyThresholdPct`: its label "Max Bonus Damage" leaves open whether it
+    is flat or scales with missing health (AE7/AE8).
+  - `HeadshotBonus`: whether it is a crit % for this shot is open.
+  - The second charge (AE6) and the weapon damage per kill stacks (AE5; 0 stacks, A141, named in modelNotes only).
+- Hand check: T0, SP 100 gives 90 + 93 = 183.
 
 ### Air Drop (`citadel_ability_tengu_airlift`, Ivy rev 244439)
 - **Counted:** `explosion`, one `ExplodeDamage` hit per cast (T3 adds 1.5 spirit scale).
@@ -90,10 +106,9 @@ needed.
 | ability_stacking_damage | Fixation | AE5, AE9, AE2 | Per-stack flat weapon damage (a buff); the T1 spirit hit every N stacks; T3 weapon scale. |
 | ability_bullet_flurry | Bullet Dance | AE3, AE5 | Fires the weapon; adds fire rate and flat bullet damage. |
 | citadel_ability_hornet_leap | Flight | AE4 | A per-bullet spirit proc for a window after each cast (falls off, page). The engine has no ability-owned bullet procs. |
-| citadel_ability_hornet_snipe | Assassinate | gate ruling, AE6, AE7/AE8, AE5 | The damage type isn't stated by the page or the card (escalation (a) is still open), so the shot isn't counted. This removes the old auto row, which counted it as spirit. |
 | ability_power_jump | Rain of Arrows | AE5 | Buff only. Multishot hits one target once (page). |
 | citadel_ability_lash | Grapple | AE5 | Buff only (T2). |
-| ability_vampirebat_lovebites | Love Bites | AE4, AE9, AE5 | The per-bullet proc is always on, but ability-owned bullet procs aren't wired: the engine's proc rate, fight role and combo handling cover item owners only. The bite burst is a build-up with a per-target cooldown. T3 adds fire rate. |
+| ability_vampirebat_lovebites | Love Bites | ability-owned bullet procs, AE9, AE5 | The per-bullet proc is always on (not a timed window, so not AE4), but bullet procs owned by an ability don't exist in the engine yet: its proc rate, fight role and combo handling cover item owners only. The bite burst is a build-up with a per-target cooldown (AE9). T3 adds fire rate (AE5). |
 
 ## Proposed assumption text
 
@@ -106,9 +121,9 @@ needed.
 
 ## For the gate / Task 11
 
-- **Assassinate:** rule on its damage type. If it's spirit (its only scale is spirit), it can return as a plain
-  instant `Damage` (AP4, full scope), with the low-health bonus left out.
-- **Love Bites, Flight:** the always-on per-bullet part of Love Bites needs only engine support for bullet procs owned
-  by abilities (rate, fight role, combo), not a timed window. It could come before AE4.
+- **Assassinate:** settled in review (spirit, from the card type); curated with AP4. The low-health bonus's shape
+  (flat or missing-health scaling) is still open for AE7/AE8.
+- **Love Bites:** its always-on per-bullet part needs only engine support for bullet procs owned by abilities (rate,
+  fight role, combo), not a timed window, so it isn't AE4. Flight's windowed proc needs both that and AE4.
 - **Love Bites' weak-point note:** the page says the non-proc damage gets +50% on a weak-point hit. If it's curated
   later, that is `canCrit: true`, `critBonusPct: { const: 50 }` (rev 245411).

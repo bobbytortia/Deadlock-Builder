@@ -20,6 +20,7 @@ const CURATED: Record<string, string[]> = {
   ability_warden_crowd_control: ['damage'],
   ability_warden_riot_protocol: ['pulses'],
   citadel_ability_tengu_airlift: ['explosion'],
+  citadel_ability_hornet_snipe: ['shot'],
 };
 
 /** Unmodelled abilities and a phrase (or AE number) their modelNotes must name. */
@@ -28,10 +29,9 @@ const UNMODELLED: Record<string, RegExp[]> = {
   ability_stacking_damage: [/DamageBonusFixedPerStack/, /AE5/, /AE9/, /AE2/],
   ability_bullet_flurry: [/AE3/, /AE5/],
   citadel_ability_hornet_leap: [/MagicDamagePerBullet/, /AE4/],
-  citadel_ability_hornet_snipe: [/spirit or bullet/, /R5/, /AE6/],
   ability_power_jump: [/Buff only/, /WeaponDamageBonus/, /AE5/],
   citadel_ability_lash: [/Buff only/, /WeaponDamageBonus/, /AE5/],
-  ability_vampirebat_lovebites: [/MagicDamagePerBullet/, /AE4/, /AE9/, /AE5/],
+  ability_vampirebat_lovebites: [/MagicDamagePerBullet/, /do not exist in the engine/, /AE9/, /AE5/],
 };
 
 describe('batch 6: registry', () => {
@@ -188,5 +188,30 @@ describe('Air Drop (Ivy, rev 244439)', () => {
   });
   it('notes the outgoing damage buff (AE5)', () => {
     expect(curatedAbility(B, key).modelNotes).toMatch(/AirDropOutgoingDamagePercent.*AE5/s);
+  });
+});
+
+describe('Assassinate (Vindicta, rev 244428)', () => {
+  const key = 'citadel_ability_hornet_snipe';
+  it('one spirit hit of Damage, no falloff, full charge (A139)', () => {
+    expect(curatedAbility(B, key).damage[0]).toMatchObject({
+      kind: 'instant', amount: { prop: 'Damage' }, hits: { const: 1 }, falloff: false, approximate: true, assumptions: ['A139'],
+    });
+  });
+  it('T0, SP 100: 90 + 0.93 x 100 = 183', () => {
+    expect(abilityRow(B, key, 'shot', { tier: 0, spiritPower: 100 }).perUse).toBeCloseTo(183, 6);
+  });
+  it('notes the low-health bonus (AE7/AE8), HeadshotBonus, charges (AE6) and kill stacks (AE5)', () => {
+    expect(curatedAbility(B, key).modelNotes).toMatch(/LowHealthEnemyDamageBonus.*AE7\/AE8.*HeadshotBonus.*AE6.*AE5/s);
+  });
+});
+
+describe('Alchemical Flask and Guided Owl flags', () => {
+  it('the flask names parts not counted, so it is approximate (R2)', () => {
+    expect(curatedAbility(B, 'ability_warden_crowd_control').damage[0]!.approximate).toBe(true);
+  });
+  it('Guided Owl cites no assumption on its row (A141 only covers the uncounted kill stacks)', () => {
+    expect(curatedAbility(B, 'ability_guided_arrow').damage[0]!.assumptions).toEqual([]);
+    expect(curatedAbility(B, 'ability_guided_arrow').modelNotes).toMatch(/A141/);
   });
 });

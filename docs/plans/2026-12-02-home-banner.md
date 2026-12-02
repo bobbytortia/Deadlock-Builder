@@ -57,3 +57,18 @@
 - [ ] **Step 3: Implement** `HomeBanner`, its CSS, `formatGameUpdate` (parse `YYYY-MM-DD` as UTC; `Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })`; return `null` if not a valid date), the `App.tsx` wiring and the `HeroPicker` heading change. Strip: a deterministic spread of up to 8 heroes that have `images.card`, rendered as plain `<img alt="">` (not `Img`, so no fallback tiles), eager-loaded.
 - [ ] **Step 4: Run** `pnpm --filter @dbm/web test` — expected all PASS; then `pnpm -r typecheck` — expected no errors.
 - [ ] **Step 5: Commit** — `web: home banner above the hero picker`.
+
+---
+
+### Task 2: Skyline backdrop (spec amendment 2026-12-02)
+
+**Files:**
+- Create: `apps/web/src/components/skyline.svg` (or a `Skyline.tsx` inline-SVG component — builder's call; must be one self-contained asset, < 40 KB)
+- Modify: `apps/web/src/components/HomeBanner.tsx`, `HomeBanner.module.css` (remove the portrait strip and `STRIP_SIZE`; add the backdrop; semi-transparent panel), `apps/web/src/App.tsx` only if the full-bleed backdrop needs a wrapper there
+- Test: `apps/web/src/test/home-banner.test.tsx` (replace the art-strip tests)
+
+- [ ] **Step 1: Tests** — `the skyline backdrop is decorative`: an element `[data-testid="home-skyline"]` exists inside the home page, has `aria-hidden="true"` and contains no text an accessibility query can find; `no hero portraits in the banner`: no `img` inside the banner section; existing tests for no banner on shared links / Compare still pass (and so no skyline there).
+- [ ] **Step 2: Run** `pnpm --filter @dbm/web test -- home-banner` — FAIL.
+- [ ] **Step 3: Draw and wire** the skyline per the amendment. Full-bleed (100vw) without causing horizontal scroll; fades to `--c-page` at the bottom; banner panel background ≈ 55–75% opaque panel colour with a light backdrop blur where supported.
+- [ ] **Step 4: Run** `pnpm --filter @dbm/web test` and `pnpm -r typecheck` — PASS. Check no horizontal scroll at 375 px.
+- [ ] **Step 5: Commit** — `web: skyline backdrop on the home page`.

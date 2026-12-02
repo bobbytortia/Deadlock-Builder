@@ -4,6 +4,7 @@ import { Builder } from './components/Builder';
 import { Compare } from './components/Compare';
 import { Footer } from './components/Footer';
 import { HomeBanner } from './components/HomeBanner';
+import { HomeStage } from './components/HomeSkyline';
 import { HeroPicker } from './components/HeroPicker';
 import { ShareButton } from './components/ShareButton';
 import { ToastProvider, useToast } from './components/toast';
@@ -85,6 +86,11 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
       heroFromHash.current = null;
       toast(r.message);
       dispatch({ type: 'replace', state: initialApp() });
+    } else {
+      // An empty hash (Forward to the bare address, or cleared by hand) is the home page.
+      heroFromHash.current = null;
+      setNotice(null);
+      dispatch({ type: 'replace', state: initialApp() });
     }
   };
   useEffect(() => {
@@ -127,6 +133,21 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
     return () => clearTimeout(t);
   }, [idx, app]);
 
+  const goHome = () => {
+    if (app.mode === 'build' && !app.left.heroKey) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      return;
+    }
+    // Flush the current state first so Back returns to it, then push the bare address as a new entry.
+    const hash = encodeHash(idx, app);
+    if (hash) history.replaceState(null, '', hash);
+    history.pushState(null, '', location.pathname + location.search);
+    lastHash.current = '';
+    setNotice(null);
+    dispatch({ type: 'replace', state: initialApp() });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
+
   const noticeBar = notice ? (
     <div className={s.notice} role="status">
       <span>{notice}</span>
@@ -141,6 +162,7 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
       <TopBar
         hero={hero}
         onChangeHero={() => selectLeft(null)}
+        onHome={goHome}
         actions={
           hero ? (
             <>
@@ -159,11 +181,10 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
         ) : app.left.heroKey ? (
           <Builder app={app} dispatch={dispatch} notice={noticeBar} />
         ) : (
-          <div className={shell.container}>
+          <HomeStage below={<HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />}>
             {noticeBar}
             <HomeBanner />
-            <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
-          </div>
+          </HomeStage>
         )}
       </main>
     </>

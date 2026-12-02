@@ -52,25 +52,17 @@ describe('HomeBanner', () => {
     expect(document.body.textContent).not.toMatch(/Invalid/);
   });
 
-  it('art strip is decorative and skips heroes without card art', () => {
-    const ds = makeFixture();
-    ds.heroes.push({ ...structuredClone(ds.heroes[0]!), key: 'no_art', name: 'No Art', images: { card: null, icon: null } });
-    const withArt = ds.heroes.filter((h) => h.images.card).length;
-    const { container } = renderWithData(<HomeBanner />, indexDataset(ds));
-    const strip = container.querySelector('[aria-hidden="true"]')!;
-    expect(strip).toBeTruthy();
-    const imgs = strip.querySelectorAll('img');
-    expect(imgs.length).toBeGreaterThan(0);
-    expect(imgs.length).toBeLessThanOrEqual(withArt);
-    imgs.forEach((i) => expect(i).toHaveAttribute('alt', ''));
-    expect(container.querySelector('[data-testid="img-fallback"]')).toBeNull();
+  it('has no hero portraits in the banner', () => {
+    renderWithData(<HomeBanner />);
+    const section = screen.getByRole('region', { name: /Deadlock\s*Build Maker/ });
+    expect(section.querySelectorAll('img')).toHaveLength(0);
   });
 
   it('renders with no heroes at all', () => {
     const ds = makeFixture();
     ds.heroes = [];
-    const { container } = renderWithData(<HomeBanner />, indexDataset(ds));
-    expect(container.querySelectorAll('img')).toHaveLength(0);
+    renderWithData(<HomeBanner />, indexDataset(ds));
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
   it('picker heading is now h2', () => {
@@ -91,10 +83,37 @@ describe('HomeBanner in the app', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Choose a hero' })).toBeInTheDocument();
   });
 
+  it('has a decorative skyline backdrop behind it', () => {
+    render(ready());
+    const sky = document.querySelector('[data-testid="home-skyline"]')!;
+    expect(sky).toBeTruthy();
+    expect(sky).toHaveAttribute('aria-hidden', 'true');
+    expect(sky.querySelector('svg')).toBeTruthy();
+    // Nothing in it for assistive technology to find: no text, no titles, no images with alt text.
+    expect(sky.textContent).toBe('');
+    expect(sky.querySelectorAll('title, desc, text, img, [role], [aria-label]')).toHaveLength(0);
+    // The scene sits behind the banner, not inside it.
+    const section = screen.getByRole('region', { name: /Deadlock\s*Build Maker/ });
+    expect(section.contains(sky)).toBe(false);
+    expect(sky.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the skyline art small and the same on every render', () => {
+    const first = render(ready());
+    const svg = document.querySelector('[data-testid="home-skyline"] svg')!;
+    expect(svg.getAttribute('preserveAspectRatio')).toBe('xMidYMax slice');
+    const markup = svg.outerHTML;
+    expect(new TextEncoder().encode(markup).length).toBeLessThan(40 * 1024);
+    first.unmount();
+    render(ready());
+    expect(document.querySelector('[data-testid="home-skyline"] svg')!.outerHTML).toBe(markup);
+  });
+
   it('is gone once a hero is chosen', () => {
     render(ready());
     fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
     expect(screen.queryByRole('heading', { name: /Deadlock\s*Build Maker/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-testid="home-skyline"]')).toBeNull();
   });
 
   // Compare can only be reached with heroes on both sides (no UI or link gives it a null hero), so this proves the
@@ -108,6 +127,7 @@ describe('HomeBanner in the app', () => {
     await screen.findByRole('heading', { name: 'Compare builds' });
     expect(screen.queryByText('Plan item builds for any hero and see the real numbers.')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Choose a hero' })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-testid="home-skyline"]')).toBeNull();
   });
 
   it('is absent when a shared build link opens', async () => {
@@ -116,5 +136,6 @@ describe('HomeBanner in the app', () => {
     render(ready());
     await screen.findByRole('region', { name: 'Abilities' });
     expect(screen.queryByText('Plan item builds for any hero and see the real numbers.')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-testid="home-skyline"]')).toBeNull();
   });
 });

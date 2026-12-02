@@ -20,6 +20,7 @@ export const ShareableBuild = z.object({
   c: z.record(z.string(), z.number().int().nonnegative()).optional(), // conditions; toggles as 0/1
   d: z.number().min(0).max(200).optional(), // distance (m)
   hs: z.number().min(0).max(1).optional(), // headshot rate
+  gs: z.number().min(0).max(30).optional(), // time in ground effects (s); absent = 1.5
   /** Target: [maxHealth, currentHealthPct, bulletResistPct, spiritResistPct, meleeResistPct, critReductionPct]. */
   t: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]).optional(),
   /** Community build reference: build id, version, stage the build was viewed at. */

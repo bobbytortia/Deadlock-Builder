@@ -353,6 +353,15 @@ describe('optimise', () => {
     expect(lines.some((l) => l.includes('parried'))).toBe(false);
   });
 
+  it('mentions time in ground effects only when a zone effect is in the build', () => {
+    const AF = 'upgrade_thermal_detonator'; // Alchemical Fire: zone DoT and zone condition
+    const scored = (items: string[]) => ({ items, abilities: ['locked', 'locked', 'locked', 'locked'] as Scored['abilities'], value: 0, ehp: 0 });
+    const line = (o: Partial<OptimiseRequest>, items: string[]) => conditionsRelied(ds, problem({ souls: 9000, locks: items, ...o }), scored(items)).filter((l) => /ground effects/.test(l));
+    expect(line({}, [AF])).toEqual(['assumes 1.5 s in ground effects']);
+    expect(line({ settings: { ...SETTINGS, combat: { ...SETTINGS.combat, groundStaySeconds: 3 } } }, [AF])).toEqual(['assumes 3 s in ground effects']);
+    expect(line({}, [PENALTY])).toEqual([]);
+  });
+
   it('an unmet EHP floor is reported in player words, naming the floor (final review 5)', () => {
     // live repro: Infernus Lane with min EHP 6000
     const res = optimise(ds, req({ souls: 3000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3, minEhp: 6000, timeLimitMs: 4000 }));

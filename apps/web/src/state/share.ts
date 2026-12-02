@@ -2,7 +2,7 @@ import { ShareableBuild, ShareableCompare, SHARE_VERSION } from '@dbm/schema';
 import type { AbilityState, ConditionDef } from '@dbm/schema';
 import type { DatasetIndex } from '../data/dataset';
 import { decodeOpt, encodeOpt } from '../optimiser/settings';
-import { DEFAULT_TARGET, emptyBuild, MAX_ITEMS } from './build';
+import { DEFAULT_GROUND_STAY_SECONDS, DEFAULT_TARGET, emptyBuild, MAX_ITEMS } from './build';
 import type { Abilities, AppState, BuildState } from './build';
 
 /* ───────────── base64url of UTF-8 JSON ───────────── */
@@ -49,6 +49,7 @@ export function encodeBuild(idx: DatasetIndex, s: BuildState): ShareableBuild | 
   if (s.origin) out.cb = { id: s.origin.id, v: s.origin.v, s: s.origin.s };
   if (s.combat.distanceMeters !== 0) out.d = s.combat.distanceMeters;
   if (s.combat.headshotRate !== 0) out.hs = s.combat.headshotRate;
+  if (s.combat.groundStaySeconds !== DEFAULT_GROUND_STAY_SECONDS) out.gs = s.combat.groundStaySeconds;
   const t = targetArray(s.target);
   if (t.some((v, i) => v !== DEFAULT_TARGET_ARRAY[i])) out.t = t;
   return out;
@@ -87,6 +88,7 @@ export function decodeBuild(idx: DatasetIndex, sb: ShareableBuild): DecodeResult
   }
   if (sb.d !== undefined) state.combat.distanceMeters = sb.d;
   if (sb.hs !== undefined) state.combat.headshotRate = sb.hs;
+  if (sb.gs !== undefined) state.combat.groundStaySeconds = sb.gs;
   if (sb.t) {
     const [maxHealth, currentHealthPct, bulletResistPct, spiritResistPct, meleeResistPct, critReductionPct] = sb.t;
     state.target = { maxHealth: Math.max(1, maxHealth), currentHealthPct, bulletResistPct, spiritResistPct, meleeResistPct, critReductionPct };

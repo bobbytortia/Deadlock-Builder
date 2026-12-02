@@ -172,6 +172,11 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
     if (def.kind === 'stacks' && n > 0 && max !== 1) out.push(`${who}assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
     else out.push(`${who}assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
   }
+  // M42: a zone effect (ground area) in the build rests on the time-in-ground-effects setting
+  const heroAbilities = dataset.abilities.filter((a) => a.heroKey === req.heroKey && best.abilities[a.slot - 1] !== undefined && best.abilities[a.slot - 1] !== 'locked');
+  if ([...owned, ...heroAbilities].some((x) => JSON.stringify(x).includes('"zone":true'))) {
+    out.push(`assumes ${Math.round(s.combat.groundStaySeconds * 100) / 100} s in ground effects`);
+  }
   return out;
 }
 

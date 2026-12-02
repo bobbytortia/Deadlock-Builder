@@ -31,6 +31,7 @@ export function TargetPanel({ build, dispatch, note, defaultOpen = true }: Targe
   const c = build.combat;
   const distId = useId();
   const hsId = useId();
+  const gsId = useId();
   const set = (patch: Partial<typeof t>) => dispatch({ type: 'setTarget', patch });
   const preset = TARGET_PRESETS.find((p) => (Object.keys(p.target) as Array<keyof typeof t>).every((k) => p.target[k] === t[k]));
   const summary = `${preset?.name ?? 'Custom'} · ${fmtInt(t.maxHealth)} HP · ${c.distanceMeters} m · ${Math.round(c.headshotRate * 100)}% headshots`;
@@ -58,6 +59,13 @@ export function TargetPanel({ build, dispatch, note, defaultOpen = true }: Targe
         <label htmlFor={hsId}>Headshot rate: <strong>{Math.round(c.headshotRate * 100)}%</strong></label>
         <input id={hsId} className={css.slider} type="range" min={0} max={100} step={1} value={Math.round(c.headshotRate * 100)}
           onChange={(e) => dispatch({ type: 'setCombat', patch: { headshotRate: Number(e.target.value) / 100 } })} />
+      </div>
+      <div className={css.field}>
+        <label htmlFor={gsId}>Time in ground effects: <strong>{c.groundStaySeconds} s</strong></label>
+        <input id={gsId} className={css.slider} type="range" min={0} max={10} step={0.5} value={c.groundStaySeconds}
+          aria-describedby={`${gsId}-hint`}
+          onChange={(e) => dispatch({ type: 'setCombat', patch: { groundStaySeconds: Number(e.target.value) } })} />
+        <small id={`${gsId}-hint`}>Raise it if they're stunned, rooted or slowed.</small>
       </div>
     </Fold>
   );

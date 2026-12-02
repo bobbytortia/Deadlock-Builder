@@ -202,7 +202,7 @@ Click "approximate numbers explained" in the footer to see which assumptions app
 **Items.** Every item's own damage and conditional bonuses are modelled from its wiki page, with a hand-checked test.
 That covers procs (Tesla Bullets, Mystic Shot), build-ups (Toxic Bullets), actives (Alchemical Fire, Decay),
 distance and target-health bonuses (Close Quarters, Opening Rounds), stacks, toggled buffs, amps and shred.
-- **Status:** 90 items are curated, 65 are confirmed to deal no damage, and Return Fire is the one exception (its
+- **Status:** 92 items are curated, 63 are confirmed to deal no damage, and Return Fire is the one exception (its
   damage depends on damage you take).
 - **Conditions:** bonuses that depend on distance or target health switch on from your Target settings. Toggles and
   stacks are listed under Conditions, with the defaults explained in [docs/item-effects.md](docs/item-effects.md).

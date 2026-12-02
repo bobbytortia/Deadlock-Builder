@@ -68,4 +68,23 @@ describe('lane-mode enemy-output debuffs', () => {
     for (const k of ['upgrade_glitch', 'upgrade_cheat_death', 'upgrade_melee_rebuttal', 'upgrade_juggernaut']) expect(NO_CROSS.has(k), k).toBe(true);
     for (const k of ['upgrade_escalating_exposure', 'upgrade_focus_lens', 'upgrade_withering_whip']) expect(NO_CROSS.has(k), k).toBe(false);
   });
+
+  it('each curated debuff is active under the dataset default conditions', () => {
+    const cases: [string, string][] = [
+      ['upgrade_withering_whip', 'enemy_fire_rate_pct'],
+      ['upgrade_greater_withering_whip', 'enemy_weapon_damage_pct'],
+      ['upgrade_bullet_armor_reduction_aura', 'enemy_fire_rate_pct'],
+      ['upgrade_suppressor', 'enemy_fire_rate_pct'],
+      ['upgrade_juggernaut', 'enemy_fire_rate_pct'],
+    ];
+    for (const [key, stat] of cases) {
+      const i = item(key);
+      const m = find(key, stat);
+      const c = i.conditions.find((x) => x.id === m.condition);
+      expect(c, `${key} condition`).toBeDefined();
+      if (c!.kind === 'toggle') expect(c!.default, key).toBe(true);
+      else if (c!.kind === 'stacks') expect(c!.default, key).toBeGreaterThan(0);
+      else throw new Error(`${key}: unexpected condition kind ${c!.kind}`);
+    }
+  });
 });

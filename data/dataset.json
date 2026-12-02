@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T02:35:26.475Z",
+    "pulledAt": "2026-12-02T02:38:55.130Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -65514,11 +65514,11 @@
           "kind": "toggle",
           "id": "item.upgrade_suppressor.active",
           "label": "Suppressor is slowing the target (you deal it spirit damage)",
-          "default": false
+          "default": true
         }
       ],
       "modelStatus": "curated",
-      "modelNotes": "Tooltip: when you deal Spirit Damage to enemies you also reduce their Fire Rate. It does not change your damage; lane mode uses it to cut what the target deals. It needs your own spirit damage to land, so it is off by default. The innate spirit power and bullet resist are applied automatically."
+      "modelNotes": "Tooltip: when you deal Spirit Damage to enemies you also reduce their Fire Rate. It does not change your damage; lane mode uses it to cut what the target deals. It needs your own spirit damage to land; the toggle defaults on because lane mode expects the owner to deal spirit damage (PA4, as Rusted Barrel) and the stat is inert for your own damage. The innate spirit power and bullet resist are applied automatically."
     },
     {
       "id": 3144988365,

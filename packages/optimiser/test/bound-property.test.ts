@@ -68,3 +68,17 @@ describe('M42: the bound with ground effects (Alchemical Fire in every problem, 
     }
   });
 });
+
+describe('Ability pass: the bound with the curated ability rows (channels, zones, toggles)', () => {
+  it('is at least the brute-force optimum for heroes with curated abilities, each build type', { timeout: 180_000 }, () => {
+    const heroes = ['hero_gigawatt', 'hero_ghost', 'hero_dynamo', 'hero_bebop', 'hero_forge', 'hero_unicorn', 'hero_baba', 'hero_frank'];
+    const conditions = { 'ability.ability_frank_revive.just_revived': true };
+    for (const [seed, damage] of [[20261204, 'any'], [20261205, 'gun'], [20261206, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 12000, heroes, conditions, damage, measures: ['fight'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.byMeasure.fight ?? 0).toBeGreaterThan(8);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});

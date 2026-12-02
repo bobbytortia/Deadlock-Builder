@@ -85,7 +85,7 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
   const withFight = (s: Scored): Scored => {
     if (req.measure.kind !== 'fight') return s;
     const t = tieBreakTiers(dataset, problem, s, tieDeadline);
-    const f = fightDamage(dataset, toInput(problem, t.items, t.abilities), req.measure.windowSeconds ?? 10);
+    const f = fightDamage(dataset, toInput(problem, t.items, t.abilities), req.measure.windowSeconds ?? 10, req.measure.damage);
     return { ...t, fight: { total: f.total, gun: f.gun, spirit: f.spirit, abilities: f.abilities } };
   };
   const best = withFight(p2.best);
@@ -134,7 +134,7 @@ export function tieBreakTiers(dataset: Dataset, problem: Problem, s: Scored, dea
   const tied: Array<{ abilities: Scored['abilities']; total: number }> = [];
   for (const abilities of sets) {
     if (performance.now() > deadline) return s;
-    const f = fightDamage(dataset, toInput(problem, s.items, abilities), w);
+    const f = fightDamage(dataset, toInput(problem, s.items, abilities), w, damage);
     if (Math.abs(f[damage] - s.value) <= tol) tied.push({ abilities, total: f.total });
   }
   tied.sort((a, b) => b.total - a.total || preferTiers(problem.tierCosts, a.abilities, b.abilities));

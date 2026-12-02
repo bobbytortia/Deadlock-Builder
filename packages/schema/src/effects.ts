@@ -196,12 +196,27 @@ const DamageCommon = {
 };
 
 /**
+ * M49: the hero cannot shoot while this row's ability runs (a channel, or a charge-up the hero is committed to). Each cast at t
+ * locks the weapon for [t, t + duration) in the fight measure. On a `dot`, `true` means "for this row's own duration".
+ * Ability rows only for now (the ingest validation test fails on an item profile with it): an item channel would lock on
+ * every cast and never enter the fight's cast choice, which picks among abilities.
+ */
+const ChannelLock = z.object({ duration: ValueRef }).strict();
+
+/**
  * How one damage component works. Every curated profile cites a wiki page.
  * Every raw prop it references is checked at ingest.
  */
 export const DamageProfile = z.discriminatedUnion('kind', [
   /** One hit, or `hits` identical hits (e.g. Sleep Dagger, Napalm impact). */
-  z.object({ ...DamageCommon, kind: z.literal('instant'), amount: ValueRef, hits: ValueRef }),
+  z.object({
+    ...DamageCommon,
+    kind: z.literal('instant'),
+    amount: ValueRef,
+    hits: ValueRef,
+    /** M49: the hit ends a channel or charge-up of `duration` seconds during which the hero cannot shoot. */
+    channel: ChannelLock.optional(),
+  }),
   /** Damage per second for a duration, delivered in ticks (e.g. Afterburn burn, Flame Dash). */
   z.object({
     ...DamageCommon,
@@ -214,6 +229,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     ramp: z.object({ increasePerTick: ValueRef, cap: ValueRef }).optional(),
     /** M42: a ground area the target can walk out of: only ticks in the first min(duration, combat.groundStaySeconds) count. */
     zone: z.literal(true).optional(),
+    /** M49: a channel: the hero cannot shoot for this row's duration (`true`) or for `duration` seconds from each cast. */
+    channel: z.union([z.literal(true), ChannelLock]).optional(),
   }),
   /** Fixed damage every `interval` seconds while active (e.g. Torment Pulse). */
   z.object({

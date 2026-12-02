@@ -261,18 +261,24 @@ describe('phase2', () => {
     const p = problem({ souls: 18000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3 });
     const p1 = phase1(ds, p, { greedyOnly: true });
     if ('status' in p1) throw new Error(p1.reason);
-    const start = performance.now();
+    // an injected clock that advances STEP ms per read, so the cadence is a property of the code, not of machine speed
+    const STEP = 5;
+    let clock = 0;
+    const now = (): number => (clock += STEP);
     const ticks: Array<{ t: number; n: number }> = [];
-    const res = phase2(ds, p, p1.best, { deadlineMs: 1500, onProgress: (n) => ticks.push({ t: performance.now() - start, n }) });
+    const res = phase2(ds, p, p1.best, { deadlineMs: 3000, now, onProgress: (n) => ticks.push({ t: clock, n }) });
     expect(res.proven).toBe(false);
     expect(ticks.length).toBeGreaterThanOrEqual(5);
+    // a report is due once 200 ms have passed since the last; the clock moves only a few reads beyond that
     const gaps = ticks.map((x, i) => x.t - (i === 0 ? 0 : ticks[i - 1]!.t));
-    expect(Math.max(...gaps)).toBeLessThan(400);
+    expect(Math.max(...gaps)).toBeLessThan(250);
+    // the periodic reports exist: several gaps are a full period, not improvement-driven early reports
+    expect(gaps.filter((g) => g >= 200).length).toBeGreaterThanOrEqual(3);
     for (let i = 1; i < ticks.length; i++) expect(ticks[i]!.n).toBeGreaterThanOrEqual(ticks[i - 1]!.n);
     // optimise forwards them as phase 2
     const phases: number[] = [];
     optimise(ds, req({ souls: 18000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 3, timeLimitMs: 1500 }), { onProgress: (_n, _b, ph) => phases.push(ph) });
-    expect(phases.filter((x) => x === 2).length).toBeGreaterThanOrEqual(2);
+    expect(phases.filter((x) => x === 2).length).toBeGreaterThanOrEqual(1); // forwarding only; the cadence is checked above
   });
 
   it('abort signal stops promptly (< 100 ms)', () => {

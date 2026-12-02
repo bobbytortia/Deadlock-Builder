@@ -826,3 +826,132 @@ abilities = 3 × 65 = 195, spirit = 195 + 3 × 10 + 3 × 5 = 240, gun = 5.26 × 
   the search's own tiers stay.
   Evidence: `packages/optimiser/test/build-type.test.ts` (brute force and the bound property once per build type, with
   Alchemical Fire's zone toggle, always-on only).
+
+## Ability pass, Stage 1 (2026-12-02)
+
+Rules for curated abilities ([ability-effects.md](ability-effects.md), gate rulings R1–R12 and their amendments; per-ability
+notes in [ability-pass/](ability-pass/)). No new engine formula: every row uses an existing profile kind (`instant`, `dot`,
+`pulse`, `percent_health`) and an ordinary toggle. These sections say how the wiki's descriptions were mapped onto them.
+
+## M44. Channels as a dot over the channel (R6; Dynamo rev 244406, Seven rev 246824, Bebop rev 247426)
+A channelled ability that damages while it is held is a `dot` of its per-second figure over the channel's duration
+(`AbilityChannelTime`), ticking every interval the page gives (`TickRate`, `DamageInterval`, `Interval`, `TickInterval`;
+A5), or continuous (`tickInterval: null`) when no tick prop exists (Combo). The full channel is counted (**A139**) and the
+target stays in it throughout (**A140**). A channel centred on the caster, aimed by the caster or holding the target (Singularity,
+Storm Cloud, Hyper Beam, Combo, Still Life) is not a ground zone (R7), so M42 does not cut it.
+- **Exception: payoff at the end.** When the page says the damage lands when the channel ends (Feed The Birds: the pigeons strike
+  after the bread ticks, rev 245406), the row is one `instant` hit of the full-charge prop, not a dot. A charge-up released as
+  one hit (Power Slash's 1.4 s stage, Assassinate fully scoped) is the same. In the fight (M38) such a hit lands at the cast time,
+  `AbilityChannelTime` earlier than in the game.
+- A completion bonus (Still Life's `Damage` when the sketch completes) is a separate `instant` next to the channel dot.
+- Units: `DPS`-labelled props are per second; the page's "each tick deals that fraction" (Lightning Ball, Storm Cloud,
+  Singularity) confirms it. Example: Singularity at T0, `DPS` × `TickRate` per tick for floor(`AbilityChannelTime` ÷ `TickRate`)
+  ticks; its T3 `DPSPercentHealth` 6% per second × 0.25 s = 1.5% of max health per tick, the page's per-tick figure.
+
+## M45. One-per-cast floors (Light Eater rev 246748, Strix Salvo rev 246578, Borrowed Decree rev 245407)
+Where the page leaves open how many of an ability's hits, projectiles or summons reach one target, the curated row counts
+**one per cast** (one per cooldown, R8) and is `approximate: true`. Where the damage grows with a quantity the calculator has
+no input for (flight time, missing health, fall height), it counts the **low end** (A144). Each such reading is its own
+assumption: A142 (Luggage Cart), A145 (Threadsap), A146 (Granny Long Legs), A148 (Borrowed Decree), A149 (Leech Therapy),
+A150 (Light Eater), A152 (Strix Salvo), A153 (Chimera Mk1, Jettison Fuel). The rule: a floor never counts more than any
+reading of the page allows, so a curated ability can only be under-, never over-scored by it. Abilities where even one per cast
+could over-count (Card Trick, whose cards come from hits, not the cooldown) stay `unmodelled` (M48).
+
+## M46. Stationary summons and slow areas are zones (R7 amended; McGinnis rev 244415, Seven rev 246824, Paradox rev 244420)
+R7 makes ground areas `zone: true` (M42: each use counts only the ticks in the first min(duration, `combat.groundStaySeconds`)
+seconds; **A134**). The gate amended it (review of batch 2): a **stationary summon** that damages targets inside its range,
+such as McGinnis's Mini Turret, is also a zone: the target can leave its range, the turret retargets, and it can be destroyed,
+so counting the whole lifetime per use is too generous (**A143**). A **slow-moving area** the target can step out of
+(Lightning Ball) and a **grenade that stops and pulses** (Pulse Grenade, **A154**) are zones too. Not zones: an effect that
+moves with the caster or the target (an aura, a spin, a cone in front of the caster, a tether, attached leeches, a burn
+debuff applied by a throw, A155).
+Example: Mini Turret at 100 SP, `TurretDPS` 66 continuous, default stay 1.5 s: 66 × min(35, 1.5) = 99 per use; at the
+30 s maximum stay, 1,980 (the setting cannot reach the 35 s lifetime).
+
+## M47. Partial curation and "Not counted" notes (R2, R3, R5)
+An ability whose main damage is expressible today is curated now; any part that needs a later engine addition (AE2–AE10) or a
+ruling is left out and named in the ability's `modelNotes` as "Not counted: … (AEn)" or "(R5)" with the reason. Every
+profile of a curation that leaves a part out is `approximate: true`. Two batch rules follow from "nothing is guessed":
+- An amount with a `melee`, `heavy_melee`, `weapon_damage`, `weapon_damage_increase` or `weapon_power` scale (A16: not resolved
+  today) is never curated as its flat base alone, since that silently drops the larger part. Only a separate spirit prop of
+  its own is curated (Rend's `BonusDamage`, Bashdown's shockwave, Chimera Mk1's `ExplosionDamage`, Jettison Fuel's
+  `ScorchDamage`, A153); with no such prop the ability is `unmodelled` (Puddle Punch, Gutshot, Scrap Grenade).
+- A curation replaces the ability's automatic rows entirely; an auto row that is still right is re-added in the curation.
+  The auto rows that over-counted (Card Trick, Lil Helpers, Shocking Reanimation's blast from t = 0) or read the wrong prop
+  (Serrated Knives' `ImpactDamage`, Aura of Suffering's `Damage`, Rend's `Damage`) are gone.
+The web app shows `modelNotes` with the ability; Best build lists the hero's `unmodelled` abilities as "Not counted yet".
+
+## M48. Ability curation statuses (AE1)
+Each ability has one `modelStatus`:
+- `auto`: rows classified automatically from the card's props (spec §5.3); unchanged by this pass except where an auto
+  ability was re-curated (R9, batch 7: Pulse Grenade, Baba's Brew, Crow Familiar).
+- `curated`: rows from a hand-written curation in `packages/ingest/src/curation/abilities/batchN.ts`, with `source` (page,
+  url, revid). Fully or partially (M47) modelled.
+- `unmodelled`: a documented exception: no damage rows and no modifiers, `modelNotes` naming the engine addition (AE) or
+  ruling it waits for (R3), including buff-only abilities (R4), which stay `unmodelled` rather than `no_damage` so they are
+  still named as not counted until AE5.
+- `no_damage`: only for an ability with nothing damage-relevant at all (none in Stage 1).
+An ability curation may set `modelStatus: 'unmodelled' | 'no_damage'`; the ingest then keeps that status and requires empty
+`damage` and `modifiers` and a non-empty `modelNotes` (it fails otherwise). Ability curations set no `modifiers` in Stage 1,
+so M40.1's "no ability carries a stat modifier" precondition still holds. The seven batches are merged in
+`curation/abilities/index.ts`; a key in two batches fails at import.
+
+## Channels (2026-12-02)
+
+## M49. The weapon is locked while a channel runs (`fightDamage`; ability-effects.md "Channels (weapon locked)")
+In the game a hero cannot shoot while channelling. A `dot` or `instant` profile may carry `channel`: `true` on a dot (the lock
+is the row's own duration, after duration scaling) or `{ duration: ValueRef }` (an instant that ends a channel or charge-up, or
+a dot whose lock differs from its damage time; the ref resolves like any other prop of the owner, with the ability's own M19
+stats). **A157** covers all of it.
+- **Locks:** for each channel row the build counts (unlocked tier, its condition on), each M38 cast at t locks [t, t + lock),
+  clipped to [0, T); the locks of every channel row merge into one sorted set L. With no channel row L is empty and the fight
+  is M38/M42 unchanged, bit for bit (`channel.test.ts` holds goldens from the code before M49).
+- **Firing timeline:** it pauses during a lock: neither firing nor reloading advances. With u(t) = t − |L ∩ [0, t)| the
+  unlocked time before t, the firing seconds in [0, t) are M38's firing seconds of u(t), and in [a, b) the difference. Only the
+  rows that read firing seconds change: the weapon row and every bullet- or headshot-triggered rate row (procs, build-ups, the
+  magazine-limited cap of M35 unchanged). Casts (ability rows, the channel itself, item actives) and ability-triggered procs
+  are unchanged; so are `fullComboDamage` and the weapon-DPS measure.
+- **Extra casts never repeat a channel.** In the fight, the part of an extra-cast row (M31: Refresher, Echo Shard, Recharging
+  Rush) that comes from an ability with a counted channel row counts 0, whether that ability is cast or not: a second channel
+  would need its own lock and its own time in the window, and the fight has no timeline for it. The other abilities' shares
+  are unchanged. The engine meta keeps each extra-cast row's per-ability shares (`extraCastShares`); `computeBuild`'s row and
+  the combo measure keep the full per-use. Example (W-C18): a 20-damage channel and a 100 ultimate under a one-use Refresher:
+  the extra-cast row is 120 per use, the fight counts 100.
+- **A channel is cast only when it helps.** For the build's abilities that own a counted channel row (k of them, at most a
+  few), the fight is scored for every subset of them cast, and the subset with the largest measured value wins: the build
+  type's class (`gun`, `spirit`) when `fightDamage(…, damage)` or `measure` gives one, else the total. Subsets are tried from
+  the most cast to the fewest (then in bit order), and a later one replaces the best only when its value is higher by more
+  than a relative 1e-9, so on a tie the subset that casts more wins. An ability left uncast counts 0 for every one of its rows (all
+  rows of an ability move together: every curated row next to a channel depends on it, such as Singularity's T3 max-health
+  damage, Still Life's completion hit, Hotel Guest's late checkout and Itani Lo Sahn's delayed hit), adds no lock and gives no
+  cast time to ability-triggered procs. Under Gun a channel is cast only when its locks cost no gun damage (within the
+  tolerance, e.g. a lock that falls wholly where the weapon would be reloading or past its last firing), since its rows are
+  spirit; under Spirit it is always cast, since casting adds spirit rows and a lock only lowers gun rows. Toggle-gated
+  modifiers and zone coverage owned by an uncast ability would still apply (the cast choice does not reach conditions); no
+  marked ability owns one today, and the ingest validation test asserts that, with no `channel` on an item profile. The choice lives in `fightWithCore`, which `fightDamage` and `measure` both read, so the
+  `FightResult` (its `gun`, `spirit`, `abilities` and `bySource`) is that of the chosen casts and `measure(…, damage)` is
+  always the matching field; the optimiser passes the build type to `fightDamage` for the result it reports. No extra
+  `computeCore` runs: each subset reuses the same reports (and M42 pieces) with other locks. Cost: about +0% per
+  evaluation with one channel ability (Bebop: 41.5 µs against 43.0 µs per `fightDamage`), +28% with two (Baba: 48.4 against
+  37.9 µs); one 10 s Full optimise run evaluates 103,188 builds for Bebop (102,294 before) and 81,313 for Baba (84,448).
+  Example (W-C16): a 1.5 s, 10 dps beam every 6 s and a 200 hit after a 1 s channel: only the hit is cast. Evidence also
+  covers an ability-triggered proc keyed on an uncast channel (W-C21, no fires from it) and the choice under M42 zone
+  blending (W-C22).
+- **With M42 zones:** the window still splits at the zone edges; each piece takes its firing seconds from the locked timeline
+  (the locks come from the build as set, like the firing timeline). The class totals (M43) still sum to the total.
+  Example (W-C1): Haze fixture, a 2 s channel cast at t = 0, T = 10: unlocked time 8, firing 2.625 + min(8 − 4.975, 2.625) =
+  5.25 s instead of 5.3; weapon = 5.26 × 9.5238 × 5.25. A channel of 12 s locks the whole window: weapon and bullet procs 0.
+- **Bound** (M40.7): the weapon term is hit × pellets × A, A the rounds fired in [0, T) with no lock at the stat ceilings, and
+  rate rows use firing seconds ≤ min(T, A_max ÷ base fire rate). A lock only removes firing time (u(T) ≤ T and M38's firing
+  seconds are non-decreasing in time), so for every completion and tier set the locked weapon and rate rows are at most their
+  unlocked value at the same stats, which the terms already bound; casts and procs are unchanged. More cooldown reduction (or a
+  longer channel) adds locks and lowers the weapon, so the fight is no longer non-decreasing in ability cooldown % or duration %
+  as a whole. No bound step relies on that: M40.4's monotonicity is used for the engine steps that set stats and row values
+  (unchanged), the weapon and rate terms are built from ceilings that ignore abilities, and the ability terms (M40.5, M40.7)
+  bound each cast row by its own envelope. So the bound needs no change and stays valid. The cast choice keeps it valid: each
+  subset's value is at most the sum of the row ceilings (an uncast ability's rows are 0 ≤ their envelope, and fewer casts
+  only lower the proc fire counts), so the maximum over subsets is too. The bound's extra-cast term (M40.7) still counts every
+  matching ability, channel ones included, so it over-estimates the fight's extra casts and stays valid; it is left as is. Evidence: `soundness.test.ts` (M49:
+  Bebop, Dynamo, Seven, Mo & Krill, Yamato with Superior Cooldown and Superior Duration in a brute-forced pool, any / gun /
+  spirit, and a check that cooldown reduction lowers Bebop's weapon damage), `ability-pass.test.ts` (Mo & Krill and Yamato
+  added), `bound-property.test.ts` (channel heroes with cooldown and duration items owned, each build type): 0 violations.

@@ -38,7 +38,9 @@ describe('M40.3 exact knapsack (dpRoom)', () => {
 });
 
 describe('M40 bound: randomized property (gate finding I4, small seeded version)', () => {
-  it('is at least the brute-force optimum on random problems, settings and partial builds', () => {
+  // One seeded run: splitting it would change the random stream and so the problems checked. It takes ~7 s alone but 32 s in a
+  // full parallel run (`pnpm -r test`), past the 30 s default, so it gets the same 120 s allowance as the M42 case below.
+  it('is at least the brute-force optimum on random problems, settings and partial builds', { timeout: 120_000 }, () => {
     // the large run is scripts/bound-property.ts; this keeps a fast, deterministic slice of it in the suite
     const res = runBoundProperty(ds, { seed: 20261201, problems: 16, candidates: 7, partials: 8, soulsMin: 3000, soulsMax: 20000 });
     expect(res.violations).toEqual([]);
@@ -62,6 +64,34 @@ describe('M42: the bound with ground effects (Alchemical Fire in every problem, 
       expect(res.problems).toBe(6);
       expect(res.alwaysOwned).toBe(6);
       expect(res.byMeasure.fight ?? 0).toBeGreaterThan(8);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('Ability pass: the bound with the curated ability rows (channels, zones, toggles)', () => {
+  it('is at least the brute-force optimum for heroes with curated abilities, each build type', { timeout: 180_000 }, () => {
+    const heroes = ['hero_gigawatt', 'hero_ghost', 'hero_dynamo', 'hero_bebop', 'hero_forge', 'hero_unicorn', 'hero_baba', 'hero_frank'];
+    const conditions = { 'ability.ability_frank_revive.just_revived': true };
+    for (const [seed, damage] of [[20261204, 'any'], [20261205, 'gun'], [20261206, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 12000, heroes, conditions, damage, measures: ['fight'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.byMeasure.fight ?? 0).toBeGreaterThan(8);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M49: the bound with channel weapon locks (cooldown reduction adds casts and so locks more)', () => {
+  it('is at least the brute-force optimum for channel heroes with cooldown and duration items owned, each build type', { timeout: 180_000 }, () => {
+    const heroes = ['hero_bebop', 'hero_dynamo', 'hero_gigawatt', 'hero_krill', 'hero_yamato', 'hero_baba'];
+    const always = ['upgrade_cooldown_reduction', 'upgrade_imbued_duration_extender'];
+    for (const [seed, damage] of [[20261207, 'any'], [20261208, 'gun'], [20261209, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 7000, soulsMax: 16000, heroes, always, damage, measures: ['fight'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
     }
   });

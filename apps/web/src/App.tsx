@@ -160,12 +160,9 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
         ) : app.left.heroKey ? (
           <Builder app={app} dispatch={dispatch} notice={noticeBar} />
         ) : (
-          <HomeStage>
-            <div className={shell.container}>
-              {noticeBar}
-              <HomeBanner />
-              <HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />
-            </div>
+          <HomeStage below={<HeroPicker onPick={(heroKey) => selectLeft(heroKey)} />}>
+            {noticeBar}
+            <HomeBanner />
           </HomeStage>
         )}
       </main>

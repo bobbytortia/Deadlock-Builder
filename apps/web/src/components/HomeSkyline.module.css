@@ -1,41 +1,45 @@
 /*
- * Home page stage (docs/specs/home-banner.md, amendment 2026-12-02). The stage is as wide as <main>, which is the
- * full viewport width less any scrollbar, so the skyline is full-bleed without 100vw and cannot cause sideways scroll;
- * .sky clips the SVG to its own box.
+ * Home page top (docs/specs/home-banner.md, amendment 2026-12-02). The stage is as wide as <main>, which is the full
+ * viewport width less any scrollbar, so the skyline is full-bleed without 100vw and cannot cause sideways scroll;
+ * .sky clips the SVG to its own box. The stage ends at the banner's bottom margin, so the scene fades out within
+ * that margin (24 px, 16 px on phones) and the hero picker below sits on the plain page.
  */
 .stage {
   position: relative;
   isolation: isolate;
-  --sky-h: 300px;
 }
+.stage > .top { padding-bottom: 0; }
+div.below { padding-top: 0; }
+
 .sky {
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: var(--sky-h);
+  inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  /* Solid behind the banner, gone before the hero grid. The mask lets the body's own background show through. */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.35) 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.35) 80%, transparent 100%);
+  background: #110f0c; /* the sky's top colour, for any strip above the SVG on narrow screens */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent 100%);
 }
+
 /*
- * The SVG is at least 30vw tall (viewBox height 480 of 600 at that ratio), so on wide screens the scene keeps its
- * towers and moon and loses street level at the bottom, where the fade is anyway. On phones it is the box height and
+ * Below 1280 px the banner's text fills its width, so the city shows in an open band along the banner's bottom
+ * (HomeBanner.module.css). The SVG keeps a fixed height, anchored to the bottom, so the spires land in that band.
  * `xMidYMax slice` crops to the centre.
  */
 .svg {
   position: absolute;
-  top: 0; left: 0;
+  left: 0;
+  bottom: 0;
   display: block;
   width: 100%;
-  height: max(100%, 30vw);
+  height: 240px;
 }
-
-@media (min-width: 600px) {
-  .stage { --sky-h: 380px; }
+@media (max-width: 600px) {
+  .svg { height: 220px; }
 }
-@media (min-width: 900px) {
-  .stage { --sky-h: 420px; }
+/* Wide: the scene fills the stage; the text column is on the left and the city shows crisply on the right. */
+@media (min-width: 1280px) {
+  .svg { height: 100%; }
 }

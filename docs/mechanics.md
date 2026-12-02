@@ -911,6 +911,20 @@ stats). **A157** covers all of it.
   rows that read firing seconds change: the weapon row and every bullet- or headshot-triggered rate row (procs, build-ups, the
   magazine-limited cap of M35 unchanged). Casts (ability rows, the channel itself, item actives, extra casts) and
   ability-triggered procs are unchanged; so are `fullComboDamage` and the weapon-DPS measure.
+- **A channel is cast only when it helps.** For the build's abilities that own a counted channel row (k of them, at most a
+  few), the fight is scored for every subset of them cast, and the subset with the largest measured value wins: the build
+  type's class (`gun`, `spirit`) when `fightDamage(…, damage)` or `measure` gives one, else the total. On equal value the
+  subset that casts more wins, then the first in bit order. An ability left uncast counts 0 for every one of its rows (all
+  rows of an ability move together: every curated row next to a channel depends on it, such as Singularity's T3 max-health
+  damage, Still Life's completion hit, Hotel Guest's late checkout and Itani Lo Sahn's delayed hit), adds no lock and gives no
+  cast time to ability-triggered procs. Under Gun a channel is never cast (its rows are spirit, its lock only costs gun);
+  under Spirit it always is. The choice lives in `fightWithCore`, which `fightDamage` and `measure` both read, so the
+  `FightResult` (its `gun`, `spirit`, `abilities` and `bySource`) is that of the chosen casts and `measure(…, damage)` is
+  always the matching field; the optimiser passes the build type to `fightDamage` for the result it reports. No extra
+  `computeCore` runs: each subset reuses the same reports (and M42 pieces) with other locks. Cost: about +0% per
+  evaluation with one channel ability (Bebop: 41.5 µs against 43.0 µs per `fightDamage`), +28% with two (Baba: 48.4 against
+  37.9 µs); one 10 s Full optimise run evaluates 103,188 builds for Bebop (102,294 before) and 81,313 for Baba (84,448).
+  Example (W-C16): a 1.5 s, 10 dps beam every 6 s and a 200 hit after a 1 s channel: only the hit is cast.
 - **With M42 zones:** the window still splits at the zone edges; each piece takes its firing seconds from the locked timeline
   (the locks come from the build as set, like the firing timeline). The class totals (M43) still sum to the total.
   Example (W-C1): Haze fixture, a 2 s channel cast at t = 0, T = 10: unlocked time 8, firing 2.625 + min(8 − 4.975, 2.625) =
@@ -922,7 +936,9 @@ stats). **A157** covers all of it.
   longer channel) adds locks and lowers the weapon, so the fight is no longer non-decreasing in ability cooldown % or duration %
   as a whole. No bound step relies on that: M40.4's monotonicity is used for the engine steps that set stats and row values
   (unchanged), the weapon and rate terms are built from ceilings that ignore abilities, and the ability terms (M40.5, M40.7)
-  bound each cast row by its own envelope. So the bound needs no change and stays valid. Evidence: `soundness.test.ts` (M49:
+  bound each cast row by its own envelope. So the bound needs no change and stays valid. The cast choice keeps it valid: each
+  subset's value is at most the sum of the row ceilings (an uncast ability's rows are 0 ≤ their envelope, and fewer casts
+  only lower the proc fire counts), so the maximum over subsets is too. Evidence: `soundness.test.ts` (M49:
   Bebop, Dynamo, Seven, Mo & Krill, Yamato with Superior Cooldown and Superior Duration in a brute-forced pool, any / gun /
   spirit, and a check that cooldown reduction lowers Bebop's weapon damage), `ability-pass.test.ts` (Mo & Krill and Yamato
   added), `bound-property.test.ts` (channel heroes with cooldown and duration items owned, each build type): 0 violations.

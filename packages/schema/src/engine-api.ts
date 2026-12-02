@@ -287,7 +287,8 @@ export interface EngineApi {
     values: number[],
   ): SweepPoint[];
   /** Damage over a fight window of `windowSeconds` seconds (M38). */
-  fightDamage(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, windowSeconds: number): FightResult;
+  /** `damage` (M43 build type): channel abilities are cast only when they raise that class's value (M49); default `any`. */
+  fightDamage(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, windowSeconds: number, damage?: BuildType): FightResult;
   /** One number for a build: a fight window, sustained weapon DPS (with procs), or the full combo. */
   measure(dataset: import('./dataset.ts').Dataset, input: BuildInputDraft, spec: MeasureSpec): number;
   /** Effective health (M39). `bulletShare` is the share of enemy damage taken as bullets (default 0.5). */

@@ -279,6 +279,22 @@ describe('M49: channel weapon locks (A157)', () => {
       }
     });
   }
+  it('not cast (M49): the bound is at least the optimum when the best build leaves a channel uncast', { timeout: 300_000 }, () => {
+    // Gun never casts a channel; with the weapon pool under any, Seven's Storm Cloud (7-14 s lock) costs more gun than it deals
+    const p = restricted(ds, { heroKey: 'hero_gigawatt', souls: 16000, measure: { kind: 'fight', windowSeconds: 10, damage: 'gun' } }, POOL);
+    const items = [HV_MAG, TESLA];
+    const f = fightDamage(ds, toInput(p, items, [3, 3, 3, 3]), 10, 'gun');
+    expect(f.bySource['citadel_ability_storm_cloud.cloud']).toBe(0);
+    expect(f.gun).toBeGreaterThan(0);
+    for (const damage of ['any', 'gun'] as const) {
+      const q = restricted(ds, { heroKey: 'hero_gigawatt', souls: 16000, measure: { kind: 'fight', windowSeconds: 10, damage } }, POOL);
+      const prep = prepareBound(ds, q);
+      for (const partial of [[HV_MAG], [HV_MAG, TESLA]]) {
+        const truth = truthOver(ds, q, partial);
+        expect(boundWith(prep, partial, compatible(q, partial))).toBeGreaterThanOrEqual(truth - 1e-9 * Math.max(1, Math.abs(truth)));
+      }
+    }
+  });
   it('the lock is real: Bebop at T3 over 90 s loses weapon damage with Superior Cooldown (a second Hyper Beam at 80 s)', () => {
     const p = restricted(ds, { heroKey: 'hero_bebop', souls: 16000, measure: { kind: 'fight', windowSeconds: 30 } }, POOL);
     const fight = (items: string[]) => fightDamage(ds, toInput(p, items, [3, 3, 3, 3]), 90);

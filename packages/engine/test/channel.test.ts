@@ -6,7 +6,7 @@
  * the unlocked time T − locked.
  */
 import { describe, expect, it } from 'vitest';
-import type { BuildInputDraft, ConditionDef, Dataset, DamageProfile, FightResult, Item, Modifier } from '@dbm/schema';
+import type { BuildInputDraft, BuildType, ConditionDef, Dataset, DamageProfile, FightResult, Item, Modifier } from '@dbm/schema';
 import { DamageProfile as DamageProfileSchema } from '@dbm/schema';
 import { makeFixture } from '../../schema/src/__tests__/fixture.ts';
 import { computeBuild, fightDamage, measure } from '../src/index.ts';
@@ -66,8 +66,12 @@ function addItem(ds: Dataset, key: string, o: Partial<Item>): Dataset {
   } as Item);
   return ds;
 }
-const run = (ds: Dataset, o: Partial<BuildInputDraft> = {}, T = 10): FightResult =>
-  fightDamage(ds, build('hero_haze', { abilities: [...dagger], items: [], ...o }), T);
+/**
+ * The lock cases are read with the Spirit build type, under which a channel is always cast (its rows are spirit and the lock
+ * only costs gun damage, M49); the cast choice has its own cases below.
+ */
+const run = (ds: Dataset, o: Partial<BuildInputDraft> = {}, T = 10, damage: BuildType = 'spirit'): FightResult =>
+  fightDamage(ds, build('hero_haze', { abilities: [...dagger], items: [], ...o }), T, damage);
 const sums = (r: FightResult): void => {
   expect(r.gun + r.spirit).toBeCloseTo(r.total, 9);
   expect(Object.values(r.bySource).reduce((a, x) => a + x, 0)).toBeCloseTo(r.total, 9);
@@ -185,6 +189,66 @@ describe('M49 the weapon is locked while a channel runs', () => {
   });
 });
 
+describe('M49 a channel is cast only when it raises the measured value', () => {
+  // weapon 5.26 × 9.5238 = 50.095 per firing second; in 10 s it fires fireSec(10) = 5.3 s
+  it('W-C13 worth casting (any): a 2 s, 20-damage channel costs fireSec(10) − fireSec(8) = 0.05 s of fire (2.5); cast', () => {
+    const r = run(channelHaze({ duration: 2, cooldown: 30 }), {}, 10, 'any');
+    expect(r.bySource['ability_sleep_dagger.beam']).toBeCloseTo(20, 9);
+    expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(8), 9);
+    expect(r.total).toBeCloseTo(HAZE_DPS * fireSec(8) + 20, 9);
+    expect(fightDamage(channelHaze({ duration: 2, cooldown: 30 }), build('hero_haze', { abilities: [...dagger] }), 10).total).toBe(r.total); // any is the default
+  });
+  it('W-C14 not worth casting (any, gun): two 1.5 s casts deal 30 but cost 0.65 s of fire (32.56); not cast, the plain weapon', () => {
+    const ds = channelHaze({ duration: 1.5, cooldown: 6 });
+    for (const damage of ['any', 'gun'] as const) {
+      const r = run(ds, {}, 10, damage);
+      expect(r.bySource['ability_sleep_dagger.beam']).toBe(0);
+      expect(r.abilities).toBe(0);
+      expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(10), 9);
+      expect(r.total).toBeCloseTo(HAZE_DPS * 5.3, 9);
+    }
+    // Spirit: cast (its value is the spirit class, which only the cast adds to)
+    const sp = run(ds, {}, 10, 'spirit');
+    expect(sp.spirit).toBeCloseTo(30, 9);
+    expect(sp.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(7), 9);
+  });
+  it('W-C15 gun never casts a channel, even one worth casting under any', () => {
+    const r = run(channelHaze({ duration: 2, cooldown: 30 }), {}, 10, 'gun');
+    expect(r.bySource['ability_sleep_dagger.beam']).toBe(0);
+    expect(r.gun).toBeCloseTo(HAZE_DPS * 5.3, 9);
+  });
+  it('W-C16 two channels, only one worth it: the 200 hit after a 1 s lock is cast, the 10 dps × 1.5 s beam every 6 s is not', () => {
+    // A = beam (as W-C14), B = slot 2: one 200 hit ending a 1 s channel, cooldown 30. Totals by hand (W = 50.095 / s of fire):
+    // none: W × 5.3 = 265.50; B: lock [0, 1), fireSec(9) = 5.25 -> W × 5.25 + 200 = 463.00;
+    // A: fireSec(7) = 4.65 -> W × 4.65 + 30 = 262.94; both: B's lock lies inside A's -> W × 4.65 + 230 = 462.94. Best: B only.
+    const ds = channelHaze({ duration: 1.5, cooldown: 6 });
+    const b = ds.abilities[1]!;
+    b.props = { AbilityCooldown: P('AbilityCooldown', 30), AbilityChannelTime: P('AbilityChannelTime', 1) };
+    b.damage = [{ ...common, kind: 'instant', id: 'hit', label: 'Hit', damageType: 'spirit', amount: { const: 200 }, hits: { const: 1 }, channel: { duration: { prop: 'AbilityChannelTime' } } }];
+    b.modifiers = [];
+    b.conditions = [];
+    b.modelStatus = 'curated';
+    const r = run(ds, { abilities: [0, 0, 'locked', 'locked'] }, 10, 'any');
+    expect(fireSec(9)).toBeCloseTo(5.25, 4);
+    expect(r.bySource['ability_smoke_bomb.hit']).toBeCloseTo(200, 9);
+    expect(r.bySource['ability_sleep_dagger.beam']).toBe(0);
+    expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(9), 9);
+    expect(r.total).toBeCloseTo(HAZE_DPS * fireSec(9) + 200, 9);
+    expect(r.total).toBeGreaterThan(HAZE_DPS * fireSec(7) + 230);
+    sums(r);
+  });
+  it('W-C17 measure and the FightResult agree: the chosen casts are the build type\'s', () => {
+    const ds = channelHaze({ duration: 1.5, cooldown: 6 });
+    const input = build('hero_haze', { abilities: [...dagger] });
+    for (const damage of ['any', 'gun', 'spirit'] as const) {
+      const f = fightDamage(ds, input, 10, damage);
+      const m = measure(ds, input, { kind: 'fight', windowSeconds: 10, damage });
+      expect(m).toBe(damage === 'gun' ? f.gun : damage === 'spirit' ? f.spirit : f.total);
+    }
+    expect(measure(ds, input, { kind: 'fight', windowSeconds: 10 })).toBe(fightDamage(ds, input, 10).total);
+  });
+});
+
 describe('M49 with M42 zone blending', () => {
   const ZONE = 'item.upgrade_zone.in_area';
   /** The ground test's zone item: a zone toggle (20% bullet shred while on), a 10 dps zone DoT, a 1-per-bullet proc; cooldown 30. */
@@ -201,7 +265,7 @@ describe('M49 with M42 zone blending', () => {
       ],
     });
   }
-  const zrun = (ds: Dataset, stay: number) => fightDamage(ds, build('hero_haze', { abilities: [...dagger], items: ['upgrade_zone'], combat: { groundStaySeconds: stay } }), 10);
+  const zrun = (ds: Dataset, stay: number) => fightDamage(ds, build('hero_haze', { abilities: [...dagger], items: ['upgrade_zone'], combat: { groundStaySeconds: stay } }), 10, 'spirit');
   it('W-C11 a 2 s channel and a 1.5 s zone at t = 0: no firing while covered, 5.25 s after', () => {
     const r = zrun(zoned(channelHaze({ duration: 2, cooldown: 30 })), 1.5);
     expect(r.bySource.weapon).toBeCloseTo(HAZE_DPS * fireSec(8), 9);

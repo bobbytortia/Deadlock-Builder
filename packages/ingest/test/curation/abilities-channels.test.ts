@@ -72,8 +72,9 @@ describe('channel marks (M49)', () => {
       const hero = ds.heroes.find((h) => h.key === a.heroKey)!;
       const abilities = hero.abilityKeys.map((k) => (k === key ? 3 : 'locked')) as BuildInputDraft['abilities'];
       const input: BuildInputDraft = { heroKey: hero.key, boons: 0, abilities, items: [] };
-      const on = fightDamage(ds, input, 10);
-      const off = fightDamage(stripped, input, 10);
+      // Spirit: the channel is always cast (M49), so the lock shows
+      const on = fightDamage(ds, input, 10, 'spirit');
+      const off = fightDamage(stripped, input, 10, 'spirit');
       // a short lock (under 1 s) can fall where the timeline would be reloading anyway at the window's end: not lower then
       if (['ability_punkgoat_ult', 'citadel_ability_shiv_dagger', 'ability_necro_gravestone', 'citadel_ability_chrono_swap'].includes(key)) {
         expect(on.bySource.weapon!, key).toBeLessThanOrEqual(off.bySource.weapon!);

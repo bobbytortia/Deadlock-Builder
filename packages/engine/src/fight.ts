@@ -1,4 +1,4 @@
-import type { BuildInputDraft, Dataset, DamageProfile, DamageSourceResult, FightResult } from '@dbm/schema';
+import type { BuildInputDraft, BuildType, Dataset, DamageProfile, DamageSourceResult, FightResult } from '@dbm/schema';
 import { computeCore } from './compute.ts';
 import type { CoreOpts, CoreResult, FightMeta } from './compute.ts';
 import { deliveryOf } from './delivery.ts';
@@ -149,7 +149,7 @@ function classTotals(bySource: Record<string, number>, classes: Classes): { gun:
  * M49: with `locks` (the seconds a channel runs, A157) the firing timeline pauses during each lock, so the weapon row and every
  * bullet-triggered rate row count only firing outside them; casts and ability-triggered procs are unchanged.
  */
-function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon, locks: Mask = null): Record<string, number> {
+function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon, locks: Mask = null, notCast: ReadonlySet<string> | null = null): Record<string, number> {
   const { report, meta } = core;
   const bySource: Record<string, number> = {};
   // M43 (A135): the delivery class of each row the fight counts; a nested row follows its parent proc
@@ -179,7 +179,8 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
     if (s.origin.kind !== 'ability') continue;
     if (!abilityCooldown.has(s.origin.key) || abilityCooldown.get(s.origin.key) === null) abilityCooldown.set(s.origin.key, s.cooldownSeconds);
   }
-  const timesOf = (key: string): number[] => castTimes(abilityCooldown.get(key) ?? null, seconds);
+  // M49: a channel ability that is not cast has no cast times (it fires no ability-triggered proc)
+  const timesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds));
 
   const castDamage = (s: DamageSourceResult): number => {
     // M30: a passive pulse with no end deals its per-second figure for the whole window
@@ -203,6 +204,12 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
 
   for (const s of report.sources) {
     if (s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy' || s.origin.kind === 'alt_fire') continue; // excluded
+    if (notCast !== null && s.origin.kind === 'ability' && notCast.has(s.origin.key)) {
+      // M49: a channel ability that is not cast: every row of it counts 0 (its other rows follow the channel)
+      bySource[s.id] = 0;
+      classify(s);
+      continue;
+    }
     if (s.origin.kind === 'weapon') {
       bySource[s.id] = (s.perSecond ?? 0) * fireMasked;
       classify(s);
@@ -277,13 +284,14 @@ function zoneCoverage(core: CoreResult, ownerKey: string | null, stay: number, s
  * cooldown) locks [t, t + length), clipped to the window; overlapping locks merge. Null when the build has no channel row.
  * ASSUMPTION(A157).
  */
-function channelLocks(core: CoreResult, seconds: number): Mask {
+function channelLocks(core: CoreResult, seconds: number, notCast: ReadonlySet<string> | null = null): Mask {
   const channels = core.meta.channels;
   if (channels.size === 0 || !(seconds > 0)) return null;
   const xs: Array<[number, number]> = [];
   for (const s of core.report.sources) {
     const len = channels.get(s.id);
     if (len === undefined) continue;
+    if (notCast !== null && s.origin.kind === 'ability' && notCast.has(s.origin.key)) continue;
     for (const t of castTimes(s.cooldownSeconds, seconds)) xs.push([t, Math.min(seconds, t + len)]);
   }
   const merged = mergeIntervals(xs);
@@ -291,7 +299,7 @@ function channelLocks(core: CoreResult, seconds: number): Mask {
 }
 
 /** M38: the fight total plus the evaluation it was read from (ramp stacks averaged over the window). */
-export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): { fight: FightResult; core: CoreResult } {
+export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSeconds: number, damage?: BuildType): { fight: FightResult; core: CoreResult } {
   if (!Number.isFinite(windowSeconds)) throw new RangeError('windowSeconds must be a finite number');
   const seconds = Math.max(0, windowSeconds);
   let core = computeCore(dataset, input, {});
@@ -303,42 +311,89 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
     core = computeCore(dataset, input, opts);
   }
   const profileOf = itemProfiles(dataset);
-  const classes: Classes = new Map();
-  const locks = channelLocks(core, seconds);
   const zones = core.meta.zoneConds;
-  if (zones.length === 0 || !(seconds > 0)) return { fight: result(fromReport(core, seconds, profileOf, classes, null, core.meta.weapon, locks), classes), core };
-
-  // M42: a zone condition that is on counts as on only while the target stands in the area. The window splits at every edge
-  // of the covered seconds; each piece is scored with the build whose zone conditions outside their coverage are off.
-  const stay = core.meta.groundStaySeconds;
-  const covers = zones.map((z) => zoneCoverage(core, z.ownerKey, stay, seconds));
-  const cuts = [...new Set([0, seconds, ...covers.flat(2)])].filter((t) => t >= 0 && t <= seconds).sort((a, b) => a - b);
-  const masks = new Map<string, Array<[number, number]>>();
-  for (let i = 0; i + 1 < cuts.length; i++) {
-    const a = cuts[i]!;
-    const b = cuts[i + 1]!;
-    if (!(b > a)) continue;
-    const mid = (a + b) / 2;
-    const off = zones.filter((_, k) => !covers[k]!.some(([lo, hi]) => mid >= lo && mid < hi)).map((z) => z.id);
-    const key = off.join('\n');
-    const m = masks.get(key) ?? [];
-    m.push([a, b]);
-    masks.set(key, m);
-  }
-  const bySource: Record<string, number> = {};
-  for (const [key, m] of masks) {
-    let part = core;
-    if (key !== '') {
-      const conditions = { ...(input.conditions ?? {}) };
-      for (const id of key.split('\n')) conditions[id] = false;
-      part = computeCore(dataset, { ...input, conditions }, opts);
+  // M42: the pieces of the window, each scored with its own report (no zones: one piece, the whole window)
+  const parts: Array<{ core: CoreResult; mask: Mask }> = [];
+  if (zones.length === 0 || !(seconds > 0)) parts.push({ core, mask: null });
+  else {
+    // M42: a zone condition that is on counts as on only while the target stands in the area. The window splits at every edge
+    // of the covered seconds; each piece is scored with the build whose zone conditions outside their coverage are off.
+    const stay = core.meta.groundStaySeconds;
+    const covers = zones.map((z) => zoneCoverage(core, z.ownerKey, stay, seconds));
+    const cuts = [...new Set([0, seconds, ...covers.flat(2)])].filter((t) => t >= 0 && t <= seconds).sort((a, b) => a - b);
+    const masks = new Map<string, Array<[number, number]>>();
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i]!;
+      const b = cuts[i + 1]!;
+      if (!(b > a)) continue;
+      const mid = (a + b) / 2;
+      const off = zones.filter((_, k) => !covers[k]!.some(([lo, hi]) => mid >= lo && mid < hi)).map((z) => z.id);
+      const key = off.join('\n');
+      const m = masks.get(key) ?? [];
+      m.push([a, b]);
+      masks.set(key, m);
     }
-    const r = fromReport(part, seconds, profileOf, classes, mergeIntervals(m), core.meta.weapon, locks);
-    for (const [id, v] of Object.entries(r)) bySource[id] = (bySource[id] ?? 0) + v;
+    for (const [key, m] of masks) {
+      let part = core;
+      if (key !== '') {
+        const conditions = { ...(input.conditions ?? {}) };
+        for (const id of key.split('\n')) conditions[id] = false;
+        part = computeCore(dataset, { ...input, conditions }, opts);
+      }
+      parts.push({ core: part, mask: mergeIntervals(m) });
+    }
   }
-  return { fight: result(bySource, classes), core };
+  /** One fight for one set of channel abilities left uncast (M49): the same reports, other locks. */
+  const score = (notCast: ReadonlySet<string> | null): FightResult => {
+    const classes: Classes = new Map();
+    const locks = channelLocks(core, seconds, notCast);
+    if (parts.length === 1 && parts[0]!.mask === null) return result(fromReport(core, seconds, profileOf, classes, null, core.meta.weapon, locks, notCast), classes);
+    const bySource: Record<string, number> = {};
+    for (const { core: part, mask } of parts) {
+      const r = fromReport(part, seconds, profileOf, classes, mask, core.meta.weapon, locks, notCast);
+      for (const [id, v] of Object.entries(r)) bySource[id] = (bySource[id] ?? 0) + v;
+    }
+    return result(bySource, classes);
+  };
+  // M49: a channel ability is cast only when casting it raises the measured value (the build type's class, else the total).
+  // Every subset of the build's channel abilities is scored; on a tie the subset that casts more wins, then the first found.
+  const keys = channelAbilities(core);
+  if (keys.length === 0 || !(seconds > 0)) return { fight: score(null), core };
+  const value = (f: FightResult): number => (damage === 'gun' ? f.gun : damage === 'spirit' ? f.spirit : f.total);
+  const n = keys.length;
+  const subsets = Array.from({ length: 1 << n }, (_, m) => m).sort((a, b) => popcount(a) - popcount(b) || a - b); // fewest left out first
+  let best: FightResult | null = null;
+  let bestValue = -Infinity;
+  for (const m of subsets) {
+    const f = score(m === 0 ? null : new Set(keys.filter((_, i) => (m >> i) & 1)));
+    const v = value(f);
+    if (v > bestValue) {
+      best = f;
+      bestValue = v;
+    }
+  }
+  return { fight: best!, core };
 }
 
-export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number): FightResult {
-  return fightWithCore(dataset, input, windowSeconds).fight;
+const popcount = (m: number): number => {
+  let c = 0;
+  for (let x = m; x > 0; x >>= 1) c += x & 1;
+  return c;
+};
+
+/** M49: the abilities that own a counted channel row, in report order. */
+function channelAbilities(core: CoreResult): string[] {
+  const out: string[] = [];
+  for (const s of core.report.sources) {
+    if (s.origin.kind === 'ability' && core.meta.channels.has(s.id) && !out.includes(s.origin.key)) out.push(s.origin.key);
+  }
+  return out;
+}
+
+/**
+ * M38 fight damage. `damage` (M43 build type) only decides which channel abilities are cast (M49): those that raise that class's
+ * value; absent or `any`, those that raise the total. The result's class totals are the chosen casts'.
+ */
+export function fightDamage(dataset: Dataset, input: BuildInputDraft, windowSeconds: number, damage?: BuildType): FightResult {
+  return fightWithCore(dataset, input, windowSeconds, damage).fight;
 }

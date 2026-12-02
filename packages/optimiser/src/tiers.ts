@@ -43,3 +43,13 @@ export function validTierSets(tierCosts: TierCosts, abilityPoints: number, unloc
         }
   return out;
 }
+
+const tierRank = (s: Abilities[number]): number => (s === 'locked' ? -1 : s);
+
+/**
+ * The tier sets no other set in `sets` dominates: a set is dominated when another one is at least as high in every slot
+ * (locked < 0 < 1 < 2 < 3). Order kept. Lane mode searches only these (A132).
+ */
+export function nonDominatedTierSets(sets: ReadonlyArray<Abilities>): Abilities[] {
+  return sets.filter((a) => !sets.some((b) => b !== a && b.every((x, i) => tierRank(x) >= tierRank(a[i]!))));
+}

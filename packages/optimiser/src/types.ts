@@ -21,6 +21,8 @@ export interface OptimiseRequest {
   minEhp?: number;
   /** Default 10000. */
   timeLimitMs?: number;
+  /** Keep measure-irrelevant items in the candidates (lane mode values defence and enemy-output debuffs). Default false. */
+  skipRelevance?: boolean;
 }
 
 export interface Candidate {

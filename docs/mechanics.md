@@ -752,3 +752,10 @@ Not a new game formula: it combines existing engine figures (M5, M8, M9, M18, M3
    out = mean over the enemies present of outgoing_i ÷ enemy i's max health (**A128**); in = Σ over the enemies present of
    their `fight + melee` into you ÷ your max health (**A124**); trade = out ÷ in, `Infinity` when in = 0. A missing partner
    adds nothing; a missing enemy 2 drops out of the mean and the sum. Healing and the rest: **A127**.
+8. **`laneTrader(dataset, lane)`** gives the same numbers as `laneTrade` for many builds of you in one lane: the partner and
+   enemies are evaluated once, the partner's damage is cached by the debuffs that cross to it from you, and each enemy's damage
+   to you by your target stats (item 2) and your side's enemy-output cuts (item 5). No new formula.
+9. **Lane recommender tier search** (`recommendLane`, spec §6): each evaluated item set takes the ability-tier set that
+   maximises the trade, ties by `preferTiers`, searched over the valid tier sets (M10) that no other valid set dominates (at
+   least as high in every slot, locked < 0 < 1 < 2 < 3). **A132** (ruling R7): the trade is taken as non-decreasing in unlocks
+   and upgrades, so the dominated sets cannot win.

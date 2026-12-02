@@ -42,11 +42,15 @@ export interface WalkOptions {
   includeCategories?: ReadonlySet<string>;
 }
 
-export function walkStages(
-  dataset: Dataset,
-  build: CommunityBuild,
-  opts: WalkOptions = {},
-): { stages: Stage[]; skippedCategories: string[] } {
+interface Walk {
+  sequence: number[];
+  skippedCategories: string[];
+  itemById: Map<number, Item>;
+  tree: (key: string) => Set<string>;
+  hero: Dataset['heroes'][number] | undefined;
+}
+
+function prepareWalk(dataset: Dataset, build: CommunityBuild, opts: WalkOptions): Walk {
   const include = opts.includeCategories ?? new Set<string>();
   const skippedCategories: string[] = [];
   const sequence: number[] = [];
@@ -75,11 +79,25 @@ export function walkStages(
     return out;
   };
   const hero = dataset.heroes.find((h) => h.id === build.heroId);
+  return { sequence, skippedCategories, itemById, tree, hero };
+}
 
+export function walkStages(
+  dataset: Dataset,
+  build: CommunityBuild,
+  opts: WalkOptions = {},
+): { stages: Stage[]; skippedCategories: string[] } {
+  const w = prepareWalk(dataset, build, opts);
   return {
-    stages: STAGES.map((st) => walkOne(dataset, build, hero, sequence, itemById, tree, st)),
-    skippedCategories,
+    stages: STAGES.map((st) => walkOne(dataset, build, w.hero, w.sequence, w.itemById, w.tree, st)),
+    skippedCategories: w.skippedCategories,
   };
+}
+
+/** One snapshot at any soul total (lane mode, spec lane-mode §5.1): the same walk as a stage, with id `lane`. */
+export function walkToSouls(dataset: Dataset, build: CommunityBuild, souls: number, opts: WalkOptions = {}): Stage {
+  const w = prepareWalk(dataset, build, opts);
+  return walkOne(dataset, build, w.hero, w.sequence, w.itemById, w.tree, { id: 'lane', souls });
 }
 
 function walkOne(

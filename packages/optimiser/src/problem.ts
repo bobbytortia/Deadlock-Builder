@@ -88,10 +88,13 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
     if (lockCost + greenCost > req.souls) return bad(`The green minimum of ${req.minGreen} needs at least ${lockCost + greenCost} souls (locks included), over the budget of ${req.souls}.`);
   }
 
-  // measure-irrelevant pruning (spec 5.1). Greens always stay.
-  // the context reads every modelled, non-excluded item (not just the affordable pool), so it matches a whole-dataset check
-  const ctx: RelevanceContext = relevanceContext(dataset, req.heroKey, dataset.items.filter((i) => !excluded.has(i.key) && i.modelStatus !== 'unmodelled'), req.minEhp !== undefined);
-  const relevant = pool.filter((i) => i.slot === 'vitality' || isItemRelevant(i, req.measure.kind, ctx));
+  // measure-irrelevant pruning (spec 5.1). Greens always stay. Lane mode skips it (defence and enemy-output debuffs count there).
+  let relevant = pool;
+  if (req.skipRelevance !== true) {
+    // the context reads every modelled, non-excluded item (not just the affordable pool), so it matches a whole-dataset check
+    const ctx: RelevanceContext = relevanceContext(dataset, req.heroKey, dataset.items.filter((i) => !excluded.has(i.key) && i.modelStatus !== 'unmodelled'), req.minEhp !== undefined);
+    relevant = pool.filter((i) => i.slot === 'vitality' || isItemRelevant(i, req.measure.kind, ctx));
+  }
 
   // No dominance pruning: an item that is no better than another can still belong to an optimal build that owns both
   // (the brute-force soundness test found this), so only measure-irrelevant items are dropped.

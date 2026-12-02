@@ -259,3 +259,20 @@ Every unmodelled ability is in exactly one batch. Batches are by hero; batch 1 n
   citadel_ability_hornet_snipe, ability_power_jump, ability_guided_arrow, citadel_ability_lash_down_strike,
   citadel_ability_lash, ability_vampirebat_lovebites, ability_warden_crowd_control, ability_warden_riot_protocol,
   citadel_ability_tengu_airlift.
+
+## Gate rulings (controller, 2026-12-02)
+
+The table needs ten engine additions (AE1–AE10); only 18 of 72 abilities need none. The pass is therefore staged.
+
+- **R1 Staging.** Stage 1 (this plan): AE1, then curate everything today's engine can express. Stage 2 (own plan): AE6 charges, AE2 weapon and melee scales, AE7 products, AE8, AE10. Stage 3 (own plan): AE5 ability modifiers with the bound extension, AE3 weapon-fire abilities, AE4 timed proc windows, AE9.
+- **R2 Partial curation.** An ability whose main damage is expressible today (instant, hits, dot, pulse, zone, percent_health over a duration) is curated now. Parts that need AE2–AE10 are left out and named in `modelNotes` as "Not counted: …" with the AE number. Profiles that leave a part out are `approximate: true`.
+- **R3 Not expressible at all.** The ability stays `unmodelled` through AE1 (a documented exception) with `modelNotes` naming the AE it waits for, and no damage rows. It remains in Best build's "Not counted yet" note.
+- **R4 Buff-only abilities** (Bloodscent, Tag Along, Time Wall, Grapple, Blasted, Essence Theft, Rain of Arrows and the like) stay `unmodelled` (R3), not `no_damage`, so they are still named as not counted until AE5. `no_damage` is only for abilities with nothing damage-relevant at all.
+- **R5 Escalations.** Where the page and the props do not settle a unit or a mechanic, that part is not counted (R2 or R3) and the reason is written down. Nothing is guessed. Specific rulings: Card Trick's over-counting auto row is removed (R3, waits for AE6 and a card rate); Shocking Reanimation's blast is behind a toggle "Victor has just revived", default off; Light Eater stays R3 until the mark mechanic is settled.
+- **R6 Channels** are a `dot` over the channel's duration (the full channel is assumed, consistent with A121).
+- **R7 Ground areas** carry `zone: true`. A moving or attached effect (a projectile that travels with the target, an aura on the caster) is not a zone.
+- **R8 Charges** (AE6) are deferred: one cast per cooldown as today, noted per R2.
+- **R9 Mis-modelled auto abilities** (second table) are fixed in Stage 1 where the fix is expressible today, as curated entries in their own batch.
+- **R10 Data observations** (the `MinDps` key, the multiply-versus-add upgrades, Puddle Punch's negative coefficient) are fixed in the ingest only if the fix is a one-line, test-covered correction; otherwise they are left and listed in docs/progress.md.
+- **R11 Numbering.** Mechanics from M44, assumptions from A136 (the proposed AP1–AP6 take A136–A141 where they are used).
+- **R12 The two added pattern labels** (`on_hit_proc`, `enemy_debuff`) are accepted.

@@ -56,3 +56,26 @@ Ends with: "Engine additions required" (each with the abilities that need it, an
 ### Tasks 3+: defined at the gate
 
 Engine additions; curation batches (parallel where they do not share files); integration into `curation/index.ts`; `pnpm ingest --offline`; data QA (`data-qa` agent); optimiser soundness; before/after Best build table for Seven, Lady Geist, Celeste, Infernus, Kelvin, Haze (Any and Spirit); docs (mechanics, assumptions, progress, README).
+
+---
+
+## Amendments at the Task 2 gate (2026-12-02)
+
+Rulings R1–R12 are in docs/ability-effects.md ("Gate rulings") and bind every task below. Stage 1 only; Stages 2 and 3 get their own plans.
+
+### Task 3: AE1 and the batch scaffolding
+
+**Owner:** scraper. **Files:** `packages/ingest/src/curation/types.ts` (ability curations may set `modelStatus: 'no_damage' | 'unmodelled'`), the normaliser that applies ability curations (keeps that status instead of `curated`; a curation replaces the ability's auto damage rows entirely), create `packages/ingest/src/curation/abilities/index.ts` exporting `ABILITY_CURATIONS` as the merge of `batch1.ts` … `batch7.ts` (each created now as an empty `Record<string, Curation>`), register it in `curation/index.ts`, a duplicate-key check across batches, tests.
+
+- [ ] Tests: an ability curation with `modelStatus: 'unmodelled'` and no rows yields an unmodelled ability with its `modelNotes` and no damage; `no_damage` likewise; a curated ability's auto rows are replaced, not appended; duplicate keys across batches fail a test.
+- [ ] Implement; `pnpm ingest --offline` produces an unchanged dataset (apart from `meta.pulledAt`); commit `ingest: ability curation status and batch scaffolding`.
+
+### Tasks 4–10: Curation batches 1–7 (parallel, one worktree each)
+
+Batches 1–6 as proposed in docs/ability-effects.md; batch 7 is the mis-modelled `auto` abilities (R9). Each batch edits only `packages/ingest/src/curation/abilities/batchN.ts` and `packages/ingest/test/curation/abilities-batchN.test.ts`, and may append to a per-batch notes file `docs/ability-pass/batchN.md` (proposed mechanics and assumption text, data observations). No batch edits `docs/mechanics.md`, `docs/assumptions.md`, `data/dataset.json` or any shared file.
+
+Per ability: read the cached page (`scripts/show-ability-page.ts`), apply R2–R8, write the curation with `source`, profiles (`minTier` for upgrade-added effects, `zone` per R7, `approximate` per R2), conditions, `modelNotes`; write a test that pins each profile's props and one hand-computed number at a stated tier and spirit power.
+
+### Task 11: Integrate and verify
+
+Merge the batch branches; assign M and A numbers from the batch notes into `docs/mechanics.md` / `docs/assumptions.md`; `pnpm ingest --offline`; data-qa; optimiser soundness and bound-property with the new rows (zone dots, hits); before/after Best build table (Any and Spirit, Full, min green 3) for Seven, Lady Geist, Celeste, Infernus, Kelvin, Haze, Dynamo, Mo & Krill; update the "Not counted yet" wording if buff-only abilities remain; docs (progress, README).

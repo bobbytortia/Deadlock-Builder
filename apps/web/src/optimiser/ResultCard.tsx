@@ -39,6 +39,14 @@ interface Props {
   stale: boolean;
 }
 
+/** "of 9,200 total · abilities 1,999 (25%)" under a Spirit or Gun fight value; none for Any or without the split. */
+function fightBreakdown(spec: OptimiseRequest['measure'], f: Scored['fight']): string | undefined {
+  if (spec.kind !== 'fight' || !f || (spec.damage !== 'gun' && spec.damage !== 'spirit')) return undefined;
+  const total = `of ${fmt(f.total, 0)} total`;
+  if (spec.damage === 'gun' || f.spirit <= 0) return total;
+  return `${total} · abilities ${fmt(f.abilities, 0)} (${Math.round((f.abilities / f.spirit) * 100)}%)`;
+}
+
 /** The result hero card: the honest label, the measure and EHP, the build, and Open / Copy link / Keep proving. */
 export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, conditionsRelied, meta, shareApp, canExtend, nextTotalMs, onExtend, onOpen, stale }: Props) {
   const { dataset, itemByKey } = useData();
@@ -51,6 +59,7 @@ export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, co
   const approx = useMemo(() => measureApprox(dataset, req, draftFor(dataset, req, { items, abilities })), [dataset, req, buildKey]);
   const decimals = measureDecimals(req.measure);
   const share = Math.round((req.bulletShare ?? 0.5) * 100);
+  const fightHint = fightBreakdown(req.measure, best.fight);
   // phase 1's progress builds carry no EHP yet (the optimiser reports 0 for them)
   const ehpKnown = searchPhase !== 1;
 
@@ -86,7 +95,7 @@ export function ResultCard({ hero, req, best, label, noGreenEhp, searchPhase, co
           data-testid="opt-measure"
           size="lg"
           label={measureLabel(req.measure)}
-          hint={measureHint(req.measure)}
+          hint={fightHint ?? measureHint(req.measure)}
           value={best.value}
           format={(n) => fmt(n, decimals)}
           approximate={approx.approximate}

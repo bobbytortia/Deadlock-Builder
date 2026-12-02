@@ -12,6 +12,7 @@ import { DatasetProvider, indexDataset } from '../data/dataset';
 import { fmt } from '../format';
 import OptimiserPanel from '../optimiser/OptimiserPanel';
 import { details as realDetails } from '../optimiser/engine';
+import { SUSTAINED_INCL_PROCS } from '../labels';
 import { DEFAULT_OPT, toRequest, type OptSettings } from '../optimiser/settings';
 import { draftFor as viewDraftFor, resultLabel } from '../optimiser/view';
 import type { WorkerLike } from '../optimiser/useOptimiser';
@@ -535,7 +536,7 @@ describe('Best build: the o share field', () => {
   const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
 
   it('o round-trips in the share link; old links decode', () => {
-    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'], alwaysOn: false };
+    const opt: OptSettings = { souls: 18000, measure: 'combo', window: 20, minGreen: 2, bulletShare: 0.7, minEhp: 3000, locks: ['upgrade_clip_size'], excludes: ['upgrade_toxic_bullets'], alwaysOn: false, buildType: 'any' };
     const hash = encodeHash(idx, app(opt));
     expect(payload(hash).o).toEqual({ s: 18000, m: 'c', t: 20, g: 2, w: 70, e: 3000, l: [1548066885], x: [3696726732] });
     const r = parseHash(idx, hash);
@@ -716,5 +717,101 @@ describe('Best build: abilities that are not counted', () => {
   it('shows nothing when there are none', () => {
     mount(withStatuses(['no_damage']));
     expect(screen.queryByText(/Not counted yet/)).toBeNull();
+  });
+});
+
+describe('Best build: Build type', () => {
+  const app = (opt?: OptSettings) => ({ mode: 'build' as const, left: inferno(), right: emptyBuild(), ...(opt ? { opt } : {}) });
+  const payload = (hash: string) => JSON.parse(fromBase64Url(hash.slice(3))) as Record<string, unknown>;
+  const typeGroup = () => screen.queryByRole('group', { name: 'Build type' });
+  const pick = (name: string) => fireEvent.click(within(screen.getByRole('group', { name: 'Build type' })).getByRole('button', { name }));
+  const measureChip = (name: string) => fireEvent.click(within(screen.getByRole('group', { name: 'Measure' })).getByRole('button', { name }));
+  const sentReq = (m: ReturnType<typeof mockWorker>) => (m.sent.at(-1) as Extract<InMsg, { type: 'run' }>).req;
+
+  it('is shown only for the Fight measure, with Any selected', () => {
+    const m = mockWorker();
+    render(<Harness initial={{ ...DEFAULT_OPT, measure: 'weapon' }} factory={m.factory} />);
+    expect(typeGroup()).toBeNull();
+    measureChip('Fight');
+    const g = screen.getByRole('group', { name: 'Build type' });
+    expect(within(g).getAllByRole('button').map((b) => b.textContent)).toEqual(['Any', 'Gun', 'Spirit']);
+    expect(within(g).getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Build type')).toBeInTheDocument();
+  });
+
+  it('Spirit sends measure.damage; Weapon DPS hides it and sends none; Fight restores the choice', () => {
+    const m = mockWorker();
+    render(<Harness initial={DEFAULT_OPT} factory={m.factory} />);
+    const run = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+      const req = sentReq(m);
+      m.emit({ type: 'result', id: (m.sent.at(-1) as { id: number }).id, result: doneFor(req) });
+      return req;
+    };
+    expect(run().measure).not.toHaveProperty('damage');
+    pick('Spirit');
+    expect(run().measure).toMatchObject({ kind: 'fight', damage: 'spirit' });
+    measureChip(SUSTAINED_INCL_PROCS);
+    expect(typeGroup()).toBeNull();
+    expect(run().measure).toEqual({ kind: 'weapon' });
+    measureChip('Fight');
+    expect(within(screen.getByRole('group', { name: 'Build type' })).getByRole('button', { name: 'Spirit' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('b round-trips in the share link, only for Fight; an old link reads as Any', () => {
+    const spirit = { ...DEFAULT_OPT, buildType: 'spirit' as const };
+    const hash = encodeHash(idx, app(spirit));
+    expect(payload(hash).o).toEqual({ s: 48_600, b: 'spirit' });
+    const r = parseHash(idx, hash);
+    expect(r.kind === 'ok' && r.state.opt).toEqual(spirit);
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, buildType: 'gun' }))).o).toEqual({ s: 48_600, b: 'gun' });
+    // not Fight: b is not written, nothing else differs from the default but the measure
+    expect(payload(encodeHash(idx, app({ ...spirit, measure: 'weapon' }))).o).toEqual({ s: 48_600, m: 'w' });
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, buildType: 'any' }))) ).not.toHaveProperty('o');
+    const base = payload(encodeHash(idx, app()));
+    const old = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 9000, g: 2 } })));
+    expect(old.kind === 'ok' && old.state.opt?.buildType).toBe('any');
+    const bad = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 9000, b: 'melee' } })));
+    expect(bad.kind === 'ok' && bad.state.opt).toBeUndefined();
+  });
+
+  const withFight = (req: OptimiseRequest, f: { total: number; gun: number; spirit: number; abilities: number }): OptimiseResult => {
+    const r = doneFor(req) as Extract<OptimiseResult, { status: 'done' | 'partial' }>;
+    return { ...r, best: { ...r.best, value: req.measure.damage === 'gun' ? f.gun : f.spirit, fight: f } };
+  };
+
+  it('the result card says Spirit damage with the total and the abilities share', async () => {
+    await runWith(withFight({ ...baseReq({ measure: 'fight' }), measure: { kind: 'fight', windowSeconds: 10, damage: 'spirit' } }, { total: 9200, gun: 1086, spirit: 8114, abilities: 1999 }), { measure: 'fight', buildType: 'spirit' });
+    const card = screen.getByTestId('opt-measure');
+    expect(card).toHaveTextContent('Spirit damage (10 s)');
+    expect(card).toHaveTextContent(/8\s?114/);
+    expect(card.textContent).toMatch(/of 9\s200 total · abilities 1\s999 \(25%\)/);
+  });
+
+  it('the result card says Gun damage with the total; no abilities part', async () => {
+    await runWith(withFight({ ...baseReq({ measure: 'fight' }), measure: { kind: 'fight', windowSeconds: 10, damage: 'gun' } }, { total: 15031, gun: 14442, spirit: 589, abilities: 0 }), { measure: 'fight', buildType: 'gun' });
+    const card = screen.getByTestId('opt-measure');
+    expect(card).toHaveTextContent('Gun damage (10 s)');
+    expect(card.textContent).toMatch(/of 15\s031 total/);
+    expect(card.textContent).not.toMatch(/abilities/);
+  });
+
+  it('Spirit with no spirit damage omits the percent', async () => {
+    await runWith(withFight({ ...baseReq({ measure: 'fight' }), measure: { kind: 'fight', windowSeconds: 10, damage: 'spirit' } }, { total: 500, gun: 500, spirit: 0, abilities: 0 }), { measure: 'fight', buildType: 'spirit' });
+    expect(screen.getByTestId('opt-measure').textContent).not.toMatch(/abilities \d/);
+  });
+
+  it('Any keeps the plain Fight damage label', async () => {
+    await runWith(doneFor(baseReq({ measure: 'fight' })), { measure: 'fight' });
+    const card = screen.getByTestId('opt-measure');
+    expect(card).toHaveTextContent('Fight damage (10 s)');
+    expect(card.textContent).not.toMatch(/total/);
+  });
+
+  it('changing Build type marks a shown result stale', async () => {
+    await runWith(doneFor(baseReq({ measure: 'fight' })), { measure: 'fight' });
+    expect(screen.queryByText(/Your settings have changed since this search/)).toBeNull();
+    pick('Gun');
+    expect(screen.getByText(/Your settings have changed since this search/)).toBeInTheDocument();
   });
 });

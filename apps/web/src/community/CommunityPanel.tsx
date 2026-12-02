@@ -7,7 +7,7 @@ import type { AppAction, BuildState } from '../state/build';
 import { BuildCard } from './BuildCard';
 import { StageStrip, type PickState } from './StageStrip';
 import { buildName, rememberBuilds, stageState } from './open';
-import { useCommunityBuilds } from './source';
+import { sincePatchWindow, useCommunityBuilds } from './source';
 import { stageSettings, useLateSummary } from './useStages';
 import s from '../styles/ui.module.css';
 import { Button, Panel, PanelHeader, Skeleton } from '../ui';
@@ -41,7 +41,7 @@ export default function CommunityPanel({ heroId, left, dispatch, onOpened }: Pro
   const [picks, setPicks] = useState<Pick[]>([]);
 
   const buildWindow = useMemo<BuildWindow>(
-    () => (sincePatch ? { kind: 'sincePatch', sinceIso: `${dataset.meta.gameUpdate}T00:00:00Z` } : DAYS),
+    () => (sincePatch ? sincePatchWindow(dataset.meta.gameUpdate) : DAYS),
     [sincePatch, dataset.meta.gameUpdate],
   );
   const state = useCommunityBuilds(heroId, buildWindow);

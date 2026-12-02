@@ -58,16 +58,22 @@ describe('app shell', () => {
     expect(screen.getByRole('region', { name: 'Hero picker' })).toBeInTheDocument();
   });
 
-  it('has Build, Community and Best build tabs, navigable with the arrow keys', () => {
+  it('has Build, Community, Best build and Lane tabs, navigable with the arrow keys', () => {
     pickHaze();
     const list = screen.getByRole('tablist', { name: 'Builder view' });
     const tabs = within(list).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Build', 'Community', 'Best build']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Build', 'Community', 'Best build', 'Lane']);
     const build = within(list).getByRole('tab', { name: 'Build' });
     expect(build).toHaveAttribute('aria-selected', 'true');
     build.focus();
-    // Left from the first tab wraps to Best build (avoids loading the community panel here).
+    // Left from the first tab wraps to Lane, then Best build (avoids loading the community panel here).
     fireEvent.keyDown(build, { key: 'ArrowLeft' });
+    const lane = within(list).getByRole('tab', { name: 'Lane' });
+    expect(lane).toHaveAttribute('aria-selected', 'true');
+    expect(lane).toHaveFocus();
+    // the Lane tab loads lazily, like Best build
+    expect(screen.getByRole('tabpanel', { name: 'Lane' })).toHaveTextContent(/Loading the lane tab|Pick at least one lane enemy/);
+    fireEvent.keyDown(lane, { key: 'ArrowLeft' });
     const best = within(list).getByRole('tab', { name: 'Best build' });
     expect(best).toHaveAttribute('aria-selected', 'true');
     expect(best).toHaveFocus();
@@ -76,6 +82,7 @@ describe('app shell', () => {
     // The build panel stays mounted, hidden, so the build is kept.
     expect(screen.getByRole('region', { name: 'Abilities', hidden: true })).not.toBeVisible();
     fireEvent.keyDown(best, { key: 'ArrowRight' });
+    fireEvent.keyDown(lane, { key: 'ArrowRight' });
     expect(build).toHaveAttribute('aria-selected', 'true');
     expect(build).toHaveFocus();
     expect(screen.getByRole('region', { name: 'Abilities' })).toBeVisible();

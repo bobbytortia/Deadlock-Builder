@@ -6,6 +6,7 @@ import { toDraft } from '../state/build';
 import type { AppAction, AppState, BuildAction } from '../state/build';
 import { useEhp, useReport } from '../hooks';
 import { DEFAULT_OPT } from '../optimiser/settings';
+import { DEFAULT_LANE } from '../lane/settings';
 import { HeroBanner } from '../shell/HeroBanner';
 import shell from '../shell/Shell.module.css';
 import { Drawer, Sheet } from '../ui/Drawer';
@@ -33,13 +34,19 @@ const OptimiserPanel = lazyWithRetry(() => import('../optimiser/OptimiserPanel')
   message: "Couldn't load the optimiser.",
   loading: 'Loading the optimiser…',
 });
+// The Lane tab loads only when first opened, like Best build; the recommender (@dbm/optimiser) runs in its own worker.
+const LanePanel = lazyWithRetry(() => import('../lane/LanePanel'), {
+  message: "Couldn't load the lane tab.",
+  loading: 'Loading the lane tab…',
+});
 const Charts = lazy(() => import('./Charts').then((m) => ({ default: m.Charts })));
 
-type View = 'build' | 'community' | 'best';
+type View = 'build' | 'community' | 'best' | 'lane';
 const VIEWS = [
   { id: 'build', label: 'Build' },
   { id: 'community', label: 'Community' },
   { id: 'best', label: 'Best build' },
+  { id: 'lane', label: 'Lane' },
 ] as const;
 const TABS_ID = 'view';
 
@@ -54,6 +61,11 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
   const [bestOpened, setBestOpened] = useState(false);
   useEffect(() => {
     if (tab === 'best') setBestOpened(true);
+  }, [tab]);
+  // The Lane tab likewise stays mounted once opened.
+  const [laneOpened, setLaneOpened] = useState(false);
+  useEffect(() => {
+    if (tab === 'lane') setLaneOpened(true);
   }, [tab]);
   const wide = useMediaQuery(WIDE_QUERY);
   // Below 768 px the results column becomes a sticky bar that opens the results sheet.
@@ -141,6 +153,22 @@ export function Builder({ app, dispatch, notice }: { app: AppState; dispatch: (a
               left={build}
               opt={app.opt ?? DEFAULT_OPT}
               onOptChange={(opt) => dispatch({ type: 'setOpt', opt })}
+              onOpen={(state) => {
+                dispatch({ type: 'build', side: 'left', action: { type: 'load', state } });
+                openInBuild();
+              }}
+            />
+          ) : null}
+        </TabPanel>
+        <TabPanel idBase={TABS_ID} id="lane" active={tab === 'lane'} mount="always">
+          {laneOpened || tab === 'lane' ? (
+            <LanePanel
+              key={hero.key}
+              hero={hero}
+              left={build}
+              lane={app.lane ?? DEFAULT_LANE}
+              opt={app.opt}
+              onLaneChange={(lane) => dispatch({ type: 'setLane', lane })}
               onOpen={(state) => {
                 dispatch({ type: 'build', side: 'left', action: { type: 'load', state } });
                 openInBuild();

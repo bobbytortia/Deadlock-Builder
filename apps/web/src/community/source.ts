@@ -17,6 +17,9 @@ export interface CommunityResult {
 export const REQUEST_TIMEOUT_MS = 8000;
 export const CACHE_TTL_MS = 60 * 60 * 1000;
 
+/** Community builds' "Since patch" window: from 00:00 UTC on the dataset's game update date. Also the Lane tab's match data window. */
+export const sincePatchWindow = (gameUpdate: string): BuildWindow => ({ kind: 'sincePatch', sinceIso: `${gameUpdate}T00:00:00Z` });
+
 export const windowKey = (w: BuildWindow): string => (w.kind === 'days' ? `d${w.days}` : `p${w.sinceIso}`);
 export const cacheKey = (heroId: number, w: BuildWindow): string => `cb:v1:${heroId}:${windowKey(w)}`;
 

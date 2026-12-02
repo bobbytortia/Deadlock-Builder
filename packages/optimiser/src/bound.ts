@@ -9,8 +9,8 @@
  * damage rows. The rows are combined by measure-specific envelopes that are monotone in every ingredient (M40.6–M40.8), the
  * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9).
  */
-import { computeTierVariants, effectiveHp } from '@dbm/engine';
-import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, Modifier, StatKey, ValueRef } from '@dbm/schema';
+import { computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
+import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, StatKey, ValueRef } from '@dbm/schema';
 import type { Problem } from './types.ts';
 
 type Item = Dataset['items'][number];
@@ -925,6 +925,8 @@ class Evaluator {
   private readonly prep: BoundPrep;
   private readonly reps: BuildReport[];
   private readonly T: number;
+  /** M43: the fight measure's build type (undefined: any; weapon and combo ignore it). */
+  private readonly damage: MeasureSpec['damage'];
   readonly ab: AbilityView;
   private readonly weapon: DamageSourceResult | undefined;
   private readonly rps: number;
@@ -935,6 +937,8 @@ class Evaluator {
 
   constructor(prep: BoundPrep, reps: BuildReport[]) {
     this.prep = prep;
+    const spec = prep.problem.req.measure;
+    this.damage = spec.kind === 'fight' ? spec.damage : undefined;
     this.reps = reps;
     this.T = prep.window;
     const r0 = reps[0]!;
@@ -986,7 +990,9 @@ class Evaluator {
         let cd: number | null = null;
         for (const r of rows) {
           pu += Math.max(0, r.perUse ?? 0);
-          f += this.castEnv(r, a.damage.find((p) => `${a.key}.${p.id}` === r.id) as DamageProfile | undefined);
+          // M43: each ability row at its build-type weight, so the tier maximisation runs on the weighted sums
+          const p = a.damage.find((q) => `${a.key}.${q.id}` === r.id) as DamageProfile | undefined;
+          if (this.weight('ability', p ?? null) > 0) f += this.castEnv(r, p);
           if (r.perHit.afterAmps > mh) mh = r.perHit.afterAmps;
           if (cd === null && r.cooldownSeconds !== null) cd = r.cooldownSeconds;
         }
@@ -1016,6 +1022,15 @@ class Evaluator {
     return val.map((m, i) => (pick(i) ? Math.max(0, ...m.values()) : 0));
   }
 
+  /**
+   * M43 (A135): the fight row's weight under the measure's build type, from the engine's own classification (`deliveryOf`,
+   * `deliveryWeight`): the same 0/1 weights `measure` applies. Rows are ≥ 0, so Σ weight × (row bound) ≥ Σ weight × (row).
+   * A zero-weight term is skipped rather than multiplied (an infinite envelope × 0 would read NaN).
+   */
+  private weight(origin: 'weapon' | 'ability' | 'item', p: DamageProfile | null): 0 | 1 {
+    return deliveryWeight(this.damage, deliveryOf(origin, p));
+  }
+
   /** Weapon row and abilities (M40.6–M40.8). */
   base(): number {
     const kind = this.prep.problem.req.measure.kind;
@@ -1023,7 +1038,7 @@ class Evaluator {
     if (kind === 'weapon') return w?.sustainedPerSecond ?? 0; // M40.6: M4 is monotone in every ingredient
     if (kind === 'combo') return this.bestTierSum(this.ab.perUse);
     const pellets = this.prep.hero.weapon.hitOnceAcrossAllBullets ? 1 : this.prep.hero.weapon.bulletsPerShot;
-    const weaponFight = (w?.perHit.final ?? 0) * pellets * this.aMax; // M40.7
+    const weaponFight = this.weight('weapon', null) > 0 ? (w?.perHit.final ?? 0) * pellets * this.aMax : 0; // M40.7, M43
     return weaponFight + this.bestTierSum(this.ab.fight);
   }
 
@@ -1232,6 +1247,8 @@ class Evaluator {
       const row = rows.get(`${info.item.key}.${p.id}`);
       if (!row) continue;
       const orig = info.orig.get(p.id) ?? p;
+      // M43: the row's build-type weight; its nested rows (onTrigger) follow it (they are counted through it, `via`)
+      if (this.weight('item', p) === 0) continue;
       if (p.kind === 'on_hit_proc') {
         if (p.trigger === 'melee') continue; // no fight model
         if (p.trigger === 'bullet' || p.trigger === 'headshot') {
@@ -1265,7 +1282,8 @@ class Evaluator {
       }
       total += this.castEnv(row, p);
     }
-    for (const m of info.item.modifiers) if (m.extraCast === true) total += this.extraCastEnv(info.item, m, true);
+    // M43: an extra cast (M31) is a row of its own with no profile: spirit by delivery
+    if (this.weight('item', null) > 0) for (const m of info.item.modifiers) if (m.extraCast === true) total += this.extraCastEnv(info.item, m, true);
     return total;
   }
 

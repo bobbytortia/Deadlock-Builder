@@ -8,7 +8,7 @@
  * `scripts/bound-property.ts` (the large run).
  */
 import { effectiveHp } from '@dbm/engine';
-import type { Dataset, MeasureSpec } from '@dbm/schema';
+import type { BuildType, Dataset, MeasureSpec } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem } from '../src/index.ts';
 
@@ -91,6 +91,8 @@ export interface PropertyOptions {
   conditions?: Record<string, boolean | number>;
   /** Choices for `combat.groundStaySeconds` (M42); absent: 1.5 with no random draw. */
   stays?: number[];
+  /** M43: the build type of every fight measure (no draw, so older seeds keep their problems); absent: any. */
+  damage?: BuildType;
   log?: (line: string) => void;
 }
 
@@ -137,7 +139,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
   while (res.problems < o.problems && attempts < o.problems * 20) {
     attempts++;
     const kind = pick(kinds);
-    const spec: MeasureSpec = kind === 'fight' ? { kind, windowSeconds: 3 + Math.floor(r() * 28) } : { kind };
+    const spec: MeasureSpec = kind === 'fight' ? { kind, windowSeconds: 3 + Math.floor(r() * 28), ...(o.damage ? { damage: o.damage } : {}) } : { kind };
     const souls = Math.round((o.soulsMin + r() * (o.soulsMax - o.soulsMin)) / 100) * 100;
     const minGreen = Math.floor(r() * 3);
     const settings: OptimiseRequest['settings'] = {

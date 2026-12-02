@@ -813,3 +813,12 @@ classification is one function, `deliveryOf(origin, profile)`, with `deliveryWei
 optimiser's bound applies the same weights to its row terms.
 Example (W-B5): Haze fixture, Sleep Dagger 65 every 4 s, an ability-damage proc of 10 with a nested 5 (bullet type), T = 10:
 abilities = 3 × 65 = 195, spirit = 195 + 3 × 10 + 3 × 5 = 240, gun = 5.26 × 9.5238 × 5.3.
+- **Bound** (M40.7): the fight bound is a sum of row terms, each ≥ that row's damage in every completion and each row ≥ 0, so
+  Σ weight × (row bound) ≥ Σ weight × (row damage) for weights in [0, 1]. The bound applies `deliveryWeight(damage,
+  deliveryOf(…))` to every row term: the weapon term (0 in Spirit); each ability row inside the tier envelope, so the
+  exact tier maximisation (M40.5) runs on the weighted sums (0 in Gun); each item profile, with a proc's or build-up's nested
+  rows weighted as their parent; extra casts as spirit. A zero-weight term is skipped. The ingredient ceilings, knapsacks
+  and M40.1 preconditions are unchanged. With `any` every weight is 1 and the bound is unchanged. The optimiser's result
+  carries the best build's (and each alternative's) `{ total, gun, spirit, abilities }` for the fight measure.
+  Evidence: `packages/optimiser/test/build-type.test.ts` (brute force and the bound property once per build type, with
+  Alchemical Fire's zone toggle, always-on only).

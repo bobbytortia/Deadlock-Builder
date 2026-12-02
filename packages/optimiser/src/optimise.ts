@@ -1,4 +1,4 @@
-import { measure } from '@dbm/engine';
+import { fightDamage, measure } from '@dbm/engine';
 import type { ConditionDef, Dataset } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
 import { isSearchFeasible, toInput } from './feasible.ts';
@@ -76,7 +76,13 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
     onProgress: (n, b) => opts.onProgress?.(evaluated + n, b, 2),
   });
   evaluated += p2.evaluated;
-  const best = p2.best;
+  // M43: the fight measure's result carries the build's total and class totals (the score is one of them)
+  const withFight = (s: Scored): Scored => {
+    if (req.measure.kind !== 'fight') return s;
+    const f = fightDamage(dataset, toInput(problem, s.items, s.abilities), req.measure.windowSeconds ?? 10);
+    return { ...s, fight: { total: f.total, gun: f.gun, spirit: f.spirit, abilities: f.abilities } };
+  };
+  const best = withFight(p2.best);
 
   const seen = new Set<string>([key(best.items)]);
   const alternatives: Scored[] = [];
@@ -84,7 +90,7 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
     const k = key(s.items);
     if (seen.has(k)) continue;
     seen.add(k);
-    alternatives.push(s);
+    alternatives.push(withFight(s));
     if (alternatives.length >= OUT_ALTERNATIVES) break;
   }
 

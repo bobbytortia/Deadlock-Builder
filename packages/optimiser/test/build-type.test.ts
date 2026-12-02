@@ -7,7 +7,7 @@ import { fightDamage, measure } from '@dbm/engine';
 import type { BuildType, Dataset, MeasureSpec } from '@dbm/schema';
 import { boundWith, bruteForce, buildProblem, compatible, isSearchFeasible, optimise, phase1, phase2, prepareBound, scoringView, toInput } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
-import { loadDataset, req } from './helpers.ts';
+import { loadDataset, req, SETTINGS } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
 
 const ds = loadDataset();
@@ -97,7 +97,49 @@ describe('M43: any is today', () => {
   });
 });
 
+describe('M43: the gun bound gives spirit rows weight 0', () => {
+  // Each item's only damage is a spirit row (Spirit Burn and Mystic Reverb: ability-triggered procs; Echo Shard: an extra cast),
+  // and its stats (range, lifesteal, resists) add no damage. Owning it raises the any and spirit bounds by that row's bound and
+  // leaves the gun bound exactly where it was: a forgotten weight would raise the gun bound too.
+  const settings = { ...SETTINGS, conditions: { 'item.upgrade_ability_power_shard.used': true } };
+  const at = (damage: BuildType, partial: string[]): number => {
+    const p = problem({ heroKey: 'hero_inferno', souls: 9000, settings, measure: fight(damage) });
+    const prep = prepareBound(ds, p);
+    expect(prep.ok).toBe(true);
+    return boundWith(prep, partial, []);
+  };
+  for (const X of ['upgrade_spirit_burn', 'upgrade_mystic_reverb', 'upgrade_ability_power_shard']) {
+    it(X, () => {
+      const row = at('any', [X]) - at('any', []);
+      expect(row).toBeGreaterThan(100);
+      expect(at('spirit', [X]) - at('spirit', [])).toBeCloseTo(row, 6);
+      expect(at('gun', [X])).toBeCloseTo(at('gun', []), 9);
+      expect(at('any', [X]) - at('gun', [X])).toBeGreaterThanOrEqual(row - 1e-6);
+    });
+  }
+});
+
 describe('optimise with a build type', () => {
+  it('final tie-break: Haze at Lane with Gun shows the tier set with the most total damage among equal gun scores', { timeout: 30_000 }, () => {
+    const r0 = req({ heroKey: 'hero_haze', souls: 3000, measure: fight('gun'), minGreen: 0, timeLimitMs: 10_000 });
+    const res = optimise(ds, r0);
+    if (res.status === 'infeasible') throw new Error(res.reason);
+    const p = problem(r0);
+    let maxTotal = -Infinity;
+    let gunOfBest = NaN;
+    for (const abilities of p.tierSets) {
+      const f = fightDamage(ds, toInput(p, res.best.items, abilities), 10);
+      if (Math.abs(f.gun - res.best.value) <= 1e-9 * Math.max(1, res.best.value) && f.total > maxTotal) maxTotal = f.total;
+    }
+    const own = fightDamage(ds, toInput(p, res.best.items, res.best.abilities), 10);
+    gunOfBest = own.gun;
+    expect(gunOfBest).toBeCloseTo(res.best.value, 9);
+    expect(own.total).toBe(maxTotal);
+    expect(res.best.fight!.total).toBe(maxTotal);
+    expect(res.best.fight!.abilities).toBeGreaterThan(0); // the abilities now show, where the arbitrary tie had none
+    expect(res.proven).toBe(true);
+  });
+
   it('Spirit on a hero with no ability damage (Solomon): a legal build scored by items, no NaN', { timeout: 30_000 }, () => {
     const res = optimise(ds, req({ heroKey: 'hero_chessmaster', souls: 9000, measure: fight('spirit'), minGreen: 1, timeLimitMs: 4000 }));
     if (res.status === 'infeasible') throw new Error(res.reason);
@@ -105,7 +147,7 @@ describe('optimise with a build type', () => {
     expect(res.best.value).toBeGreaterThanOrEqual(0);
     expect(res.best.fight).toBeDefined();
     expect(res.best.fight!.abilities).toBe(0);
-    expect(res.best.value).toBe(res.best.fight!.spirit);
+    expect(res.best.value).toBeCloseTo(res.best.fight!.spirit, 6); // the final tie-break may move tiers within 1e-9
     const p = problem({ heroKey: 'hero_chessmaster', souls: 9000, measure: fight('spirit'), minGreen: 1 });
     expect(isSearchFeasible(p, res.best.items, res.best.ehp)).toBe(true);
   });
@@ -118,7 +160,8 @@ describe('optimise with a build type', () => {
       const p = problem(r0);
       const f = fightDamage(ds, toInput(p, res.best.items, res.best.abilities), 10);
       expect(res.best.fight).toEqual({ total: f.total, gun: f.gun, spirit: f.spirit, abilities: f.abilities });
-      expect(res.best.value).toBe(damage === 'gun' ? f.gun : damage === 'spirit' ? f.spirit : f.total);
+      if (damage === undefined) expect(res.best.value).toBe(f.total);
+      else expect(res.best.value).toBeCloseTo(damage === 'gun' ? f.gun : f.spirit, 6);
       expect(f.gun + f.spirit).toBeCloseTo(f.total, 6);
       for (const alt of res.alternatives) expect(alt.fight).toBeDefined();
     }
@@ -153,6 +196,6 @@ describe('optimise with a build type', () => {
     const full = optimise(ds, req({ alwaysOnOnly: true, heroKey: 'hero_inferno', souls: 9000, measure: fight('spirit'), timeLimitMs: 3000 }));
     if (full.status === 'infeasible') throw new Error(full.reason);
     expect(full.conditionsRelied).toEqual([]);
-    expect(full.best.value).toBe(full.best.fight!.spirit);
+    expect(full.best.value).toBeCloseTo(full.best.fight!.spirit, 6);
   });
 });

@@ -761,18 +761,20 @@ describe('Best build: Build type', () => {
   it('b round-trips in the share link, only for Fight; an old link reads as Any', () => {
     const spirit = { ...DEFAULT_OPT, buildType: 'spirit' as const };
     const hash = encodeHash(idx, app(spirit));
-    expect(payload(hash).o).toEqual({ s: 48_600, b: 'spirit' });
+    expect(payload(hash).o).toEqual({ s: 48_600, b: 's' });
     const r = parseHash(idx, hash);
     expect(r.kind === 'ok' && r.state.opt).toEqual(spirit);
-    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, buildType: 'gun' }))).o).toEqual({ s: 48_600, b: 'gun' });
+    expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, buildType: 'gun' }))).o).toEqual({ s: 48_600, b: 'g' });
     // not Fight: b is not written, nothing else differs from the default but the measure
     expect(payload(encodeHash(idx, app({ ...spirit, measure: 'weapon' }))).o).toEqual({ s: 48_600, m: 'w' });
     expect(payload(encodeHash(idx, app({ ...DEFAULT_OPT, buildType: 'any' }))) ).not.toHaveProperty('o');
     const base = payload(encodeHash(idx, app()));
     const old = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 9000, g: 2 } })));
     expect(old.kind === 'ok' && old.state.opt?.buildType).toBe('any');
-    const bad = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 9000, b: 'melee' } })));
-    expect(bad.kind === 'ok' && bad.state.opt).toBeUndefined();
+    for (const v of ['melee', 'spirit', 'gun']) {
+      const bad = parseHash(idx, '#b=' + toBase64Url(JSON.stringify({ ...base, o: { s: 9000, b: v } })));
+      expect(bad.kind === 'ok' && bad.state.opt).toBeUndefined();
+    }
   });
 
   const withFight = (req: OptimiseRequest, f: { total: number; gun: number; spirit: number; abilities: number }): OptimiseResult => {

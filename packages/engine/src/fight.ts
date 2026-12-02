@@ -84,16 +84,29 @@ type Classes = Map<string, RowClass>;
 /** An item row's own data profile, by source id (`<item_key>.<profile_id>`); null when it has none (an extra cast). */
 type ProfileOf = (s: DamageSourceResult) => DamageProfile | null;
 
-const profileIndex = new WeakMap<Dataset['items'], Map<string, DamageProfile>>();
+/**
+ * Item index by key, per items array. Checked on every lookup (the array's length and the item at the stored index), so an item
+ * pushed, removed or replaced later rebuilds it; the profile is read from the item itself, so a changed `damage` is seen too.
+ */
+const itemIndex = new WeakMap<Dataset['items'], { length: number; at: Map<string, number> }>();
 function itemProfiles(dataset: Dataset): ProfileOf {
-  let idx = profileIndex.get(dataset.items);
-  if (idx === undefined) {
-    idx = new Map();
-    for (const it of dataset.items) for (const p of it.damage as DamageProfile[]) idx.set(`${it.key}.${p.id}`, p);
-    profileIndex.set(dataset.items, idx);
-  }
-  const m = idx;
-  return (s) => m.get(s.id) ?? null;
+  const items = dataset.items;
+  const build = () => {
+    const idx = { length: items.length, at: new Map(items.map((it, i) => [it.key, i] as const)) };
+    itemIndex.set(items, idx);
+    return idx;
+  };
+  const find = (key: string) => {
+    let idx = itemIndex.get(items);
+    if (idx === undefined || idx.length !== items.length) idx = build();
+    let i = idx.at.get(key);
+    if (i === undefined || items[i]?.key !== key) i = build().at.get(key);
+    return i === undefined ? undefined : items[i];
+  };
+  return (s) => {
+    const it = find(s.origin.key);
+    return ((it?.damage ?? []) as DamageProfile[]).find((p) => `${it!.key}.${p.id}` === s.id) ?? null;
+  };
 }
 
 /** M43: the class totals of a fight's `bySource`. */

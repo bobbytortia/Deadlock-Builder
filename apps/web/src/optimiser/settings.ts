@@ -146,8 +146,8 @@ export interface ShareOpt {
   e?: number;
   l?: number[];
   x?: number[];
-  /** Build type (fight measure only): gun or spirit; absent is any. */
-  b?: 'gun' | 'spirit';
+  /** Build type (fight measure only): 'g' gun or 's' spirit; absent is any. */
+  b?: 'g' | 's';
 }
 
 const M_CODE = { weapon: 'w', combo: 'c', fight: 'f' } as const;
@@ -172,7 +172,7 @@ export function encodeOpt(idx: DatasetIndex, opt: OptSettings | undefined): Shar
   if (l.length) out.l = l;
   if (x.length) out.x = x;
   if (o.alwaysOn) out.a = 1;
-  if (o.measure === 'fight' && o.buildType !== 'any') out.b = o.buildType;
+  if (o.measure === 'fight' && o.buildType !== 'any') out.b = o.buildType === 'gun' ? 'g' : 's';
   if (Object.keys(out).length === 0 && o.souls === d.souls) return undefined;
   return { s: o.souls, ...out };
 }
@@ -210,7 +210,7 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
   const locks = pick('l', items, []);
   const excludes = pick('x', items, []);
   const alwaysOn = pick('a', (v) => (v === 1 ? true : undefined), false);
-  const b = pick('b', (v) => (v === 'gun' || v === 'spirit' ? v : undefined), 'any' as BuildType);
+  const b = pick('b', (v) => (v === 'g' ? 'gun' : v === 's' ? 'spirit' : undefined), 'any' as BuildType);
   const all = [b, souls, m, window, minGreen, w, e, locks, excludes, alwaysOn];
   if (all.some((v) => v === BAD)) return null;
   return normaliseOpt({

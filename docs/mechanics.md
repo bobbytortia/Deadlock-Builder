@@ -819,6 +819,10 @@ abilities = 3 × 65 = 195, spirit = 195 + 3 × 10 + 3 × 5 = 240, gun = 5.26 × 
   exact tier maximisation (M40.5) runs on the weighted sums (0 in Gun); each item profile, with a proc's or build-up's nested
   rows weighted as their parent; extra casts as spirit. A zero-weight term is skipped. The ingredient ceilings, knapsacks
   and M40.1 preconditions are unchanged. With `any` every weight is 1 and the bound is unchanged. The optimiser's result
-  carries the best build's (and each alternative's) `{ total, gun, spirit, abilities }` for the fight measure.
+  carries the best build's (and each alternative's) `{ total, gun, spirit, abilities }` for the fight measure. With Gun or
+  Spirit, tier sets the score can't tell apart are common (with Gun every ability tier ties), so for those final results only
+  the shown tier set is, among the valid sets with the same score (within 1e-9 relative) that keep the build feasible, the one
+  with the most total fight damage, then `preferTiers`; the score is unchanged, and past a 120 ms budget (or 1,024 tier sets)
+  the search's own tiers stay.
   Evidence: `packages/optimiser/test/build-type.test.ts` (brute force and the bound property once per build type, with
   Alchemical Fire's zone toggle, always-on only).

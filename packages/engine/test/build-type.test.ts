@@ -150,6 +150,26 @@ describe('fightDamage class totals (M43)', () => {
   });
 });
 
+describe('the item profile lookup follows the dataset (M43)', () => {
+  it('an item pushed into an items array already used is classed by its own profile (gun), not as spirit', () => {
+    const ds = makeFixture();
+    fightDamage(ds, build('hero_haze', { abilities: [...locked], items: ['upgrade_chain_lightning'] }), 10); // index the array
+    addItem(ds, 'upgrade_zap', {
+      slot: 'weapon',
+      damage: [{ ...common, kind: 'on_hit_proc', id: 'zap', label: 'Zap', damageType: 'spirit', trigger: 'bullet', amount: { const: 1 }, procChancePct: null, cooldown: null, extraTargets: null } as DamageProfile],
+    });
+    const r = fightDamage(ds, build('hero_haze', { abilities: [...locked], items: ['upgrade_zap'] }), 10);
+    approx(r.gun, HAZE_DPS * 5.3 + HPS * 5.3);
+    expect(r.spirit).toBe(0);
+    // an item replaced in place (same array, same length) is read afresh too
+    const i = ds.items.findIndex((x) => x.key === 'upgrade_zap');
+    const zap = ds.items[i]!;
+    ds.items[i] = { ...zap, damage: [{ ...(zap.damage[0] as DamageProfile), trigger: 'ability_damage' } as DamageProfile] };
+    ds.items.push(ds.items.splice(i, 1)[0]!); // same length, other index
+    expect(fightDamage(ds, build('hero_haze', { abilities: [...locked], items: ['upgrade_zap'] }), 10).gun).toBeCloseTo(HAZE_DPS * 5.3, 6);
+  });
+});
+
 describe('measure with a build type (M43)', () => {
   const ds = dagger();
   addItem(ds, 'upgrade_active', {

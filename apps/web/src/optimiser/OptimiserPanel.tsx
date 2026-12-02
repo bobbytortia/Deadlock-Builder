@@ -4,7 +4,8 @@
  * the search itself runs in a Web Worker (useOptimiser).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { buildProblem, type BuyStage, type OptimiseRequest, type Scored } from '@dbm/optimiser';
+import { buildProblem, scoringView, type BuyStage, type OptimiseRequest, type Scored } from '@dbm/optimiser';
+import type { Dataset } from '@dbm/schema';
 import type { Hero } from '@dbm/schema';
 import { useData } from '../data/dataset';
 import { fmt } from '../format';
@@ -36,8 +37,11 @@ export interface OptimiserPanelProps {
 }
 
 const HINT = 'Try to lower the green minimum or the minimum EHP, remove a lock or exclude, or raise the souls.';
-/** Request identity without the time limit (which only extensions change). */
-const reqKey = (r: OptimiseRequest) => JSON.stringify({ ...r, timeLimitMs: undefined });
+/**
+ * Request identity without the time limit (which only extensions change), as scored: with always-on only the view drops the
+ * Build tab's conditions, so changing them doesn't make a result stale.
+ */
+const reqKey = (dataset: Dataset, r: OptimiseRequest) => JSON.stringify({ ...scoringView(dataset, r).req, timeLimitMs: undefined });
 
 interface Ran {
   settings: RunSettings;
@@ -63,7 +67,7 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
   const preview = !found && running ? (o.progress?.best ?? null) : null;
   const best = found?.best ?? preview;
   const runReq = o.request;
-  const stale = runReq !== null && best !== null && reqKey(runReq) !== reqKey(req);
+  const stale = runReq !== null && best !== null && reqKey(dataset, runReq) !== reqKey(dataset, req);
 
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

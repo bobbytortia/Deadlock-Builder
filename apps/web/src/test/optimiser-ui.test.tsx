@@ -181,12 +181,12 @@ function mockWorker() {
   return { sent, made, factory, emit };
 }
 
-function Harness({ initial, factory, onOpen }: { initial: OptSettings; factory: () => WorkerLike; onOpen?: (s: BuildState) => void }) {
+function Harness({ initial, factory, onOpen, left }: { initial: OptSettings; factory: () => WorkerLike; onOpen?: (s: BuildState) => void; left?: BuildState }) {
   const [opt, setOpt] = useState(initial);
   return (
     <ToastProvider>
       <DatasetProvider value={idx}>
-        <OptimiserPanel hero={idx.heroByKey.get(HERO)!} left={inferno()} opt={opt} onOptChange={setOpt} onOpen={onOpen ?? (() => {})} makeWorker={factory} />
+        <OptimiserPanel hero={idx.heroByKey.get(HERO)!} left={left ?? inferno()} opt={opt} onOptChange={setOpt} onOpen={onOpen ?? (() => {})} makeWorker={factory} />
       </DatasetProvider>
     </ToastProvider>
   );
@@ -653,6 +653,22 @@ describe('Best build: always-on only (request and link)', () => {
     expect(card).toHaveTextContent('Counts always-on effects only');
     expect(card).toHaveTextContent(/Open uses your Build-tab settings/);
     expect(within(card).queryByText('This result assumes')).toBeNull();
+  });
+
+  it('a Build-tab condition change does not mark an always-on result stale (it is not scored)', () => {
+    for (const alwaysOn of [true, false]) {
+      const m = mockWorker();
+      const initial = { ...DEFAULT_OPT, souls: 9000, measure: 'weapon' as const, alwaysOn };
+      const { rerender, unmount } = render(<Harness initial={initial} factory={m.factory} left={inferno()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Find best build' }));
+      const run = m.sent[0] as Extract<InMsg, { type: 'run' }>;
+      m.emit({ type: 'result', id: 1, result: doneFor(run.req) });
+      rerender(<Harness initial={initial} factory={m.factory} left={{ ...inferno(), conditions: { 'global.target_parried': true } }} />);
+      const note = screen.queryByText(/Your settings have changed since this search/);
+      if (alwaysOn) expect(note).toBeNull();
+      else expect(note).not.toBeNull();
+      unmount();
+    }
   });
 
   it('a proven always-on result says what it is proven for', () => {

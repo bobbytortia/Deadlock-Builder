@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { Ability } from './ability.ts';
 import { ConditionDef } from './effects.ts';
-import { IsoDate } from './common.ts';
+import { IsoDate, type ValueRef } from './common.ts';
 import { Hero } from './hero.ts';
 import { Item } from './item.ts';
 
@@ -140,15 +140,21 @@ export const Dataset = z
         }
       }
       // M51: a multiplier's condition is defined, and is a toggle or context condition (a stack count has no meaning as a
-      // percent bonus); build_up rows take none (their amount is a meter fill, not damage)
+      // percent bonus, and an ability_slot value would read as always on); build_up rows take none (their amount is a meter
+      // fill, not damage); an on_hit_proc with amountPctOfHit takes none (on an ability there is no triggering hit, so the
+      // amount is always 0)
       const kindOf = new Map<string, string>([...d.globalConditions, ...(conditions as Array<{ id: string; kind?: string }>)].map((c) => [c.id, c.kind ?? '']));
       for (const p of damage) {
         if (p.multipliers === undefined) continue;
         if (p.kind === 'build_up') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multipliers are not supported on a build_up (M51)` });
+        if (p.kind === 'on_hit_proc' && p.amountPctOfHit != null) {
+          ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multipliers cannot be combined with amountPctOfHit (M51)` });
+        }
         for (const m of p.multipliers) {
           if (m.condition === null) continue;
+          const kind = kindOf.get(m.condition);
           if (!conds.has(m.condition)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id} multiplier → undefined condition ${m.condition}` });
-          else if (kindOf.get(m.condition) === 'stacks') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multiplier condition ${m.condition} is a stacks condition (toggle or context only, M51)` });
+          else if (kind !== 'toggle' && kind !== 'context') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multiplier condition ${m.condition} is a ${kind} condition (toggle or context only, M51)` });
         }
       }
       for (const m of modifiers) {
@@ -164,10 +170,31 @@ export const Dataset = z
         }
       }
     };
+    // A ref's value at an upgrade tier with zero stats: the base after the tier's deltas (A6, as the engine's
+    // applyUpgradeDelta: 'add' adds, 'multiply' multiplies), scales left out; a product multiplies its factors (M50).
+    const atTier = (a: Dataset['abilities'][number], ref: ValueRef, tier: number): number => {
+      if ('const' in ref) return ref.const;
+      if ('product' in ref) return ref.product.reduce((acc, f) => acc * atTier(a, f, tier), 1);
+      let v = a.props[ref.prop]?.value.base ?? 0;
+      for (let t = 0; t < tier; t++) {
+        const dl = a.upgrades[t]?.deltas[ref.prop];
+        if (dl) v = dl.op === 'add' ? v + dl.value : v * dl.value;
+      }
+      return ref.negate === true ? -v : v;
+    };
     for (const a of d.abilities) {
       const keys = new Set([...Object.keys(a.props), ...a.upgrades.flatMap((u) => Object.keys(u.deltas))]);
       checkRefs(a.key, keys, [...a.damage, ...a.modifiers]);
       checkOwner(a.key, a.conditions, a.damage, a.modifiers);
+      // M51: healthScaling's thresholds are fixed fields with fromPct > toPct at every tier (the linear part divides by the gap)
+      for (const p of a.damage) {
+        if (p.kind !== 'instant' || p.healthScaling === undefined) continue;
+        for (let t = 0; t <= 3; t++) {
+          const from = atTier(a, p.healthScaling.fromPct, t);
+          const to = atTier(a, p.healthScaling.toPct, t);
+          if (!(from > to)) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: healthScaling fromPct ${from} must be above toPct ${to} at tier ${t} (M51)` });
+        }
+      }
     }
     // M50–M52 forms are for ability rows only: the optimiser bound's item preconditions (M40.1) assume affine item values
     const hasProduct = (v: unknown): boolean =>

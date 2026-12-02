@@ -191,6 +191,75 @@ describe('M54: heroes without these scales are unchanged by weapon and melee sta
   });
 });
 
+describe('M54 assumption propagation: a weapon %, melee % or heavy melee % modifier reaches a row through its scale, whatever its damage type', () => {
+  /** A passive item with one tagged modifier (assumption A99, approximate) of `scope` on `stat`; `cooldown` gives it an AbilityCooldown prop. */
+  const tagged = (id: number, key: string, stat: StatKey, scope: Modifier['scope'], cooldown = false): Item => {
+    const it = statItem(id, key, stat, 30); // vitality: no weapon investment
+    it.modifiers = [{ ...it.modifiers[0]!, scope, assumptions: ['A99'], approximate: true }];
+    if (cooldown) it.props = { AbilityCooldown: { ...prop('AbilityCooldown', 5), unit: 'seconds' } };
+    return it;
+  };
+  const withTagged = (props: ReturnType<typeof prop>[], rows: DamageProfile[]): Dataset => {
+    const ds = withProps(props, rows);
+    ds.items.push(
+      tagged(1000000201, 'synth_wd_tag', 'weapon_damage_pct', 'weapon'),
+      tagged(1000000202, 'synth_melee_tag', 'melee_damage_pct', 'melee'),
+      tagged(1000000203, 'synth_heavy_tag', 'heavy_melee_damage_pct', 'melee'),
+      tagged(1000000204, 'synth_heavy_cd', 'heavy_melee_damage_pct', 'melee', true),
+    );
+    return DatasetSchema.parse(ds);
+  };
+  it('a spirit-typed weapon_power row gets a weapon-scoped weapon % modifier\'s assumptions (Intensifying Magazine shape)', () => {
+    const ds = withTagged([prop('Max', 5, [sc('weapon_power', 110)])], [hit('max', 'Max', 'spirit')]);
+    expect(rowOf(report(ds, { items: ['synth_wd_tag'] }), 'max').assumptions).toContain('A99');
+  });
+  it('a spirit-typed weapon_damage_increase row and a pure-typed melee row get them; a plain spirit row does not', () => {
+    const ds = withTagged(
+      [prop('Blast', 60, [sc('weapon_damage_increase', 0.7)]), prop('Kick', 10, [sc('melee', 1.2)]), prop('Slam', 0, [sc('heavy_melee', 0.55)]), prop('Hit', 65, [sc('spirit', 2.2)])],
+      [hit('blast', 'Blast', 'spirit'), hit('kick', 'Kick', 'pure'), hit('slam', 'Slam', 'spirit'), hit('hit', 'Hit', 'spirit')],
+    );
+    const r = report(ds, { items: ['synth_wd_tag'] });
+    expect(rowOf(r, 'blast').assumptions).toContain('A99');
+    expect(rowOf(r, 'kick').assumptions).toContain('A99');
+    expect(rowOf(r, 'hit').assumptions).not.toContain('A99');
+    const m = report(ds, { items: ['synth_melee_tag'] });
+    expect(rowOf(m, 'kick').assumptions).toContain('A99');
+    expect(rowOf(m, 'slam').assumptions).toContain('A99');
+    expect(rowOf(m, 'blast').assumptions).not.toContain('A99');
+    const h = report(ds, { items: ['synth_heavy_tag'] });
+    expect(rowOf(h, 'slam').assumptions).toContain('A99');
+    expect(rowOf(h, 'slam').approximate).toBe(true);
+    expect(rowOf(h, 'kick').assumptions).not.toContain('A99');
+  });
+  it('S18 (A160): a heavy melee % from an item with its own cooldown (Melee Charge shape) marks a heavy_melee-scaled value', () => {
+    const ds = withTagged([prop('Slam', 0, [sc('heavy_melee', 0.55)]), prop('Kick', 10, [sc('melee', 1.2)])], [hit('slam', 'Slam', 'spirit'), hit('kick', 'Kick', 'melee')]);
+    const r = report(ds, { items: ['synth_heavy_cd'] });
+    expect(rowOf(r, 'slam').assumptions).toContain('A160');
+    expect(rowOf(r, 'slam').approximate).toBe(true);
+    // the arithmetic is kept: 0.55 × 116 × 1.3
+    expect(rowOf(r, 'slam').perHit.raw).toBeCloseTo(0.55 * 116 * 1.3, 9);
+    expect(rowOf(r, 'kick').assumptions).not.toContain('A160'); // light melee does not read heavy melee %
+    // a heavy melee % with no cooldown of its own: no A160
+    expect(rowOf(report(ds, { items: ['synth_heavy_tag'] }), 'slam').assumptions).not.toContain('A160');
+    expect(rowOf(report(ds), 'slam').assumptions).not.toContain('A160');
+  });
+});
+
+describe('M54 rowDuration: a product duration with a duration-scaled factor is lengthened by ability duration %', () => {
+  it('an ability duration % item with an assumption reaches the dot through the product factor', () => {
+    const dot = { ...common, kind: 'dot', id: 'burn', label: 'burn', damageType: 'spirit', dps: { const: 10 }, duration: { product: [{ prop: 'Dur' }, { const: 2 }] }, tickInterval: null } as DamageProfile;
+    const ds = withProps([prop('Dur', 3, [sc('duration', 1)])], [dot]);
+    const it = statItem(1000000301, 'synth_dur', 'ability_duration_pct', 20);
+    it.modifiers = [{ ...it.modifiers[0]!, assumptions: ['A99'], approximate: true }];
+    ds.items.push(it);
+    const r = report(DatasetSchema.parse(ds), { items: ['synth_dur'] });
+    const x = rowOf(r, 'burn');
+    expect(x.perUse).toBeCloseTo(10 * 3 * 1.2 * 2, 9);
+    expect(x.assumptions).toContain('A99');
+    expect(x.approximate).toBe(true);
+  });
+});
+
 // ── the wiki's rendered card numbers on the real dataset (0 boons, no items) ──
 describe.skipIf(!hasDataset)('M54 on the real dataset: card numbers (stage2-research § 2)', () => {
   const ds = hasDataset ? loadDataset() : (null as unknown as Dataset);
@@ -230,10 +299,10 @@ describe.skipIf(!hasDataset)('M54 on the real dataset: card numbers (stage2-rese
     const rc = computeBuild(ds, build('hero_nano'));
     expect(rc.sources.find((s) => s.id === 'ability_nano_dash.impact_damage')!.perHit.raw).toBeCloseTo(calico + 0.8 * 63, 9);
   });
-  it('the unmodelled values list reads them too (Exploding Uppercut)', () => {
-    const r = computeBuild(ds, build('hero_bebop'));
-    const u = r.unmodelled.find((x) => x.origin.key === 'citadel_ability_uppercut')!;
-    expect(u.values.find((v) => v.key === 'UppercutDamage')!.value).toBeCloseTo(63.01, 9);
+  it('the unmodelled values list reads them too (Scrap Grenade DamagePerShrapnel = 60 + 0.6 × weapon %)', () => {
+    const r = computeBuild(ds, build('hero_ratking', { extra: { spiritPower: 0, weaponDamagePct: 50, fireRatePct: 0 } }));
+    const u = r.unmodelled.find((x) => x.origin.key === 'ability_ratking_scrap_grenade')!;
+    expect(u.values.find((v) => v.key === 'DamagePerShrapnel')!.value).toBeCloseTo(90, 9);
   });
 });
 

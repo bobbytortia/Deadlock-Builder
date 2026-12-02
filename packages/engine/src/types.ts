@@ -58,6 +58,7 @@ export interface WeaponScaleInputs {
   lightMeleeAssumptions: readonly AssumptionId[];
   /** H: heavy melee before mitigation, exactly as the `melee.heavy` row builds it (M5, A17, A8, A23). */
   heavyMelee: number;
+  /** Also A160 when a heavy melee % with its own cooldown is active (S18): the scale applies it to every cast. */
   heavyMeleeAssumptions: readonly AssumptionId[];
   /** B: the primary weapon's per-bullet damage without flat weapon damage (M3: base + boons [+ A8 spirit part], × weapon %). */
   bullet: number;

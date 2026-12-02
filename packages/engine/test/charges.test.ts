@@ -123,6 +123,19 @@ describe('M53 cast times (abilityCastTimes)', () => {
   it('a fractional count (an LP ceiling in the bound) counts its whole charges', () => {
     expect(abilityCastTimes(10, 25, { count: 2.5, gapSeconds: 3 })).toEqual([0, 3, 10, 20]);
   });
+  it('a fractional cooldown over a long window does not drift: cooldown 0.1, N = 2, gap 0, 30 s', () => {
+    // two casts at 0, then one per recharge at 0.1, 0.2, …, 29.9: 2 + 299 = 301 casts, the k-th recharge at k × 0.1
+    const t = abilityCastTimes(0.1, 30, { count: 2, gapSeconds: 0 });
+    expect(t).toHaveLength(301);
+    expect(t[0]).toBe(0);
+    expect(t[1]).toBe(0);
+    for (let k = 1; k < 300; k++) expect(t[k + 1]!).toBeCloseTo(k * 0.1, 9);
+    expect(t[300]!).toBeLessThan(30);
+  });
+  it('a gap exactly equal to the window: only the first cast (the second would land at T)', () => {
+    expect(abilityCastTimes(40, 25, { count: 2, gapSeconds: 25 })).toEqual([0]);
+    expect(abilityCastTimes(10, 25, { count: 3, gapSeconds: 25 })).toEqual([0]); // every cast waits for the gap
+  });
 });
 
 describe('M53 the charge count of an ability (S5, S6)', () => {
@@ -255,6 +268,16 @@ describe('M53 every cast reads the same times', () => {
       damage: [{ ...common, kind: 'on_hit_proc', id: 'burst', label: 'Burst', damageType: 'spirit', trigger: 'ability_damage', amount: { const: 10 }, procChancePct: null, cooldown: null, extraTargets: null } as DamageProfile],
     });
     expect(fight(ds, { items: ['upgrade_test_burst'] }).bySource['upgrade_test_burst.burst']).toBeCloseTo(40, 9);
+  });
+  it('a once-per-combo proc (M34 accumulate) repeats once per cooldown (0, c, 2c, …), not per charged cast', () => {
+    // A: cooldown 40, 2 charges, gap 25, 60 s: casts 0, 25, 50. The combo repeats once per cooldown: 0 and 40. With a proc
+    // period of 20 the proc fires at 0 and 40 (2 fires), not at 0, 25 and 50.
+    expect(abilityCastTimes(40, 60, { count: 2, gapSeconds: 25 })).toEqual([0, 25, 50]);
+    const burn = { ...common, kind: 'on_hit_proc', id: 'burn', label: 'Burn', damageType: 'spirit', trigger: 'ability_damage', amount: { const: 10 }, procChancePct: null, cooldown: { const: 20 }, extraTargets: null, minTriggerDamage: { const: 50 }, accumulate: { windowSeconds: { const: 5 } } } as DamageProfile;
+    const ds = addItem(charged({ charges: 2, gap: 25, cooldown: 40 }), 'upgrade_test_accumulate', { damage: [burn] });
+    const r = fight(ds, { items: ['upgrade_test_accumulate'] }, 60);
+    expect(r.bySource[HIT]).toBeCloseTo(300, 9); // the ability itself still casts 3 times
+    expect(r.bySource['upgrade_test_accumulate.burn']).toBeCloseTo(20, 9);
   });
 });
 

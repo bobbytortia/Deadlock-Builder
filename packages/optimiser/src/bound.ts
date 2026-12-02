@@ -381,7 +381,13 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
   if (readsHeavy && ss.heavyMelee < 0) bad.push('hero spirit scaling heavyMelee is negative and a damage input reads heavy melee (M54)');
   // M40.5: ability rows depend only on their own tier when abilities carry no stat modifiers (none do today)
   for (const a of abilities) if (a && a.modifiers.length > 0) bad.push(`${a.key}: ability modifiers would make one ability's tier change another's rows`);
+  // M50: a product anywhere in an item modifier or condition (a value, a threshold, a stack cap) is not affine in spirit power,
+  // which the item terms assume (M40.1); the Dataset check rejects it in data, the bound fails on it too
+  const hasProduct = (v: unknown): boolean =>
+    v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
   for (const it of items) {
+    for (const m of it.modifiers) if (hasProduct(m)) bad.push(`${it.key}: a product (M50) in an item modifier (${m.id})`);
+    for (const c of it.conditions) if (hasProduct(c)) bad.push(`${it.key}: a product (M50) in an item condition (${c.id})`);
     for (const m of it.modifiers) {
       if (m.magazineLimited === true) bad.push(`${it.key}: a magazine-limited clip modifier (M35) is not covered by the fight envelope`);
       if ('prop' in m.value) for (const s of it.props[m.value.prop]?.value.scales ?? []) if (!['spirit', 'power_increase'].includes(s.type)) bad.push(`${it.key}.${m.value.prop}: modifier scale ${s.type}`);
@@ -1354,7 +1360,9 @@ class Evaluator {
           total += Math.max(0, env);
           continue;
         }
-        // ability_damage: fires ≤ min(casts of the abilities that may trigger it, the proc's period cap)
+        // ability_damage: fires ≤ min(casts of the abilities that may trigger it, the proc's period cap). A once-per-combo proc
+        // (M34 accumulate) repeats only once per cooldown of its slowest ability (M53: 0, c, 2c, …), never more often than that
+        // ability's charged casts, which `casts` already counts (at the ceilings, M40.7), so the larger count stays an upper bound
         const o = orig as Proc;
         const allowed = (i: number): boolean => (o.ultimateOnly === true ? this.ab.slot[i] === 4 : true);
         const casts = topSum(this.maxOver(this.ab.casts, allowed), this.prep.problem.unlocks);

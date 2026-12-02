@@ -36,7 +36,9 @@ Resume here. Most recent at the top.
   Puddle Punch T3). Still open (the ingest has a unit override, `UNIT_BY_KEY` / `fixUnits`, but no mechanism for upgrade delta
   keys or entry-level operations):
   - Aura of Suffering T2 adds to `MinDps` while the base prop is `MinDPS` (the T2 "+6 Min DPS" never lands).
-  - Ground Strike T3 (Lash's equivalent) multiplies the per-meter props ×2.2 and appends a 0.04 spirit scale; the page gives
+  - Ground Strike T3 (Lash's equivalent): the raw delta is an entry-level `Multiply` ×2.2 that also carries a spirit scale
+    (0.04 on `StompDamagePerMeterPrimary`). The engine (A6, `applyUpgradeDelta`) multiplies the value and the existing spirit
+    coefficient by 2.2 (5.5 → 12.1, 0.04 → 0.088 per meter) and does not append the delta's own scale; the page gives
     +0.03255 spirit per meter. Ground Strike counts the stomp only, so this does not affect a counted row yet.
 - **Other open data oddities:** Time Wall `FriendlyBulletDamageBonus` and Blasted `BulletDamageAmp` are percents stored as
   flat; `MaxShots` (Living Ink, Slam Fire) is a count stored as seconds; `MarksTotal`, `NumBloodShards`, `Detonations`,

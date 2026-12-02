@@ -196,8 +196,9 @@ const DamageCommon = {
   /**
    * M51: percent bonuses on the row's own amount. Each active entry (tier reached, condition on) multiplies the row's scaled
    * amount (after spirit and other scales, before amps and mitigation) by (1 + pct / 100); entries multiply together. Where the
-   * amount sits for each kind is in docs/mechanics.md M51 (not supported on `build_up`). The condition is a toggle or a context
-   * condition, never `stacks` (the Dataset check rejects one). Ability rows only (the Dataset check rejects it on an item).
+   * amount sits for each kind is in docs/mechanics.md M51 (not supported on `build_up`, nor on an `on_hit_proc` with
+   * `amountPctOfHit`). The condition is a toggle or a context condition (the Dataset check rejects any other kind). Ability rows
+   * only (the Dataset check rejects it on an item).
    */
   multipliers: z
     .array(z.object({ pct: ValueRef, condition: z.string().nullable(), minTier: z.number().int().min(0).max(3) }).strict())
@@ -227,7 +228,8 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     channel: ChannelLock.optional(),
     /**
      * M51 (AE8): the amount grows as the target loses health. At target health % ≥ `fromPct` it is `amount`, at ≤ `toPct`
-     * `maxAmount`, linear in between (`fromPct` > `toPct`). Target health % is `input.target.currentHealthPct`. Ability rows only.
+     * `maxAmount`, linear in between (`fromPct` > `toPct` at every tier at zero stats, checked by the Dataset check). Target
+     * health % is `input.target.currentHealthPct`. Ability rows only.
      */
     healthScaling: z.object({ maxAmount: ValueRef, fromPct: ValueRef, toPct: ValueRef }).strict().optional(),
     /**

@@ -257,11 +257,14 @@ export function resolveStats(a: StatsArgs): StatsResult {
   const light = meleeFigure(hero, 'light', boons, ms);
   const heavy = meleeFigure(hero, 'heavy', boons, ms);
   const a1: AssumptionId[] = weaponAssumptions.includes('A1') ? ['A1'] : [];
+  // ASSUMPTION(A160) (M54, controller ruling S18): a heavy melee % from an owner with its own cooldown (Melee Charge: once per
+  // the item's cooldown) is applied to every cast of a heavy-melee-scaled ability; the value is marked as an over-count
+  const cooldownHeavy = selfMods.some((am) => am.mod.stat === 'heavy_melee_damage_pct' && 'AbilityCooldown' in am.owner.props && resolveValue(am.owner, am.mod.value, spCtx).value * am.mult !== 0);
   const weapon: WeaponScaleInputs = {
     lightMelee: light.trace.value,
     lightMeleeAssumptions: light.changing,
     heavyMelee: heavy.trace.value,
-    heavyMeleeAssumptions: heavy.changing,
+    heavyMeleeAssumptions: cooldownHeavy ? [...heavy.changing, 'A160'] : heavy.changing,
     bullet: ws.bulletBeforeFlat,
     bulletAssumptions: [...a1, ...(hero.spiritScaling.bulletDamage !== 0 && totalSP !== 0 ? (['A8'] as const) : [])], // A8: the spirit part of B
     bulletsPerBurst: hero.weapon.bulletsPerBurst,

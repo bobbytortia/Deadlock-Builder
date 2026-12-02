@@ -218,6 +218,9 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
   // M53: an ability's charges set its cast times (every row, proc, lock and zone of it reads the same times)
   const chargesOf = (s: DamageSourceResult): Charges | null => (s.origin.kind === 'ability' ? meta.charges.get(s.origin.key) ?? null : null);
   const timesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds, meta.charges.get(key) ?? null));
+  // M34 / M53: a once-per-combo proc repeats with the combo, once per cooldown of its slowest ability (M38's uncharged rhythm
+  // 0, c, 2c, …), whatever the charge count: a charged cast is not a new full combo
+  const comboTimesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds, null));
 
   // M49: an extra cast (M31) never repeats a channel: the shares of abilities with a channel row count 0, cast or not
   const channelKeys = meta.channels.size === 0 ? null : new Set(channelAbilities(core));
@@ -275,7 +278,7 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
       }
       bySource[s.id] = mask === null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
     } else if (role.kind === 'proc') {
-      const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, timesOf);
+      const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, comboTimesOf);
       const at = procFires(times, role.period);
       const fires = mask === null ? at.length : at.filter((t) => inMask(t, mask)).length;
       bySource[s.id] = fires * role.perFire;
@@ -297,7 +300,7 @@ function result(bySource: Record<string, number>, classes: Classes): FightResult
   return { total, bySource, ...classTotals(bySource, classes) };
 }
 
-/** A combo repeats when its slowest ability is back: the cast times of the key with the longest cooldown. */
+/** A combo repeats when its slowest ability is back: the times (one per cooldown, M53) of the key with the longest cooldown. */
 function longestCooldownTimes(keys: string[], cd: Map<string, number | null>, timesOf: (k: string) => number[]): number[] {
   let best: string | null = null;
   let bestCd = -1;

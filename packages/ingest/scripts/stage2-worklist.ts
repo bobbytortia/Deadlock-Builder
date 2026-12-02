@@ -5,13 +5,16 @@
  *
  * Every row names the props a Stage 2 curation needs. The script checks that each prop exists on the ability in
  * data/dataset.json (a base prop or an upgrade delta key) and exits 1 when one does not. `--table` prints the worklist as
- * markdown (per-tier values with scales and units, resolved with the engine's A6 rule: `add` adds the value and appends the
- * scales, `multiply` multiplies the value and every coefficient). `--charges` prints every ability with AbilityCharges > 0
+ * markdown (per-tier values with scales and units, resolved with the engine's own A6 step, `applyUpgradeDelta`: `add` adds the
+ * value, multiplies the existing coefficient(s) of a delta scale's type when that scale has `multiply` (ruling S8) and appends
+ * the other delta scales; `multiply` multiplies the value and every coefficient). `--charges` prints every ability with AbilityCharges > 0
  * at any tier. Text in the rows is our own summary of the cached wiki pages (docs/ability-pass/stage2-research.md).
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { ScaledValue, UpgradeDelta } from '@dbm/schema';
+import { applyUpgradeDelta } from '@dbm/engine';
 
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -102,13 +105,8 @@ function tierState(a: Ability, key: string, tier: number): { base: number; scale
     const d = a.upgrades[t]!.deltas[key];
     if (!d) continue;
     seen = true;
-    if (d.op === 'add') {
-      base += d.value;
-      scales = scales.concat(d.scales.map((s) => ({ ...s })));
-    } else {
-      base *= d.value;
-      scales = scales.map((s) => ({ ...s, coef: s.coef * d.value }));
-    }
+    // A6: the engine's own step, so the worklist shows what the engine resolves
+    ({ base, scales } = applyUpgradeDelta({ base, scales } as ScaledValue, d as UpgradeDelta));
   }
   return seen ? { base, scales } : null;
 }

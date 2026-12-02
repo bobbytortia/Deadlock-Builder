@@ -503,7 +503,7 @@ new damage formula: it only decides how often each existing figure is counted in
 - **Bullet and headshot procs, build-ups** (M15 `procIds`): `perSecond` × seconds of firing. A magazine-limited proc (M35) is capped at
   `perUse` per use, a use every `perUse ÷ sustainedPerSecond` seconds. Rows an `onTrigger` reaches are counted through their parent.
 - **Ability-damage procs** (M25, M27, M34, M36): one fire per qualifying cast inside T (the qualifying abilities are the ones M27/M36
-  select; M34 fires per combo, the casts of the qualifying ability with the longest cooldown), at most once per the proc's cooldown (M18
+  select; M34 fires per combo, once per cooldown of the qualifying ability with the longest cooldown, also when it is charged, M53), at most once per the proc's cooldown (M18
   applies) or the item's charge-up time. Fire damage = the report's per-fire figure, nested profiles included. Melee-triggered procs are excluded.
 - **Stacks with a stored `ramp`:** a stacks condition the build's conditions do not set takes the time-averaged stack value instead of its
   default: from 0 at t = 0, rising linearly to `cap` (at `perSecond`, or `cap ÷ secondsToMax`), average = `cap × (1 − tMax ÷ 2T)` when
@@ -552,7 +552,8 @@ any hero in today's dataset):
   pulse, or a percent-of-health row that is not compounding on current health (M40.6 bounds the build-up by that per-second
   damage);
 - **ability-pass Stage 2 forms (M50–M52)** appear on ability rows only (the Dataset check rejects them on an item, and the bound
-  fails here on one too, since its item terms read item values as affine in spirit power); so the item preconditions above are
+  fails here on one too, on an item damage profile and on a `product` in an item modifier or condition alike, since its item
+  terms read item values as affine in spirit power); so the item preconditions above are
   unchanged. On ability rows: every factor of a `product` (M50) and every percent bonus `multipliers[].pct` (M51) is ≥ 0 at
   zero stats (base + boons, sign included, every tier; a const one ≥ 0) and has no negative coefficient of any scale type.
   Then each is ≥ 0 and non-decreasing in every stat, so a product of them is too. A row with percent bonuses holds its
@@ -1033,21 +1034,25 @@ bullet `Damage` (40 + 1 × SP) × `Bullets` 3 at 50 SP: (40 + 50) × 3 = 270, th
 ## M51. Percent bonuses and damage that grows as the target loses health (AE7, AE8) (`scaling` in the trace)
 **Percent bonuses (`multipliers`, every row kind except `build_up`).** Each entry `{ pct, condition, minTier }` whose tier is
 reached and whose condition is on multiplies the row's amount by (1 + pct / 100); entries multiply together. The condition is
-a toggle (a zone toggle works through M42 as any condition does) or a context condition (target health, distance; M14); a
-`stacks` condition is rejected by the Dataset check (a stack count has no meaning here). Where "the amount" is, per kind:
+a toggle (a zone toggle works through M42 as any condition does) or a context condition (target health, distance; M14); the
+Dataset check rejects every other kind (a `stacks` count has no meaning here, and an `ability_slot` value would read as always
+on). Where "the amount" is, per kind:
 - `instant`: the hit's amount after its scaling and after `healthScaling` (below) or `amountPctOfHealth` (M52), before amps
   and mitigation; `hits` is not multiplied.
 - `dot`: the dps; on a ramp (M24) every tick (dps, `increasePerTick` and `cap` each × the factor).
 - `pulse`: the per-pulse amount.
 - `percent_health`: the percent rate (for a compounding row, M25, inside the exponent).
-- `on_hit_proc`: the proc's own amount, also when it is a % of the triggering hit (M22); rows it fires (`onTrigger`, M26)
-  take only their own bonuses.
+- `on_hit_proc`: the proc's own amount; rows it fires (`onTrigger`, M26) take only their own bonuses. Not with
+  `amountPctOfHit` (M22): percent bonuses are on ability rows only, an ability row has no triggering hit (its % of a hit is
+  always 0), so the Dataset check rejects `multipliers` together with `amountPctOfHit`.
 - `build_up`: not supported (its value is a meter fill, not damage); the Dataset check rejects it.
 Example: 90 with +25% below 50% target health: 90 at 100% health, 112.5 at 20%, then × 0.7 at 30% spirit resist = 78.75.
 
-**Health scaling (`healthScaling`, `instant` only).** `{ maxAmount, fromPct, toPct }`, fromPct > toPct: with h the target's
+**Health scaling (`healthScaling`, `instant` only).** `{ maxAmount, fromPct, toPct }`, fromPct > toPct (the Dataset check
+resolves both refs at every tier 0–3 of the ability, at zero stats, and rejects fromPct ≤ toPct): with h the target's
 current health % (`input.target.currentHealthPct`), the amount is `amount` when h ≥ fromPct, `maxAmount` when h ≤ toPct, and
-amount + (maxAmount − amount) × (fromPct − h) / (fromPct − toPct) in between. Percent bonuses then apply to that amount. The
+amount + (maxAmount − amount) × (fromPct − h) / (fromPct − toPct) in between (so exactly `amount` at h = fromPct and exactly
+`maxAmount` at h = toPct). Percent bonuses then apply to that amount. The
 form is a straight line between the two thresholds: a curation uses it only where the page gives the damage at full health
 and at (or below) a stated health, growing linearly in between; any other shape needs a ruling (R5). Example: 90 at ≥ 80%,
 200 at ≤ 20%: 90 at 100%, 145 at 50%, 200 at 10%.
@@ -1107,7 +1112,13 @@ an ability makes in a fight window and in the combo.
 - **Combo.** `fullComboDamage` counts ⌊N⌋ casts of a charged ability (its per-use sum × ⌊N⌋). An extra cast (M31: Refresher,
   Echo Shard, Recharging Rush) still repeats one cast; M27/M34/M36 ability-damage procs still count one cast per qualifying
   ability (their thresholds and counts are per cast and per combo as before), so with charges the combo under-counts those
-  procs (the fight counts them per cast).
+  procs (the fight counts the M27/M36 ones per cast).
+- **Once-per-combo procs in the fight (M34 accumulate, Spirit Burn).** Such a proc repeats with the combo, not with each
+  charged cast: its repeat times are one per cooldown of the qualifying ability with the longest cooldown, M38's uncharged
+  rhythm 0, c, 2c, … whatever the charge count (a charged cast is not a new full combo), then at most one fire per the proc's
+  own period. Example: cooldown 40, 2 charges, gap 25, proc period 20, 60 s: the ability casts at 0, 25, 50 and the proc fires
+  at 0 and 40 (2 fires, not 3). The bound (M40.7) counts the charged casts of the qualifying abilities, at least as many as
+  these times, so it stays an upper bound.
 - **Sustained** (`sustainedPerSecond`) stays per-use ÷ cooldown: over a long fight charges restore one per cooldown.
 - **Item actives** are never charged here (only ability rows read charges).
 - **Not modelled:** Rapid Recharge's 30% cut of the time between charges (`CooldownBetweenChargeReduction`; an under-count for
@@ -1148,8 +1159,14 @@ list), resolves these scale types from the hero's own weapon and melee figures:
   apply as for any row. No step after the scale multiplies an ability row by weapon % or melee % (weapon % enters only the
   weapon row, M3, and the melee rows, M5; amps are enemy-side, M9), so a melee- or weapon-scaled row counts weapon % once.
 - **Assumption propagation.** A weapon %, melee % or heavy melee % modifier's assumptions reach an ability row whose props carry
-  a matching scale; spirit power's reach a `heavy_melee` row when the hero's heavy melee scales with spirit power and a
-  `weapon_power` row when its bullet damage does.
+  a matching scale, whatever the row's damage type and the modifier's scope (the scale reads the stat's total: a spirit-typed
+  `weapon_power` row gets Intensifying Magazine's); spirit power's reach a `heavy_melee` row when the hero's heavy melee scales
+  with spirit power and a `weapon_power` row when its bullet damage does.
+- **A heavy melee bonus with its own cooldown (controller ruling S18, A160).** A heavy melee % from an owner with an
+  `AbilityCooldown` prop (Melee Charge, Crushing Fists: the bonus is once per that cooldown; the modifier itself carries no
+  cooldown, so the owner's prop is what is read) still enters H for every cast of a heavy-melee-scaled ability (the item page
+  says such abilities get the bonus), but every `heavy_melee`-scaled value that reads a non-zero H part then carries **A160**
+  and is `approximate`: an over-count when the ability is cast more often than the bonus recharges.
 - Rows that read these scales today: Grapple Arm (Bebop, auto, melee 0.7: 0 → 44.1 at T0, no items), Leaping Slash (Calico,
   auto, melee 0.8: 10 → 60.4), Consecrating Grenade impact (Venator, auto, weapon % 1.0) and Rule, Ratannia! (Rat King, auto,
   weapon % 1.2): unchanged at 0 weapon %, approximate (A158). The curated and unmodelled abilities with such props (Rend,

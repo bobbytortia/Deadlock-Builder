@@ -972,7 +972,9 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     const d = 'duration' in e.p ? (e.p as { duration?: ValueRef | null }).duration : undefined;
     if (d === undefined || d === null) return false;
     if (e.o.kind === 'item') return true;
-    return 'prop' in d && applyUpgrades(e.o, d.prop).scales.some((sc) => sc.type === 'duration');
+    // M50: a product duration is lengthened when any of its prop factors is
+    const refs = 'product' in d ? d.product : [d];
+    return refs.some((r) => 'prop' in r && applyUpgrades(e.o, r.prop).scales.some((sc) => sc.type === 'duration'));
   };
   /** Does this stat change the numbers of this row? `taints` = false means list only. */
   const statAffects = (stat: StatKey, s: DamageSourceResult): { hit: boolean; taints: boolean } => {
@@ -1023,8 +1025,11 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   for (const m of allActive) {
     if (m.mod.assumptions.length === 0 && !m.mod.approximate) continue;
     const modTaints = m.mod.approximate || m.mod.assumptions.some((a) => !NON_APPROX.has(a));
+    // M54: weapon %, melee % and heavy melee % reach a row through its own weapon or melee scale whatever the row's damage type
+    // (the scale reads the stat total), so for those the scope is not checked when the row's scales match
+    const viaScale = SCALE_REACH[m.mod.stat as keyof typeof SCALE_REACH];
     for (const s of sources) {
-      if (!scopeMatches(m.mod.scope, s.damageType)) continue;
+      if (!(viaScale !== undefined && rowScales(s, ...viaScale)) && !scopeMatches(m.mod.scope, s.damageType)) continue;
       const aff = statAffects(m.mod.stat, s);
       if (!aff.hit) continue;
       if (m.mod.appliesTo !== undefined) {
@@ -1071,6 +1076,13 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
 }
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
+
+/** M54: the scale types through which a weapon %, melee % or heavy melee % stat reaches an ability row (as in `statAffects`). */
+const SCALE_REACH = {
+  weapon_damage_pct: ['melee', 'heavy_melee', 'weapon_damage_increase', 'weapon_power'],
+  melee_damage_pct: ['melee', 'heavy_melee'],
+  heavy_melee_damage_pct: ['heavy_melee'],
+} as const;
 
 export function sweep(dataset: Dataset, draft: BuildInputDraft, param: SweepParam, values: number[]): SweepPoint[] {
   const base = normalise(draft).input;

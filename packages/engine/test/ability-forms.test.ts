@@ -140,6 +140,20 @@ describe('M51 percent bonuses (multipliers)', () => {
     const ds = withRows([{ ...common, kind: 'on_hit_proc', id: 'proc', label: 'Proc', damageType: 'spirit', trigger: 'ability_damage', amount: { prop: 'Damage' }, procChancePct: null, cooldown: null, extraTargets: null, multipliers: [{ pct: { prop: 'BonusPct' }, condition: null, minTier: 0 }] } as DamageProfile]);
     expect(must(rowOf(ds, {}, 'proc')).perHit.final).toBeCloseTo(112.5, 9);
   });
+  it('on a ramping dot (M24) the dps, the increase and the cap are each scaled: +100% doubles every tick, past the cap too', () => {
+    // 10 dps, +5 per tick, cap 30, 1 s ticks for 7 s (floor(7 / 1) = 7 ticks, A5): 10 + 15 + 20 + 25 + 30 + 30 + 30 = 160;
+    // +100%: 20 + 30 + 40 + 50 + 60 + 60 + 60 = 320 (cap 60)
+    const ramp = (bonus: boolean) => withRows([{ ...common, kind: 'dot', id: 'dot', label: 'Burn', damageType: 'spirit', dps: { const: 10 }, duration: { const: 7 }, tickInterval: { const: 1 }, ramp: { increasePerTick: { const: 5 }, cap: { const: 30 } }, ...(bonus ? { multipliers: [{ pct: { const: 100 }, condition: null, minTier: 0 }] } : {}) } as DamageProfile]);
+    const plain = must(rowOf(ramp(false), {}, 'dot')).perUse!;
+    const boosted = must(rowOf(ramp(true), {}, 'dot')).perUse!;
+    expect(plain).toBeCloseTo(160, 9);
+    expect(boosted).toBeCloseTo(320, 9); // an unscaled cap would give 20 + 30 × 6 = 200, an unscaled increase 20 + 25 + … + 50 = 245
+  });
+  it('on a compounding percent-of-current-health row (M25) the rate is scaled inside the exponent: 2500 × (1 − 0.975^5)', () => {
+    const bleed = withRows([{ ...common, kind: 'percent_health', id: 'ph', label: 'Bleed', damageType: 'spirit', percentPerSecond: { prop: 'PctPerSec' }, of: 'current', compounding: true, duration: { prop: 'Duration' }, tickInterval: { const: 1 }, multipliers: [{ pct: { prop: 'BonusPct' }, condition: null, minTier: 0 }] } as DamageProfile]);
+    // 2% × 1.25 = 2.5% of the health left per second, 5 s (M25; no resist, f = 1)
+    expect(must(rowOf(bleed, {}, 'ph')).perUse).toBeCloseTo(2500 * (1 - 0.975 ** 5), 9);
+  });
   it('in the fight a bonus gated by a zone toggle (M42) counts only while the target stays: 20 × 1.5 + 10 × 3.5 = 65', () => {
     // a 10 dps continuous dot for 5 s, cooldown 100, +100% while in the area; default stay 1.5 s
     const ds = makeFixture();
@@ -161,6 +175,10 @@ describe('M51 health scaling', () => {
   });
   it('at the midpoint (50%): 90 + (200 − 90) × (80 − 50) / (80 − 20) = 145', () => {
     expect(must(rowOf(ds, { health: 50 })).perUse).toBeCloseTo(145, 9);
+  });
+  it('exactly at fromPct (80%): the amount, 90; exactly at toPct (20%): maxAmount, 200', () => {
+    expect(must(rowOf(ds, { health: 80 })).perUse).toBeCloseTo(90, 9);
+    expect(must(rowOf(ds, { health: 20 })).perUse).toBeCloseTo(200, 9);
   });
   it('below toPct (10%): maxAmount, 200; a percent bonus applies after it: 200 × 1.25 = 250', () => {
     expect(must(rowOf(ds, { health: 10 })).perUse).toBeCloseTo(200, 9);

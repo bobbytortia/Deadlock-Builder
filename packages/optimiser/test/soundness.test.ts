@@ -407,6 +407,16 @@ describe('M50–M52: products, percent bonuses, health scaling, percent-of-healt
       expect(prep.ok).toBe(false);
       expect(prep.reasons.join('\n')).toContain(`${TESLA}`);
     });
+    it('a product in an item modifier value or condition ref (M40.1: the bound fails too, not only the Dataset check)', () => {
+      const mod = mapItem(data, TESLA, (i) => ({ ...i, modifiers: [...i.modifiers, { id: 'synth_prod', stat: 'spirit_power', target: 'self', value: { product: [{ const: 2 }, { const: 3 }] }, scope: 'all', condition: null, minTier: 0, citation: null, assumptions: [], approximate: false } as Dataset['items'][number]['modifiers'][number]] }));
+      const cond = mapItem(data, TESLA, (i) => ({ ...i, conditions: [...i.conditions, { kind: 'stacks', id: `item.${TESLA}.synth_prod`, label: 's', max: { product: [{ const: 2 }, { const: 3 }] }, default: 0 } as Dataset['items'][number]['conditions'][number]] }));
+      for (const [what, d] of [['modifier', mod], ['condition', cond]] as const) {
+        const p = restricted(d, { heroKey: FORMS_HERO, souls: 9000, measure: { kind: 'weapon' } }, [TESLA]);
+        const prep = prepareBound(d, p);
+        expect(prep.ok, what).toBe(false);
+        expect(prep.reasons.join('\n'), what).toContain(`${TESLA}: a product (M50) in an item ${what}`);
+      }
+    });
   });
 });
 

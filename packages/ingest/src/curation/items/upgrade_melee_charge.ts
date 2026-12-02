@@ -12,5 +12,6 @@ export const curation: Curation = {
   conditions: [],
   modelNotes:
     'The unique passive raises heavy melee damage once per cooldown; the calculator counts one heavy melee per combo. ' +
-    'The innate melee damage % and bullet resist are applied automatically. Abilities that scale with heavy melee get it too, through the heavy melee figure they read (M54).',
+    'The innate melee damage % and bullet resist are applied automatically. Abilities that scale with heavy melee get it too, through the heavy melee figure they read (M54), ' +
+    'on every cast: an over-count when the ability is cast more often than the bonus recharges (A160).',
 };

@@ -363,6 +363,56 @@ describe('ability pass Stage 2 forms (M50–M52)', () => {
     expect(msgs).toMatch(/multiplier condition ability\.ability_sleep_dagger\.st is a stacks condition/);
     expect(msgs).toMatch(/multipliers are not supported on a build_up/);
   });
+  it('Dataset: a multiplier condition of any kind but toggle or context is rejected (an ability_slot one too)', () => {
+    const d = makeFixture();
+    const a = d.abilities[0]!;
+    a.conditions = [
+      ...a.conditions,
+      { kind: 'ability_slot', id: 'ability.ability_sleep_dagger.slot', label: 's', default: 1 },
+      { kind: 'context', id: 'ability.ability_sleep_dagger.low', label: 'l', source: 'targetHealthPct', op: 'lt', threshold: { const: 40 } },
+    ];
+    a.damage = [
+      { ...hit, id: 'h', amount: { prop: 'Damage' }, multipliers: [{ pct: { const: 10 }, condition: 'ability.ability_sleep_dagger.slot', minTier: 0 }] } as never,
+      { ...hit, id: 'c', amount: { prop: 'Damage' }, multipliers: [
+        { pct: { const: 10 }, condition: 'ability.ability_sleep_dagger.low', minTier: 0 },
+        { pct: { const: 10 }, condition: 'ability.ability_sleep_dagger.target_hit', minTier: 0 },
+      ] } as never,
+    ];
+    const msgs = issues(d);
+    expect(msgs).toContainEqual(expect.stringContaining('multiplier condition ability.ability_sleep_dagger.slot is a ability_slot condition'));
+    expect(msgs.filter((m) => m.includes('multiplier condition'))).toHaveLength(1);
+  });
+  it('Dataset: healthScaling needs fromPct > toPct at every tier (refs resolved at zero stats)', () => {
+    const at = (fromPct: unknown, toPct: unknown, deltas?: Record<string, { op: 'add' | 'multiply'; value: number; scales: [] }>) => {
+      const d = makeFixture();
+      const a = d.abilities[0]!;
+      a.props = { ...a.props, FromPct: { key: 'FromPct', value: { base: 100, scales: [{ type: 'spirit', coef: 1, multiply: false }] }, unit: 'percent', label: null, cardType: null, conditional: false } };
+      if (deltas) a.upgrades[2] = { ...a.upgrades[2], deltas: { ...a.upgrades[2].deltas, ...deltas } };
+      a.damage = [{ ...hit, id: 'h', amount: { prop: 'Damage' }, healthScaling: { maxAmount: { prop: 'Damage' }, fromPct, toPct } } as never];
+      return issues(d).filter((m) => m.includes('healthScaling'));
+    };
+    expect(at({ prop: 'FromPct' }, { const: 30 })).toEqual([]);
+    expect(at({ const: 30 }, { const: 30 })[0]).toMatch(/h: healthScaling fromPct 30 must be above toPct 30 at tier 0/);
+    expect(at({ const: 30 }, { const: 30 })).toHaveLength(4);
+    expect(at({ const: 20 }, { const: 30 })[0]).toMatch(/tier 0/);
+    // the T3 delta drops FromPct to 25 (below toPct 30): only tier 3 fails
+    const t3 = at({ prop: 'FromPct' }, { const: 30 }, { FromPct: { op: 'add', value: -75, scales: [] } });
+    expect(t3).toEqual([expect.stringMatching(/fromPct 25 must be above toPct 30 at tier 3/)]);
+    // a multiply delta and a product resolve too: 100 × 0.2 = 20 at T3; product 2 × 10 = 20 at every tier
+    expect(at({ prop: 'FromPct' }, { const: 30 }, { FromPct: { op: 'multiply', value: 0.2, scales: [] } })[0]).toMatch(/fromPct 20 .* tier 3/);
+    expect(at({ product: [{ const: 2 }, { const: 10 }] }, { const: 30 })).toHaveLength(4);
+  });
+  it('Dataset: multipliers on an on_hit_proc with amountPctOfHit are rejected (no triggering hit on an ability, M51)', () => {
+    const d = makeFixture();
+    const proc = { ...common, kind: 'on_hit_proc', trigger: 'bullet', amount: { const: 0 }, procChancePct: null, cooldown: null, extraTargets: null };
+    d.abilities[0]!.damage = [
+      { ...proc, id: 'p', amountPctOfHit: { const: 20 }, multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } as never,
+      { ...proc, id: 'q', amount: { const: 5 }, multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } as never,
+      { ...proc, id: 'r', amountPctOfHit: null, multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } as never,
+    ];
+    const msgs = issues(d).filter((m) => m.includes('amountPctOfHit'));
+    expect(msgs).toEqual([expect.stringContaining('effect p: multipliers cannot be combined with amountPctOfHit')]);
+  });
   it('the fixture with the new forms on an ability row is valid', () => {
     const d = makeFixture();
     d.abilities[0]!.damage[0] = {

@@ -26,6 +26,8 @@ const MARKED: Record<string, [string, string]> = {
   ability_warden_riot_protocol: ['pulses', 'AbilityCastDelay'],
   ability_guided_arrow: ['damage', 'AbilityCastDelay'],
   citadel_ability_chrono_swap: ['swap', 'MinSwapTime'],
+  // S20: a page literal (Venator rev 246620: ~1 s swap each way, ~0.8 s reload between the 3 stakes)
+  ability_priest_weaponswap: ['stakes', 'const 3.6'],
 };
 /** Checked and not marked (reasons in docs/ability-effects.md). Life Drain: the card says you can shoot during the drain. */
 const NOT_MARKED = [
@@ -43,7 +45,8 @@ describe('channel marks (M49)', () => {
       for (const p of cur.damage) {
         const c = channelOf(p);
         if (c === undefined) continue;
-        found[key] = [p.id, c === true ? 'own' : ((c as { duration: { prop?: string } }).duration.prop ?? '?')];
+        const dur = c === true ? null : (c as { duration: { prop?: string; const?: number } }).duration;
+        found[key] = [p.id, dur === null ? 'own' : (dur.prop ?? (dur.const !== undefined ? `const ${dur.const}` : '?'))];
         expect(p.assumptions, key).toContain('A157');
       }
     }

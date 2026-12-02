@@ -238,7 +238,7 @@ describe('McGinnis', () => {
       tickInterval: null,
       zone: true,
       approximate: true,
-      assumptions: ['A138'],
+      assumptions: ['A138', 'A162'],
     });
     expect((a.damage[0] as { channel?: unknown }).channel).toBeUndefined();
     expect(a.modelNotes).toMatch(/Not counted: the slower fire at the start/);
@@ -274,7 +274,7 @@ describe('Sinclair', () => {
       amount: { product: [{ prop: 'MinDamage' }, { prop: 'CloneDamagePercentage' }, { const: 0.01 }] },
       hits: { const: 1 },
       condition: ASSIST,
-      assumptions: ['A144'],
+      assumptions: ['A144', 'A166'],
     });
     expect(a.conditions).toEqual([{ kind: 'toggle', id: ASSIST, label: 'Spectral Assistant out', default: false }]);
     // default off: only the main bolt
@@ -304,13 +304,25 @@ describe('Vyper', () => {
     expect(c.times).toEqual([0, 2, 4]);
     expect(c.byDamage).toBeCloseTo(3, 9);
   });
-  it('Lethal Venom, SP 100: VenomMinDamage 20 + 0.651 x 100 = 85.1, at any target health (no health scaling: shape unstated)', () => {
+  it('Lethal Venom, SP 100 (S19, A163): 85.1 at full health, 419 at or below 30%, 252.05 at 65% (straight line)', () => {
+    // VenomMinDamage 20 + 0.651 x 100 = 85.1; VenomMaxDamage 140 + 2.79 x 100 = 419; 65% is halfway from 100% to 30%:
+    // 85.1 + (419 - 85.1) x 35 / 70 = 252.05
+    const at = (pct: number, tier: 0 | 1 = 0) =>
+      abilityRow(B, 'ability_viper_venom', 'venom', { tier, spiritPower: 100, target: { maxHealth: 2500, currentHealthPct: pct } }).perUse;
     expect(abilityRow(B, 'ability_viper_venom', 'venom', { tier: 0, spiritPower: 100 }).perUse).toBeCloseTo(85.1, 6);
+    expect(at(65)).toBeCloseTo(252.05, 6);
+    expect(at(30)).toBeCloseTo(419, 6);
+    expect(at(10)).toBeCloseTo(419, 6);
+    expect(at(30, 1)).toBeCloseTo(450.5, 6); // T1 +31.5 max damage
     const v = curatedAbility(B, 'ability_viper_venom');
-    expect((v.damage[0] as { healthScaling?: unknown }).healthScaling).toBeUndefined();
-    expect(v.modelNotes).toMatch(/neither page nor card says how it grows/);
-    const low = { maxHealth: 2500, currentHealthPct: 30 };
-    expect(abilityRow(B, 'ability_viper_venom', 'venom', { tier: 0, spiritPower: 100, target: low }).perUse).toBeCloseTo(85.1, 6);
+    expect(v.damage[0]).toMatchObject({
+      healthScaling: {
+        maxAmount: { prop: 'VenomMaxDamage' },
+        fromPct: { prop: 'VenomMinDamageHealthPercentage' },
+        toPct: { prop: 'VenomMaxDamageHealthPercentage' },
+      },
+      assumptions: ['A163'],
+    });
   });
   it('Petrifying Bola, SP 100: Damage 50 + 0.744 x 100 = 124.4 (PetrifyDamage not counted)', () => {
     const rows = abilityRows(B, 'ability_viper_petrifybola', { tier: 3, spiritPower: 100 });

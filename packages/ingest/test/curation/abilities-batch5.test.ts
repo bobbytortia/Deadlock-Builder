@@ -262,6 +262,14 @@ describe('Ira Domini (Venator, rev 246620)', () => {
       { kind: 'context', id: EXEC, label: expect.any(String), source: 'targetHealthPct', op: 'lte', threshold: { prop: 'ExecuteThreshold' } },
     ]);
   });
+  it('S20: the stakes row locks the gun for 1 + 2 x 0.8 + 1 = 3.6 s per cast (page literals, A157, A167); no other row does', () => {
+    const a = curatedAbility(B, key);
+    // about 1 s swap in, two 0.8 s stake reloads between the StakeCount (3) shots, about 1 s swap back (rev 246620)
+    expect(a.damage[0]).toMatchObject({ channel: { duration: { const: 3.6 } }, assumptions: ['A138', 'A157', 'A158', 'A167'] });
+    expect(1 + (3 - 1) * 0.8 + 1).toBeCloseTo(3.6, 12);
+    for (const d of a.damage.slice(1)) expect(d).not.toHaveProperty('channel');
+    expect(a.modelNotes).toMatch(/S20/);
+  });
   it('T0, 0 boons, weapon 50%: stakes 3 x (120 + 1.5 x 50) = 585; blessed 95; no execute at full health', () => {
     const stakes = rowWith(key, 'stakes', { wd: 50 })!;
     expect(stakes.perHit.final).toBeCloseTo(195, 9);

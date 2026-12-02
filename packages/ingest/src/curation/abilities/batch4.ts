@@ -207,7 +207,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         minTier: 0,
         // ASSUMPTION(A138): the shockwave hits the target pulled down by the slam, once per cast.
         // M49 + ASSUMPTION(A157): the minimum cast time AbilityChannelTime (0.3 s, page) is a channel: no shooting during it.
-        assumptions: ['A138', 'A157'],
+        assumptions: ['A138', 'A157', 'A166'], // A166: each charge's cast counts on the target (S24)
         approximate: false,
         amount: { prop: 'Damage' },
         hits: { const: 1 },
@@ -219,7 +219,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'slam',
         label: 'Bat slam',
         minTier: 0,
-        assumptions: [],
+        assumptions: ['A166'],
         approximate: false,
         // 0 from T3 (the T3 delta scales the melee coefficient by 0), when the heavy-melee row below takes over
         amount: { prop: 'MeleeDamage' },
@@ -231,7 +231,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'heavy_slam',
         label: 'Bat slam (heavy melee)',
         minTier: 3,
-        assumptions: [],
+        assumptions: ['A166'],
         approximate: false,
         amount: { prop: 'HeavyMeleeDamage' },
         hits: { const: 1 },
@@ -263,7 +263,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'punch',
         label: 'Punch',
         minTier: 0,
-        assumptions: [],
+        assumptions: ['A166'], // ASSUMPTION(A166): each charge's punch counts on the target (S24)
         approximate: false,
         // 0 from T3, when the heavy-melee row below takes over
         amount: { prop: 'Damage' },
@@ -275,7 +275,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'heavy_punch',
         label: 'Punch (heavy melee)',
         minTier: 3,
-        assumptions: [],
+        assumptions: ['A166'],
         approximate: false,
         amount: { prop: 'DamageHeavyMelee' },
         hits: { const: 1 },
@@ -325,7 +325,7 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         id: 'slash',
         label: 'Arrival slash',
         minTier: 0,
-        assumptions: [],
+        assumptions: ['A166'], // ASSUMPTION(A166): each charge's slash counts on the target (S24)
         approximate: true,
         amount: { prop: 'Damage' },
         hits: { const: 1 },

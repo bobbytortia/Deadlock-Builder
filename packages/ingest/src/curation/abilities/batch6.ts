@@ -69,8 +69,9 @@ const livingInkSplash: DamageProfile = {
   kind: 'instant',
   id: 'splash',
   label: 'Empowered bullet splash',
-  // ASSUMPTION(A138): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it
-  assumptions: ['A138'],
+  // ASSUMPTION(A138): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it.
+  // ASSUMPTION(A164): every charge is spent on Empower (Draw unused); A166: each charge's Empower counts on the target (S24)
+  assumptions: ['A138', 'A164', 'A166'],
   approximate: true,
   amount: { prop: 'Damage' },
   hits: { prop: 'MaxShots' }, // a count (3), though the dataset labels its unit seconds; it has no duration scale

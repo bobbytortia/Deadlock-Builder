@@ -1053,8 +1053,10 @@ resolves both refs at every tier 0–3 of the ability, at zero stats, and reject
 current health % (`input.target.currentHealthPct`), the amount is `amount` when h ≥ fromPct, `maxAmount` when h ≤ toPct, and
 amount + (maxAmount − amount) × (fromPct − h) / (fromPct − toPct) in between (so exactly `amount` at h = fromPct and exactly
 `maxAmount` at h = toPct). Percent bonuses then apply to that amount. The
-form is a straight line between the two thresholds: a curation uses it only where the page gives the damage at full health
-and at (or below) a stated health, growing linearly in between; any other shape needs a ruling (R5). Example: 90 at ≥ 80%,
+form is a straight line between the two thresholds: a curation uses it where the page or card gives the damage at full health
+and at (or below) a stated health. If the page also states that the growth is linear, nothing more is needed; if it states
+only the two end points (and that the damage grows as health falls), the straight line is a declared assumption on the row and
+the row is `approximate` (gate ruling S19: Lethal Venom, A163). A stated shape that is not a straight line needs a ruling (R5). Example: 90 at ≥ 80%,
 200 at ≤ 20%: 90 at 100%, 145 at 50%, 200 at 10%.
 
 ## M52. Hits that are a percentage of the target's health, and executes (AE10) (`spirit_power` in the trace, as `percent_health`)
@@ -1175,6 +1177,46 @@ list), resolves these scale types from the hero's own weapon and melee figures:
 - **Bound** (M40.1, M40.4): coefficients of these four types are ≥ 0 at every reachable tier on damage inputs and absent from
   cooldowns, else the bound is +∞. Tests: `packages/engine/test/weapon-scales.test.ts` (hand-computed cases, the card numbers
   above, three heroes pinned bit-identical); `packages/optimiser/test/soundness.test.ts` and `bound-property.test.ts` ("M54").
+
+## M55. Stage 2 curation patterns (Tasks 5–8; gate rulings S9–S24)
+How the Stage 2 curations use the forms of M50–M54. Each pattern is a reading of the page, so each names its assumption.
+- **Melee-scaled hits** (M54, S1): an `instant` of the prop with the `melee` or `heavy_melee` scale, `damageType: 'melee'`,
+  no crit, no falloff, additive amps on, citation `scaling`. A T3 switch from light to heavy melee keeps the light row at
+  `minTier: 0` (it resolves to 0 from T3 through the scale-only `Multiply`, A6 note below) and adds the heavy row at
+  `minTier: 3` (Rend, Bashdown, Puddle Punch). Exploding Uppercut, Flying Slash, Boot Kick: one light row.
+- **Weapon-scaled hits** (M54, S2): an `instant` or `dot` of the prop with the `weapon_damage_increase` scale, `damageType:
+  'bullet'`, `additiveAmpsApply: false` (M9: bonus-weapon-damage abilities ignore additive amps), crit and falloff only where
+  the page states them (Ira Domini's 30% headshot bonus, a page literal), A158 (Gutshot, Ira Domini, Chimera Mk1's explosion
+  part, Jettison Fuel's spray). Kinetic Carbine (`weapon_power`, S3, A159) is spirit damage with amps on, at the uncharged
+  `MinBonusBulletDamage` (A144, S21).
+- **Products** (M50): a rate times a count or a percentage, with `{ const: 0.01 }` for a percent factor: Mini Turret T3
+  (`TurretDPS` × `AttackSpeedMult` × 0.01, A161), Heavy Barrage (`DamagePerRocket` × `GrenadesPerSecond`, a zone dot, A162),
+  Vexing Bolt's assistant copy (`MinDamage` × `CloneDamagePercentage` × 0.01, behind a default-off toggle, S15).
+- **Low-health bonuses** (M51 `multipliers`): the bonus % prop gated by a `context` condition on `targetHealthPct`, with the
+  comparison the card's wording supports (S22): `lte` for "half-health enemies" (Itani Lo Sahn), `lt` for "under 50%" (Close
+  The Deal). Off at the default target health of 100%.
+- **Growth with missing health** (M51 `healthScaling`, S19): `amount` the full-health prop, `maxAmount` the low-health prop,
+  `fromPct` and `toPct` the two health props; a straight line by assumption where the page gives only the end points (Lethal
+  Venom, A163).
+- **Percent-of-health parts** (M52): `amountPctOfHealth` with `amount: { const: 0 }`. Missing health (`of: 'missing'`, S10):
+  Rake (A165). Executes (S9): `{ const: 100 }` of current health, pure, `ignoresResist`, `ignoresAmps`, behind
+  `targetHealthPct lte` the threshold prop (Guided Owl T3); an execute that is not a kill uses the threshold prop of max health
+  (Ira Domini). Parts whose damage type neither card type nor page names stay "Not counted" (S11: Paradoxical Swap T3,
+  Borrowed Decree T3).
+- **Literal hit counts** where the schema has no sum: Ira Domini's T3 blessed stakes `hits: { const: 2 }` (the card's 3 stakes
+  less the final one already blessed; the test pins `StakeCount` = 3 with no upgrade to it) (S21).
+- **Charges** (M53): nothing in the row; the engine casts once per charge. Each charge's cast counts the rows on the target
+  (S24, A166; auto rows of time-charged abilities carry A166 from the auto classifier). Where the page shows a second charge
+  only refreshes the first, the curation sets `chargesStack: false` (S17: Life Drain); no other page read in Stage 2 shows
+  that (S23).
+- **Weapon locks from page literals** (M49, S20): where the page states the length of each animation the hero cannot shoot
+  through, the lock is their sum as a `{ const }` with the revid in the comment: Ira Domini 1 + 2 × 0.8 + 1 = 3.6 s (A167).
+  Lengths the player chooses (aiming between stakes) are left out.
+- **Left out, with a note** (S12, S16, S21): Screwjab Dagger's per-stack bonus, Serrated Knives' shared refreshed bleed, Slam
+  Fire, Close The Deal's fall, Assassinate's low-health bonus, Boot Kick's `BonusDamage`, Rat Swarm, Card Trick, Time Wall,
+  Fixation, Splatter's bounces, Scrap Grenade (the page does not say one target takes each detonation).
+- **Auto ground areas** (Entangling Thorns' patch, Bookwyrm's and Flame Dash's burning trails) are left as their auto dots, not zones:
+  they count the whole duration per cast where M42 would count the ground stay, a known over-count (docs/progress.md).
 
 ## A6 note (Stage 2, Task 3b, ruling S8). Scale-only `Multiply` on upgrade deltas
 Not a new formula: how a raw upgrade delta is read (A6). In `Data:AbilityData` a delta carries `Multiply` either on the entry

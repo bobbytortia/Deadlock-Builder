@@ -70,7 +70,7 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   ability_baba_bubbling_brew: {
     source: BABA,
     // ASSUMPTION(A145): one burst per cast, though ExplodeTimeInterval suggests repeated bursts along the path.
-    damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true, assumptions: ['A145'] })],
+    damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true, assumptions: ['A145', 'A166'] })], // A166: each T3 charge's burst counts (S24)
     modifiers: [],
     conditions: [],
     modelNotes:

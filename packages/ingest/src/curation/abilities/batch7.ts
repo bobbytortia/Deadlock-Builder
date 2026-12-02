@@ -20,6 +20,12 @@
  * Stage 2 (docs/plans/2026-12-03-ability-pass-stage2.md, Task 7): Rake gains its missing-health part (S10). The other auto
  * abilities whose numbers change through charges (M53) or weapon and melee scales (M54) were checked and left auto;
  * docs/ability-pass/stage2-batch67.md gives the evidence for each.
+ *
+ * Task 8 (gate ruling S23): the hero pages missing from the cache were read (Holliday rev 244410, Paige 244419, Infernus
+ * 246771, Kelvin 245410, Calico 244403). None says that Powder Keg, Bounce Pad, Bookwyrm, Napalm, Flame Dash or Frost Grenade
+ * only refreshes on a target hit by two charges, so they stay auto and are counted per charge (S24, A166 on their auto rows).
+ * Leaping Slash's auto row (ImpactDamage, melee, 10 + 0.8 x light melee) matches the page ("base damage (non-melee scaling)
+ * is ImpactDamage"; the dash stops at the first hero hit): left auto.
  */
 import type { Curation } from '../types.ts';
 
@@ -192,9 +198,10 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         condition: null,
         minTier: 0,
         citation: 'spirit_power',
-        assumptions: [],
-        // the card gives the percentage and says the damage grows with missing health; that it is this percentage of the
-        // target's max minus current health, added to the slash, is the card's reading with no worked number on the page
+        // ASSUMPTION(A165): the card gives the percentage and says the damage grows with missing health; that it is this
+        // percentage of the target's max minus current health, added to the slash, is the card's reading with no worked
+        // number on the page
+        assumptions: ['A165'],
         approximate: true,
         damageType: 'spirit',
         falloff: false,

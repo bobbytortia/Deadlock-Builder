@@ -53,7 +53,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'ball',
         label: 'Lightning Ball',
-        assumptions: ['A5'],
+        assumptions: ['A5', 'A166'], // ASSUMPTION(A166): each charge's ball counts on the target (S24)
         approximate: false, // nothing is left out: the T1 second charge is cast by the engine (M53)
         dps: { prop: 'DPS' },
         duration: { prop: 'MaxLifetime' },
@@ -169,8 +169,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
   // counts dps x min(TurretLifetime, combat.groundStaySeconds).
   // Stage 2 (gate ruling S13): T3's "+25% Turret Fire Rate" (card) raises AttackSpeedMult from 100 to 125, so the DPS is
   // TurretDPS x AttackSpeedMult / 100: a product with const 0.01, exactly TurretDPS at T0-T2.
-  // ASSUMPTION (proposed in docs/ability-pass/stage2-batch23.md, id at integration): the turret's DPS rises in proportion to
-  // its fire rate.
+  // ASSUMPTION(A161): the turret's DPS rises in proportion to its fire rate.
   citadel_ability_shieldedsentry: {
     source: MCGINNIS,
     damage: [
@@ -179,7 +178,9 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'turret',
         label: 'Mini Turret',
-        assumptions: ['A143'], // ASSUMPTION(A143): continuous fire within 20 m while the target stays in range (A134)
+        // ASSUMPTION(A143): continuous fire within 20 m while the target stays in range (A134); A161: DPS proportional to fire
+        // rate (S13); A166: each charge's turret counts on the target (S24)
+        assumptions: ['A143', 'A161', 'A166'],
         approximate: true, // falloff past 20 m is not counted; DPS proportional to fire rate is assumed
         dps: { product: [{ prop: 'TurretDPS' }, { prop: 'AttackSpeedMult' }, { const: 0.01 }] },
         duration: { prop: 'TurretLifetime' },
@@ -204,8 +205,8 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
   // so a zone (R7, M42). Gate ruling S14: a continuous zone dot of DamagePerRocket x GrenadesPerSecond per second (a product,
   // M50); every rocket that falls while the target is in the area hits it (A138). Not a channel (M49): the card says only that
   // McGinnis is slowed and can still use stamina; neither card nor page says she cannot shoot.
-  // ASSUMPTION (proposed in docs/ability-pass/stage2-batch23.md, id at integration): the fire-rate ramp at the start
-  // (IntervalRampUpStart, IntervalRampUpTime) is ignored, a slight over-count.
+  // ASSUMPTION(A162): the fire-rate ramp at the start (IntervalRampUpStart, IntervalRampUpTime) is ignored, a slight
+  // over-count.
   citadel_ability_rocket_barrage: {
     source: MCGINNIS,
     damage: [
@@ -214,7 +215,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'rockets',
         label: 'Heavy Barrage rockets',
-        assumptions: ['A138'],
+        assumptions: ['A138', 'A162'],
         approximate: true, // the start ramp is ignored (over-count); the rocket spread (MaxSpread) is not modelled
         dps: { product: [{ prop: 'DamagePerRocket' }, { prop: 'GrenadesPerSecond' }] },
         duration: { prop: 'AbilityDuration' },
@@ -247,7 +248,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'instant',
         id: 'bolt',
         label: 'Vexing Bolt (minimum)',
-        assumptions: ['A144'], // ASSUMPTION(A144): the low end (no travel time)
+        assumptions: ['A144', 'A166'], // ASSUMPTION(A144): the low end (no travel time); A166: bonus charges each count (S24)
         approximate: true, // the travel bonus is not counted
         amount: { prop: 'MinDamage' },
         hits: ONE,
@@ -258,7 +259,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         id: 'assistant_bolt',
         label: 'Vexing Bolt, assistant copy (minimum)',
         condition: 'ability.ability_magician_magicbolt.assistant_out',
-        assumptions: ['A144'], // ASSUMPTION(A144): the low end (no travel time), as the main bolt
+        assumptions: ['A144', 'A166'], // ASSUMPTION(A144): the low end (no travel time), as the main bolt; A166 (S24)
         approximate: true, // the travel bonus is not counted
         amount: { product: [{ prop: 'MinDamage' }, { prop: 'CloneDamagePercentage' }, { const: 0.01 }] },
         hits: ONE,
@@ -286,7 +287,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'instant',
         id: 'dagger',
         label: 'Dagger',
-        assumptions: [],
+        assumptions: ['A166'], // ASSUMPTION(A166): each charge's dagger counts on the target (S24)
         approximate: true, // stack damage, the T3 refund and the T2 shred are not counted
         amount: { prop: 'Damage' },
         hits: ONE,
@@ -303,8 +304,8 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
   },
 
   // Vyper, Lethal Venom (slot 2). The venom deals VenomMinDamage at VenomMinDamageHealthPercentage (100%) target health, rising
-  // to VenomMaxDamage at VenomMaxDamageHealthPercentage (30%). The interpolation on target health is AE8, so only the
-  // full-health figure is counted.
+  // to VenomMaxDamage at VenomMaxDamageHealthPercentage (30%) (card). Gate ruling S19: health scaling (M51) between the two
+  // points, a straight line by assumption (A163).
   ability_viper_venom: {
     source: VYPER,
     damage: [
@@ -312,21 +313,31 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         ...SPIRIT,
         kind: 'instant',
         id: 'venom',
-        label: 'Lethal Venom (full-health target)',
-        assumptions: ['A144'], // ASSUMPTION(A144): the low end (full-health target)
-        approximate: true, // the missing-health growth and the T3 build-up are not counted
+        label: 'Lethal Venom',
+        // ASSUMPTION(A163): straight line between the card's two end points (gate ruling S19); the card states the end
+        // points and that missing health increases the damage, not the shape
+        assumptions: ['A163'],
+        approximate: true, // the growth's shape is assumed and the T3 build-up is not counted
         amount: { prop: 'VenomMinDamage' },
         hits: ONE,
+        // M51 health scaling: VenomMinDamage at or above VenomMinDamageHealthPercentage (100%), VenomMaxDamage at or below
+        // VenomMaxDamageHealthPercentage (30%)
+        healthScaling: {
+          maxAmount: { prop: 'VenomMaxDamage' },
+          fromPct: { prop: 'VenomMinDamageHealthPercentage' },
+          toPct: { prop: 'VenomMaxDamageHealthPercentage' },
+        },
       },
     ],
     modifiers: [],
     conditions: [],
     modelNotes:
-      'One venom hit at VenomMinDamage, its value against a target at full health. Not counted: the growth with missing health ' +
-      'up to VenomMaxDamage at VenomMaxDamageHealthPercentage% health: neither page nor card says how it grows between the ' +
-      'two points (the card says only that missing health increases it), so health scaling (M51, a straight line) is not ' +
-      'used (R5); T1 (+31.5 max damage) adds nothing yet; the T3 ' +
-      'bullet build-up (BuildUpPerShot) that triggers more venom (AE8, AE9). T2 anti-heal is out of scope (its cooldown cut counts).',
+      'One venom hit that grows with the target\'s missing health (gate ruling S19): VenomMinDamage at ' +
+      'VenomMinDamageHealthPercentage (100%) target health, VenomMaxDamage (T1 +31.5) at or below ' +
+      'VenomMaxDamageHealthPercentage (30%), on a straight line in between (A163: the card gives the two end points and says ' +
+      'missing health increases the damage, not the shape). Read from the target health setting (full value of ' +
+      'VenomMinDamage at the default 100%). Not counted: the T3 bullet build-up (BuildUpPerShot) that triggers more venom ' +
+      '(AE9). T2 anti-heal is out of scope (its cooldown cut counts).',
   },
 
   // Vyper, Petrifying Bola (slot 4). The auto row (the explosion's Damage) is kept. Whether a direct hit's PetrifyDamage adds to
@@ -365,7 +376,7 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         id: 'bleed',
         label: 'Bleed (per knife)',
         // Not a channel for M49: only the AbilityChannelTime prop (0.2 s) suggests one and the page is silent (review).
-        assumptions: ['A5'],
+        assumptions: ['A5', 'A166'], // ASSUMPTION(A166): each charge's knife counts on the target (S24)
         approximate: true, // the shared refreshed bleed and the rage part are not counted
         dps: { prop: 'BleedDPSPerStack' },
         duration: { prop: 'BleedDuration' },

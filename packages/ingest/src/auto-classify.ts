@@ -65,6 +65,13 @@ export function autoClassify(
 
   if (candidates.length === 0) return { damage: [], modelStatus: 'no_damage', modelNotes: null };
 
+  // M53, gate ruling S24 (A166): an ability charged by time (AbilityCharges >= 1 at some tier, not charged by events, S6)
+  // casts once per charge, and each cast is counted as dealing its rows' damage on the one target.
+  const timeCharged =
+    (props.AbilityCharges?.value.base ?? 0) >= 1 || upgrades.some((u) => (u.AbilityCharges?.value ?? 0) > 0);
+  const eventCharged = 'AbilityChargesConditionally' in props || (props.AbilityCooldown?.value.base ?? 1) <= 0;
+  const assumptions = timeCharged && !eventCharged ? ['A166'] : [];
+
   const damage: DamageProfile[] = [];
   const uncovered: string[] = [];
   for (const c of candidates) {
@@ -73,7 +80,7 @@ export function autoClassify(
       condition: null,
       minTier: c.minTier,
       citation: 'spirit_power' as const,
-      assumptions: [],
+      assumptions: [...assumptions],
       approximate: true,
       label: c.label ?? c.key,
       damageType: c.damageType,

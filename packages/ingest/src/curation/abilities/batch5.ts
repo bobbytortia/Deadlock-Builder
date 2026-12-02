@@ -130,13 +130,20 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
     damage: [
       // ASSUMPTION(A138): every stake lands on the target. Crit 30%: Venator page rev 246620 ("It deals 30% critical headshot
       // damage") and the Weapon Damage page's ability crit table (rev 246828), a literal.
-      weaponHit('stakes', 'Stakes', 'Damage', {
-        approximate: true,
-        assumptions: ['A138', 'A158'],
-        hits: { prop: 'StakeCount' },
-        canCrit: true,
-        critBonusPct: { const: 30 },
-      }),
+      // M49 + ASSUMPTION(A157, A167), gate ruling S20: the gun is locked for 3.6 s per cast. Venator page rev 246620: about
+      // 1 s to change weapons when Ira Domini starts and again when it finishes, about 0.8 s to reload a stake between shots,
+      // and no shooting during either: 1 + 2 x 0.8 (StakeCount 3, so two reloads) + 1 = 3.6 s, a literal from the page. The
+      // aiming time between stakes is the player's and is not locked (the lower reading).
+      {
+        ...weaponHit('stakes', 'Stakes', 'Damage', {
+          approximate: true,
+          assumptions: ['A138', 'A157', 'A158', 'A167'],
+          hits: { prop: 'StakeCount' },
+          canCrit: true,
+          critBonusPct: { const: 30 },
+        }),
+        channel: { duration: { const: 3.6 } },
+      } as DamageProfile,
       {
         kind: 'instant',
         id: 'blessed',
@@ -208,7 +215,7 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
       },
     ],
     modelNotes:
-      'Counted: StakeCount (3) stakes of Damage (120 + 1.5 x weapon damage %) as bullet damage with a 30% headshot bonus (the page), every stake on the target; the blessed final stake\'s BonusDamage (95 + 3.6 per boon, +65 at T2) as pure damage, from T3 on every stake (AllStakesBlessed); and the execute, ExecuteThreshold (8)% of the target\'s max health as pure damage, once per cast when the target health setting is at or below 8% (the page checks after the hit, so a target the stakes push under 8% is not counted). BonusDamage\'s weapon_damage x1 entry is read as a marker with no effect (A16). Not counted: the weapon lock while the crossbow is out (about 1 s to swap each way and 0.8 s between stakes, the page gives no prop); T1 move speed; the bonus against vampires (BonusAmpToVampire).',
+      'Counted: StakeCount (3) stakes of Damage (120 + 1.5 x weapon damage %) as bullet damage with a 30% headshot bonus (the page), every stake on the target; the blessed final stake\'s BonusDamage (95 + 3.6 per boon, +65 at T2) as pure damage, from T3 on every stake (AllStakesBlessed); and the execute, ExecuteThreshold (8)% of the target\'s max health as pure damage, once per cast when the target health setting is at or below 8% (the page checks after the hit, so a target the stakes push under 8% is not counted). BonusDamage\'s weapon_damage x1 entry is read as a marker with no effect (A16). The gun is locked for 3.6 s per cast (gate ruling S20, A167): the page\'s about 1 s weapon swap at each end and about 0.8 s stake reload between the 3 shots, with no shooting during them; the time spent aiming between stakes is not locked (the lower reading). As a channel (M49) the ability is cast only when casting raises the measured value. The execute compares at or below the threshold (lte, the execute pattern of S9). Not counted: T1 move speed; the bonus against vampires (BonusAmpToVampire).',
   },
 
   // ---------------------------------------------------------------- Rat King

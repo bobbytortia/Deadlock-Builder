@@ -19,6 +19,50 @@ Resume here. Most recent at the top.
 
 ## Log
 
+### 2026-12-02: Ability pass Stage 1 done (branch `ability-pass`, not merged)
+- **What:** the 72 `unmodelled` abilities were classified (docs/ability-effects.md, gate rulings R1–R12) and curated in seven
+  batches (`packages/ingest/src/curation/abilities/batch1.ts` … `batch7.ts`, notes in docs/ability-pass/). Task 11 integrated
+  them: assumptions A136–A156, mechanics M44–M48, the batches' rulings copied into docs/ability-effects.md.
+- **Outcome** (`pnpm ingest --offline`): of the 72, 42 curated (10 full, 32 partial, `approximate`) and 30 still
+  `unmodelled`, 0 `no_damage`; batch 7 re-curated 3 mis-modelled `auto` abilities (Pulse Grenade, Baba's Brew, Crow Familiar)
+  and kept 8. Abilities now: curated 45, auto 66, unmodelled 30, no_damage 35. The 30 and what each waits for are listed in
+  docs/ability-effects.md, "Stage 1 outcome".
+- **Optimiser:** the M40.1 preconditions hold for every hero (ability curations carry no modifiers; every new coefficient is
+  ≥ 0). New brute-force checks (`packages/optimiser/test/ability-pass.test.ts`, and a bound-property case per build type in
+  `bound-property.test.ts`): Seven, Lady Geist, Dynamo, Bebop, McGinnis, Celeste, Baba, Victor (toggle on), fight 10 s,
+  any / gun / spirit, Lane and Early souls: no violation.
+- **Web:** the "Not counted yet" note now says the abilities' effects (not only damage) aren't modelled yet.
+- **R10 data fixes: none made.** The ingest has a unit override (`UNIT_BY_KEY`, `fixUnits`) but no mechanism for upgrade
+  delta keys or operations, so none of these is a one-line fix; they stay open:
+  - Aura of Suffering T2 adds to `MinDps` while the base prop is `MinDPS` (the T2 "+6 Min DPS" never lands).
+  - Flawless Advance T3 multiplies `BaseDamage` ×30, `MaxDamageBeforePerfect` ×45, `PerfectDamage` ×65 (and their spirit
+    scales ×1.15) where the upgrade text says "+65 Perfect Damage with improved Spirit scaling". Flawless Advance stays
+    `unmodelled` until this is fixed.
+  - Ground Strike T3 (Lash's equivalent) multiplies the per-meter props ×2.2 and appends a 0.04 spirit scale; the page gives
+    +0.03255 spirit per meter. Ground Strike counts the stomp only, so this does not affect a counted row yet.
+  - Puddle Punch T3 multiplies `Damage` by −40, a −24 `melee` coefficient. Harmless while `melee` is unresolved (A16); it
+    must be fixed before AE2, or M40.1 fails for Viscous.
+- **Other open data oddities:** Time Wall `FriendlyBulletDamageBonus` and Blasted `BulletDamageAmp` are percents stored as
+  flat; `MaxShots` (Living Ink, Slam Fire) is a count stored as seconds; `MarksTotal`, `NumBloodShards`, `Detonations`,
+  `MaxRats`, `MaxStabs`, `TargetsPerTick` are counts stored as unknown or metres; Itani Lo Sahn's T3 card text is a
+  placeholder ("IGNORED[]% Max Health Damage") against a `BonusDamagePercent` +60 delta; Life Drain's T3 text says "+2
+  charges" while the delta is +3; Splatter's hit percentages are fractions (0.5) under unit `percent`; Lethal Venom has both
+  `VenomBuildupPerShot` and `BuildUpPerShot`; Heavy Barrage's `IntervalRampUpStart`/`IntervalRampUpTime` are unexplained.
+- **Open questions (need a ruling or a wiki source):** Nox Nostra's bats per target; Rat Swarm's rats per target and how long
+  they stay; Djinn's Mark's trigger (what applies a mark, how often); Flow State and Vexing Bolt's growth with flight time
+  (and whether Flow State's trail and flick both hit); Slam Fire's `Damage` 40; Boot Kick's bonus trigger (the kick or
+  Silver's next hit). Also open: Petrifying Bola's `PetrifyDamage` (added or instead), Storm Cloud's lightning strike, Aura of
+  Suffering's hold time and climb, Leech Therapy's leeches per target, Lil Helpers' `Damage`, Assassinate's low-health bonus
+  shape.
+- **To review:** in Best build (Full, fight 10 s), Bebop's and Lady Geist's ability parts jump from about 0.4k–2.4k to
+  about 21k–24k, chiefly Hyper Beam (an 11 s channel counted in full, A139/A140) and Life Drain. With these, Bebop's and
+  Geist's "Any" builds go spirit-heavy. Worth checking against play before shipping.
+- **Stage 2 (own plan):** AE6 charges, AE2 weapon and melee scales (after the Puddle Punch R10 fix), AE7 products and percent
+  bonuses, AE8 target-health interpolation, AE10 percent-of-health hits and executes. Unblocks 8 AE2 abilities, Heavy
+  Barrage and the "Not counted" parts of most partial curations.
+- **Stage 3 (own plan):** AE5 ability modifiers with the M40.5 bound extension (7 buff-only abilities and most buff parts),
+  AE3 weapon-fire abilities, AE4 timed proc windows, AE9 per-bullet stacks and ability-owned bullet procs.
+
 ### 2026-12-02: Lane mode (branch `lane-mode`, not merged)
 - Lane tab: pick a partner and one or two lane enemies, get items ranked by a kill-time trade with deadlock-api match win
   rates beside them (docs/specs/lane-mode.md, A125-A133, M41).

@@ -5,13 +5,19 @@ import { useData } from '../data/dataset';
 import { fmt } from '../format';
 import { Chip } from '../ui/Chip';
 import { FULL_COMBO, SUSTAINED_INCL_PROCS } from '../labels';
-import { MAX_EHP, MAX_GREEN, MAX_SOULS, MAX_WINDOW, MIN_WINDOW, normaliseOpt, type MeasureChoice, type OptSettings } from './settings';
+import { MAX_EHP, MAX_GREEN, MAX_SOULS, MAX_WINDOW, MIN_WINDOW, normaliseOpt, type BuildType, type MeasureChoice, type OptSettings } from './settings';
 import css from './OptimiserPanel.module.css';
 
 const MEASURES: Array<{ id: MeasureChoice; label: string }> = [
   { id: 'fight', label: 'Fight' },
   { id: 'weapon', label: SUSTAINED_INCL_PROCS },
   { id: 'combo', label: FULL_COMBO },
+];
+
+const BUILD_TYPES: Array<{ id: BuildType; label: string }> = [
+  { id: 'any', label: 'Any' },
+  { id: 'gun', label: 'Gun' },
+  { id: 'spirit', label: 'Spirit' },
 ];
 
 const byName = (a: Item, b: Item) => a.name.localeCompare(b.name);
@@ -97,6 +103,19 @@ export function SettingsBar({ opt, onChange, disabled }: Props) {
           ) : null}
         </div>
       </div>
+
+      {opt.measure === 'fight' ? (
+        <div className={css.field}>
+          <span className={css.fieldLabel} aria-hidden="true">Build type</span>
+          <div role="group" aria-label="Build type" className={css.chips}>
+            {BUILD_TYPES.map((b) => (
+              <Chip key={b.id} tone="gold" selected={opt.buildType === b.id} disabled={disabled} onClick={() => set({ buildType: b.id })}>
+                {b.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className={css.field}>
         <span className={css.fieldLabel} aria-hidden="true">Conditions</span>

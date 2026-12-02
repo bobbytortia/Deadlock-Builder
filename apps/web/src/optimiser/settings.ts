@@ -11,6 +11,8 @@ import { FULL_COMBO, FULL_COMBO_HINT, SUSTAINED_INCL_PROCS, SUSTAINED_INCL_PROCS
 import { DEFAULT_MS } from './limits';
 
 export type MeasureChoice = 'fight' | 'weapon' | 'combo';
+/** Which damage the fight measure scores (MeasureSpec.damage); only used when the measure is Fight. */
+export type BuildType = 'any' | 'gun' | 'spirit';
 
 export interface OptSettings {
   souls: number;
@@ -27,6 +29,8 @@ export interface OptSettings {
   excludes: string[];
   /** Count only effects that need no condition (docs/specs/always-on-only.md). */
   alwaysOn: boolean;
+  /** Fight measure only. Kept when another measure is chosen, so switching back restores it. */
+  buildType: BuildType;
 }
 
 export const MIN_WINDOW = 3;
@@ -45,6 +49,7 @@ export const DEFAULT_OPT: OptSettings = {
   locks: [],
   excludes: [],
   alwaysOn: false,
+  buildType: 'any',
 };
 
 /**
@@ -69,16 +74,23 @@ export function normaliseOpt(o: OptSettings): OptSettings {
     locks,
     excludes: [...new Set(o.excludes)].filter((k) => !locks.includes(k)),
     alwaysOn: o.alwaysOn === true,
+    buildType: o.buildType === 'gun' || o.buildType === 'spirit' ? o.buildType : 'any',
   };
 }
 
-export function measureSpec(o: Pick<OptSettings, 'measure' | 'window'>): MeasureSpec {
-  return o.measure === 'fight' ? { kind: 'fight', windowSeconds: o.window } : { kind: o.measure };
+export function measureSpec(o: Pick<OptSettings, 'measure' | 'window'> & { buildType?: BuildType }): MeasureSpec {
+  if (o.measure !== 'fight') return { kind: o.measure };
+  return o.buildType === 'gun' || o.buildType === 'spirit'
+    ? { kind: 'fight', windowSeconds: o.window, damage: o.buildType }
+    : { kind: 'fight', windowSeconds: o.window };
 }
 
 /** "Fight damage (10 s)", "Sustained DPS incl. procs", "Full combo damage": each the name of the Build-tab card it matches. */
 export function measureLabel(spec: MeasureSpec): string {
-  if (spec.kind === 'fight') return `Fight damage (${spec.windowSeconds ?? 10} s)`;
+  if (spec.kind === 'fight') {
+    const what = spec.damage === 'gun' ? 'Gun' : spec.damage === 'spirit' ? 'Spirit' : 'Fight';
+    return `${what} damage (${spec.windowSeconds ?? 10} s)`;
+  }
   return spec.kind === 'weapon' ? SUSTAINED_INCL_PROCS : FULL_COMBO;
 }
 
@@ -134,6 +146,8 @@ export interface ShareOpt {
   e?: number;
   l?: number[];
   x?: number[];
+  /** Build type (fight measure only): 'g' gun or 's' spirit; absent is any. */
+  b?: 'g' | 's';
 }
 
 const M_CODE = { weapon: 'w', combo: 'c', fight: 'f' } as const;
@@ -158,6 +172,7 @@ export function encodeOpt(idx: DatasetIndex, opt: OptSettings | undefined): Shar
   if (l.length) out.l = l;
   if (x.length) out.x = x;
   if (o.alwaysOn) out.a = 1;
+  if (o.measure === 'fight' && o.buildType !== 'any') out.b = o.buildType === 'gun' ? 'g' : 's';
   if (Object.keys(out).length === 0 && o.souls === d.souls) return undefined;
   return { s: o.souls, ...out };
 }
@@ -195,7 +210,8 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
   const locks = pick('l', items, []);
   const excludes = pick('x', items, []);
   const alwaysOn = pick('a', (v) => (v === 1 ? true : undefined), false);
-  const all = [souls, m, window, minGreen, w, e, locks, excludes, alwaysOn];
+  const b = pick('b', (v) => (v === 'g' ? 'gun' : v === 's' ? 'spirit' : undefined), 'any' as BuildType);
+  const all = [b, souls, m, window, minGreen, w, e, locks, excludes, alwaysOn];
   if (all.some((v) => v === BAD)) return null;
   return normaliseOpt({
     souls: souls as number,
@@ -207,5 +223,6 @@ export function decodeOpt(idx: DatasetIndex, raw: unknown): OptSettings | null {
     locks: locks as string[],
     excludes: excludes as string[],
     alwaysOn: alwaysOn as boolean,
+    buildType: b as BuildType,
   });
 }

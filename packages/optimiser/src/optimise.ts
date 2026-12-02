@@ -1,6 +1,7 @@
-import { measure } from '@dbm/engine';
+import { effectiveHp, fightDamage, measure } from '@dbm/engine';
 import type { ConditionDef, Dataset } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
+import { preferTiers } from './tiers.ts';
 import { isSearchFeasible, toInput } from './feasible.ts';
 import { scoringView } from './alwaysOn.ts';
 import { phase1 } from './phase1.ts';
@@ -31,6 +32,9 @@ const RELIED_REL = 0.005;
 const RESERVE_MS = 250;
 /** The share of the time left that the no-green EHP figure (a greedy phase 1) may use. */
 const NO_GREEN_SHARE = 0.1;
+/** M43 tie-break on the final results: at most this many ms in all (inside RESERVE_MS), and this many tier sets per build. */
+const TIE_MS = 120;
+const TIE_MAX_SETS = 1024;
 
 /**
  * Spec 4 and 5.4: phase 1 (or the given incumbent), then phase 2 within the time limit. `gapPct` = (bound − best) / best × 100,
@@ -76,7 +80,15 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
     onProgress: (n, b) => opts.onProgress?.(evaluated + n, b, 2),
   });
   evaluated += p2.evaluated;
-  const best = p2.best;
+  // M43: the fight measure's result carries the build's total and class totals (the score is one of them)
+  const tieDeadline = performance.now() + Math.min(TIE_MS, Math.max(0, left()));
+  const withFight = (s: Scored): Scored => {
+    if (req.measure.kind !== 'fight') return s;
+    const t = tieBreakTiers(dataset, problem, s, tieDeadline);
+    const f = fightDamage(dataset, toInput(problem, t.items, t.abilities), req.measure.windowSeconds ?? 10);
+    return { ...t, fight: { total: f.total, gun: f.gun, spirit: f.spirit, abilities: f.abilities } };
+  };
+  const best = withFight(p2.best);
 
   const seen = new Set<string>([key(best.items)]);
   const alternatives: Scored[] = [];
@@ -84,7 +96,7 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
     const k = key(s.items);
     if (seen.has(k)) continue;
     seen.add(k);
-    alternatives.push(s);
+    alternatives.push(withFight(s));
     if (alternatives.length >= OUT_ALTERNATIVES) break;
   }
 
@@ -104,6 +116,35 @@ export function optimise(source: Dataset, request: OptimiseRequest, opts: Optimi
 }
 
 const key = (items: string[]): string => [...items].sort().join(',');
+
+/**
+ * M43: with a build type (gun or spirit) the other class scores 0, so tier sets the score can't tell apart are common (with Gun
+ * every ability tier ties). For a final result only: among the valid tier sets whose score equals the build's (within 1e-9
+ * relative) and that keep the build feasible (minEhp), take the one with the most total fight damage, then `preferTiers`.
+ * The scored `value` is kept as it is. Past `deadline` or TIE_MAX_SETS the build's own tiers stay.
+ */
+export function tieBreakTiers(dataset: Dataset, problem: Problem, s: Scored, deadline: number): Scored {
+  const spec = problem.req.measure;
+  if (spec.kind !== 'fight' || (spec.damage !== 'gun' && spec.damage !== 'spirit')) return s;
+  const sets = problem.tierSets;
+  if (sets.length > TIE_MAX_SETS) return s;
+  const damage = spec.damage;
+  const w = spec.windowSeconds ?? 10;
+  const tol = 1e-9 * Math.max(1, Math.abs(s.value));
+  const tied: Array<{ abilities: Scored['abilities']; total: number }> = [];
+  for (const abilities of sets) {
+    if (performance.now() > deadline) return s;
+    const f = fightDamage(dataset, toInput(problem, s.items, abilities), w);
+    if (Math.abs(f[damage] - s.value) <= tol) tied.push({ abilities, total: f.total });
+  }
+  tied.sort((a, b) => b.total - a.total || preferTiers(problem.tierCosts, a.abilities, b.abilities));
+  for (const c of tied) {
+    if (c.abilities.every((x, i) => x === s.abilities[i])) return s;
+    const ehp = effectiveHp(dataset, toInput(problem, s.items, c.abilities), problem.req.bulletShare).ehp;
+    if (isSearchFeasible(problem, s.items, ehp)) return { ...s, abilities: c.abilities, ehp };
+  }
+  return s;
+}
 
 /** (bound − best) / best × 100, rounded up to 0.1; Infinity when there is no finite bound. */
 export function gap(bound: number, best: number): number {

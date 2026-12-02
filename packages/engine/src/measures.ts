@@ -13,7 +13,9 @@ export function measure(dataset: Dataset, input: BuildInputDraft, spec: MeasureS
     case 'fight': {
       const w = spec.windowSeconds;
       if (w === undefined || !Number.isFinite(w) || w < 3 || w > 30) throw new RangeError('a fight measure needs windowSeconds in [3, 30]');
-      return fightDamage(dataset, input, w).total;
+      const f = fightDamage(dataset, input, w);
+      // M43: a build type counts one delivery class (the same classes the optimiser's bound weights, `deliveryWeight`)
+      return spec.damage === 'gun' ? f.gun : spec.damage === 'spirit' ? f.spirit : f.total;
     }
     case 'weapon': {
       const r = computeBuild(dataset, input);

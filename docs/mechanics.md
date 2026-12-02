@@ -794,3 +794,35 @@ the damage and the reduction hold only while the target stands in the area. How 
   condition is taken as set, i.e. on for the whole fight, which is at least the split (the split only turns conditions off, and
   every engine step is non-decreasing in the stats they give, M40.4). Evidence: `soundness.test.ts` and
   `bound-property.test.ts` (Alchemical Fire in every problem, the flask toggle on, stays 0 to 30 s).
+
+## M43. Fight damage by delivery: build type (`fightDamage`, `measure`, `deliveryOf`; spec build-type)
+Best build can score only gun-delivered or only spirit-delivered fight damage. Each row the fight counts (M38, M42) is in one
+class, by how it is delivered, not by its damage type (**A135**):
+- **gun**: the weapon row; every item proc triggered by a bullet or a headshot and every build-up (Tesla Bullets, Toxic Bullets,
+  Mystic Shot, Siphon Bullets), including magazine-limited ones, whatever their damage type. Their nested rows are inside the
+  parent row (M38) and so in its class.
+- **spirit**: ability rows; item actives, DoTs and pulses; ability-triggered procs (Mystic Reverb, Spirit Burn) and their
+  nested rows (a nested row takes its parent's class, whatever its own profile); extra casts (M31).
+- Rows the fight excludes (melee, alt fire, melee-triggered procs) are in neither.
+
+`fightDamage` returns `gun` and `spirit` (the class sums of `bySource`, so `gun + spirit = total` within float error, with M42
+blending too: each source keeps its class in every piece) and `abilities`, the part of `spirit` from the hero's ability rows
+(ability-triggered procs are not in it). `measure` with `{ kind: 'fight', damage }` returns `gun` for `'gun'`, `spirit` for
+`'spirit'` and `total` for `'any'` or no `damage` (unchanged, bit for bit). `weapon` and `combo` ignore `damage`. The
+classification is one function, `deliveryOf(origin, profile)`, with `deliveryWeight(damage, class)` ∈ {0, 1}; the
+optimiser's bound applies the same weights to its row terms.
+Example (W-B5): Haze fixture, Sleep Dagger 65 every 4 s, an ability-damage proc of 10 with a nested 5 (bullet type), T = 10:
+abilities = 3 × 65 = 195, spirit = 195 + 3 × 10 + 3 × 5 = 240, gun = 5.26 × 9.5238 × 5.3.
+- **Bound** (M40.7): the fight bound is a sum of row terms, each ≥ that row's damage in every completion and each row ≥ 0, so
+  Σ weight × (row bound) ≥ Σ weight × (row damage) for weights in [0, 1]. The bound applies `deliveryWeight(damage,
+  deliveryOf(…))` to every row term: the weapon term (0 in Spirit); each ability row inside the tier envelope, so the
+  exact tier maximisation (M40.5) runs on the weighted sums (0 in Gun); each item profile, with a proc's or build-up's nested
+  rows weighted as their parent; extra casts as spirit. A zero-weight term is skipped. The ingredient ceilings, knapsacks
+  and M40.1 preconditions are unchanged. With `any` every weight is 1 and the bound is unchanged. The optimiser's result
+  carries the best build's (and each alternative's) `{ total, gun, spirit, abilities }` for the fight measure. With Gun or
+  Spirit, tier sets the score can't tell apart are common (with Gun every ability tier ties), so for those final results only
+  the shown tier set is, among the valid sets with the same score (within 1e-9 relative) that keep the build feasible, the one
+  with the most total fight damage, then `preferTiers`; the score is unchanged, and past a 120 ms budget (or 1,024 tier sets)
+  the search's own tiers stay.
+  Evidence: `packages/optimiser/test/build-type.test.ts` (brute force and the bound property once per build type, with
+  Alchemical Fire's zone toggle, always-on only).

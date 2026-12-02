@@ -209,15 +209,25 @@ export interface SweepPoint {
 /* ───────────────────────────── measures (build optimiser) ───────────────────────────── */
 
 export type MeasureKind = 'fight' | 'weapon' | 'combo';
+/** M43 (A135): which delivery class a fight measure counts. `any` (or absent) counts every row. */
+export type BuildType = 'any' | 'gun' | 'spirit';
 /** `fight` requires `windowSeconds` in [3, 30]. */
 export interface MeasureSpec {
   kind: MeasureKind;
   windowSeconds?: number;
+  /** M43: the fight measure counts only this delivery class (absent = `any`). `weapon` and `combo` ignore it. */
+  damage?: BuildType;
 }
 /** Damage dealt over a fight window (M38): the total and each source's share, keyed by source id. */
 export interface FightResult {
   total: number;
   bySource: Record<string, number>;
+  /** M43: damage delivered by the weapon and by bullet-triggered rows (and their nested rows), whatever its damage type. */
+  gun: number;
+  /** M43: damage delivered by abilities, item actives and pulses, ability-triggered procs (and their nested rows), extra casts. */
+  spirit: number;
+  /** M43: the part of `spirit` from the hero's own ability rows. `gun + spirit = total` (within float error); `abilities ≤ spirit`. */
+  abilities: number;
 }
 /** Effective health (M39): damage the hero absorbs, given the share of enemy damage that is bullets. */
 export interface EhpResult {

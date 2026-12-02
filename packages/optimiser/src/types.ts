@@ -57,7 +57,10 @@ export interface Problem {
 }
 
 export type BuildChoice = { items: string[]; abilities: BuildInput['abilities'] };
-export type Scored = BuildChoice & { value: number; ehp: number };
+/** M43: a build's fight damage over the window: the total and its delivery classes (`abilities` is part of `spirit`). */
+export interface FightTotals { total: number; gun: number; spirit: number; abilities: number }
+/** `fight`: set on the result's best build and alternatives for the fight measure (the value is the build type's class). */
+export type Scored = BuildChoice & { value: number; ehp: number; fight?: FightTotals };
 
 export type OptimiseResult =
   | { status: 'infeasible'; reason: string }

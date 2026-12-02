@@ -13,7 +13,270 @@
  *   - A curation replaces the ability's automatic rows entirely: re-add any auto row you mean to keep.
  *   - Edit only this file and packages/ingest/test/curation/abilities-batch3.test.ts (plus docs/ability-pass/batch3.md).
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
+ *
+ * Batch 3 (rulings-heavy spirit heroes): Baba, Rem, Victor, Apollo, Graves, Nurse Harrow, Mirage, Celeste.
+ * Assumption ids: the shared proposals AP2-AP6 take A137-A141 (R11); AP4 (full channel) = A139, AP6 (permanent stacks
+ * default to 0) = A141. Batch-specific proposals are in docs/ability-pass/batch3.md and get numbers at integration.
+ * No literal numbers are used: every value below is a prop on the ability.
  */
+import type { DamageProfile } from '@dbm/schema';
 import type { Curation } from '../types.ts';
 
-export const ABILITY_BATCH_3: Record<string, Curation> = {};
+/** Fields every spirit hit in this batch shares: no falloff, no crit, additive amps apply. */
+const SPIRIT = {
+  damageType: 'spirit',
+  falloff: false,
+  canCrit: false,
+  critBonusPct: null,
+  additiveAmpsApply: true,
+  citation: 'spirit_power',
+} as const;
+
+function hit(
+  id: string,
+  label: string,
+  prop: string,
+  opts: { approximate: boolean; condition?: string; minTier?: number; assumptions?: string[] },
+): DamageProfile {
+  return {
+    ...SPIRIT,
+    kind: 'instant',
+    id,
+    label,
+    amount: { prop },
+    hits: { const: 1 },
+    condition: opts.condition ?? null,
+    minTier: opts.minTier ?? 0,
+    assumptions: opts.assumptions ?? [],
+    approximate: opts.approximate,
+  };
+}
+
+const BABA = { page: 'Baba', url: 'https://deadlock.wiki/Baba', revid: 245406 };
+const REM = { page: 'Rem', url: 'https://deadlock.wiki/Rem', revid: 247424 };
+const VICTOR = { page: 'Victor', url: 'https://deadlock.wiki/Victor', revid: 244427 };
+const APOLLO = { page: 'Apollo', url: 'https://deadlock.wiki/Apollo', revid: 247416 };
+const GRAVES = { page: 'Graves', url: 'https://deadlock.wiki/Graves', revid: 245407 };
+const HARROW = { page: 'Nurse_Harrow', url: 'https://deadlock.wiki/Nurse_Harrow', revid: 245216 };
+const MIRAGE = { page: 'Mirage', url: 'https://deadlock.wiki/Mirage', revid: 244417 };
+const CELESTE = { page: 'Celeste', url: 'https://deadlock.wiki/Celeste', revid: 246748 };
+
+export const ABILITY_BATCH_3: Record<string, Curation> = {
+  // ---------------------------------------------------------------- Baba
+  /** Threadsap: the thread's burst (flat `Damage`, no spirit scaling in the data). The bullet bonus and stolen spirit wait. */
+  ability_baba_bubbling_brew: {
+    source: BABA,
+    damage: [hit('burst', 'Thread burst', 'Damage', { approximate: true })],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One thread burst per cast for Damage (flat, it has no spirit scaling in the data). ' +
+      'Not counted: the spirit damage each bullet adds while Baba holds stolen spirit (MagicDamagePerBullet for DebuffDuration after a hit; T1 raises it) (AE4). ' +
+      'Not counted: the stolen spirit power itself (TechPowerGain x StolenSpiritEffectiveness% per hit, up to MaxStacks) (AE5). ' +
+      'Not counted: the T3 extra charge (AE6, R8: one cast per cooldown).',
+  },
+
+  /** Granny Long Legs: one heavy-melee ground pound per cast. Further kicks and pounds need a melee rate. */
+  ability_baba_bench_run: {
+    source: BABA,
+    damage: [hit('ground_pound', 'Heavy melee ground pound', 'HeavyMeleeSpiritDamage', { approximate: true })],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One heavy-melee ground pound (HeavyMeleeSpiritDamage) per cast, as heavy melee counts once per combo elsewhere (PA6). ' +
+      'Not counted: further light-melee kicks (MeleeSpiritDamage) and ground pounds during AbilityDuration (no AE yet: the engine has no melee hit rate).',
+  },
+
+  /** Feed The Birds: the pigeon barrage at the end of a full channel (8 bread ticks = 100% of BarrageMaxDamage, page). */
+  ability_baba_ultimate_2: {
+    source: BABA,
+    damage: [
+      // ASSUMPTION(A139, AP4): the channel runs to completion, 8 bread ticks, so the page's table gives 100% of the max.
+      hit('pigeons', 'Pigeon barrage (full channel)', 'BarrageMaxDamage', { approximate: false, assumptions: ['A139'] }),
+    ],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One pigeon barrage per cast at the end of a full channel: the page\'s per-tick table reaches 100% of BarrageMaxDamage after 8 bread ticks (AP4). ' +
+      'One pigeon per target (MaxLockonStacks). A shorter channel deals less (the page\'s table); that choice is not offered.',
+  },
+
+  // ---------------------------------------------------------------- Rem
+  /** Tag Along: heals, regen and (T3) spirit power while napping. Buff-only (R4). */
+  ability_familiar_attach: {
+    source: REM,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Buff-only (R4): no damage of its own. Not counted: the T3 self buff of +TechPowerPercent% and +BonusSpiritPower spirit power while napping and for HopOffEffecDuration after (AE5). The heals and regen are out of scope.',
+  },
+
+  /** Lil Helpers: what `Damage` hits is in neither page nor card. Left out (R5). */
+  ability_familiar_helpinghands: {
+    source: REM,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Not counted: the flat Damage prop, because neither the page nor the card says what it hits or when (R5). ' +
+      'The only hero damage the page names is 1 damage per available helper when Rem is killed (a death trigger; DPSPerSprite may be that). ' +
+      'The trooper damage and resist buff only helps troopers. The automatic one-hit row is removed. Proposed ruling: no_damage.',
+  },
+
+  /** Naptime: the wake-up hit after the sleep. */
+  ability_familiar_ability01: {
+    source: REM,
+    damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false })],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One wake hit (AwakeDamage) per cast, when the target wakes after the channel and sleep. The slow and sleep are not damage; the sleep can end early on damage past SleepDamageThreshold.',
+  },
+
+  // ---------------------------------------------------------------- Victor
+  /** Aura of Suffering: the ramp and the time the aura is held are unsettled. */
+  ability_frank_painaura: {
+    source: VICTOR,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Not counted (R5): a toggled aura whose DPS climbs from MinDPS to MaxDPS, dealt every TickRate (page). Unsettled: how long the climb takes ' +
+      '(AbilityDuration 8 s has no duration scaling and may be it; neither page nor card says), and how long the aura stays on (a toggle with no duration), ' +
+      'so no total per use can be formed without a guess. Unsettled: what the Damage prop (0 + 1.1 x SP) is; the old automatic row counted it and is removed. ' +
+      'Not counted: T3 +IncomingDamagePercent% damage taken by enemies in the aura (AE5). Data: T2 adds to "MinDps" while the base prop is "MinDPS".',
+  },
+
+  /** Shocking Reanimation: the revive blast, behind "Victor has just revived" (R5 ruling, default off). */
+  ability_frank_revive: {
+    source: VICTOR,
+    damage: [
+      hit('blast', 'Revive blast', 'Damage', { approximate: true, condition: 'ability.ability_frank_revive.just_revived' }),
+    ],
+    modifiers: [],
+    conditions: [
+      { kind: 'toggle', id: 'ability.ability_frank_revive.just_revived', label: 'Victor has just revived', default: false },
+    ],
+    modelNotes:
+      'The blast fires only after Victor takes lethal damage and revives, so it is behind the toggle "Victor has just revived", default off (gate ruling R5). ' +
+      'When on, it counts once per cooldown like other abilities. T3 adds to Damage. ' +
+      'Not counted: T1\'s +BonusFireRate% fire rate and BonusDamagePerBullet spirit damage per bullet while the ability is on cooldown after a revive (AE4, AE5).',
+  },
+
+  // ---------------------------------------------------------------- Apollo
+  /** Flawless Advance: T3's multiply deltas and the hold timing are unsettled. */
+  ability_fencer_lunge: {
+    source: APOLLO,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Not counted (R5). Unsettled: T3\'s deltas multiply BaseDamage x30, MaxDamageBeforePerfect x45 and PerfectDamage x65 (and their spirit scales), ' +
+      'while the upgrade text says "+65 Perfect Damage"; read as data (A6) T3 PerfectDamage would be 65 x 65, so any row reading these props is wrong at T3 ' +
+      'until the data question is settled (R10). Unsettled: which of the three figures a stab deals (it depends on hold timing, a player choice), and whether all MaxStabs (3) stabs hit. ' +
+      'The old automatic one-hit row (BaseDamage, x30 at T3) is removed.',
+  },
+
+  /** Itani Lo Sahn: the impact and the delayed hit. The low-health bonus waits for AE7. */
+  ability_fencer_ultimate: {
+    source: APOLLO,
+    damage: [
+      hit('impact', 'Impact', 'ImpactDamage', { approximate: false }),
+      hit('delayed', 'Delayed damage', 'DelayedDamage', { approximate: true }),
+    ],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'Both hits land on the target: the impact on the slash and the delayed hit when the time slow ends. ' +
+      'Not counted: the delayed hit\'s +BonusDamagePercent% against targets below LowHealthEnemyThresholdPct health (AE7). ' +
+      'T3 only raises BonusDamagePercent in the data (its text is a placeholder that reads as max-health damage), so T3 changes nothing counted here. ' +
+      'The time slow\'s damage reduction (IncomingDamageReductionPercent) cuts other damage taken during the slow; it is not modelled.',
+  },
+
+  // ---------------------------------------------------------------- Graves
+  /** Essence Theft: steals weapon damage and spirit resist. Buff-only (R4). */
+  ability_necro_fear: {
+    source: GRAVES,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Buff-only (R4): no damage of its own. Not counted: Graves gains up to MaxStolenAttackDamage weapon damage and the target loses up to MaxStolenSpiritResist spirit resist, ' +
+      'built per bullet over ShootDurationForMax of shooting (AE5, and AE9 for the build-up).',
+  },
+
+  /** Borrowed Decree: one ghoul explosion per cast. How many ghouls reach one target is unsettled. */
+  ability_necro_gravestone: {
+    source: GRAVES,
+    damage: [hit('ghoul_explosion', 'Ghoul explosion', 'Damage', { approximate: true })],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One ghoul explodes on the target per cast for Damage (ghouls explode near heroes and only melee troopers, page). ' +
+      'Not counted: further ghouls; the gravestone summons SummonBurstCount every SummonFrequency for AbilityDuration, but neither page nor card says how many reach one target (R5). ' +
+      'Not counted: T3\'s +CurrentHealthDamagePercentage% current health on ghoul death (AE10). ' +
+      'Not counted: BonusSpiritDamagePercentage and the per-stack spirit-resist props, whose meaning neither page nor card gives (R5).',
+  },
+
+  // ---------------------------------------------------------------- Nurse Harrow
+  /** Leech Therapy: one leech's DPS for AbilityDuration, every TickRate. More leeches per target are unsettled. */
+  ability_nurse_leech_therapy: {
+    source: HARROW,
+    damage: [
+      {
+        ...SPIRIT,
+        kind: 'dot',
+        id: 'leech',
+        label: 'Leech',
+        condition: null,
+        minTier: 0,
+        assumptions: [],
+        approximate: true,
+        dps: { prop: 'DPS' },
+        duration: { prop: 'AbilityDuration' },
+        tickInterval: { prop: 'TickRate' },
+        // not a zone: the leech is attached to the target (R7)
+      },
+    ],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'One DPS (per second) for AbilityDuration, in TickRate steps (A5), from leeches attached to the target; T3 adds spirit scaling to DPS. ' +
+      'Not counted: more than one DPS on one target; neither page nor card says whether DPS is per leech or for the jar, nor how many of LeechCount attach to one hero (R5). ' +
+      'Not counted: T2 spirit power per picked-up leech stack; stacks default to 0 (AP6, A141) and the buff waits for AE5.',
+  },
+
+  // ---------------------------------------------------------------- Mirage
+  /** Djinn's Mark: what applies a mark is unsettled. */
+  mirage_sand_phantom: {
+    source: MIRAGE,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Not counted (R5, AE9). The page gives the payoff (1/2/4/8/16 times ProcDamageBase at 1-5 marks, consumed by the active) but neither page nor card says ' +
+      'what applies a mark or how often (ProcChance and a per-target ProcCooldown suggest a hit trigger, unnamed), nor when marks deal damage without the active, ' +
+      'so the number of marks at the time of a cast cannot be formed without a guess.',
+  },
+
+  // ---------------------------------------------------------------- Celeste
+  /** Light Eater: stays R3 until the mark mechanic is settled (gate ruling R5). */
+  ability_unicorn_radiantblast: {
+    source: CELESTE,
+    damage: [],
+    modifiers: [],
+    conditions: [],
+    modelStatus: 'unmodelled',
+    modelNotes:
+      'Not counted (gate ruling R5: unmodelled until the mark mechanic is settled). Unsettled: which prop is the cone blast and which the follow-up ' +
+      '(Damage, which T3 raises, or FlareDamage); and whether the follow-up on a marked enemy is spent on Celeste\'s first attack (the page: a melee "detonates" the full bonus) ' +
+      'or repeats per attack, at most every TickRate, for AbilityDuration. A per-attack follow-up would also need a timed proc window (AE4). The old automatic one-hit row is removed.',
+  },
+};

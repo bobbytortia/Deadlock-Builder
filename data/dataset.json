@@ -4,7 +4,7 @@
     "source": "https://deadlock.wiki",
     "licence": "CC BY-NC-SA 4.0",
     "gameUpdate": "2026-11-30",
-    "pulledAt": "2026-12-02T08:50:39.381Z",
+    "pulledAt": "2026-12-02T09:34:01.422Z",
     "wikiPages": [
       {
         "title": "Data:HeroData.json",
@@ -6145,7 +6145,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A139"
+            "A139",
+            "A157"
           ],
           "approximate": true,
           "label": "Sketch (channel)",
@@ -6163,7 +6164,8 @@
           },
           "tickInterval": {
             "prop": "TickInterval"
-          }
+          },
+          "channel": true
         },
         {
           "id": "finish",
@@ -9716,7 +9718,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A155"
+            "A155",
+            "A157"
           ],
           "approximate": true,
           "label": "Burn",
@@ -9732,7 +9735,12 @@
           "duration": {
             "prop": "BurnDuration"
           },
-          "tickInterval": null
+          "tickInterval": null,
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
+          }
         }
       ],
       "modifiers": [],
@@ -10080,7 +10088,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A139"
+            "A139",
+            "A157"
           ],
           "approximate": false,
           "label": "Pigeon barrage (full channel)",
@@ -10095,6 +10104,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         }
       ],
@@ -11214,7 +11228,8 @@
           "assumptions": [
             "A139",
             "A140",
-            "A151"
+            "A151",
+            "A157"
           ],
           "approximate": false,
           "label": "Beam",
@@ -11232,7 +11247,8 @@
           },
           "tickInterval": {
             "prop": "Interval"
-          }
+          },
+          "channel": true
         }
       ],
       "modifiers": [],
@@ -15354,7 +15370,9 @@
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A157"
+          ],
           "approximate": true,
           "label": "Swap damage",
           "damageType": "spirit",
@@ -15368,6 +15386,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "MinSwapTime"
+            }
           }
         }
       ],
@@ -16304,7 +16327,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A153"
+            "A153",
+            "A157"
           ],
           "approximate": true,
           "label": "Backblast",
@@ -16319,6 +16343,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityDuration"
+            }
           }
         }
       ],
@@ -17561,7 +17590,9 @@
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A157"
+          ],
           "approximate": false,
           "label": "Damage",
           "damageType": "spirit",
@@ -17575,6 +17606,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         },
         {
@@ -19546,7 +19582,8 @@
           "assumptions": [
             "A5",
             "A139",
-            "A140"
+            "A140",
+            "A157"
           ],
           "approximate": false,
           "label": "Damage Per Second",
@@ -19564,7 +19601,8 @@
           },
           "tickInterval": {
             "prop": "TickRate"
-          }
+          },
+          "channel": true
         },
         {
           "id": "max_health",
@@ -20786,7 +20824,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A147"
+            "A147",
+            "A157"
           ],
           "approximate": false,
           "label": "Wake damage",
@@ -20801,6 +20840,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         }
       ],
@@ -22314,7 +22358,9 @@
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A157"
+          ],
           "approximate": false,
           "label": "Impact",
           "damageType": "spirit",
@@ -22328,6 +22374,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityCastDelay"
+            }
           }
         },
         {
@@ -26573,7 +26624,8 @@
           "assumptions": [
             "A5",
             "A139",
-            "A140"
+            "A140",
+            "A157"
           ],
           "approximate": true,
           "label": "Storm Cloud",
@@ -26591,7 +26643,8 @@
           },
           "tickInterval": {
             "prop": "DamageInterval"
-          }
+          },
+          "channel": true
         }
       ],
       "modifiers": [],
@@ -31549,7 +31602,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A139"
+            "A139",
+            "A157"
           ],
           "approximate": false,
           "label": "Damage Per Second",
@@ -31565,7 +31619,8 @@
           "duration": {
             "prop": "AbilityChannelTime"
           },
-          "tickInterval": null
+          "tickInterval": null,
+          "channel": true
         }
       ],
       "modifiers": [],
@@ -37184,7 +37239,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A148"
+            "A148",
+            "A157"
           ],
           "approximate": true,
           "label": "Ghoul explosion",
@@ -37199,6 +37255,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         }
       ],
@@ -39760,7 +39821,9 @@
           "condition": null,
           "minTier": 0,
           "citation": "spirit_power",
-          "assumptions": [],
+          "assumptions": [
+            "A157"
+          ],
           "approximate": true,
           "label": "Owl explosion",
           "damageType": "spirit",
@@ -39774,6 +39837,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityCastDelay"
+            }
           }
         }
       ],
@@ -41283,7 +41351,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A138"
+            "A138",
+            "A157"
           ],
           "approximate": true,
           "label": "Shockwave",
@@ -41298,6 +41367,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         }
       ],
@@ -43651,7 +43725,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A5"
+            "A5",
+            "A157"
           ],
           "approximate": true,
           "label": "Bleed (one knife)",
@@ -43669,6 +43744,11 @@
           },
           "tickInterval": {
             "prop": "BleedTickRate"
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityChannelTime"
+            }
           }
         }
       ],
@@ -51629,7 +51709,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A140"
+            "A140",
+            "A157"
           ],
           "approximate": true,
           "label": "Pulses",
@@ -51647,6 +51728,11 @@
           },
           "tickInterval": {
             "prop": "PulseInterval"
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityCastDelay"
+            }
           }
         }
       ],
@@ -54223,7 +54309,8 @@
           "minTier": 0,
           "citation": "spirit_power",
           "assumptions": [
-            "A139"
+            "A139",
+            "A157"
           ],
           "approximate": false,
           "label": "Full charge slash",
@@ -54238,6 +54325,11 @@
           },
           "hits": {
             "const": 1
+          },
+          "channel": {
+            "duration": {
+              "prop": "AbilityCastDelay"
+            }
           }
         }
       ],

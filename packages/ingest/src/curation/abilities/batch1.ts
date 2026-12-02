@@ -91,10 +91,12 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Damage',
         condition: null,
         minTier: 0,
-        assumptions: [],
+        // M49 + ASSUMPTION(A157): during the AbilityChannelTime channel the Doorman "is restricted from any other action" (page)
+        assumptions: ['A157'],
         approximate: false,
         amount: { prop: 'Damage' },
         hits: { const: 1 },
+        channel: { duration: { prop: 'AbilityChannelTime' } },
       },
       {
         ...SPIRIT,
@@ -137,11 +139,13 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         condition: null,
         minTier: 0,
         // ASSUMPTION(A139, A140): the full channel, with the target held in the pull throughout.
-        assumptions: ['A5', 'A139', 'A140'],
+        // M49 + ASSUMPTION(A157): a channel (AbilityChannelTime): no shooting while it runs.
+        assumptions: ['A5', 'A139', 'A140', 'A157'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
         tickInterval: { prop: 'TickRate' },
+        channel: true,
       },
       {
         ...SPIRIT,
@@ -203,12 +207,13 @@ export const ABILITY_BATCH_1: Record<string, Curation> = {
         label: 'Damage Per Second',
         condition: null,
         minTier: 0,
-        // ASSUMPTION(A139): the full channel (the target is held).
-        assumptions: ['A139'],
+        // ASSUMPTION(A139): the full channel (the target is held). M49 + ASSUMPTION(A157): no shooting during the channel.
+        assumptions: ['A139', 'A157'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
         tickInterval: null,
+        channel: true,
       },
     ],
     modifiers: [],

@@ -27,7 +27,7 @@ function spiritHit(
   id: string,
   label: string,
   amountProp: string,
-  opts: { condition?: string; approximate: boolean; assumptions?: string[] },
+  opts: { condition?: string; approximate: boolean; assumptions?: string[]; channelProp?: string },
 ): DamageProfile {
   return {
     kind: 'instant',
@@ -45,6 +45,8 @@ function spiritHit(
     additiveAmpsApply: true,
     amount: { prop: amountProp },
     hits: { const: 1 },
+    // M49: the hit ends a channel or lockout of this prop's seconds, during which the hero cannot shoot
+    ...(opts.channelProp !== undefined ? { channel: { duration: { prop: opts.channelProp } } } : {}),
   };
 }
 
@@ -127,7 +129,9 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // (ScorchDamage 35 + 0.95 SP, T2 +60).
   ability_deadpack_flamethrower: {
     source: DANNY,
-    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153'] })],
+    // M49 + ASSUMPTION(A157): the spray is channelled for AbilityDuration ("while Jettison Fuel is being channeled", page); no
+    // shooting then. The backblast ends it.
+    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153', 'A157'], channelProp: 'AbilityDuration' })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -159,7 +163,9 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // Paradoxical Swap: SwapDamage 150 + 1.1 SP, one spirit hit when the swap ends (the page). T3 +10 MaxHealthDamage.
   citadel_ability_chrono_swap: {
     source: PARADOX,
-    damage: [spiritHit('swap', 'Swap damage', 'SwapDamage', { approximate: true })],
+    // M49 + ASSUMPTION(A157): during the swap "neither Paradox nor her target(s) are able to perform any actions" (page, about
+    // 1.25 s); the lock counts only the shortest swap, MinSwapTime (0.6 s).
+    damage: [spiritHit('swap', 'Swap damage', 'SwapDamage', { approximate: true, assumptions: ['A157'], channelProp: 'MinSwapTime' })],
     modifiers: [],
     conditions: [],
     modelNotes:

@@ -36,7 +36,7 @@ describe('batch 3: curated abilities', () => {
     const key = 'ability_baba_ultimate_2';
     const a = curatedAbility(B, key);
     expect(kinds(key)).toEqual([['pigeons', 'instant', 0]]);
-    expect(a.damage[0]).toMatchObject({ amount: { prop: 'BarrageMaxDamage' }, assumptions: ['A139'] });
+    expect(a.damage[0]).toMatchObject({ amount: { prop: 'BarrageMaxDamage' }, assumptions: ['A139', 'A157'], channel: { duration: { prop: 'AbilityChannelTime' } } });
     // T0, SP 50: 650 + 1.6 x 50 = 730
     expect(abilityRow(B, key, 'pigeons', { tier: 0, spiritPower: 50 }).perUse).toBeCloseTo(730, 6);
     // T3 adds +125 and a 1.5 spirit scale: SP 100: 650 + 125 + (1.6 + 1.5) x 100 = 1085

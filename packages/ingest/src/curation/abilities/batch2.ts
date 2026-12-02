@@ -93,11 +93,13 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'cloud',
         label: 'Storm Cloud',
-        assumptions: ['A5', 'A139', 'A140'],
+        // M49 + ASSUMPTION(A157): "Channel an expanding storm cloud" (card): no shooting while it runs.
+        assumptions: ['A5', 'A139', 'A140', 'A157'],
         approximate: true, // the lightning strike is not counted
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
         tickInterval: { prop: 'DamageInterval' },
+        channel: true,
       },
     ],
     modifiers: [],
@@ -310,11 +312,13 @@ export const ABILITY_BATCH_2: Record<string, Curation> = {
         kind: 'dot',
         id: 'bleed',
         label: 'Bleed (one knife)',
-        assumptions: ['A5'],
+        // M49 + ASSUMPTION(A157): the throw is an AbilityChannelTime channel (0.2 s): no shooting during it.
+        assumptions: ['A5', 'A157'],
         approximate: true, // extra stacks from charges and the rage part are not counted
         dps: { prop: 'BleedDPSPerStack' },
         duration: { prop: 'BleedDuration' },
         tickInterval: { prop: 'BleedTickRate' },
+        channel: { duration: { prop: 'AbilityChannelTime' } },
       },
     ],
     modifiers: [],

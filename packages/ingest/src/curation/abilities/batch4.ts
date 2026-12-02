@@ -74,11 +74,13 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         minTier: 0,
         // ASSUMPTION(A139/A140/A151): the full channel, with the target in the beam for all of it and beyond the ~9 m close
         // area (page rev 247426) where damage drops to BeamCloseDamagePercent (75%).
-        assumptions: ['A139', 'A140', 'A151'],
+        // M49 + ASSUMPTION(A157): "Channel a powerful torrent" (card): no shooting while the beam runs.
+        assumptions: ['A139', 'A140', 'A151', 'A157'],
         approximate: false,
         dps: { prop: 'DPS' },
         duration: { prop: 'AbilityChannelTime' },
         tickInterval: { prop: 'Interval' },
+        channel: true,
       },
     ],
     modifiers: [],
@@ -132,10 +134,12 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         label: 'Shockwave',
         minTier: 0,
         // ASSUMPTION(A138): the shockwave hits the target pulled down by the slam, once per cast.
-        assumptions: ['A138'],
+        // M49 + ASSUMPTION(A157): the minimum cast time AbilityChannelTime (0.3 s, page) is a channel: no shooting during it.
+        assumptions: ['A138', 'A157'],
         approximate: true,
         amount: { prop: 'Damage' },
         hits: { const: 1 },
+        channel: { duration: { prop: 'AbilityChannelTime' } },
       },
     ],
     modifiers: [],
@@ -172,10 +176,12 @@ export const ABILITY_BATCH_4: Record<string, Curation> = {
         label: 'Full charge slash',
         minTier: 0,
         // ASSUMPTION(A139): charged to the end (1.4 s, the page's 100% stage).
-        assumptions: ['A139'],
+        // M49 + ASSUMPTION(A157): "Channel to increase damage over 1.4 seconds" (card): no shooting for AbilityCastDelay.
+        assumptions: ['A139', 'A157'],
         approximate: false,
         amount: { prop: 'FullChargeDamage' },
         hits: { const: 1 },
+        channel: { duration: { prop: 'AbilityCastDelay' } },
       },
     ],
     modifiers: [],

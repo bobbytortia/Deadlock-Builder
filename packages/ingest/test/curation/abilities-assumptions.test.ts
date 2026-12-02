@@ -24,8 +24,8 @@ describe('ability curation assumption ids', () => {
   it('the shared assumptions AP2-AP5 are A137-A140', () => {
     expect(idsOf('ability_doorman_luggage_cart', 'wall_impact')).toEqual(['A137']);
     expect(idsOf('ability_blood_shards', 'shards')).toEqual(['A138']);
-    expect(idsOf('citadel_ability_power_slash', 'slash')).toEqual(['A139']);
-    expect(idsOf('citadel_ability_storm_cloud', 'cloud')).toEqual(['A5', 'A139', 'A140']);
+    expect(idsOf('citadel_ability_power_slash', 'slash')).toEqual(['A139', 'A157']);
+    expect(idsOf('citadel_ability_storm_cloud', 'cloud')).toEqual(['A5', 'A139', 'A140', 'A157']);
   });
 
   it('batch-specific assumptions are pinned to their rows', () => {
@@ -36,17 +36,17 @@ describe('ability curation assumption ids', () => {
     expect(idsOf('citadel_ability_lash_down_strike', 'stomp')).toEqual(['A144']);
     expect(idsOf('ability_baba_bubbling_brew', 'burst')).toEqual(['A145']);
     expect(idsOf('ability_baba_bench_run', 'ground_pound')).toEqual(['A146']);
-    expect(idsOf('ability_familiar_ability01', 'wake')).toEqual(['A147']);
-    expect(idsOf('ability_necro_gravestone', 'ghoul_explosion')).toEqual(['A148']);
+    expect(idsOf('ability_familiar_ability01', 'wake')).toEqual(['A147', 'A157']);
+    expect(idsOf('ability_necro_gravestone', 'ghoul_explosion')).toEqual(['A148', 'A157']);
     expect(idsOf('ability_nurse_leech_therapy', 'leech')).toEqual(['A149']);
     expect(idsOf('ability_unicorn_radiantblast', 'hit')).toEqual(['A150']);
-    expect(idsOf('citadel_ability_bebop_laser_beam', 'beam')).toEqual(['A139', 'A140', 'A151']);
+    expect(idsOf('citadel_ability_bebop_laser_beam', 'beam')).toEqual(['A139', 'A140', 'A151', 'A157']);
     expect(idsOf('ability_deadpack_chargeblast', 'missile')).toEqual(['A152']);
     expect(idsOf('ability_deadpack_chargeblast', 'marked')).toEqual(['A137', 'A152']);
     expect(idsOf('ability_deadpack_rocketeer', 'explosion')).toEqual(['A153']);
-    expect(idsOf('ability_deadpack_flamethrower', 'backblast')).toEqual(['A153']);
+    expect(idsOf('ability_deadpack_flamethrower', 'backblast')).toEqual(['A153', 'A157']);
     expect(idsOf('citadel_ability_chrono_pulse_grenade', 'pulses')).toEqual(['A154']);
-    expect(idsOf('ability_baba_hexing_brew', 'burn')).toEqual(['A155']);
+    expect(idsOf('ability_baba_hexing_brew', 'burn')).toEqual(['A155', 'A157']);
     expect(idsOf('citadel_ability_hornet_sting', 'bleed')).toEqual(['A28', 'A156']);
   });
 

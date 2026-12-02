@@ -79,12 +79,14 @@ const stillLifeChannel: DamageProfile = {
   id: 'sketch',
   label: 'Sketch (channel)',
   // R6 + ASSUMPTION(A139): the full channel; DPS lands every TickInterval for AbilityChannelTime. A tether on one
-  // hero, not a ground area (R7), so no zone.
-  assumptions: ['A139'],
+  // hero, not a ground area (R7), so no zone. M49 + ASSUMPTION(A157): a channel (the page: "Violet can still use items
+  // while channeling"): no shooting while it runs.
+  assumptions: ['A139', 'A157'],
   approximate: true,
   dps: { prop: 'DPS' },
   duration: { prop: 'AbilityChannelTime' },
   tickInterval: { prop: 'TickInterval' },
+  channel: true,
 };
 const stillLifeFinish: DamageProfile = {
   ...spirit,
@@ -132,11 +134,14 @@ const lastStandPulses: DamageProfile = {
   label: 'Pulses',
   // ASSUMPTION(A140): the target stays in the cone in front of Warden (ConeAngle) for the whole duration. The pulses
   // come from Warden and move with him, not a ground area (R7), so no zone.
-  assumptions: ['A140'],
+  // M49 + ASSUMPTION(A157): the page's "channeling" is the AbilityCastDelay (2 s) casting period after the key press; no
+  // shooting during it. Nothing says Warden cannot shoot while the pulses run, so they are not locked.
+  assumptions: ['A140', 'A157'],
   approximate: true,
   dps: { prop: 'PulseDPS' },
   duration: { prop: 'AbilityDuration' },
   tickInterval: { prop: 'PulseInterval' },
+  channel: { duration: { prop: 'AbilityCastDelay' } },
 };
 
 export const ABILITY_BATCH_6: Record<string, Curation> = {
@@ -215,7 +220,9 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
   ),
   ability_guided_arrow: {
     source: GREY_TALON,
-    damage: [oneHit('damage', 'Owl explosion', 'Damage', true)],
+    // M49 + ASSUMPTION(A157): no shooting during the AbilityCastDelay cast time (1.5 s, card) before the owl launches; the
+    // owl's flight, also channelled (page), is the player's choice of length and is not locked.
+    damage: [{ ...oneHit('damage', 'Owl explosion', 'Damage', true, ['A157']), channel: { duration: { prop: 'AbilityCastDelay' } } } as DamageProfile],
     modifiers: [],
     conditions: [],
     modelNotes:

@@ -73,7 +73,8 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         minTier: 0,
         citation: 'spirit_power',
         // ASSUMPTION(A155): the burn brew (toggle, default on); a debuff from the throw, not a ground area.
-        assumptions: ['A155'],
+        // M49 + ASSUMPTION(A157): "Baba cannot shoot ... while brewing" (page); the lock is the brew's AbilityChannelTime (1 s).
+        assumptions: ['A155', 'A157'],
         approximate: true,
         damageType: 'spirit',
         falloff: false,
@@ -83,6 +84,7 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
         dps: { prop: 'DamagePerSecond' },
         duration: { prop: 'BurnDuration' },
         tickInterval: null, // the page and props give no tick rate: continuous, as the auto row
+        channel: { duration: { prop: 'AbilityChannelTime' } },
       },
     ],
     modifiers: [],

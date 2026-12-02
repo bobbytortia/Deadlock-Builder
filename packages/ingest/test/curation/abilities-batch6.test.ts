@@ -210,8 +210,8 @@ describe('Alchemical Flask and Guided Owl flags', () => {
   it('the flask names parts not counted, so it is approximate (R2)', () => {
     expect(curatedAbility(B, 'ability_warden_crowd_control').damage[0]!.approximate).toBe(true);
   });
-  it('Guided Owl cites no assumption on its row (A141 only covers the uncounted kill stacks)', () => {
-    expect(curatedAbility(B, 'ability_guided_arrow').damage[0]!.assumptions).toEqual([]);
+  it('Guided Owl cites only the cast-time lock on its row (A157; A141 only covers the uncounted kill stacks)', () => {
+    expect(curatedAbility(B, 'ability_guided_arrow').damage[0]!.assumptions).toEqual(['A157']);
     expect(curatedAbility(B, 'ability_guided_arrow').modelNotes).toMatch(/A141/);
   });
 });

@@ -37,7 +37,7 @@ function hit(
   id: string,
   label: string,
   prop: string,
-  opts: { approximate: boolean; condition?: string; minTier?: number; assumptions?: string[] },
+  opts: { approximate: boolean; condition?: string; minTier?: number; assumptions?: string[]; channelProp?: string },
 ): DamageProfile {
   return {
     ...SPIRIT,
@@ -50,6 +50,8 @@ function hit(
     minTier: opts.minTier ?? 0,
     assumptions: opts.assumptions ?? [],
     approximate: opts.approximate,
+    // M49: the hit ends a channel or charge-up of this prop's seconds, during which the hero cannot shoot
+    ...(opts.channelProp !== undefined ? { channel: { duration: { prop: opts.channelProp } } } : {}),
   };
 }
 
@@ -95,7 +97,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
     source: BABA,
     damage: [
       // ASSUMPTION(A139): the channel runs to completion, 8 bread ticks, so the page's table gives 100% of the max.
-      hit('pigeons', 'Pigeon barrage (full channel)', 'BarrageMaxDamage', { approximate: false, assumptions: ['A139'] }),
+      // M49 + ASSUMPTION(A157): Baba cannot shoot during the AbilityChannelTime channel (the card: "When the channel ends").
+      hit('pigeons', 'Pigeon barrage (full channel)', 'BarrageMaxDamage', { approximate: false, assumptions: ['A139', 'A157'], channelProp: 'AbilityChannelTime' }),
     ],
     modifiers: [],
     conditions: [],
@@ -133,7 +136,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   ability_familiar_ability01: {
     source: REM,
     // ASSUMPTION(A147): the wake damage lands on every cast; the card says a sleeping target takes it on waking.
-    damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false, assumptions: ['A147'] })],
+    // M49 + ASSUMPTION(A157): Rem cannot shoot during the AbilityChannelTime gaze (the card: "When the channel ends").
+    damage: [hit('wake', 'Wake damage', 'AwakeDamage', { approximate: false, assumptions: ['A147', 'A157'], channelProp: 'AbilityChannelTime' })],
     modifiers: [],
     conditions: [],
     modelNotes:
@@ -191,7 +195,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   ability_fencer_ultimate: {
     source: APOLLO,
     damage: [
-      hit('impact', 'Impact', 'ImpactDamage', { approximate: false }),
+      // M49 + ASSUMPTION(A157): "Apollo must channel Itani Lo Sahn for AbilityCastDelay s" before the lunge (page); no shooting then
+      hit('impact', 'Impact', 'ImpactDamage', { approximate: false, assumptions: ['A157'], channelProp: 'AbilityCastDelay' }),
       hit('delayed', 'Delayed damage', 'DelayedDamage', { approximate: true }),
     ],
     modifiers: [],
@@ -220,7 +225,8 @@ export const ABILITY_BATCH_3: Record<string, Curation> = {
   ability_necro_gravestone: {
     source: GRAVES,
     // ASSUMPTION(A148): one ghoul explodes on the target per cast.
-    damage: [hit('ghoul_explosion', 'Ghoul explosion', 'Damage', { approximate: true, assumptions: ['A148'] })],
+    // M49 + ASSUMPTION(A157): the summon is an AbilityChannelTime channel (0.66 s), no shooting during it.
+    damage: [hit('ghoul_explosion', 'Ghoul explosion', 'Damage', { approximate: true, assumptions: ['A148', 'A157'], channelProp: 'AbilityChannelTime' })],
     modifiers: [],
     conditions: [],
     modelNotes:

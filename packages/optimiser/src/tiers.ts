@@ -1,7 +1,15 @@
-import type { BuildInput } from '@dbm/schema';
+import type { BuildInput, Dataset } from '@dbm/schema';
 
 type Abilities = BuildInput['abilities'];
 type TierCosts = ReadonlyArray<readonly [number, number, number]>;
+
+/** Ability-point cost of tiers 1..3 per slot (M10), from the hero's ability upgrades; a missing ability costs 1, 2, 5. */
+export function tierCostsOf(dataset: Dataset, heroKey: string): Array<[number, number, number]> {
+  return [1, 2, 3, 4].map((slot) => {
+    const a = dataset.abilities.find((x) => x.heroKey === heroKey && x.slot === slot);
+    return [a?.upgrades[0].cost ?? 1, a?.upgrades[1].cost ?? 2, a?.upgrades[2].cost ?? 5] as [number, number, number];
+  });
+}
 
 /** Ability points a tier set spends: cumulative per ability (tier 1, then 2, then 3); `locked` and tier 0 spend none. */
 export function tierPoints(tierCosts: TierCosts, set: Abilities): number {

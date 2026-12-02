@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { walkStages, walkToSouls } from '@dbm/builds';
-import { computeBuild, fightDamage, laneTrade, laneTrader, targetDebuffs } from '@dbm/engine';
+import { computeBuild, fightDamage, heroAsTarget, laneTrade, laneTrader, targetDebuffs } from '@dbm/engine';
 import type { CommunityBuild, Dataset, LaneHero, LaneTradeInput, LaneTradeResult } from '@dbm/schema';
 import { buildProblem } from '../src/problem.ts';
 import { MELEE_HEAVY, NO_CROSS, heavyMeleePer10s, laneLoadout, recommendLane, whyLine } from '../src/lane/index.ts';
@@ -180,6 +180,15 @@ describe('recommendLane: edge cases', () => {
     expect(fightDamage(ds, r.youVsEnemy1, 10).total).toBe(trade.toEnemy[0]!.you.fight);
   });
 
+  it("ruling R14: My build's target current health does not reach the lane; youVsEnemy1's target is enemy 1 at 100%", () => {
+    const q = laneReq({ partnerKey: null, enemyKeys: [HAZE] });
+    const full = ok(recommendLane(ds, q));
+    const low = ok(recommendLane(ds, { ...q, settings: { ...SETTINGS, target: { ...SETTINGS.target, currentHealthPct: 30 } } }));
+    expect(low).toEqual(full);
+    expect(full.youVsEnemy1.target).toEqual(heroAsTarget(ds, full.loadouts[0]!.input));
+    expect(full.youVsEnemy1.target?.currentHealthPct).toBe(100);
+  });
+
   it('an unknown hero is infeasible', () => {
     expect(recommendLane(ds, laneReq({ heroKey: 'hero_nobody' })).status).toBe('infeasible');
   });
@@ -204,9 +213,12 @@ describe("A133: the non-dominated tier sets give the exhaustive search's answer"
 });
 
 describe('laneTrader (the cached path) equals laneTrade', () => {
-  it('on 20 random builds of you', () => {
+  // final review I2: the second lane's partner owns Juggernaut (noCross), which must cut nothing in either path
+  it.each([['partner as in the snapshot', []], ['partner with Juggernaut', ['upgrade_juggernaut']]] as const)('on 20 random builds of you (%s)', (_name, extra) => {
     const lh = (heroKey: string): LaneHero => ({ input: { ...laneLoadout(ds, heroKey, mostPlayed(heroKey), 3000).input }, heavyMeleePer10s: heavyMeleePer10s(heroKey) });
-    const lane: Omit<LaneTradeInput, 'you'> = { partner: lh(HAZE), enemies: [lh(ABRAMS), lh(LASH)], windowSeconds: 10, noCross: NO_CROSS };
+    const partner = lh(HAZE);
+    partner.input = { ...partner.input, items: [...(partner.input.items ?? []), ...extra] };
+    const lane: Omit<LaneTradeInput, 'you'> = { partner, enemies: [lh(ABRAMS), lh(LASH)], windowSeconds: 10, noCross: NO_CROSS };
     const trader = laneTrader(ds, lane);
     const problem = buildProblem(ds, { heroKey: INFERNUS, souls: 9000, measure: { kind: 'fight', windowSeconds: 10 }, minGreen: 0, locks: [], excludes: [], settings: SETTINGS, skipRelevance: true });
     if ('status' in problem) throw new Error(problem.reason);

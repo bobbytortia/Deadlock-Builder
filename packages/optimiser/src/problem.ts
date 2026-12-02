@@ -1,7 +1,7 @@
 import { levelAtSouls } from '@dbm/builds';
 import type { Dataset } from '@dbm/schema';
 import { isItemRelevant, relevanceContext } from './relevance.ts';
-import { validTierSets } from './tiers.ts';
+import { tierCostsOf, validTierSets } from './tiers.ts';
 import type { RelevanceContext } from './relevance.ts';
 import type { Candidate, Infeasible, OptimiseRequest, Problem } from './types.ts';
 
@@ -104,10 +104,7 @@ export function buildProblem(dataset: Dataset, req: OptimiseRequest): Problem | 
   const locked = locks.map(toCandidate);
   const byKey: Record<string, Candidate> = {};
   for (const c of [...candidates, ...locked]) byKey[c.key] = c;
-  const tierCosts = [1, 2, 3, 4].map((slot) => {
-    const a = dataset.abilities.find((x) => x.heroKey === req.heroKey && x.slot === slot);
-    return [a?.upgrades[0].cost ?? 1, a?.upgrades[1].cost ?? 2, a?.upgrades[2].cost ?? 5] as [number, number, number];
-  });
+  const tierCosts = tierCostsOf(dataset, req.heroKey);
   const tierSets = validTierSets(tierCosts, level.abilityPoints, level.abilityUnlocks);
   return { req, boons: level.boons, abilityPoints: level.abilityPoints, unlocks: level.abilityUnlocks, slots, candidates, locked, byKey, tierCosts, tierSets };
 }

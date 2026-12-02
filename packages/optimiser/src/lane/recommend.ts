@@ -1,4 +1,4 @@
-import { computeBuild, laneTrader } from '@dbm/engine';
+import { heroAsTarget, laneTrader } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, Dataset, LaneHero, LaneTradeResult } from '@dbm/schema';
 import { buildProblem } from '../problem.ts';
 import { nonDominatedTierSets, preferTiers } from '../tiers.ts';
@@ -34,9 +34,6 @@ function better(a: LaneTradeResult, b: LaneTradeResult): number {
 }
 
 const verdict = (r: LaneTradeResult): Verdict => ({ trade: r.trade, outPct: r.out * 100, inPct: r.in * 100 });
-
-/** M8 bounds of `TargetInput` (as the engine's lane target). */
-const clampResist = (x: number): number => Math.min(100, Math.max(-100, x));
 
 /**
  * Spec lane-mode §6: rank every legal, affordable item by how much it alone improves the lane trade (M41), and fill a
@@ -139,20 +136,11 @@ export function recommendLane(dataset: Dataset, req: LaneRequest, hooks: LaneHoo
 
   const suggested = suggestBuy(problem, candidates, evaluate, req.souls, hooks.skipBestSingleGuard !== true);
 
-  // the suggested build against enemy 1 alone, for the normal calculator (enemy 1's resolved stats, as laneTrade's target)
-  const e1 = enemies[0]!;
-  const e1Stats = computeBuild(dataset, { ...e1.input, targetMods: [] }).stats;
-  const e1Hero = dataset.heroes.find((h) => h.key === e1.heroKey)!;
+  // the suggested build against enemy 1 alone, for the normal calculator: enemy 1 as laneTrade's target (M41 item 2), at
+  // 100% current health (ruling R14, A132)
   const youVsEnemy1: BuildInputDraft = {
     ...youInput(suggested.items, suggested.e.abilities),
-    target: {
-      maxHealth: e1Stats.maxHealth.value,
-      currentHealthPct: s.target.currentHealthPct,
-      bulletResistPct: clampResist(e1Stats.bullet_resist.value),
-      spiritResistPct: clampResist(e1Stats.spirit_resist.value),
-      meleeResistPct: clampResist(e1Stats.melee_resist.value),
-      critReductionPct: clampResist(e1Hero.base.critDamageReceivedPct),
-    },
+    target: heroAsTarget(dataset, enemies[0]!.input),
   };
 
   return {

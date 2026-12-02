@@ -1,17 +1,9 @@
 import { levelAtSouls, walkToSouls } from '@dbm/builds';
 import type { BuildInput, CommunityBuild, Dataset } from '@dbm/schema';
-import { tierPoints, validTierSets } from '../tiers.ts';
+import { tierCostsOf, tierPoints, validTierSets } from '../tiers.ts';
 import type { Loadout } from './types.ts';
 
 type Abilities = BuildInput['abilities'];
-
-/** Ability-point cost of tiers 1..3 per slot (as `buildProblem`). */
-export function tierCostsOf(dataset: Dataset, heroKey: string): Array<[number, number, number]> {
-  return [1, 2, 3, 4].map((slot) => {
-    const a = dataset.abilities.find((x) => x.heroKey === heroKey && x.slot === slot);
-    return [a?.upgrades[0].cost ?? 1, a?.upgrades[1].cost ?? 2, a?.upgrades[2].cost ?? 5] as [number, number, number];
-  });
-}
 
 const rank = (s: Abilities[number]): number => (s === 'locked' ? -1 : s);
 

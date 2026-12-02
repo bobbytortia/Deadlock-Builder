@@ -13,3 +13,6 @@ export const fightDamage: EngineApi['fightDamage'] = fightImpl;
 export const measure: EngineApi['measure'] = measureImpl;
 export const effectiveHp: EngineApi['effectiveHp'] = ehpImpl;
 export const computeTierVariants: EngineApi['computeTierVariants'] = variantsImpl;
+
+/** M38's time-averaged stack count of a ramp (used by the optimiser's always-on view). */
+export { averageRampStacks } from './fight.ts';

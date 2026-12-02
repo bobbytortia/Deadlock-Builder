@@ -21,6 +21,10 @@ export interface OptimiseRequest {
   minEhp?: number;
   /** Default 10000. */
   timeLimitMs?: number;
+  /** Score with every condition off (docs/specs/always-on-only.md): see `scoringView`. */
+  alwaysOnOnly?: boolean;
+  /** With `alwaysOnOnly` and a non-fight measure: the window a stored ramp is averaged over (M38). Default 10. */
+  rampWindowSeconds?: number;
 }
 
 export interface Candidate {

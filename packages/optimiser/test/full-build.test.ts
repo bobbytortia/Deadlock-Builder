@@ -1,0 +1,99 @@
+/**
+ * Review 2026-12-02 (best build scoring) section 3 finding 1: with every slot full, phase 1 ranked each outside candidate by a
+ * set one item over the slots, which the engine truncates to the first 12, so every candidate scored the build's own value
+ * and good swaps were never tried.
+ */
+import { describe, expect, it } from 'vitest';
+import { measure } from '@dbm/engine';
+import { applyMove, buildProblem, isSearchFeasible, phase1, rankCandidates, toInput } from '../src/index.ts';
+import type { Ev, Problem, Scored } from '../src/index.ts';
+import { loadDataset, req } from './helpers.ts';
+
+const ds = loadDataset();
+const FIGHT = { kind: 'fight', windowSeconds: 10 } as const;
+const ghost = req({ heroKey: 'hero_ghost', souls: 48_600, measure: FIGHT, minGreen: 3 });
+
+const problemOf = (r: ReturnType<typeof req>): Problem => {
+  const p = buildProblem(ds, r);
+  if ('status' in p) throw new Error(p.reason);
+  return p;
+};
+
+/** Measure at fixed tiers (no EHP floor in these cases). */
+const valueAt = (p: Problem, abilities: Scored['abilities']) => (items: string[]): number => measure(ds, toInput(p, items, abilities), p.req.measure);
+
+describe('full build ranking (review finding 1)', () => {
+  it('ranks swap candidates for a full build by sets within the slots, and they do not all tie with the build', () => {
+    const p = problemOf(ghost);
+    const g = phase1(ds, p, { greedyOnly: true });
+    if ('status' in g) throw new Error(g.reason);
+    const cur = g.best.items;
+    expect(cur.length).toBe(p.slots);
+    const at = valueAt(p, g.best.abilities);
+    let largest = 0;
+    const valOf = (items: string[]): Ev => {
+      largest = Math.max(largest, items.length);
+      return { v: at(items), sf: 0 };
+    };
+    const own = at(cur);
+    const ranked = rankCandidates(p, cur, valOf);
+    expect(ranked.length).toBeGreaterThan(30);
+    const differ = ranked.filter((r) => Math.abs(r.v - own) > 1e-9 * Math.max(1, own)).length;
+    expect(differ).toBeGreaterThan(ranked.length / 2);
+    expect(largest).toBeLessThanOrEqual(p.slots);
+  });
+
+  it('never hands the engine more items than the slots', () => {
+    const p = problemOf(ghost);
+    const over = [...p.candidates.slice(0, p.slots + 1).map((c) => c.key)];
+    expect(() => toInput(p, over, ['locked', 'locked', 'locked', 'locked'])).toThrow(/slots/);
+  });
+
+  // Phase 1 run to its fixpoint (no deadline), so the result does not depend on machine speed; it is the build the
+  // optimiser hands phase 2 (which at 48,600 souls does not improve on it within the time limit).
+  it('Lady Geist at 48,600 souls, fight 10 s, min green 3: phase 1 returns a build with no improving single swap', () => {
+    const p = problemOf(ghost);
+    const r = phase1(ds, p);
+    if ('status' in r) throw new Error(r.reason);
+    const best = r.best;
+    const at = valueAt(p, best.abilities);
+    const own = at(best.items);
+    const locked = new Set(p.locked.map((l) => l.key));
+    const improving: string[] = [];
+    for (const o of best.items) {
+      if (locked.has(o)) continue;
+      for (const c of p.candidates) {
+        if (best.items.includes(c.key) || best.items.some((k) => p.byKey[k]!.componentsDeep.includes(c.key))) continue;
+        const next = applyMove(p, best.items, [o], [c.key]);
+        if (!isSearchFeasible(p, next)) continue;
+        // at the build's own tiers: a lower bound on the swapped build's best-tier value
+        const v = at(next);
+        if (v > own * (1 + 1e-9)) improving.push(`${o} -> ${c.key}: ${own.toFixed(0)} -> ${v.toFixed(0)}`);
+      }
+    }
+    expect(improving).toEqual([]);
+  }, 60_000);
+});
+
+describe('phase 1 seeds (review finding 1 follow-up)', () => {
+  const cases = [
+    req({ heroKey: 'hero_inferno', souls: 18_000, measure: FIGHT, minGreen: 0 }),
+    req({ heroKey: 'hero_haze', souls: 18_000, measure: { kind: 'combo' }, minGreen: 2 }),
+    req({ heroKey: 'hero_atlas', souls: 9000, measure: { kind: 'weapon' }, minGreen: 1, locks: ['upgrade_kinetic_sash'] }),
+  ];
+  it('is never below the single-seed search, keeps locks and the green minimum, and is deterministic', () => {
+    for (const r of cases) {
+      const p = problemOf(r);
+      const one = phase1(ds, p, { singleSeed: true });
+      const all = phase1(ds, p);
+      const again = phase1(ds, p);
+      if ('status' in one || 'status' in all || 'status' in again) throw new Error('infeasible');
+      expect(all.best.value).toBeGreaterThanOrEqual(one.best.value - 1e-9);
+      expect(again.best).toEqual(all.best);
+      for (const s of all.top) {
+        expect(isSearchFeasible(p, s.items, s.ehp)).toBe(true);
+        expect(s.items.length).toBeLessThanOrEqual(p.slots);
+      }
+    }
+  }, 120_000);
+});

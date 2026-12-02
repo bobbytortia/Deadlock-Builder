@@ -14,12 +14,16 @@
  *   - Edit only this file and packages/ingest/test/curation/abilities-batch5.test.ts (plus docs/ability-pass/batch5.md).
  *     Test with the helpers in packages/ingest/test/curation/ability-helpers.ts.
  *
- * Batch 5 heroes: Venator, Rat King, Deadman Danny, Paradox, Wraith. Notes per ability: docs/ability-pass/batch5.md.
- * Weapon-scaled damage (`base + coef x weapon damage`, AE2) is never curated as its flat base alone: an ability whose
- * damage is only weapon-scaled stays `unmodelled`; one with a separate spirit prop of its own curates that prop only.
- * Assumption ids (docs/assumptions.md, Task 11): A137 (toggle defaults), A152 (Strix Salvo), A153 (one-off spirit parts).
+ * Batch 5 heroes: Venator, Rat King, Deadman Danny, Paradox, Wraith. Notes per ability: docs/ability-pass/batch5.md (Stage 1)
+ * and docs/ability-pass/stage2-batch45.md (Stage 2).
+ * Stage 2: weapon scales resolve (M54): `weapon_damage_increase` = base + coef x weapon % (S2, A158), `weapon_power` = per-bullet
+ * damage x burst x (1 + coef/100) (S3, A159), `weapon_damage` a marker with no effect (S4, A16). Rows reading a
+ * `weapon_damage_increase` prop skip additive amps (M9: bonus-weapon-damage-scaling abilities are not affected by them).
+ * Charges are automatic (M53).
+ * Assumption ids (docs/assumptions.md, Task 11): A137 (toggle defaults), A138 (every hit lands), A144 (the low end),
+ * A152 (Strix Salvo), A153 (one-off spirit parts), A158 / A159 (weapon scales).
  */
-import type { DamageProfile } from '@dbm/schema';
+import type { DamageProfile, ValueRef } from '@dbm/schema';
 import type { Curation } from '../types.ts';
 
 /** A single spirit hit: no falloff, no crit, additive amps apply (the shape of every curated row in this batch). */
@@ -66,35 +70,161 @@ const unmodelled = (source: Curation['source'], modelNotes: string): Curation =>
 });
 
 const STRIX_MARK = 'ability.ability_deadpack_chargeblast.spend_mark';
+const GUTSHOT_WALL = 'ability.ability_priest_knockback.near_wall';
+const IRA_EXECUTE = 'ability.ability_priest_weaponswap.execute_range';
+const CTD_LOW_HEALTH = 'ability.ability_deadpack_ultimate.low_health';
+
+/**
+ * Weapon damage from a `weapon_damage_increase` prop (M54, S2): bullet damage, no crit or falloff unless stated, and no
+ * additive amps (M9). ASSUMPTION(A158) on the scale reading.
+ */
+function weaponHit(
+  id: string,
+  label: string,
+  amountProp: string,
+  opts: { condition?: string; approximate: boolean; assumptions?: string[]; hits?: ValueRef; canCrit?: boolean; critBonusPct?: ValueRef },
+): DamageProfile {
+  return {
+    kind: 'instant',
+    id,
+    label,
+    condition: opts.condition ?? null,
+    minTier: 0,
+    citation: 'weapon_damage',
+    assumptions: opts.assumptions ?? ['A158'],
+    approximate: opts.approximate,
+    damageType: 'bullet',
+    falloff: false,
+    canCrit: opts.canCrit ?? false,
+    critBonusPct: opts.critBonusPct ?? null,
+    additiveAmpsApply: false,
+    amount: { prop: amountProp },
+    hits: opts.hits ?? { const: 1 },
+  };
+}
 
 export const ABILITY_BATCH_5: Record<string, Curation> = {
   // ---------------------------------------------------------------- Venator
-  // Gutshot: Damage 60 + 0.7 x weapon_damage_increase and BonusDamage 30 + 0.8 x weapon_damage_increase, both weapon
-  // damage. Neither has a spirit part of its own, so nothing is curated (the old auto row counted the flat 60 alone).
-  ability_priest_knockback: unmodelled(
-    VENATOR,
-    'Not counted: the whole blast. Damage and the near-wall BonusDamage are weapon damage that scales with weapon damage (AE2); counting only their flat bases would understate them. The T3 blessed heavy melee reads Ira Domini\'s BonusDamage and execute (another ability\'s props, AE10).',
-  ),
-  // Ira Domini: Damage 120 + 1.5 x weapon_damage_increase per stake, BonusDamage 95 + 3.6 x boons + 1 x weapon_damage (pure,
-  // blessed stake), an execute of ExecuteThreshold % max health. Every damage prop carries a weapon scale.
-  ability_priest_weaponswap: unmodelled(
-    VENATOR,
-    'Not counted: the stakes. Each stake\'s Damage and the blessed stake\'s pure BonusDamage scale with weapon damage (AE2); the low-health execute (ExecuteThreshold % of max health) needs AE10. The page gives the stakes a 30% headshot crit, for when AE2 lands.',
-  ),
+  // Gutshot: Damage 60 + 0.7 x weapon_damage_increase (T1 +25) and, on an enemy near a wall, BonusDamage 30 + 0.8 x
+  // weapon_damage_increase; card type bullet_damage, card "dealing Weapon Damage ... Enemies near a wall receive Stun and take
+  // Bonus Weapon Damage". Neither page nor card gives crit or falloff.
+  ability_priest_knockback: {
+    source: VENATOR,
+    damage: [
+      weaponHit('blast', 'Shotgun blast', 'Damage', { approximate: true }),
+      // ASSUMPTION(A137): the wall stun needs the enemy near a wall (a positioning outcome): toggle, default off
+      weaponHit('wall', 'Near-wall bonus', 'BonusDamage', { condition: GUTSHOT_WALL, approximate: true, assumptions: ['A137', 'A158'] }),
+    ],
+    modifiers: [],
+    conditions: [{ kind: 'toggle', id: GUTSHOT_WALL, label: 'Gutshot target near a wall (stunned)', default: false }],
+    modelNotes:
+      'Counted: the blast\'s weapon damage, Damage (60 + 0.7 x weapon damage %, +25 at T1), one hit per cast; and BonusDamage (30 + 0.8 x weapon damage %) when the target is near a wall (toggle, default off). Bullet damage, no crit or falloff (neither is stated). Not counted: the T3 blessed heavy melee after a wall stun (it deals Ira Domini\'s BonusDamage and execute through Venator\'s next heavy melee: another ability\'s props and a melee the calculator does not time).',
+  },
+  // Ira Domini (page rev 246620): StakeCount (3) stakes of Damage 120 + 1.5 x weapon_damage_increase each (card type
+  // bullet_damage; card "dealing massively increased Weapon Damage"); the page: hitscan, 30% critical headshot damage. The
+  // final stake is blessed (card): BonusDamage 95 + 3.6 x boons (+ a weapon_damage marker, S4) as pure damage (card), T2 +65;
+  // T3 AllStakesBlessed blesses every stake. Blessed hits execute (S9): when the hit leaves the target below
+  // ExecuteThreshold % health the page adds pure damage of ExecuteThreshold % of max health.
+  ability_priest_weaponswap: {
+    source: VENATOR,
+    damage: [
+      // ASSUMPTION(A138): every stake lands on the target. Crit 30%: Venator page rev 246620 ("It deals 30% critical headshot
+      // damage") and the Weapon Damage page's ability crit table (rev 246828), a literal.
+      weaponHit('stakes', 'Stakes', 'Damage', {
+        approximate: true,
+        assumptions: ['A138', 'A158'],
+        hits: { prop: 'StakeCount' },
+        canCrit: true,
+        critBonusPct: { const: 30 },
+      }),
+      {
+        kind: 'instant',
+        id: 'blessed',
+        label: 'Blessed stake (final)',
+        condition: null,
+        minTier: 0,
+        citation: 'boon',
+        // ASSUMPTION(A16): BonusDamage's weapon_damage x1 entry is read as a category marker (S4)
+        assumptions: ['A16', 'A138'],
+        approximate: true,
+        damageType: 'pure',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: true,
+        amount: { prop: 'BonusDamage' },
+        hits: { const: 1 },
+      },
+      {
+        kind: 'instant',
+        id: 'blessed_all',
+        label: 'Blessed stakes (T3: the other two)',
+        condition: null,
+        minTier: 3,
+        citation: 'boon',
+        assumptions: ['A16', 'A138'],
+        approximate: true,
+        damageType: 'pure',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: true,
+        amount: { prop: 'BonusDamage' },
+        // T3 "All Stakes are Blessed": the card's 3 stakes (StakeCount 3) less the final one, already blessed below T3
+        hits: { const: 2 },
+      },
+      {
+        // M52 / S9: the execute is not a kill: ExecuteThreshold % of max health as pure damage, once per cast, counted when the
+        // input target health is at or below the threshold (the page checks after the hit, so this under-counts)
+        kind: 'instant',
+        id: 'execute',
+        label: 'Execute (low health)',
+        condition: IRA_EXECUTE,
+        minTier: 0,
+        citation: 'scaling',
+        assumptions: [],
+        approximate: true,
+        damageType: 'pure',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: true,
+        ignoresResist: true,
+        ignoresAmps: true,
+        amount: { const: 0 },
+        hits: { const: 1 },
+        amountPctOfHealth: { percent: { prop: 'ExecuteThreshold' }, of: 'max' },
+      },
+    ],
+    modifiers: [],
+    conditions: [
+      {
+        kind: 'context',
+        id: IRA_EXECUTE,
+        label: 'Target at or below Ira Domini\'s execute threshold',
+        source: 'targetHealthPct',
+        op: 'lte',
+        threshold: { prop: 'ExecuteThreshold' },
+      },
+    ],
+    modelNotes:
+      'Counted: StakeCount (3) stakes of Damage (120 + 1.5 x weapon damage %) as bullet damage with a 30% headshot bonus (the page), every stake on the target; the blessed final stake\'s BonusDamage (95 + 3.6 per boon, +65 at T2) as pure damage, from T3 on every stake (AllStakesBlessed); and the execute, ExecuteThreshold (8)% of the target\'s max health as pure damage, once per cast when the target health setting is at or below 8% (the page checks after the hit, so a target the stakes push under 8% is not counted). BonusDamage\'s weapon_damage x1 entry is read as a marker with no effect (A16). Not counted: the weapon lock while the crossbow is out (about 1 s to swap each way and 0.8 s between stakes, the page gives no prop); T1 move speed; the bonus against vampires (BonusAmpToVampire).',
+  },
 
   // ---------------------------------------------------------------- Rat King
   // Scrap Grenade: DamagePerShrapnel 60 + 0.6 x weapon_damage_increase per detonation; T3 BigExplosionDamage 275 + 1 x
-  // weapon_damage_increase. Bullet damage only, every part weapon-scaled.
+  // weapon_damage_increase. Bullet damage only. S16: curated only if the page supports one target taking each detonation;
+  // the page (rev 247406) says the grenade bounces towards enemies within 50.8 m, not that each detonation lands on one.
   ability_ratking_scrap_grenade: unmodelled(
     RAT_KING,
-    'Not counted: every detonation. DamagePerShrapnel and the T3 BigExplosionDamage are bullet damage that scales with weapon damage (AE2). The page says the grenade also takes conditional weapon-damage item bonuses (range, target health), which needs the same addition.',
+    'Not counted: every detonation (R5, gate ruling S16). DamagePerShrapnel (60 + 0.6 x weapon damage %, T2 +60) and the T3 BigExplosionDamage (275 + 1 x weapon damage %) are bullet damage, but neither the page nor the card says that one target takes each of the Detonations: the page says only that the grenade bounces towards enemies, not that every detonation catches the same one. The page also says the grenade takes conditional weapon-damage item bonuses (range, target health).',
   ),
   // Rat Swarm (R5): DamagePerBite is a clean spirit prop, but how many rats attach to one target (up to MaxRats; the
   // card says more rats bite faster) and how long they stay (AbilityDuration or the refreshed DebuffDuration) are in
   // neither the page nor the card, so the per-target bite count cannot be built without guessing.
   ability_ratking_ratnibble: unmodelled(
     RAT_KING,
-    'Not counted: the bites. The per-target count (rats attached x bites per rat) is not given: neither the page nor the card says how many rats attach to one target or whether they stay for AbilityDuration or the refreshed DebuffDuration (gate question, R5); the count also needs a product of props (AE7) and charges (AE6). The bullet-resist cut per bite needs AE5.',
+    'Not counted: the bites. The per-target count (rats attached x bites per rat) is not given: neither the page nor the card says how many rats attach to one target or whether they stay for AbilityDuration or the refreshed DebuffDuration (R5, gate ruling S12; RatsAttached = 2 is in the data but defined nowhere). The bullet-resist cut per bite needs AE5.',
   ),
 
   // ---------------------------------------------------------------- Deadman Danny
@@ -116,49 +246,117 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
       'One missile explodes on the target per cast (Damage), and one charged shot spends its mark for CoatedDamage (toggle, default on). Extra missiles (MarksTotal, +2 at T3) are taken to reach other targets; the page allows one target to trigger several, which would add hits and marks. The charged shot\'s own weapon damage is the weapon\'s.',
   },
   // Chimera Mk1: the overheat dive's explosion has a spirit prop of its own (ExplosionDamage 70 + 1.5 SP; T3 +120 on hero
-  // hit, which this row assumes) and a separate weapon-scaled ExplosionBulletDamage (70 + 1.4 x weapon_damage_increase).
+  // hit, which this row assumes) and a weapon-scaled ExplosionBulletDamage (70 + 1.4 x weapon_damage_increase, M54).
   ability_deadpack_rocketeer: {
     source: DANNY,
-    damage: [spiritHit('explosion', 'Overheat explosion', 'ExplosionDamage', { approximate: true, assumptions: ['A153'] })],
+    damage: [
+      spiritHit('explosion', 'Overheat explosion', 'ExplosionDamage', { approximate: true, assumptions: ['A153'] }),
+      // the same explosion's weapon part (card type bullet_damage); Danny cannot crit (Weapon Damage page), falloff not stated
+      weaponHit('explosion_bullet', 'Overheat explosion (weapon)', 'ExplosionBulletDamage', { approximate: true, assumptions: ['A153', 'A158'] }),
+    ],
     modifiers: [],
     conditions: [],
     modelNotes:
-      'One overheat explosion per cooldown hits the target for ExplosionDamage (spirit; the T3 +120 applies on a hero hit, which this row is). Not counted: weapon-scaled part ExplosionBulletDamage (AE2). Not counted: the T3 -50% lockout on a hero hit (a conditional cooldown cut, no engine addition planned yet).',
+      'One overheat explosion per cooldown hits the target for ExplosionDamage (spirit; the T3 +120 applies on a hero hit, which this row is) and ExplosionBulletDamage (70 + 1.4 x weapon damage %, bullet damage). Not counted: the T3 -50% lockout on a hero hit (a conditional cooldown cut, no engine addition planned yet).',
   },
   // Jettison Fuel: the spray is weapon DPS (DPS 30 + 0.8 x weapon_damage_increase, bullet); the backblast is spirit
   // (ScorchDamage 35 + 0.95 SP, T2 +60).
   ability_deadpack_flamethrower: {
     source: DANNY,
-    // Not a channel for M49: the page's "being channeled" note is about dashes, and the spray is not counted yet (AE2; review).
-    damage: [spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153'] })],
+    // Not a channel for M49: the page's "being channeled" note is about grounded dashes only; nothing says Danny cannot shoot.
+    damage: [
+      {
+        // the spray: DPS (30 + 0.8 x weapon_damage_increase, card type bullet_damage) every TickRate for AbilityDuration; the
+        // page: its weapon damage applies on-hit and build-up effects. Danny cannot crit; falloff not stated.
+        // ASSUMPTION(A140): the target stays in the spray for the whole AbilityDuration.
+        kind: 'dot',
+        id: 'spray',
+        label: 'Fuel spray',
+        condition: null,
+        minTier: 0,
+        citation: 'weapon_damage',
+        assumptions: ['A140', 'A158'],
+        approximate: true,
+        damageType: 'bullet',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: false,
+        dps: { prop: 'DPS' },
+        duration: { prop: 'AbilityDuration' },
+        tickInterval: { prop: 'TickRate' },
+      },
+      spiritHit('backblast', 'Backblast', 'ScorchDamage', { approximate: true, assumptions: ['A153'] }),
+    ],
     modifiers: [],
     conditions: [],
     modelNotes:
-      'The backblast hits the target once per cast for ScorchDamage (spirit). Not counted: weapon-scaled part, the spray\'s weapon DPS (DPS over AbilityDuration, AE2). Not counted: the bullet-resist shred (BulletResistReduction) and the T2 fire-rate buff on a backblast hit (AE5).',
+      'The spray deals DPS (30 + 0.8 x weapon damage %, bullet damage) every TickRate for AbilityDuration, with the target in it throughout; the backblast hits the target once per cast for ScorchDamage (spirit). Not counted: the bullet-resist shred (BulletResistReduction) and the T2 fire-rate buff on a backblast hit (AE5); bullet procs the spray can trigger (the page: it applies on-hit and build-up effects).',
   },
   // Close The Deal: impact Damage 70 + 1 SP (T1 +90); fall DamagePerMeter 3 + 0.09 SP per meter (T3 +8); +55% to both below
-  // 50% health.
+  // 50% health (card). The fall stays out (S12).
   ability_deadpack_ultimate: {
     source: DANNY,
-    damage: [spiritHit('impact', 'Impact', 'Damage', { approximate: true })],
+    damage: [
+      {
+        ...spiritHit('impact', 'Impact', 'Damage', { approximate: true }),
+        // M51: card "Damage is increased to enemies under 50% health": +BonusDamagePercent% below LowHealthEnemyThresholdPct
+        multipliers: [{ pct: { prop: 'BonusDamagePercent' }, condition: CTD_LOW_HEALTH, minTier: 0 }],
+      },
+    ],
     modifiers: [],
-    conditions: [],
+    conditions: [
+      {
+        kind: 'context',
+        id: CTD_LOW_HEALTH,
+        label: 'Target under Close The Deal\'s low-health threshold',
+        source: 'targetHealthPct',
+        op: 'lt',
+        threshold: { prop: 'LowHealthEnemyThresholdPct' },
+      },
+    ],
     modelNotes:
-      'The impact hits the target once per cast for Damage (spirit). Not counted: the falling damage, DamagePerMeter over the fall height (a product of two props, AE7; MaxHeight is the only height in the data). Not counted: the BonusDamagePercent increase against targets below LowHealthEnemyThresholdPct health (AE7).',
+      'The impact hits the target once per cast for Damage (spirit), +BonusDamagePercent (55)% when the target health setting is under LowHealthEnemyThresholdPct (50%). Not counted: the falling damage, DamagePerMeter per meter fallen (gate ruling S12: no fall height is given; MaxHeight is only a ceiling).',
   },
 
   // ---------------------------------------------------------------- Paradox
   // Time Wall (R4): buff-only. FriendlyBulletDamageBonus is weapon damage for bullets through the wall.
   citadel_ability_chrono_time_wall: unmodelled(
     PARADOX,
-    'Not counted: the weapon-damage bonus for bullets fired through the wall (FriendlyBulletDamageBonus, a percent per the T2 text, for AbilityDuration). No damage of its own; a self/ally weapon buff waits for ability modifiers (AE5), and the T3 charges for AE6.',
+    'Not counted: the weapon-damage bonus for bullets fired through the wall (FriendlyBulletDamageBonus, a percent per the T2 text, for AbilityDuration). No damage of its own; a self/ally weapon buff waits for ability modifiers (AE5). The T3 charges (3, 2 s apart) are counted by the charges model (M53) but add nothing while the wall deals no damage.',
   ),
-  // Kinetic Carbine: MaxBonusBulletDamage 5 + 110 x weapon_power (T3 +40 coef). The page: scales with a full burst's weapon
-  // damage. Almost all of it is the weapon part; the base 5 is not a spirit part of its own.
-  citadel_ability_chrono_kinetic_carbine: unmodelled(
-    PARADOX,
-    'Not counted: the charged shot. MaxBonusBulletDamage is spirit damage sized by the weapon damage of a full burst (the page), a weapon_power scale (AE2); its flat base alone (5) would misstate it. HeadshotBonus is its own crit bonus for when AE2 lands.',
-  ),
+  // Kinetic Carbine (page rev 244420): one charged shot of spirit damage (card) whose size grows with charge time from
+  // MinBonusBulletDamage to MaxBonusBulletDamage over MaxChargeDuration (2.5 s; the page: damage and time-stop scale with
+  // charge time). Both props are weapon_power: per-bullet damage x burst x (1 + coef/100) (M54, S3). Crit: HeadshotBonus (%),
+  // the Weapon Damage page's ability crit table (rev 246828). How long a cast is charged is the player's choice and neither page
+  // nor card says Paradox cannot shoot while charging, so the uncharged figure is counted (the low end) with no weapon lock.
+  citadel_ability_chrono_kinetic_carbine: {
+    source: PARADOX,
+    damage: [
+      {
+        kind: 'instant',
+        id: 'shot',
+        label: 'Carbine shot (uncharged)',
+        condition: null,
+        minTier: 0,
+        citation: 'weapon_damage',
+        // ASSUMPTION(A144): the low end of a charge-dependent amount; ASSUMPTION(A159): the weapon_power reading
+        assumptions: ['A144', 'A159'],
+        approximate: true,
+        damageType: 'spirit',
+        falloff: false,
+        canCrit: true,
+        critBonusPct: { prop: 'HeadshotBonus' },
+        additiveAmpsApply: true,
+        amount: { prop: 'MinBonusBulletDamage' },
+        hits: { const: 1 },
+      },
+    ],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'Counted: one shot per cast at the uncharged figure, MinBonusBulletDamage (per-bullet weapon damage x burst x 1.1), as spirit damage that crits for HeadshotBonus (14)%. Not counted: charging (up to MaxBonusBulletDamage, x 2.1, x 2.5 from T3, after MaxChargeDuration 2.5 s): how long a shot is charged is the player\'s choice, and the page does not say Paradox cannot shoot while charging (so no weapon lock either). Not counted: the time-stop and T2 move speed (no damage).',
+  },
   // Paradoxical Swap: SwapDamage 150 + 1.1 SP, one spirit hit when the swap ends (the page). T3 +10 MaxHealthDamage.
   citadel_ability_chrono_swap: {
     source: PARADOX,
@@ -168,7 +366,7 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
     modifiers: [],
     conditions: [],
     modelNotes:
-      'One spirit hit of SwapDamage when the swap ends (the page). Not counted: the T3 one-off MaxHealthDamage (10% of max health, AE10).',
+      'One spirit hit of SwapDamage when the swap ends (the page). Not counted: the T3 one-off MaxHealthDamage (10% of max health): the prop has no card type and neither page nor card names its damage type (gate ruling S11, R5).',
   },
 
   // ---------------------------------------------------------------- Wraith
@@ -176,7 +374,7 @@ export const ABILITY_BATCH_5: Record<string, Curation> = {
   // every 0.6 s. Removed.
   citadel_ability_card_toss: unmodelled(
     WRAITH,
-    'Not counted: the thrown cards. Cards are made by landing weapon and melee hits, not by the 0.6 s cooldown, so one card per cooldown over-counts (gate ruling R5). It waits for charges (AE6) and a card generation rate: the page builds it from the CardResource* props per bodyshot, headshot and melee, which needs a hit-rate model the engine does not have. The suit effects (Spade bonus damage, Diamond resist shred) are random per card.',
+    'Not counted: the thrown cards. Cards are made by landing weapon and melee hits, not by the 0.6 s cooldown, so one card per cooldown over-counts (gate ruling R5). Its charges come from hits, not time (AbilityChargesConditionally), so the charges model (M53, gate ruling S6) does not apply; it waits for a card generation rate: the page builds it from the CardResource* props per bodyshot, headshot and melee, which needs a hit-rate model the engine does not have (gate ruling S12). The suit effects (Spade bonus damage, Diamond resist shred) are random per card.',
   ),
   // Full Auto (R4): a fire-rate buff and a per-bullet spirit proc, both for AbilityDuration after a cast.
   citadel_ability_wraith_rapidfire: unmodelled(

@@ -16,6 +16,7 @@ const HAZE = 'hero_haze';
 const ABRAMS = 'hero_atlas';
 const LASH = 'hero_lash';
 const REBUTTAL = 'upgrade_melee_rebuttal';
+const BULLET_LIFESTEAL = ds.items.find((i) => i.name === 'Bullet Lifesteal')!.key;
 
 /** The most-played snapshot build of a hero (the main thread's choice in the app). */
 function mostPlayed(heroKey: string): CommunityBuild | null {
@@ -106,11 +107,15 @@ describe('recommendLane: Infernus + Haze vs Abrams + Lash at 3,000', () => {
     expect(r2.meleeHeavy).not.toContain(ABRAMS);
   });
 
+  it("R13: Bullet Lifesteal's why line leads with its own health, its largest own effect", () => {
+    expect(r.ranked.find((x) => x.key === BULLET_LIFESTEAL)!.why).toMatch(/^\+\d+ health: survive/);
+  });
+
   it("Battle Vest's why line names its resists, not the melee side effect", () => {
     expect(r.ranked.find((x) => x.key === 'upgrade_regenerating_bullet_shield')!.why).toMatch(/^cuts .*weapon and ability damage to you by/);
   });
 
-  it("R8: Rebuttal's why line names the melee cut on Abrams, not the generic investment health", () => {
+  it("R8/R13: Rebuttal's why line mentions its melee cut on Abrams (first or as the 'also' part)", () => {
     const why = r.ranked.find((x) => x.key === REBUTTAL)!.why;
     expect(why).toMatch(/Abrams/);
     expect(why).toMatch(/melee/);

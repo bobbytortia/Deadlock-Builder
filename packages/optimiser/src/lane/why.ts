@@ -107,8 +107,10 @@ function partsMoved(a: LaneTradeResult, b: LaneTradeResult, T: number, enemyName
     options.set('survival', {
       weight: survival,
       text: () => {
-        // time to lose your max health at this trade's incoming rate: T ÷ in
-        const longer = b.in === 0 ? Infinity : T / b.in - T / a.in;
+        // the extra health lasts ΔmaxHealth ÷ (incoming ÷ T) seconds at the incoming rate with the item (M41: in = incoming ÷ max
+        // health); the health's own share, so an "also" health part never re-counts another part's cut. With nothing else
+        // moved it equals the whole change in T ÷ in.
+        const longer = incomingAfter === 0 ? Infinity : (T * healthGain) / incomingAfter;
         const hp = healthGain >= 0.5 ? `+${Math.round(healthGain)} health: ` : '';
         return longer === Infinity ? `${hp}they deal no damage to you` : `${hp}survive ${fmtSeconds(longer)} s longer`;
       },
@@ -117,45 +119,43 @@ function partsMoved(a: LaneTradeResult, b: LaneTradeResult, T: number, enemyName
   return options;
 }
 
-/** The part with the largest weight above 0, as `weightOf` scores it; null when none is above 0. */
-function largest(options: Map<Part, Option>, weightOf: (p: Part, o: Option) => number): Part | null {
-  let best: Part | null = null;
-  let bestW = 0;
-  for (const [p, o] of options) {
-    const w = weightOf(p, o);
-    if (w > bestW) {
-      best = p;
-      bestW = w;
-    }
-  }
-  return best;
+/** Share of the second part, against the first, from which the line names it too (ruling R13). */
+const ALSO_SHARE = 0.5;
+
+/**
+ * Ruling R13: the moved parts by weight, largest first, keeping only those `whole` also moved (a part the whole change did not
+ * move is never claimed), as "<first>" or "<first>; also <second>" when the second weighs at least ALSO_SHARE of the first.
+ * The weights share one scale: each part's relative move of the trade (out parts: the relative change in out; incoming parts:
+ * the drop ÷ what you take after; health: the max-health ratio − 1). Their sum is roughly the trade's relative change.
+ * Equal weights keep the part order (damage, cut, melee, resist, survival). Null when no part moved.
+ */
+function describe(options: Map<Part, Option>, whole: Map<Part, Option>): string | null {
+  const moved = [...options].filter(([p, o]) => o.weight > 0 && whole.has(p)).sort((x, y) => y[1].weight - x[1].weight);
+  const first = moved[0];
+  if (first === undefined) return null;
+  const text = whole.get(first[0])!.text();
+  const second = moved[1];
+  return second !== undefined && second[1].weight >= ALSO_SHARE * first[1].weight ? `${text}; also ${whole.get(second[0])!.text()}` : text;
 }
 
 /**
  * Spec lane-mode §6: one line saying which part of the trade the item moved most, from the trade's own numbers (never the
  * item's stats, controller ruling on why lines): damage into the enemies (naming your partner when your debuffs on their
  * damage are most of it), a cut to the enemies' damage from your enemy-output debuffs, a cut to their melee, a cut to their
- * weapon and ability damage from your resists, or survival (health). Ruling R8: the parts the item's own effects move
- * (measured from `investmentOnly`) are named ahead of the generic slot-investment gain, and among them the largest mechanism
- * (damage, an output cut, a melee cut, resists) ahead of survival, which an item's own health only wins when it is all the
- * item moves; the whole change decides only when the item's own effects move nothing.
- * The line's numbers are always the whole change from `without` to `with`. `_item` is the item's key; the templates describe
- * the trade, so they do not read it.
+ * weapon and ability damage from your resists, or survival (health). Ruling R13 (replacing R8's order): the parts the item's
+ * own effects move (measured from `investmentOnly`, so the generic slot-investment gain is left out) are ranked by weight
+ * (`describe`), the largest named first and a second one added when it weighs at least half as much; the whole change
+ * decides only when the item's own effects move nothing. The line's numbers are always the whole change from `without` to
+ * `with`. `_item` is the item's key; the templates describe the trade, so they do not read it.
  */
 export function whyLine(dataset: Dataset, _item: string, parts: WhyParts): string {
   const { without: a, with: b, windowSeconds: T } = parts;
   const enemyNames = parts.enemyKeys.map((k) => dataset.heroes.find((h) => h.key === k)?.name ?? k);
   if (parts.valuePct === 0) return 'no effect in this trade';
   const whole = partsMoved(a, b, T, enemyNames);
-  if (parts.investmentOnly !== undefined) {
-    const own = partsMoved(parts.investmentOnly, b, T, enemyNames);
-    // the item's own largest mechanism (damage, an output cut, a melee cut, resists), said with the whole change (a part the whole
-    // change did not move is not claimed); health (survival) only when the item's own effects move nothing else
-    const pick = largest(own, (p, o) => (p !== 'survival' && whole.has(p) ? o.weight : 0)) ?? largest(own, (p, o) => (whole.has(p) ? o.weight : 0));
-    if (pick !== null) return whole.get(pick)!.text();
-  }
-  const best = largest(whole, (_p, o) => o.weight);
-  if (best !== null) return whole.get(best)!.text();
+  const own = parts.investmentOnly === undefined ? null : describe(partsMoved(parts.investmentOnly, b, T, enemyNames), whole);
+  const line = own ?? describe(whole, whole);
+  if (line !== null) return line;
   if (parts.valuePct < 0) return `lowers this trade by ${fmtPct(-parts.valuePct)}%`;
   return 'no effect in this trade';
 }

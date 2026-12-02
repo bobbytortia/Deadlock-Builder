@@ -33,28 +33,44 @@ export function debuffUptime(durationS: number, cooldownS: number, windowS: numb
 interface Prepared {
   lh: LaneHero;
   core: CoreResult;
-  target: Omit<TargetInput, 'currentHealthPct'>;
+  target: TargetInput;
   mods: TargetMod[];
 }
 
 /** Bounds of `TargetInput` (the zod schema rejects resist outside ±100). */
 const clampResist = (x: number): number => Math.min(100, Math.max(-100, x));
 
+/**
+ * M41 item 2: a hero as a target: its resolved max health and bullet, spirit and melee resist (M8), crit reduction from its
+ * hero data (M7, A12), at 100% current health (controller ruling R14, A132).
+ */
+function asTarget(hero: Dataset['heroes'][number], stats: CoreResult['report']['stats']): TargetInput {
+  return {
+    maxHealth: stats.maxHealth.value,
+    currentHealthPct: 100,
+    bulletResistPct: clampResist(stats.bullet_resist.value),
+    spiritResistPct: clampResist(stats.spirit_resist.value),
+    meleeResistPct: clampResist(stats.melee_resist.value),
+    critReductionPct: clampResist(hero.base.critDamageReceivedPct),
+  };
+}
+
+/**
+ * M41 item 2: the build `input` as a lane victim (its own target debuffs left out), the target `laneTrade` uses for it.
+ * The lane recommender's `youVsEnemy1` uses it for enemy 1.
+ */
+export function heroAsTarget(dataset: Dataset, input: BuildInputDraft): TargetInput {
+  const hero = dataset.heroes.find((h) => h.key === input.heroKey);
+  if (hero === undefined) throw new RangeError(`unknown hero "${input.heroKey}"`);
+  return asTarget(hero, computeCore(dataset, { ...input, targetMods: [] }, {}).report.stats);
+}
+
 function prepare(dataset: Dataset, lh: LaneHero, role: string): Prepared {
   if (!Number.isFinite(lh.heavyMeleePer10s) || lh.heavyMeleePer10s < 0) throw new RangeError(`${role}: heavyMeleePer10s must be a finite number ≥ 0`);
   const core = computeCore(dataset, { ...lh.input, targetMods: [] }, {});
   if (core.report.warnings.some((w) => w.code === 'unknown_hero')) throw new RangeError(`${role}: unknown hero "${lh.input.heroKey}"`);
   const hero = dataset.heroes.find((h) => h.key === lh.input.heroKey)!;
-  const s = core.report.stats;
-  // M41: the victim as a target: its resolved max health and bullet, spirit and melee resist (M8), crit reduction from its hero data
-  const target = {
-    maxHealth: s.maxHealth.value,
-    bulletResistPct: clampResist(s.bullet_resist.value),
-    spiritResistPct: clampResist(s.spirit_resist.value),
-    meleeResistPct: clampResist(s.melee_resist.value),
-    critReductionPct: clampResist(hero.base.critDamageReceivedPct),
-  };
-  return { lh, core, target, mods: ownTargetMods(core) };
+  return { lh, core, target: asTarget(hero, core.report.stats), mods: ownTargetMods(core) };
 }
 
 /**
@@ -77,15 +93,18 @@ interface Cut {
  * ASSUMPTION(A127): uptime from the item's AbilityDuration and AbilityCooldown (cooldown after the owner's item cooldown %,
  * M18), cast from t = 0; an item without both props is always on; the result adds into the victim's weapon damage % and
  * fire rate %.
+ * M41 item 5 + ASSUMPTION(A125): a `noCross` owner (such as Juggernaut, which slows only enemies shooting its owner) counts
+ * only for a hero the other side shoots. `notShot` is the hero of `side` nobody shoots (your partner, A125), or null when the
+ * other side shoots every hero of `side` (the enemies, A129).
  */
-function outputCut(side: Prepared[], windowS: number): Cut {
+function outputCut(side: Prepared[], windowS: number, noCross: ReadonlySet<string>, notShot: Prepared | null): Cut {
   const sum = (stat: StatKey): number => {
     // ASSUMPTION(A130) (ruling R4): each owner key counts once per side. Per hero, the item's mods of this stat add up; across
     // teammates the copy with the larger magnitude counts (equal magnitudes: the longer uptime), × its own owner's uptime.
     const best = new Map<string, { value: number; uptime: number }>();
     for (const h of side) {
       const perOwner = new Map<string, number>();
-      for (const m of h.mods) if (m.stat === stat) perOwner.set(m.ownerKey, (perOwner.get(m.ownerKey) ?? 0) + m.value);
+      for (const m of h.mods) if (m.stat === stat && !(h === notShot && noCross.has(m.ownerKey))) perOwner.set(m.ownerKey, (perOwner.get(m.ownerKey) ?? 0) + m.value);
       for (const [ownerKey, value] of perOwner) {
         const timing = h.core.itemTiming?.(ownerKey) ?? null;
         // ASSUMPTION(A127): no item timing (a non-item owner, or an item without both props) is always on
@@ -109,7 +128,8 @@ function hit(dataset: Dataset, attacker: Prepared, victim: Prepared, targetMods:
   const ex = own.extra ?? {};
   const input: BuildInputDraft = {
     ...own,
-    target: { ...victim.target, currentHealthPct: own.target?.currentHealthPct ?? 100 },
+    // M41 item 2 (ruling R14): the victim at 100% current health, whatever the attacker's own target says
+    target: victim.target,
     targetMods,
     extra: {
       spiritPower: ex.spiritPower ?? 0,
@@ -153,7 +173,7 @@ export function laneTrader(dataset: Dataset, lane: Omit<LaneTradeInput, 'you'>):
   const T = lane.windowSeconds;
   const partner = lane.partner === null ? null : prepare(dataset, lane.partner, 'partner');
   const enemies = lane.enemies.map((e, i) => prepare(dataset, e, `enemy ${i + 1}`));
-  const cutOnYourSide = outputCut(enemies, T);
+  const cutOnYourSide = outputCut(enemies, T, lane.noCross, null);
   // the other enemy's crossing debuffs on you do not depend on your build
   const enemyMods = enemies.map((e, i) => crossing(enemies.length === 2 ? enemies[1 - i]! : null, e, lane.noCross));
   const partnerCache = new Map<string, LaneSideDamage[]>();
@@ -161,7 +181,8 @@ export function laneTrader(dataset: Dataset, lane: Omit<LaneTradeInput, 'you'>):
 
   return (youHero: LaneHero): LaneTradeResult => {
     const you = prepare(dataset, youHero, 'you');
-    const cutOnEnemies = outputCut(partner === null ? [you] : [you, partner], T);
+    // the cache keys below take these cuts as values, so a partner's skipped noCross owner needs no key of its own
+    const cutOnEnemies = outputCut(partner === null ? [you] : [you, partner], T, lane.noCross, partner);
     const toPartner = partner === null ? null : crossing(you, partner, lane.noCross);
     let partnerHits: LaneSideDamage[] | null = null;
     if (partner !== null) {
@@ -205,9 +226,10 @@ export function laneTrade(dataset: Dataset, t: LaneTradeInput): LaneTradeResult 
   const enemies = t.enemies.map((e, i) => prepare(dataset, e, `enemy ${i + 1}`));
   const yourSide = partner === null ? [you] : [you, partner];
 
-  // M41 (R3): each side's enemy-output debuffs cut the other side's damage, both ways
-  const cutOnEnemies = outputCut(yourSide, T);
-  const cutOnYourSide = outputCut(enemies, T);
+  // M41 (R3): each side's enemy-output debuffs cut the other side's damage, both ways. A125: the enemies shoot only you, so
+  // your partner's noCross owners (Juggernaut) cut nothing; A129: your side shoots both enemies, so theirs all count
+  const cutOnEnemies = outputCut(yourSide, T, t.noCross, partner);
+  const cutOnYourSide = outputCut(enemies, T, t.noCross, null);
 
   // M41: outgoing into enemy i: you with your partner's crossing debuffs, your partner with yours
   const toEnemy = enemies.map((e) => ({

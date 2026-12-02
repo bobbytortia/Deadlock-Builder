@@ -20,5 +20,8 @@ export const laneTrade: EngineApi['laneTrade'] = laneImpl;
 export const laneTrader: EngineApi['laneTrader'] = traderImpl;
 export const debuffUptime: EngineApi['debuffUptime'] = uptimeImpl;
 
+/** M41 item 2: a build as a lane victim (resolved max health, resists, crit reduction; 100% current health, ruling R14). */
+export { heroAsTarget } from './lane.ts';
+
 /** M38's time-averaged stack count of a ramp (used by the optimiser's always-on view). */
 export { averageRampStacks } from './fight.ts';

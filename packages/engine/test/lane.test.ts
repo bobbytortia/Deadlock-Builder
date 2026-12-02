@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildInputDraft, Dataset, LaneHero, LaneTradeInput } from '@dbm/schema';
-import { computeBuild, debuffUptime, fightDamage, laneTrade } from '../src/index.ts';
+import { computeBuild, debuffUptime, fightDamage, heroAsTarget, laneTrade } from '../src/index.ts';
 import { build, hasDataset, loadDataset } from './helpers.ts';
 
 const ds = hasDataset ? loadDataset() : (undefined as never);
@@ -14,6 +14,7 @@ const ABRAMS = 'hero_atlas';
 const REBUTTAL = 'upgrade_melee_rebuttal';
 const MYSTIC_VULN = 'upgrade_magic_vulnerability';
 const RUSTED = 'upgrade_withering_whip';
+const JUGGERNAUT = 'upgrade_juggernaut';
 const NONE: ReadonlySet<string> = new Set();
 
 const lh = (input: BuildInputDraft, heavyMeleePer10s = 1): LaneHero => ({ input, heavyMeleePer10s });
@@ -175,6 +176,40 @@ describe.skipIf(!hasDataset)('laneTrade (M41)', () => {
     expect(kept.toEnemy[0]!.partner!.melee).toBeCloseTo(noReb.toEnemy[0]!.partner!.melee, 9);
     // the owner keeps its own amp either way
     expect(kept.toEnemy[0]!.you.fight).toBeCloseTo(crosses.toEnemy[0]!.you.fight, 9);
+  });
+
+  it("final review I2: a partner's noCross enemy-output debuff (Juggernaut) does not cut the enemies' damage to you", () => {
+    // A125: the enemies shoot only you, and Juggernaut slows only enemies that shoot its owner
+    const NO_JUG: ReadonlySet<string> = new Set([JUGGERNAUT]);
+    const enemy = lh(build(ABRAMS, { boons: 9, abilities: ABIL }));
+    const bare = lh(build(HAZE, { boons: 9, abilities: ABIL }));
+    const jug = lh(build(HAZE, { boons: 9, abilities: ABIL, items: [JUGGERNAUT] }));
+    const partnerJug = laneTrade(ds, lane({ you: lh(build(INFERNUS, { boons: 9, abilities: ABIL })), partner: jug, enemies: [enemy], noCross: NO_JUG }));
+    expect(partnerJug.fromEnemy[0]!.fireRateCutPct).toBe(0);
+    // you owning it still cuts
+    const youJug = laneTrade(ds, lane({ you: jug, partner: bare, enemies: [enemy], noCross: NO_JUG }));
+    const slow = ds.items.find((i) => i.key === JUGGERNAUT)!.props.FireRateSlow!.value.base;
+    expect(slow).toBeGreaterThan(0);
+    expect(youJug.fromEnemy[0]!.fireRateCutPct).toBeCloseTo(slow, 12);
+    // A129: your side shoots both enemies, so an enemy's Juggernaut still cuts your and your partner's damage
+    const enemyJug = laneTrade(ds, lane({ you: bare, partner: bare, enemies: [jug], noCross: NO_JUG }));
+    const enemyBare = laneTrade(ds, lane({ you: bare, partner: bare, enemies: [bare], noCross: NO_JUG }));
+    expect(enemyJug.toEnemy[0]!.you.fight).toBeLessThan(enemyBare.toEnemy[0]!.you.fight);
+    expect(enemyJug.toEnemy[0]!.partner!.fight).toBeLessThan(enemyBare.toEnemy[0]!.partner!.fight);
+  });
+
+  it("ruling R14: every lane victim is at 100% current health, whatever the attacker's own target says", () => {
+    const inf = build(INFERNUS, { boons: 9, abilities: ABIL });
+    const abrams = build(ABRAMS, { boons: 9, abilities: ABIL });
+    const low = (b: BuildInputDraft): BuildInputDraft => ({ ...b, target: { ...targetOf(ds, b), currentHealthPct: 20 } });
+    const full = laneTrade(ds, lane({ you: lh(inf), enemies: [lh(abrams)] }));
+    const lowHp = laneTrade(ds, lane({ you: lh(low(inf)), enemies: [lh(low(abrams))] }));
+    expect(lowHp).toEqual(full);
+    // heroAsTarget is the target the trade uses
+    expect(heroAsTarget(ds, inf)).toEqual(targetOf(ds, inf));
+    const hand = fightDamage(ds, { ...inf, target: heroAsTarget(ds, abrams) }, 10).total;
+    expect(full.toEnemy[0]!.you.fight).toBeCloseTo(hand, 9);
+    expect(() => heroAsTarget(ds, build('hero_nobody', {}))).toThrow(RangeError);
   });
 
   it('rusted barrel cuts enemy weapon damage', () => {

@@ -719,12 +719,13 @@ fixes finds 6, 4 and 18 violations on seeds 1 to 3, every one at a 100% resist. 
 
 ## M41. Lane trade (`laneTrade`, `debuffUptime`; spec lane-mode §5.2–5.4)
 Not a new game formula: it combines existing engine figures (M5, M8, M9, M18, M38) for up to four heroes over a window T
-(3 to 30 s). Code: `packages/engine/src/lane.ts`. **A125** to **A130** cover the modelling choices.
+(3 to 30 s). Code: `packages/engine/src/lane.ts`. **A125** to **A133** cover the modelling choices (A125 to A130 the trade,
+A131 Disarming Hex, A132 the loadouts, conditions and current health, A133 the recommender's tier search).
 1. **Each hero once.** `computeBuild` of its own build gives its resolved stats and its own target debuffs (`targetDebuffs`: its
    active `target: 'enemy'` modifiers, without the parry amp).
 2. **A hero as a target** is the victim's resolved stats: `maxHealth`, `bullet_resist`, `spirit_resist`, `melee_resist` (M8)
-   and `critReductionPct` = the victim hero's `base.critDamageReceivedPct` (M7, A12). Current health % stays the attacker's
-   own input (100 by default).
+   and `critReductionPct` = the victim hero's `base.critDamageReceivedPct` (M7, A12), at 100% current health whatever the
+   attacker's own target says (controller ruling R14, **A132**). `heroAsTarget(dataset, input)` gives this target for a build.
 3. **Debuffs cross between teammates, both ways, on both sides.** Damage into enemy i: `fightDamage(you, target_i)` with
    `targetMods` = your partner's debuffs, plus `fightDamage(partner, target_i)` with `targetMods` = yours. Incoming:
    `fightDamage(enemy_i, you)` with `targetMods` = the other enemy's debuffs. Received mods combine with the attacker's own by
@@ -743,8 +744,10 @@ Not a new game formula: it combines existing engine figures (M5, M8, M9, M18, M3
    at the owner's stats (A14 on the props), the cooldown × (1 − the owner's `item_cooldown_pct` ÷ 100) (M18; not for charge-up
    items); an item without both props, or a debuff whose owner is not an item, is always on (**A127**). **Ruling R4 (A130):**
    each owner key counts once per side: if both teammates own the item, the copy with the larger magnitude counts (equal
-   magnitudes: the longer uptime), × its own owner's uptime. `fromEnemy[i].weaponCutPct` and `fireRateCutPct` are the cuts
-   as positive percents.
+   magnitudes: the longer uptime), × its own owner's uptime. A `noCross` owner's enemy-output mods (Juggernaut, which slows
+   only enemies shooting its owner) count only from a hero the other side shoots: the enemies shoot only you (A125), so your
+   partner's cut nothing; your side shoots both enemies (A129), so each enemy's count. `fromEnemy[i].weaponCutPct` and
+   `fireRateCutPct` are the cuts as positive percents.
 6. **`debuffUptime(d, cd, T)`:** casts at t = 0, cd, 2·cd, … while t < T (as M38), each covering min(d, T − t); covered time ÷ T,
    capped at 1; cd ≤ 0 gives 1. Examples: (5, 16, 10) = 0.5; (5, 4, 10) = 1; (3, 4, 10) = (3 + 3 + 2) ÷ 10 = 0.8. When d ≥ cd the
    casts tile the window, so the result is 1.

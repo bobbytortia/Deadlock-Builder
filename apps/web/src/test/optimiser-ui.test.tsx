@@ -795,7 +795,8 @@ describe('Best build: Build type', () => {
     const card = screen.getByTestId('opt-measure');
     expect(card).toHaveTextContent('Gun damage (10 s)');
     expect(card.textContent).toMatch(/of 15\s031 total/);
-    expect(card.textContent).not.toMatch(/abilities/);
+    // the abilities part reads "total · abilities N (x%)"; the card's assumption list can name abilities in its own text (A166)
+    expect(card.textContent).not.toMatch(/·\s*abilities/);
   });
 
   it('Spirit with no spirit damage omits the percent', async () => {

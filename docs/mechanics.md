@@ -495,6 +495,8 @@ new damage formula: it only decides how often each existing figure is counted in
   with a reload between. Damage = the weapon's `perSecond` × seconds of firing inside T. For a long window this tends to
   `sustainedPerSecond` × T; a short window is higher because it starts with a full magazine. Alt fire and melee are excluded.
 - **Casts:** an ability, an item active or an extra cast (M31) is cast at t = 0 and again every `cooldownSeconds` while t < T (no cooldown: once).
+  An ability with charges (M53) casts on the charge timeline instead; channel locks (M49), zone coverage (M42) and
+  ability-triggered procs read the same times.
   Each cast adds `perUse`; a cast with a `durationSeconds` (DoT, pulse) adds `perUse` × min(1, (T − t) / duration), the ticks landing before T
   (a zone row spreads over min(duration, stay) instead, M42).
   Overlapping casts of one DoT stack. A passive endless pulse (M30) adds `perSecond` × T. Extra targets are excluded.
@@ -532,6 +534,8 @@ any hero in today's dataset):
   max-charges coefficients are ≥ 0 on damage inputs (amount, hits, DPS, per-pulse, percent, extra targets, % of hit, ramp, crit
   bonus, chance, build-up per hit, duration); tick and pulse intervals do not scale; cooldowns (a profile's cooldown,
   `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit coefficients ≤ 0, no other scale);
+  an ability's gap between charges (`AbilityCooldownBetweenCharge`, M53) follows the same rule (it is not cut by cooldown
+  reduction, so in practice it is fixed; a gap that grew with spirit power would give fewer casts at the ceiling);
   item props scale only with spirit power and boons;
 - no item has a magazine-limited clip modifier (M35), stack caps (`max`, `ramp.cap`) do not scale with spirit power, and no
   ability carries a stat modifier (so an ability's rows depend only on its own tier, M40.5);
@@ -627,10 +631,16 @@ duration). The engine steps that are not monotone are replaced by envelopes in M
 
 **M40.5 Ability tiers.** With no ability modifiers (M40.1), an ability's rows depend only on its own tier and the stats, so the
 engine runs once per uniform tier vector [t, t, t, t] and reads each ability's rows at each tier it can reach alone. A sum that
-separates by ability (the combo's ability per-use, the fight's ability casts) is maximised exactly over the problem's valid tier
+separates by ability (the combo's ability per-use × charges, the fight's ability casts) is maximised exactly over the problem's valid tier
 sets: tighter than spec 6.6.1's "each ability at its best tier on its own", and valid. Terms that couple abilities (extra casts,
 ability-triggered procs, the largest triggering hit) use each ability's best reachable tier on its own, summed over the best
 `unlocks` abilities (spec 6.6.1). The weapon measure does not read ability rows (the M20 gate already counts as met).
+**Charges (M53).** Whether an ability is charged, and its base count N0, are fixed by its tier (the `AbilityCharges` prop with
+the tier's upgrades, no stat scaling; `AbilityCooldown` at the tier), so the per-tier rows read at the node's ceilings carry
+N = N0 + the node's `ability_charges` ceiling (a sum ingredient, M40.2; possibly fractional, only whole charges count, and
+⌊N0 + x⌋ is non-decreasing in x) and the gap (no stat moves it, M40.1). Each tier's term uses that tier's own count, so the
+"highest reachable tier" is taken by the tier maximisation itself. The combo term of an ability is its per-use sum × ⌊N⌋;
+an extra cast (M31) still repeats one cast (the per-use sum alone).
 
 **M40.6 Weapon measure** (`weaponSustainedDps + procSustainedDps`). The weapon row is the engine's (M40.4). Per item:
 - bullet/headshot proc: r₀ × (main hit + nested per-use), r₀ = min(hits per second × c′, 1/cooldown) with c′ the chance (A11), or
@@ -658,6 +668,17 @@ pellets × A ÷ shots × triggered per-use. Casts: each cast at t adds perUse ×
 (ticks are floored); it is bounded by min(perUse, ρ × (T − t)) with ρ the row's steady per-second damage (DoT without ramp, pulse,
 non-compounding percent of health, where perUse ≤ ρ × duration), else perUse; a zone row (M42) takes perUse (it spreads over
 min(duration, stay), so near T it can outrun ρ × (T − t)); a passive endless pulse adds perSecond × T.
+The cast times are the engine's own (`castTimes`, exported as `abilityCastTimes`), charges included (M53). The k-th cast time
+is t_k = max(t_{k−1} + gap, r_{k−N}) (r_j = the end of the j-th recharge, r_j = max(r_{j−1}, t_j) + cooldown; t_k = max(t_{k−1}
++ gap, 0) for k ≤ N), a max-plus recursion, so by induction on k every t_k and r_j is non-decreasing in the cooldown and the
+gap and non-increasing in N (r_j is increasing in j, and a larger N reads an earlier r). At the ceilings (largest bonus
+charges, shortest cooldown; the gap does not move) every cast comes no later than in any completion and at least as many fall
+in [0, T); each term min(perUse, ρ × (T − t)) is non-increasing in t, so the sum is a ceiling. The weapon term ignores the locks
+of charged channels as it ignores every lock (A only falls with locks). Evidence: `soundness.test.ts` ("M53": a synthetic Pocket
+with a charged instant, a charged channel, and a charged zone row whose toggle gates a bonus, brute force for combo and
+fight any / spirit / gun, partials with Extra Charge, Rapid Recharge and cooldown reduction; Seven and McGinnis on the real
+data; the gap precondition fails at +∞), `bound-property.test.ts` (the synthetic hero with Extra Charge always in the pool;
+six real charged heroes with Extra Charge and Rapid Recharge). With the bound of the previous commit the brute-force cases fail.
 Ability-triggered procs: fires ≤ min(the best `unlocks` abilities' cast counts, 1 + floor(T ÷ the proc's period)) × the per-fire
 damage (M38's greedy firing is not monotone in cooldowns, its count is). Extra casts: the item's cast count × the extra per-use.
 
@@ -1015,11 +1036,13 @@ and at (or below) a stated health, growing linearly in between; any other shape 
 ## M52. Hits that are a percentage of the target's health, and executes (AE10) (`spirit_power` in the trace, as `percent_health`)
 **`amountPctOfHealth` (`instant` only; not with `healthScaling`, schema refine).** `{ percent, of }`: the hit's amount is
 percent / 100 × the target's max health (`of: 'max'`) or current health, max health × currentHealthPct / 100
-(`of: 'current'`), in place of `amount` (not read; curations set `{ const: 0 }`); `hits` still multiplies and percent
+(`of: 'current'`), or missing health, max health × (1 − currentHealthPct / 100) (`of: 'missing'`, gate ruling S10), in
+place of `amount` (not read; curations set `{ const: 0 }`); `hits` still multiplies and percent
 bonuses (M51) apply. Amps, falloff, crit, resist, shred, `ignoresResist` and `ignoresAmps` then apply exactly as on a
 `percent_health` row (the same `finish` path in `sources/profiles.ts`): the percentage is of health, and the hit is then
 amped and mitigated by its damage type like any other hit. Example: 10% of 2500 max health = 250 per hit, 175 at 30% spirit
-resist; current at 40% health: 10% of 1000 = 100, 70 at 30% resist.
+resist; current at 40% health: 10% of 1000 = 100, 70 at 30% resist; missing at 40% health: 10% of 1500 = 150, 105 at 30%
+resist (0 at full health).
 
 **Executes (controller ruling).** An execute is an `instant` with `amountPctOfHealth: { percent: { const: 100 }, of: 'current' }`,
 `damageType: 'pure'`, `ignoresResist: true`, `ignoresAmps: true`, gated by a `context` condition (`source: 'targetHealthPct'`,
@@ -1031,3 +1054,38 @@ target the ability's own damage pushes under the threshold is not executed here 
 execute that is not a kill (Ira Domini, S9) is the same row with `percent` = the threshold prop and `of: 'max'`. In the fight (M38) target health is a fixed input, not reduced by the damage dealt, so each cast in the window
 counts the same execute (the model has no target death) and the ability's other rows of the same cast count too. Example:
 threshold 15%, target at 10% of 2500: 250, whatever the resist and amps; at 20%: nothing.
+
+## M53. Ability charges (AE6) (`fightDamage`, `fullComboDamage`; Charges, Ability Cooldown pages, gate rulings S5–S7)
+Wiki (Charges rev 197899, Ability Cooldown rev 236268 § Charged Abilities, Rapid Recharge 204521, Extra Charge 204452,
+Omnicharge Signet 245286; research in `docs/ability-pass/stage2-research.md` § 3): a charged ability holds up to its charge count;
+each cast spends one; while below the maximum it restores charges one at a time, each taking the ability's cooldown; after a cast
+the next charge can be used only once the time between charges has passed. No new damage formula: it decides how many casts
+an ability makes in a fight window and in the combo.
+- **Which abilities, and N.** N0 = `AbilityCharges` with the upgrades of the ability's tier (A6) and no stat scaling. When
+  N0 ≥ 1 the ability is charged and N = N0 + the `ability_charges` stat that applies to it (Extra Charge, Rapid Recharge, Cultist
+  Sacrifice), with or without a `max_charges` scale on the prop (abilities that become charged at an upgrade get bonus charges
+  once charged, S5); the scale itself is not read here, so nothing is counted twice. N0 = 0 or absent: not charged, no bonus
+  charges. Only whole charges count (⌊N⌋). An ability with one charge (Bounce Pad, Consecrating Grenade T3) casts as before.
+- **Event charges (S6).** An ability with `AbilityCooldown` ≤ 0 at its tier or an `AbilityChargesConditionally` prop (Jar of
+  Dead, Healing Needles, Card Trick) gains charges from events, not time: not charged here; it casts as M38 says.
+- **The gap.** `AbilityCooldownBetweenCharge` (0 when absent) is not reduced by cooldown reduction: the `charge_cooldown` scale
+  resolves to the base value (A14 narrowed). The recharge time is the row's cooldown, `AbilityCooldown` with A14 and every
+  cooldown reduction as before.
+- **Fight timeline (M38).** N charges at t = 0. The ability casts whenever it holds a charge and at least the gap has passed
+  since its own last cast; whenever it holds fewer than N, one recharge timer of one cooldown runs, and each time it ends one
+  charge returns (the next starts at once if still below N). Casts at or after T are outside the window. With N ≤ 1 the times
+  are exactly M38's 0, c, 2c, …. Example: N 2, gap 3, cooldown 10, 25 s: 0, 3, 10, 20 (four casts against three);
+  N 3, gap 5, cooldown 2: 0, 5, 10, 15 (the gap sets the rhythm). Every row of the ability, its channel locks (M49: one lock
+  per cast; the "cast only when it helps" choice still keeps or drops the ability as a whole), its zone coverage (M42: each cast
+  covers min(duration, stay), overlaps merged) and the ability-damage procs it triggers (M38) read these times; overlapping
+  casts of a DoT stack.
+- **Combo.** `fullComboDamage` counts ⌊N⌋ casts of a charged ability (its per-use sum × ⌊N⌋). An extra cast (M31: Refresher,
+  Echo Shard, Recharging Rush) still repeats one cast; M27/M34/M36 ability-damage procs still count one cast per qualifying
+  ability (their thresholds and counts are per cast and per combo as before).
+- **Sustained** (`sustainedPerSecond`) stays per-use ÷ cooldown: over a long fight charges restore one per cooldown.
+- **Item actives** are never charged here (only ability rows read charges).
+- **Not modelled:** Rapid Recharge's 30% cut of the time between charges (`CooldownBetweenChargeReduction`; an under-count for
+  abilities whose casts wait on the gap); charge refunds and resets; overlapping casts of one ability on the same target are
+  counted in full (a curation can say otherwise per ability).
+- Each charged row carries `charges: { count, gapSeconds }` in the report and a trace step "N charge(s), at least g s apart".
+  Tests: `packages/engine/test/charges.test.ts`.

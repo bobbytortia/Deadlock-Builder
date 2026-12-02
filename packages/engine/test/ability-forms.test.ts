@@ -181,6 +181,14 @@ describe('M52 percent-of-health hits and executes', () => {
     const ds = withRows([hit({ amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'HealthPct' }, of: 'current' } })]);
     expect(must(rowOf(ds, { health: 40, spiritResist: 30 })).perUse).toBeCloseTo(70, 9);
   });
+  it('missing (S10) at 40% health: 10% of (2500 − 1000) = 150; 30% spirit resist: 105; at full health: 0', () => {
+    const ds = withRows([hit({ amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'HealthPct' }, of: 'missing' } })]);
+    const r = must(rowOf(ds, { health: 40, spiritResist: 30 }));
+    expect(r.perHit.raw).toBeCloseTo(150, 9);
+    expect(r.perUse).toBeCloseTo(105, 9);
+    expect(must(rowOf(ds, { health: 100 })).perUse).toBeCloseTo(0, 9);
+    expect(must(rowOf(ds, { health: 0 })).perUse).toBeCloseTo(250, 9); // all of it missing: 10% of 2500
+  });
   it('amps apply as on a percent_health row: parried (+25% multiplicative) 250 × 1.25 = 312.5', () => {
     const ds = withRows([hit({ amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'HealthPct' }, of: 'max' } })]);
     expect(must(rowOf(ds, { conditions: { 'global.target_parried': true } })).perUse).toBeCloseTo(312.5, 9);

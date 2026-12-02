@@ -178,6 +178,8 @@ describe('M50–M52 forms (product, multipliers, healthScaling, amountPctOfHealt
     const good = cur([
       { ...row, amount: { product: [{ prop: 'DPS' }, { prop: 'AbilityChannelTime' }] }, multipliers: [{ pct: { const: 10 }, condition: `ability.${key}.low`, minTier: 3 }], healthScaling: { maxAmount: { prop: 'DPS' }, fromPct: { const: 100 }, toPct: { const: 30 } } },
       { ...row, id: 'execute', damageType: 'pure', ignoresResist: true, ignoresAmps: true, amount: { const: 0 }, amountPctOfHealth: { percent: { const: 100 }, of: 'current' }, condition: `ability.${key}.low` },
+      // S10: a percentage of missing health (Rake's missing-health part)
+      { ...row, id: 'missing', amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'DPS' }, of: 'missing' } },
     ], [{ kind: 'context', id: `ability.${key}.low`, label: 'Low', source: 'targetHealthPct', op: 'lte', threshold: { const: 20 } }]);
     expect(problems(key, good)).toEqual([]);
     expect(() => datasetWith({ [key]: good })).not.toThrow();

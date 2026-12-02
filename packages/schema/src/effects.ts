@@ -231,12 +231,13 @@ export const DamageProfile = z.discriminatedUnion('kind', [
      */
     healthScaling: z.object({ maxAmount: ValueRef, fromPct: ValueRef, toPct: ValueRef }).strict().optional(),
     /**
-     * M52 (AE10): the hit is `percent`% of the target's max health or current health (max × currentHealthPct / 100) instead of
+     * M52 (AE10): the hit is `percent`% of the target's max health, current health (max × currentHealthPct / 100) or missing
+     * health (`missing`, ruling S10: max × (1 − currentHealthPct / 100)) instead of
      * `amount` (then ignored; curations set it to `{ const: 0 }`); `hits` still multiplies. Amps, resist, `ignoresResist` and
      * `ignoresAmps` as on a `percent_health` row. An execute is this at 100% of current health, pure, gated by a context
      * condition on target health (M52). Ability rows only.
      */
-    amountPctOfHealth: z.object({ percent: ValueRef, of: z.enum(['max', 'current']) }).strict().optional(),
+    amountPctOfHealth: z.object({ percent: ValueRef, of: z.enum(['max', 'current', 'missing']) }).strict().optional(),
   }).refine((p) => p.healthScaling === undefined || p.amountPctOfHealth === undefined, {
     message: 'an instant cannot have both healthScaling and amountPctOfHealth',
   }),

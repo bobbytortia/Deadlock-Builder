@@ -110,7 +110,10 @@ export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Reso
         assumptions.push('A14');
         approximate = true;
       }
-    } else if (s.type === 'cooldown' || s.type === 'charge_cooldown') {
+    } else if (s.type === 'charge_cooldown') {
+      // M53 (S5): the gap between charges is not cut by cooldown reduction (Charges page); the base value is used. Only "faster
+      // time between charges" effects cut it (Rapid Recharge's 30%, not modelled, M53).
+    } else if (s.type === 'cooldown') {
       // ASSUMPTION(A14): × (1 − ability_cooldown_pct/100).
       if (ctx.cooldownPct !== 0) {
         t.mul(`Cooldown reduction ${ctx.cooldownPct}%`, 1 - (s.coef * ctx.cooldownPct) / 100, { sourceKey: owner.key, assumption: 'A14' });

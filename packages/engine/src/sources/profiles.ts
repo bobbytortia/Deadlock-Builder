@@ -147,11 +147,12 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
     case 'instant': {
       const tgt = env.input.target;
       if (p.amountPctOfHealth !== undefined) {
-        // M52: percent / 100 × (max health, or max × current health % / 100), in place of `amount` (not read); amps, resist,
-        // ignoresResist and ignoresAmps then apply exactly as on a percent_health row (the same `finish`)
+        // M52: percent / 100 × (max health, max × current health % / 100, or (S10) max × (1 − current health % / 100) missing),
+        // in place of `amount` (not read); amps, resist, ignoresResist and ignoresAmps then apply exactly as on a percent_health
+        // row (the same `finish`)
         const pct = val(p.amountPctOfHealth.percent);
         const of = p.amountPctOfHealth.of;
-        const base = of === 'max' ? tgt.maxHealth : (tgt.maxHealth * tgt.currentHealthPct) / 100;
+        const base = of === 'max' ? tgt.maxHealth : of === 'current' ? (tgt.maxHealth * tgt.currentHealthPct) / 100 : tgt.maxHealth * (1 - tgt.currentHealthPct / 100);
         trace = new Trace(`${round4(pct)}% of ${of} health (${round4(base)}) (M52)`, (pct / 100) * base, { sourceKey: o.key, citation: 'spirit_power' });
       } else {
         const amount0 = val(p.amount);

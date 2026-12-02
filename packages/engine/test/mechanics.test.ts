@@ -624,7 +624,8 @@ describe('M31 combo second cast (E20)', () => {
   });
   it('charged filter (Recharging Rush): only abilities with charges recast', () => {
     const ds = refresher({ kind: 'charged' }, [], 2);
-    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(230, 9); // Sleep Dagger has charges
+    // Sleep Dagger has 2 charges: cast twice in the combo (M53) and recast once by the item: 2 × 65 + 100 + 65 = 295
+    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(295, 9);
     expect(go(refresher({ kind: 'charged' }), true).summary.fullComboDamage).toBeCloseTo(165, 9); // none have charges: no extra
   });
 });

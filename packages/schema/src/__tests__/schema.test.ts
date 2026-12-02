@@ -309,7 +309,9 @@ describe('ability pass Stage 2 forms (M50–M52)', () => {
     const ph = { percent: { prop: 'HealthPct' }, of: 'current' };
     expect(DamageProfile.parse({ ...hit, healthScaling: hs })).toMatchObject({ healthScaling: hs });
     expect(DamageProfile.parse({ ...hit, amountPctOfHealth: ph })).toMatchObject({ amountPctOfHealth: ph });
-    expect(DamageProfile.safeParse({ ...hit, amountPctOfHealth: { ...ph, of: 'missing' } }).success).toBe(false);
+    // S10: `missing` = max × (1 − current % / 100); any other basis fails
+    expect(DamageProfile.parse({ ...hit, amountPctOfHealth: { ...ph, of: 'missing' } })).toMatchObject({ amountPctOfHealth: { of: 'missing' } });
+    expect(DamageProfile.safeParse({ ...hit, amountPctOfHealth: { ...ph, of: 'lost' } }).success).toBe(false);
     expect(DamageProfile.safeParse({ ...hit, healthScaling: { ...hs, extra: 1 } }).success).toBe(false);
     const both = DamageProfile.safeParse({ ...hit, healthScaling: hs, amountPctOfHealth: ph });
     expect(both.success).toBe(false);

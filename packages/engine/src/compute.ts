@@ -167,6 +167,37 @@ export interface FightMeta {
   channels: Map<string, number>;
   /** M49: each extra-cast row (M31) by source id: its per-use damage by the ability it repeats (the shares sum to its perUse). */
   extraCastShares: Map<string, Map<string, number>>;
+  /** M53: the charges of each time-charged ability (by ability key): count with bonus charges, and the gap between casts. */
+  charges: Map<string, Charges>;
+}
+
+/** M53: an ability's charges. `count` may be fractional (a bound's ceiling); only its whole charges count. */
+export interface Charges {
+  count: number;
+  gapSeconds: number;
+}
+
+/** M53: the whole charges of a count (at least 1: an uncharged ability casts once). */
+export const wholeCharges = (count: number | undefined): number => (count === undefined ? 1 : Math.max(1, Math.floor(count + 1e-9)));
+
+/** Is the prop on the owner, at its base or as an upgrade delta of any tier? */
+const hasPropAnywhere = (o: Owner, key: string): boolean => key in o.props || o.upgrades.some((u) => key in u.deltas);
+
+/**
+ * M53 (gate rulings S5, S6): the charges of an ability at its tier, or null when it does not use time charges.
+ * N0 = AbilityCharges with the upgrades of its tier (A6) and no stat scaling; N = N0 + ability_charges when N0 ≥ 1 (with or
+ * without a max_charges scale on the prop: the scale is not read here, so nothing is counted twice), else not charged.
+ * Event-charged abilities (AbilityCooldown ≤ 0, or an AbilityChargesConditionally prop) are not charged here.
+ * The gap is AbilityCooldownBetweenCharge (0 if absent), not cut by cooldown reduction (the charge_cooldown scale is not applied).
+ */
+function chargesOf(o: Owner, ctx: Env['ctx']): Charges | null {
+  if (o.kind !== 'ability' || !hasPropAnywhere(o, 'AbilityCharges')) return null;
+  if (hasPropAnywhere(o, 'AbilityChargesConditionally')) return null; // S6: charges from events
+  if (!(applyUpgrades(o, 'AbilityCooldown').base > 0)) return null; // S6: no time recharge
+  const n0 = applyUpgrades(o, 'AbilityCharges').base;
+  if (!(n0 >= 1)) return null;
+  const gap = hasPropAnywhere(o, 'AbilityCooldownBetweenCharge') ? resolveValue(o, { prop: 'AbilityCooldownBetweenCharge' }, ctx).value : 0;
+  return { count: n0 + ctx.charges, gapSeconds: Math.max(0, gap) };
 }
 
 export interface CoreResult {
@@ -268,7 +299,7 @@ function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] 
 
 export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
   const sh = opts.shared;
-  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map() };
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map(), charges: new Map() };
   let input: BuildInput;
   let tooMany = false;
   if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
@@ -510,6 +541,18 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     x.trace = [...x.trace, { label: 'Negative damage clamped to 0', op: 'set', operand: 0, result: 0, sourceKey: x.origin.key, citation: null, assumption: null }];
     warnings.push({ code: 'negative_damage_clamped', message: `${x.label}: damage resolved below 0 and was set to 0.` });
   }
+  // M53: the charges of each time-charged ability, on its rows (the fight's cast times and the combo read them)
+  for (const o of abilityOwners) {
+    const ch = chargesOf(o, abilityCtx.get(o) ?? ctx);
+    if (ch === null) continue;
+    meta.charges.set(o.key, ch);
+    const step = { label: `${round4(ch.count)} charge(s), at least ${round4(ch.gapSeconds)} s apart; one restored per cooldown (M53)`, op: 'set' as const, operand: ch.count, result: ch.count, sourceKey: o.key, citation: null, assumption: null };
+    for (const x of sources) {
+      if (x.origin.kind !== 'ability' || x.origin.key !== o.key) continue;
+      x.charges = { count: ch.count, gapSeconds: ch.gapSeconds };
+      x.trace = [...x.trace, step];
+    }
+  }
   // M22: the triggering hit for `amountPctOfHit`: weapon bullet, light melee, and the ability hit. An item with an
   // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
   const baseBullet = hero.weapon.bulletDamage + hero.perBoon.bulletDamage * input.boons; // M3 baseBullet
@@ -659,7 +702,8 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     }
   }
   for (const s of sources) {
-    if (s.origin.kind === 'ability') combo += s.perUse ?? 0;
+    // M53: an ability with N charges is cast N times in the combo
+    if (s.origin.kind === 'ability') combo += (s.perUse ?? 0) * wholeCharges(meta.charges.get(s.origin.key)?.count);
     else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += procCount.has(s.id) ? s.perUse ?? 0 : s.perHit.final;
     // M15: item damage rows (instant, dot, pulse, percent_health) add their perUse once; build-ups add nothing
     else if (s.origin.kind === 'item' && !viaTrigger.has(s.id) && (s.profileKind === 'instant' || s.profileKind === 'dot' || s.profileKind === 'pulse' || s.profileKind === 'percent_health')) combo += s.perUse ?? 0;

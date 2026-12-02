@@ -26,6 +26,10 @@ export { heroAsTarget } from './lane.ts';
 /** M38's time-averaged stack count of a ramp (used by the optimiser's always-on view). */
 export { averageRampStacks } from './fight.ts';
 
+/** M38 / M53: the cast times of a row in a fight window, with its ability's charges (used by the optimiser's bound, M40.7). */
+export { castTimes as abilityCastTimes } from './fight.ts';
+export type { Charges } from './compute.ts';
+
 /** M43 (A135): a fight row's delivery class and its weight under a build type (shared by the measure and the optimiser's bound). */
 export { deliveryOf, deliveryWeight } from './delivery.ts';
 export type { Delivery } from './delivery.ts';

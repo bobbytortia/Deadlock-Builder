@@ -3,7 +3,7 @@ import { dpRoom, lpRoom } from '../src/index.ts';
 import type { Room } from '../src/index.ts';
 import { loadDataset } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
-import { FORMS_HERO, withAbilityForms } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, withAbilityForms, withChargedForms } from './abilityForms.ts';
 
 const ds = loadDataset();
 
@@ -106,6 +106,29 @@ describe('M50–M52: the bound with products, percent bonuses, health scaling an
     const healths = [100, 60, 45, 30, 25, 20, 10];
     for (const [seed, damage] of [[20261210, 'any'], [20261211, 'spirit']] as const) {
       const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [FORMS_HERO], damage, measures: ['fight', 'combo'], healths });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M53: the bound with ability charges', () => {
+  it('is at least the brute-force optimum for a synthetic hero with a charged instant, channel and zone, each build type', { timeout: 180_000 }, () => {
+    // Extra Charge always in the pool (bonus charges); random souls and items move cooldown reduction, duration and spirit power
+    const data = withChargedForms(ds);
+    for (const [seed, damage] of [[20261212, 'any'], [20261213, 'spirit'], [20261214, 'gun']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [CHARGES_HERO], always: ['upgrade_extra_charge'], damage, measures: ['fight', 'fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+  it('is at least the brute-force optimum for real charged heroes with Extra Charge and Rapid Recharge in the pool', { timeout: 180_000 }, () => {
+    const heroes = ['hero_gigawatt', 'hero_forge', 'hero_unicorn', 'hero_inferno', 'hero_shiv', 'hero_punkgoat'];
+    for (const [seed, damage] of [[20261215, 'any'], [20261216, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 6000, soulsMax: 16000, heroes, always: ['upgrade_extra_charge', 'upgrade_rapid_recharge'], damage, measures: ['fight', 'combo'] });
       expect(res.violations).toEqual([]);
       expect(res.problems).toBe(4);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);

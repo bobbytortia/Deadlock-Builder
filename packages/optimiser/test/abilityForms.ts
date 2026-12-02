@@ -75,3 +75,62 @@ export function withAbilityForms(ds: Dataset): Dataset {
   });
   return out;
 }
+
+/**
+ * Ability pass Stage 2, Task 3 (M53): a copy of the dataset where Pocket's first three abilities use charges, for the M40 bound
+ * tests. Synthetic props and rows, chosen so the charges matter in a 10–30 s window:
+ * - Barrage (slot 1): its own instant row; `AbilityCharges` 2 (`max_charges` scale) +1 at T2, `AbilityCooldownBetweenCharge` 2.
+ * - Plasma Flux (slot 2): a channel dot (`channel: true`, the weapon is locked while it runs) of `BeamDPS` (30 + 0.3 SP) for
+ *   `ChannelTime` (2 s, duration scale); charged only from T1 (`AbilityCharges` +2 as an upgrade delta, no `max_charges` scale,
+ *   as Flame Dash), gap 4 from T1.
+ * - Pulse (slot 3): a zone dot (`AreaDPS` 40 + 0.5 SP for `AreaDuration` 6 s, duration scale) and an instant (`Damage`) whose
+ *   +50% bonus is gated by a zone toggle (default on) that this ability owns; `AbilityCharges` 3 (`max_charges`), gap 1.
+ */
+export const CHARGES_HERO = 'hero_synth';
+
+const charges = (base: number, scaled: boolean): Prop => ({
+  key: 'AbilityCharges', unit: 'count', label: null, cardType: null, conditional: false,
+  value: { base, scales: scaled ? [{ type: 'max_charges', coef: 1, multiply: false }] : [] },
+});
+const gap = (base: number): Prop => ({
+  key: 'AbilityCooldownBetweenCharge', unit: 'seconds', label: null, cardType: null, conditional: false,
+  value: { base, scales: [{ type: 'charge_cooldown', coef: 1, multiply: false }] },
+});
+const scaled = (key: string, base: number, type: 'duration' | 'spirit', coef: number): Prop => ({
+  key, unit: 'flat', label: null, cardType: null, conditional: false, value: { base, scales: [{ type, coef, multiply: false }] },
+});
+
+export function withChargedForms(ds: Dataset): Dataset {
+  let out = mapAbility(ds, 'synth_barrage', (a) => {
+    a.props = { ...a.props, AbilityCharges: charges(2, true), AbilityCooldownBetweenCharge: gap(2) };
+    a.upgrades[1]!.deltas.AbilityCharges = { op: 'add', value: 1, scales: [] };
+  });
+  out = mapAbility(out, 'synth_plasma_flux', (a) => {
+    a.props = { ...a.props, BeamDPS: scaled('BeamDPS', 30, 'spirit', 0.3), ChannelTime: scaled('ChannelTime', 2, 'duration', 1) };
+    a.upgrades[0]!.deltas.AbilityCharges = { op: 'add', value: 2, scales: [] };
+    a.upgrades[0]!.deltas.AbilityCooldownBetweenCharge = { op: 'add', value: 4, scales: [] };
+    a.damage = [{
+      ...common, id: 'beam', label: 'Beam', damageType: 'spirit', condition: null, kind: 'dot', channel: true,
+      dps: { prop: 'BeamDPS' }, duration: { prop: 'ChannelTime' }, tickInterval: null,
+    } as DamageProfile];
+  });
+  out = mapAbility(out, 'synth_pulse', (a) => {
+    const zone = `ability.${a.key}.in_area`;
+    a.props = {
+      ...a.props, AbilityCharges: charges(3, true), AbilityCooldownBetweenCharge: gap(1),
+      AreaDPS: scaled('AreaDPS', 40, 'spirit', 0.5), AreaDuration: scaled('AreaDuration', 6, 'duration', 1),
+    };
+    a.conditions = [{ kind: 'toggle', id: zone, label: 'Target stands in the area', default: true, zone: true } as ConditionDef];
+    a.damage = [
+      {
+        ...common, id: 'area', label: 'Area', damageType: 'spirit', condition: null, kind: 'dot', zone: true,
+        dps: { prop: 'AreaDPS' }, duration: { prop: 'AreaDuration' }, tickInterval: null,
+      } as DamageProfile,
+      {
+        ...common, id: 'damage', label: 'Damage', damageType: 'spirit', condition: null, kind: 'instant', amount: { prop: 'Damage' },
+        hits: { const: 1 }, multipliers: [{ pct: { const: 50 }, condition: zone, minTier: 0 }],
+      } as DamageProfile,
+    ];
+  });
+  return out;
+}

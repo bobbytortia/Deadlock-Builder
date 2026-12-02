@@ -9,7 +9,7 @@
  * damage rows. The rows are combined by measure-specific envelopes that are monotone in every ingredient (M40.6–M40.8), the
  * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9).
  */
-import { computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
+import { abilityCastTimes, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, StatKey, ValueRef } from '@dbm/schema';
 import type { Problem } from './types.ts';
 
@@ -357,6 +357,8 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
     }
     if ('AbilityCooldown' in o.props) okScale(o, 'AbilityCooldown', 'cooldown', false);
     if ('AbilityChargeUpTime' in o.props) okScale(o, 'AbilityChargeUpTime', 'cooldown', false);
+    // M53: the gap between charges shortens or stays as the stats rise (no spirit growth, no duration or charge scale)
+    if ('upgrades' in o && ('AbilityCooldownBetweenCharge' in o.props || o.upgrades.some((u) => 'AbilityCooldownBetweenCharge' in u.deltas))) okScale(o, 'AbilityCooldownBetweenCharge', 'cooldown', false);
     // M37: a refreshing build-up is bounded by its triggered row's per-second damage, which must not fall as duration grows
     for (const p of ps) {
       if (p.kind !== 'build_up' || p.refreshOnHit !== true) continue;
@@ -771,11 +773,17 @@ function castCount(cooldown: number | null, seconds: number): number {
   return Math.min(10000, Math.ceil(seconds / cooldown - 1e-9));
 }
 
-function castTimes(cooldown: number | null, seconds: number): number[] {
-  const n = castCount(cooldown, seconds);
-  if (cooldown === null || !(cooldown > 0) || !Number.isFinite(cooldown)) return n > 0 ? [0] : [];
-  return Array.from({ length: n }, (_, i) => i * cooldown);
-}
+/**
+ * M38 / M53: a row's cast times, the engine's own function (an ability row's charges included). M40.7: the k-th cast time never
+ * comes later with more charges, a shorter cooldown or a shorter gap (a max-plus recursion in them), so at the node's ceilings
+ * (bonus charges at their ceiling, cooldown at its smallest; the gap is not cut by cooldown reduction) every cast comes no later
+ * and there are at least as many casts in the window as in any completion.
+ */
+const castTimes = (r: Pick<DamageSourceResult, 'cooldownSeconds' | 'charges'>, seconds: number): number[] =>
+  abilityCastTimes(r.cooldownSeconds, seconds, r.charges ?? null);
+
+/** M53: the whole charges of a count (at least 1), as the engine's combo counts them. */
+const wholeCharges = (count: number | undefined): number => (count === undefined ? 1 : Math.max(1, Math.floor(count + 1e-9)));
 
 /** M38 fireSeconds, for a magazine of `clip` rounds at `rps` (no M35 limited rounds: excluded by M40.1). */
 function fireSeconds(rps: number, clip: number, reload: number, seconds: number): number {
@@ -825,8 +833,12 @@ export function pageChainRateCeil(hps: number, chancePct: number, cd: number): n
 // ───────────────────────── node evaluation ─────────────────────────
 
 interface AbilityView {
-  /** Per ability index, per tier: combo per-use sum, fight cast envelope, largest single hit after amps, cast count, slot. */
+  /**
+   * Per ability index, per tier: per-use sum (one cast: what an extra cast repeats), combo sum (one cast per charge, M53), fight
+   * cast envelope, largest single hit after amps, cast count in the window (M53 charges included), slot.
+   */
   perUse: Array<Map<Tier, number>>;
+  combo: Array<Map<Tier, number>>;
   fight: Array<Map<Tier, number>>;
   maxHit: Array<Map<Tier, number>>;
   casts: Array<Map<Tier, number>>;
@@ -1032,6 +1044,7 @@ class Evaluator {
     const n = prep.abilities.length;
     const view: AbilityView = {
       perUse: Array.from({ length: n }, () => new Map()),
+      combo: Array.from({ length: n }, () => new Map()),
       fight: Array.from({ length: n }, () => new Map()),
       maxHit: Array.from({ length: n }, () => new Map()),
       casts: Array.from({ length: n }, () => new Map()),
@@ -1048,7 +1061,9 @@ class Evaluator {
         let f = 0;
         let mh = 0;
         let cd: number | null = null;
+        let charges: DamageSourceResult['charges'];
         for (const r of rows) {
+          charges ??= r.charges;
           pu += Math.max(0, r.perUse ?? 0);
           // M43: each ability row at its build-type weight, so the tier maximisation runs on the weighted sums
           const p = a.damage.find((q) => `${a.key}.${q.id}` === r.id) as DamageProfile | undefined;
@@ -1057,9 +1072,11 @@ class Evaluator {
           if (cd === null && r.cooldownSeconds !== null) cd = r.cooldownSeconds;
         }
         view.perUse[i]!.set(t, pu);
+        // M53: the combo casts an ability once per charge; the count at the node's bonus-charge ceiling is ≥ every completion's
+        view.combo[i]!.set(t, pu * wholeCharges(charges?.count));
         view.fight[i]!.set(t, f);
         view.maxHit[i]!.set(t, mh);
-        view.casts[i]!.set(t, castCount(cd, this.T));
+        view.casts[i]!.set(t, this.T > 0 ? castTimes({ cooldownSeconds: cd, charges }, this.T).length : 0);
       });
     });
     return view;
@@ -1096,7 +1113,7 @@ class Evaluator {
     const kind = this.prep.problem.req.measure.kind;
     const w = this.weapon;
     if (kind === 'weapon') return w?.sustainedPerSecond ?? 0; // M40.6: M4 is monotone in every ingredient
-    if (kind === 'combo') return this.bestTierSum(this.ab.perUse);
+    if (kind === 'combo') return this.bestTierSum(this.ab.combo);
     const pellets = this.prep.hero.weapon.hitOnceAcrossAllBullets ? 1 : this.prep.hero.weapon.bulletsPerShot;
     const weaponFight = this.weight('weapon', null) > 0 ? (w?.perHit.final ?? 0) * pellets * this.aMax : 0; // M40.7, M43
     return weaponFight + this.bestTierSum(this.ab.fight);
@@ -1121,7 +1138,7 @@ class Evaluator {
       if (steady && !zone) rho = r.perSecond;
     }
     let total = 0;
-    for (const t of castTimes(r.cooldownSeconds, T)) total += Math.min(perUse, rho * (T - t));
+    for (const t of castTimes(r, T)) total += Math.min(perUse, rho * (T - t));
     return total;
   }
 

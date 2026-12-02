@@ -9,7 +9,7 @@ import { Dataset as DatasetSchema } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, optimise, pageChainRateCeil, phase2, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
-import { FORMS_HERO, mapAbility, withAbilityForms } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, mapAbility, withAbilityForms, withChargedForms } from './abilityForms.ts';
 
 const ds = loadDataset();
 const NONE: Scored['abilities'] = ['locked', 'locked', 'locked', 'locked'];
@@ -395,5 +395,80 @@ describe('M50–M52: products, percent bonuses, health scaling, percent-of-healt
       expect(prep.ok).toBe(false);
       expect(prep.reasons.join('\n')).toContain(`${TESLA}`);
     });
+  });
+});
+
+describe('M53: ability charges (more charges and more cooldown reduction only add casts)', () => {
+  const data = withChargedForms(ds);
+  const EXTRA = 'upgrade_extra_charge';
+  const RAPID = 'upgrade_rapid_recharge';
+  const POOL = [EXTRA, RAPID, CDR, 'upgrade_improved_spirit', 'upgrade_imbued_duration_extender'];
+  const specs: MeasureSpec[] = [
+    { kind: 'combo' }, { kind: 'fight', windowSeconds: 10 }, { kind: 'fight', windowSeconds: 20, damage: 'spirit' }, { kind: 'fight', windowSeconds: 30, damage: 'gun' },
+  ];
+
+  it('the synthetic dataset is valid data, and the charges change the numbers (so the checks below test them)', () => {
+    expect(() => DatasetSchema.parse(data)).not.toThrow();
+    const p = restricted(data, { heroKey: CHARGES_HERO, souls: 9000, measure: { kind: 'combo' } }, POOL);
+    const input = (items: string[]) => toInput(p, items, [3, 3, 3, 3]);
+    const rows = computeBuild(data, input([EXTRA])).sources;
+    expect(rows.find((s) => s.id === 'synth_barrage.damage_per_projectile')?.charges).toEqual({ count: 4, gapSeconds: 2 });
+    expect(rows.find((s) => s.id === 'synth_plasma_flux.beam')?.charges).toEqual({ count: 3, gapSeconds: 4 });
+    expect(rows.find((s) => s.id === 'synth_pulse.area')?.charges).toEqual({ count: 4, gapSeconds: 1 });
+    // more charges: a larger combo and fight
+    expect(computeBuild(data, input([EXTRA])).summary.fullComboDamage).toBeGreaterThan(computeBuild(data, input([])).summary.fullComboDamage);
+    expect(fightDamage(data, input([EXTRA]), 10, 'spirit').total).toBeGreaterThan(fightDamage(data, input([]), 10, 'spirit').total);
+    // and than the same hero without charges
+    expect(computeBuild(data, input([])).summary.fullComboDamage).toBeGreaterThan(computeBuild(ds, input([])).summary.fullComboDamage);
+  });
+
+  for (const souls of [9000, 16000]) {
+    it(`synthetic charged hero (instant, channel, zone): bound >= brute force at ${souls} souls, combo and fight (any / spirit / gun)`, { timeout: 300_000 }, () => {
+      for (const spec of specs) {
+        const p0 = buildProblem(data, req({ heroKey: CHARGES_HERO, souls, measure: spec }));
+        if ('status' in p0) throw new Error(p0.reason);
+        const p: Problem = { ...p0, candidates: p0.candidates.filter((c) => [...POOL, TESLA].includes(c.key)) };
+        expect(p.candidates.length).toBeGreaterThanOrEqual(4);
+        const prep = prepareBound(data, p);
+        expect(prep.reasons).toEqual([]);
+        for (const partial of [[], [EXTRA], [CDR], [RAPID]]) {
+          if (!partial.every((k) => p.candidates.some((c) => c.key === k))) continue;
+          const truth = truthOver(data, p, partial);
+          if (truth === -Infinity) continue;
+          const ub = boundWith(prep, partial, compatible(p, partial));
+          expect(Number.isFinite(ub), `${souls} ${spec.kind}: a finite bound`).toBe(true);
+          atLeast(ub, truth);
+        }
+      }
+    });
+  }
+
+  for (const hero of ['hero_gigawatt', 'hero_forge']) {
+    it(`${hero} (real charged abilities: Lightning Ball, Mini Turret): bound >= brute force with charge items in the pool`, { timeout: 300_000 }, () => {
+      for (const spec of specs) {
+        const p0 = buildProblem(ds, req({ heroKey: hero, souls: 12000, measure: spec }));
+        if ('status' in p0) throw new Error(p0.reason);
+        const p: Problem = { ...p0, candidates: p0.candidates.filter((c) => [...POOL, TESLA].includes(c.key)) };
+        const prep = prepareBound(ds, p);
+        expect(prep.reasons).toEqual([]);
+        for (const partial of [[], [EXTRA], [RAPID]]) {
+          if (!partial.every((k) => p.candidates.some((c) => c.key === k))) continue;
+          const truth = truthOver(ds, p, partial);
+          if (truth === -Infinity) continue;
+          atLeast(boundWith(prep, partial, compatible(p, partial)), truth);
+        }
+      }
+    });
+  }
+
+  it('M40.1: a gap between charges that grows with spirit power fails the precondition (more spirit power, fewer casts)', () => {
+    const d = mapAbility(data, 'synth_barrage', (a) => {
+      a.props.AbilityCooldownBetweenCharge = { ...a.props.AbilityCooldownBetweenCharge!, value: { base: 2, scales: [{ type: 'spirit', coef: 0.05, multiply: false }] } };
+    });
+    const p = restricted(d, { heroKey: CHARGES_HERO, souls: 9000, measure: { kind: 'fight', windowSeconds: 10 } }, [CDR]);
+    const prep = prepareBound(d, p);
+    expect(prep.ok).toBe(false);
+    expect(prep.reasons.join('\n')).toContain('synth_barrage.AbilityCooldownBetweenCharge');
+    expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
   });
 });

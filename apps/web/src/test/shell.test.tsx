@@ -153,6 +153,29 @@ describe('wordmark home link', () => {
     }
   });
 
+  it('an empty hash (Forward to the bare address) returns to the home page', () => {
+    vi.useFakeTimers();
+    try {
+      render(<AppShell load={load} />);
+      fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(location.hash).toMatch(/^#b=/);
+      history.replaceState(null, '', '/');
+      act(() => {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(screen.getByRole('heading', { level: 1, name: /Deadlock\s*Build Maker/ })).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(location.hash).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a ctrl-click is left to the browser and changes nothing', () => {
     pickHaze();
     const ev = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 });

@@ -86,6 +86,11 @@ function Loaded({ idx }: { idx: DatasetIndex }) {
       heroFromHash.current = null;
       toast(r.message);
       dispatch({ type: 'replace', state: initialApp() });
+    } else {
+      // An empty hash (Forward to the bare address, or cleared by hand) is the home page.
+      heroFromHash.current = null;
+      setNotice(null);
+      dispatch({ type: 'replace', state: initialApp() });
     }
   };
   useEffect(() => {

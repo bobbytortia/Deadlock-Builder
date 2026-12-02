@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { makeFixture } from '@fixture';
@@ -79,6 +79,112 @@ describe('app shell', () => {
     expect(build).toHaveAttribute('aria-selected', 'true');
     expect(build).toHaveFocus();
     expect(screen.getByRole('region', { name: 'Abilities' })).toBeVisible();
+  });
+});
+
+describe('wordmark home link', () => {
+  const home = () => screen.getByRole('link', { name: 'Deadlock Build Maker home' });
+  const load = { status: 'ready' as const, dataset: makeFixture() };
+
+  it('is a link to the bare address, also while loading', () => {
+    const { unmount } = render(<AppShell load={{ status: 'loading' }} />);
+    expect(home()).toHaveAttribute('href', '/');
+    unmount();
+    history.replaceState(null, '', '/app/?x=1#b=abc');
+    render(<AppShell load={{ status: 'loading' }} />);
+    expect(home().getAttribute('href')).toBe('/app/?x=1');
+  });
+
+  it('returns to the home page from a build', () => {
+    pickHaze();
+    expect(screen.queryByRole('region', { name: 'Hero picker' })).not.toBeInTheDocument();
+    fireEvent.click(home());
+    expect(screen.getByRole('heading', { level: 1, name: /Deadlock\s*Build Maker/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hero picker' })).toBeInTheDocument();
+    expect(location.hash).toBe('');
+  });
+
+  it('returns to the home page from Compare', () => {
+    pickHaze();
+    fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+    fireEvent.click(home());
+    expect(screen.getByRole('region', { name: 'Hero picker' })).toBeInTheDocument();
+  });
+
+  it('on the home page it only scrolls to the top', () => {
+    render(<AppShell load={load} />);
+    const push = vi.spyOn(history, 'pushState');
+    fireEvent.click(home());
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByRole('region', { name: 'Hero picker' })).toBeInTheDocument();
+    push.mockRestore();
+  });
+
+  it('Back restores the build: the state is flushed to the URL before the push', () => {
+    vi.useFakeTimers();
+    try {
+      render(<AppShell load={load} />);
+      fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Tesla Bullets/ }));
+      expect(location.hash).toBe(''); // still inside the 300 ms debounce
+      const replace = vi.spyOn(history, 'replaceState');
+      const push = vi.spyOn(history, 'pushState');
+      fireEvent.click(home());
+      expect(replace.mock.calls[0]![2]).toMatch(/^#b=/);
+      expect(push).toHaveBeenCalledWith(null, '', '/');
+      expect(replace.mock.invocationCallOrder[0]!).toBeLessThan(push.mock.invocationCallOrder[0]!);
+      const buildHash = replace.mock.calls[0]![2] as string;
+      replace.mockRestore();
+      push.mockRestore();
+      // The debounced sync must not write anything over the home page.
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(location.hash).toBe('');
+      expect(screen.getByRole('region', { name: 'Hero picker' })).toBeInTheDocument();
+      // Back: set the previous hash and fire hashchange, as the browser would.
+      history.replaceState(null, '', buildHash);
+      act(() => {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(within(screen.getByTestId('slot-0')).getByText('Tesla Bullets')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('an empty hash (Forward to the bare address) returns to the home page', () => {
+    vi.useFakeTimers();
+    try {
+      render(<AppShell load={load} />);
+      fireEvent.click(screen.getByRole('button', { name: /Haze/ }));
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(location.hash).toMatch(/^#b=/);
+      history.replaceState(null, '', '/');
+      act(() => {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(screen.getByRole('heading', { level: 1, name: /Deadlock\s*Build Maker/ })).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(location.hash).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a ctrl-click is left to the browser and changes nothing', () => {
+    pickHaze();
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 });
+    act(() => {
+      home().dispatchEvent(ev);
+    });
+    expect(ev.defaultPrevented).toBe(false);
+    expect(screen.queryByRole('region', { name: 'Hero picker' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Abilities' })).toBeInTheDocument();
   });
 });
 

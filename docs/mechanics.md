@@ -1026,6 +1026,8 @@ resist; current at 40% health: 10% of 1000 = 100, 70 at 30% resist.
 `op: 'lte'`, threshold = the ability's threshold prop, resolved with zero spirit power as every context threshold, M14). It
 deals the target's current health once per cast (`hits` 1). At the default target health of 100% the condition is off, so
 the row does not exist and every number is unchanged; it counts only when the user sets target health at or below the
-threshold. In the fight (M38) target health is a fixed input, not reduced by the damage dealt, so each cast in the window
+threshold. The gate reads the input target health before the cast's hits land; the pages check it after the hit, so a
+target the ability's own damage pushes under the threshold is not executed here (an under-count, gate ruling S9). An
+execute that is not a kill (Ira Domini, S9) is the same row with `percent` = the threshold prop and `of: 'max'`. In the fight (M38) target health is a fixed input, not reduced by the damage dealt, so each cast in the window
 counts the same execute (the model has no target death) and the ability's other rows of the same cast count too. Example:
 threshold 15%, target at 10% of 2500: 250, whatever the resist and amps; at 20%: nothing.

@@ -696,7 +696,7 @@ describe('Best build: abilities that are not counted', () => {
       </ToastProvider>,
     );
   }
-  const TAIL = "damage isn't modelled, so spirit items score lower than they should for this hero.";
+  const TAIL = "effects aren't modelled yet, so this hero's builds may be scored lower than they should.";
 
   it('lists exactly the unmodelled abilities, joined with "and", ignoring no_damage', () => {
     expect(heroAbilities.length).toBeGreaterThanOrEqual(3);

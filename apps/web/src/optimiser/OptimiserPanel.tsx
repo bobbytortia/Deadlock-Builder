@@ -150,7 +150,7 @@ export default function OptimiserPanel({ hero, left, opt, onOptChange, onOpen, m
         ) : null}
         {uncounted.length ? (
           <p className={css.note}>
-            Not counted yet: {uncountedList}. {uncounted.length > 1 ? 'Their' : 'Its'} damage isn&apos;t modelled, so spirit items score lower than they should for this hero.
+            Not counted yet: {uncountedList}. {uncounted.length > 1 ? 'Their' : 'Its'} effects aren&apos;t modelled yet, so this hero&apos;s builds may be scored lower than they should.
           </p>
         ) : null}
       </Panel>

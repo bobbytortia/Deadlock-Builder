@@ -115,6 +115,23 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
   const traceFor = (label: string, amount: number, from: Resolved | undefined): Trace =>
     from ? Trace.from(from.trace, amount) : new Trace(label, amount, { sourceKey: o.key });
 
+  /**
+   * M51: the row's percent bonuses: each entry whose tier is reached and whose condition is on multiplies the scaled amount by
+   * (1 + pct / 100), before amps and mitigation. `k` is their product (1 with none); `apply` adds one trace step per entry.
+   * Called after the amount's own ref is resolved (the amount's trace is read from `rs[0]`).
+   */
+  const pctBonus = (): { k: number; apply: (t: Trace) => void } => {
+    const steps: Array<[string, number]> = [];
+    let k = 1;
+    for (const m of p.multipliers ?? []) {
+      if (m.minTier > o.state || !isOn(m.condition)) continue;
+      const pct = val(m.pct);
+      k *= 1 + pct / 100;
+      steps.push([`Percent bonus ${pct >= 0 ? '+' : ''}${round4(pct)}%${m.condition === null ? '' : ` (${m.condition})`} (M51)`, 1 + pct / 100]);
+    }
+    return { k, apply: (t) => { for (const [label, f] of steps) t.mul(label, f, { sourceKey: o.key, citation: 'scaling' }); } };
+  };
+
   let perHit = { raw: 0, afterAmps: 0, final: 0 };
   let hitsPerUse: number | null = null;
   let perUse: number | null = null;
@@ -128,9 +145,30 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
 
   switch (p.kind) {
     case 'instant': {
-      const amount = val(p.amount);
+      const tgt = env.input.target;
+      if (p.amountPctOfHealth !== undefined) {
+        // M52: percent / 100 × (max health, or max × current health % / 100), in place of `amount` (not read); amps, resist,
+        // ignoresResist and ignoresAmps then apply exactly as on a percent_health row (the same `finish`)
+        const pct = val(p.amountPctOfHealth.percent);
+        const of = p.amountPctOfHealth.of;
+        const base = of === 'max' ? tgt.maxHealth : (tgt.maxHealth * tgt.currentHealthPct) / 100;
+        trace = new Trace(`${round4(pct)}% of ${of} health (${round4(base)}) (M52)`, (pct / 100) * base, { sourceKey: o.key, citation: 'spirit_power' });
+      } else {
+        const amount0 = val(p.amount);
+        trace = traceFor(p.label, amount0, rs[0]);
+        if (p.healthScaling !== undefined) {
+          // M51 (AE8): `amount` at target health % ≥ fromPct, `maxAmount` at ≤ toPct, linear in between
+          const max = val(p.healthScaling.maxAmount);
+          const from = val(p.healthScaling.fromPct);
+          const to = val(p.healthScaling.toPct);
+          const h = tgt.currentHealthPct;
+          const frac = h >= from ? 0 : h <= to ? 1 : (from - h) / (from - to);
+          trace.add(`Health scaling: target at ${round4(h)}% (full ${round4(from)}%, max ${round4(to)}%): ${round4(frac)} × (${round4(max)} − ${round4(amount0)}) (M51)`, frac * (max - amount0), { sourceKey: o.key, citation: 'scaling' });
+        }
+      }
       const hits = val(p.hits);
-      trace = traceFor(p.label, amount, rs[0]);
+      pctBonus().apply(trace); // M51
+      const amount = trace.value;
       const hit = finish(amount, trace);
       perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
       assumptions.push(...hit.assumptions);
@@ -140,18 +178,22 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
       break;
     }
     case 'dot': {
-      const dps = val(p.dps);
+      const dps0 = val(p.dps);
       const dpsRes = rs[0];
       duration = durVal(p.duration);
       const interval = optVal(p.tickInterval);
-      trace = traceFor(p.label, dps, dpsRes);
+      trace = traceFor(p.label, dps0, dpsRes);
+      // M51: the bonus multiplies the dps (and, on a ramp, every tick: the increase and the cap too)
+      const bonus = pctBonus();
+      bonus.apply(trace);
+      const dps = trace.value;
       const hit = finish(dps, trace);
       assumptions.push(...hit.assumptions);
       if (p.ramp !== undefined && interval !== null && interval > 0) {
         // M24: ramping DoT. ASSUMPTION(A29): ticks = floor(duration / interval), the first on contact (k = 0);
         // tick k deals min(dps + k × increase, cap) × interval. Resist, amps and falloff are linear, so one unit factor applies.
-        const inc = val(p.ramp.increasePerTick);
-        const cap = Math.max(val(p.ramp.cap), dps);
+        const inc = val(p.ramp.increasePerTick) * bonus.k;
+        const cap = Math.max(val(p.ramp.cap) * bonus.k, dps);
         const ticks = Math.floor(duration / interval + 1e-9);
         const tickSum = (n: number): number => {
           let sum = 0;
@@ -203,13 +245,14 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
       break;
     }
     case 'pulse': {
-      const per = val(p.perPulse);
+      const per0 = val(p.perPulse);
       const perRes = rs[0];
       const interval = val(p.interval);
       const endless = p.duration === undefined || p.duration === null;
       duration = endless ? null : durVal(p.duration as ValueRef);
-      trace = traceFor(p.label, per, perRes);
-      const hit = finish(per, trace);
+      trace = traceFor(p.label, per0, perRes);
+      pctBonus().apply(trace); // M51: on the per-pulse amount
+      const hit = finish(trace.value, trace);
       assumptions.push(...hit.assumptions);
       perHit = { raw: hit.raw, afterAmps: hit.afterAmps, final: hit.final };
       if (endless) {
@@ -240,7 +283,10 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
       break;
     }
     case 'percent_health': {
-      const pct = val(p.percentPerSecond);
+      const pct0 = val(p.percentPerSecond);
+      // M51: the bonus multiplies the rate (inside the exponent for a compounding row)
+      const bonus = pctBonus();
+      const pct = pct0 * bonus.k;
       duration = durVal(p.duration);
       const interval = optVal(p.tickInterval);
       const t = env.input.target;
@@ -258,6 +304,7 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         const eff = ticks !== null ? ticks * (interval as number) : duration;
         const rawTotal = base * (1 - (1 - rate) ** eff);
         trace = new Trace(`${pct}%/s of current health (${base}), compounding over ${round4(eff)} s`, rawTotal, { sourceKey: o.key, citation: 'spirit_power', assumption: 'A28' });
+        if (bonus.k !== 1) trace.note(`Rate ${round4(pct0)}%/s × ${round4(bonus.k)} percent bonus (M51)`, { sourceKey: o.key, citation: 'scaling' });
         assumptions.push('A28');
         const hit = finish(rawTotal, trace);
         assumptions.push(...hit.assumptions);
@@ -277,8 +324,9 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         useCooldownForSustained = true;
         break;
       }
-      const dps = (pct / 100) * base;
-      trace = new Trace(`${pct}%/s of ${p.of} health (${base})`, dps, { sourceKey: o.key, citation: 'spirit_power', assumption: null });
+      trace = new Trace(`${pct0}%/s of ${p.of} health (${base})`, (pct0 / 100) * base, { sourceKey: o.key, citation: 'spirit_power', assumption: null });
+      bonus.apply(trace); // M51
+      const dps = trace.value;
       if (trigFinal !== null) trace.note(`Health base after the triggering hit: ${round4(t.maxHealth * t.currentHealthPct / 100)} − ${round4(trigFinal)} (M33)`, { sourceKey: o.key, citation: 'items' });
       // A2 (max vs current health) is a curation choice: it comes from the profile's own `assumptions` list, never added here
       const hit = finish(dps, trace);
@@ -313,6 +361,9 @@ function profileSource(env: Env, o: Owner, p: DamageProfile, isOn: (cond: string
         amount = val(p.amount);
         trace = traceFor(p.label, amount, rs[0]);
       }
+      // M51: the bonus multiplies the proc's own amount (also a % of hit amount); nested onTrigger rows carry their own
+      pctBonus().apply(trace);
+      amount = trace.value;
       const chance = p.procChancePct === null ? 100 : val(p.procChancePct);
       const cd0 = optVal(p.cooldown);
       const cd = cd0 === null ? null : itemCd(cd0); // M18: the proc's own cooldown is an item cooldown

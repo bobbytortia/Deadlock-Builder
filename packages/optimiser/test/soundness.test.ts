@@ -3,11 +3,13 @@
  * true optimum (or a stale incumbent) would let phase 2 report a false "proven".
  */
 import { describe, expect, it } from 'vitest';
-import { effectiveHp, fightDamage } from '@dbm/engine';
-import type { Dataset, MeasureSpec } from '@dbm/schema';
+import { computeBuild, effectiveHp, fightDamage } from '@dbm/engine';
+import type { DamageProfile, Dataset, MeasureSpec } from '@dbm/schema';
+import { Dataset as DatasetSchema } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, optimise, pageChainRateCeil, phase2, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
+import { FORMS_HERO, mapAbility, withAbilityForms } from './abilityForms.ts';
 
 const ds = loadDataset();
 const NONE: Scored['abilities'] = ['locked', 'locked', 'locked', 'locked'];
@@ -302,5 +304,96 @@ describe('M49: channel weapon locks (A157)', () => {
     const cdr = fight([CDR]);
     expect(cdr.abilities).toBeGreaterThan(plain.abilities);
     expect(cdr.gun).toBeLessThan(plain.gun);
+  });
+});
+
+describe('M50–M52: products, percent bonuses, health scaling, percent-of-health hits (ability rows only)', () => {
+  const data = withAbilityForms(ds);
+  const SPIRIT_POOL = ['upgrade_improved_spirit', BOUNDLESS, MYSTIC_VULN, CDR, 'upgrade_imbued_duration_extender', 'upgrade_magic_burst'];
+  const at = (health: number): OptimiseRequest['settings'] => ({ ...SETTINGS, target: { ...SETTINGS.target, currentHealthPct: health, spiritResistPct: 20 } });
+
+  it('the synthetic dataset is valid data, and the forms change the numbers (so the checks below test them)', () => {
+    expect(() => DatasetSchema.parse(data)).not.toThrow();
+    const p = restricted(data, { heroKey: FORMS_HERO, souls: 9000, measure: { kind: 'combo' }, settings: at(10) }, SPIRIT_POOL);
+    const input = toInput(p, ['upgrade_improved_spirit'], [3, 3, 3, 3]);
+    const rows = computeBuild(data, input).sources;
+    expect(rows.find((s) => s.id === 'ability_fire_bomb.execute')?.perUse).toBeCloseTo(250, 9); // 100% of 10% of 2500
+    const plain = computeBuild(ds, input).summary.fullComboDamage;
+    expect(computeBuild(data, input).summary.fullComboDamage).toBeGreaterThan(plain);
+  });
+
+  for (const health of [100, 40, 20]) {
+    it(`bound >= brute force at ${health}% target health: combo and fight (any / spirit), Lane and Early`, { timeout: 300_000 }, () => {
+      for (const [souls, extra] of [[3000, HV_MAG], [9000, TESLA]] as const) {
+        for (const spec of [{ kind: 'combo' }, { kind: 'fight', windowSeconds: 10 }, { kind: 'fight', windowSeconds: 20, damage: 'spirit' }] as MeasureSpec[]) {
+          // the pool as far as the problem keeps it (souls and the measure's relevance filter drop some)
+          const p0 = buildProblem(data, req({ heroKey: FORMS_HERO, souls, measure: spec, settings: at(health) }));
+          if ('status' in p0) throw new Error(p0.reason);
+          const p: Problem = { ...p0, candidates: p0.candidates.filter((c) => [...SPIRIT_POOL, extra].includes(c.key)) };
+          expect(p.candidates.length).toBeGreaterThanOrEqual(3);
+          const prep = prepareBound(data, p);
+          expect(prep.reasons).toEqual([]);
+          for (const partial of [[], ['upgrade_improved_spirit'], [CDR]]) {
+            const truth = truthOver(data, p, partial);
+            if (truth === -Infinity) continue;
+            const ub = boundWith(prep, partial, compatible(p, partial));
+            expect(Number.isFinite(ub), `${health}% ${souls} ${spec.kind}: a finite bound`).toBe(true);
+            atLeast(ub, truth);
+          }
+        }
+      }
+    });
+  }
+
+  describe('M40.1: the preconditions catch a form that could fall as the stats rise', () => {
+    const fails = (d: Dataset, needle: string): void => {
+      const p = restricted(d, { heroKey: FORMS_HERO, souls: 9000, measure: { kind: 'combo' } }, [CDR]);
+      const prep = prepareBound(d, p);
+      expect(prep.ok).toBe(false);
+      expect(prep.reasons.join('\n')).toContain(needle);
+      expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
+    };
+    const setProp = (key: string, prop: string, value: { base: number; scales: Array<{ type: 'spirit' | 'duration'; coef: number; multiply: boolean }> }) =>
+      mapAbility(data, key, (a) => { a.props[prop] = { ...a.props[prop]!, value }; });
+    it('a product factor with a negative spirit coefficient (it falls as spirit power rises)', () => {
+      fails(setProp('ability_incendiary_projectile', 'Hits', { base: 3, scales: [{ type: 'spirit', coef: -0.01, multiply: false }] }), 'ability_incendiary_projectile.Hits');
+    });
+    it('a product factor below 0 at zero stats (a negative factor turns a rising one into a falling product)', () => {
+      fails(setProp('ability_incendiary_projectile', 'Hits', { base: -3, scales: [] }), 'ability_incendiary_projectile.Hits');
+      fails(mapAbility(data, 'ability_flame_dash', (a) => {
+        a.damage = a.damage.map((d) => (d.kind === 'dot' ? { ...d, dps: { product: [{ prop: 'DPS' }, { const: -1.5 }] } } : d));
+      }), 'ability_flame_dash.dps');
+    });
+    it('a percent bonus below 0 at zero stats, or with a negative coefficient', () => {
+      fails(setProp('ability_flame_dash', 'BonusPct', { base: -25, scales: [] }), 'ability_flame_dash.BonusPct');
+      fails(setProp('ability_incendiary_projectile', 'BonusPct', { base: 20, scales: [{ type: 'spirit', coef: -0.1, multiply: false }] }), 'ability_incendiary_projectile.BonusPct');
+      fails(mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.damage = a.damage.map((d) => ({ ...d, multipliers: [{ pct: { const: -10 }, condition: null, minTier: 0 }] }));
+      }), 'ability_incendiary_projectile.damage');
+    });
+    it('an amount below 0 under a percent bonus (a larger bonus would lower it)', () => {
+      fails(setProp('ability_flame_dash', 'DPS', { base: -30, scales: [{ type: 'spirit', coef: 0.7, multiply: false }] }), 'ability_flame_dash.DPS');
+      fails(mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.damage = a.damage.map((d) => (d.kind === 'instant' ? { ...d, amount: { const: -5 } } : d));
+      }), 'an amount below 0 (amount)');
+    });
+    it('a health-scaling threshold that scales (the interpolation would move with the stats)', () => {
+      fails(mapAbility(data, 'ability_fire_bomb', (a) => {
+        a.props.FromPct = { ...a.props.MaxDamage!, key: 'FromPct', value: { base: 100, scales: [{ type: 'spirit', coef: 0.1, multiply: false }] } };
+        a.damage = a.damage.map((d) => (d.kind === 'instant' && d.healthScaling ? { ...d, healthScaling: { ...d.healthScaling, fromPct: { prop: 'FromPct' } } } : d));
+      }), 'ability_fire_bomb.FromPct');
+    });
+    it('a product in a cooldown field (a product has no "shrinks only" reading)', () => {
+      fails(mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.damage = [{ ...(a.damage[0] as object), kind: 'on_hit_proc', trigger: 'ability_damage', amount: { const: 1 }, procChancePct: null, extraTargets: null, cooldown: { product: [{ prop: 'Hits' }, { const: 2 }] } } as DamageProfile];
+      }), 'product');
+    });
+    it('a new form on an item row (ability rows only)', () => {
+      const d = mapItem(data, TESLA, (i) => ({ ...i, damage: (i.damage as DamageProfile[]).map((p) => (p.kind === 'on_hit_proc' ? { ...p, multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } : p)) }));
+      const p = restricted(d, { heroKey: FORMS_HERO, souls: 9000, measure: { kind: 'weapon' } }, [TESLA]);
+      const prep = prepareBound(d, p);
+      expect(prep.ok).toBe(false);
+      expect(prep.reasons.join('\n')).toContain(`${TESLA}`);
+    });
   });
 });

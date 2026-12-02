@@ -541,7 +541,22 @@ any hero in today's dataset):
   included) ≥ 0 at every tier, since a multiplicative scale moves a negative value the wrong way;
 - a refreshing build-up (M37) triggers a row whose per-second damage cannot fall as its duration grows: a DoT without a ramp, a
   pulse, or a percent-of-health row that is not compounding on current health (M40.6 bounds the build-up by that per-second
-  damage).
+  damage);
+- **ability-pass Stage 2 forms (M50–M52)** appear on ability rows only (the Dataset check rejects them on an item, and the bound
+  fails here on one too, since its item terms read item values as affine in spirit power); so the item preconditions above are
+  unchanged. On ability rows: every factor of a `product` (M50) and every percent bonus `multipliers[].pct` (M51) is ≥ 0 at
+  zero stats (base + boons, sign included, every tier; a const one ≥ 0) and has no negative coefficient of any scale type.
+  Then each is ≥ 0 and non-decreasing in every stat, so a product of them is too. A row with percent bonuses holds its
+  amount refs (amount, dps, per-pulse, percent rate, % of hit, ramp increase and cap, `maxAmount`, `percent`) to the same
+  rule, so (amount) × Π(1 + pct/100) is a product of non-negative non-decreasing values (a negative amount would fall as the
+  bonus grew). A product sits only in a damage-input field or a fixed field (not in a cooldown, whose rule is "can only
+  shrink"). The bonuses' conditions are toggles or context conditions (no stacks; Dataset check), fixed by
+  the settings as every condition is (M40.2.1). `healthScaling.maxAmount` and `amountPctOfHealth.percent` are damage inputs
+  (the rule above); `healthScaling.fromPct` / `toPct` are fixed fields (they may not scale). Target health is a setting, so
+  the interpolation weight w ∈ [0, 1] is fixed and (1 − w) × amount + w × maxAmount is non-decreasing; a percent-of-health
+  hit is percent × a fixed health, non-decreasing in percent. Evidence: `soundness.test.ts` ("M50–M52": Infernus with every
+  form, brute force at 100%, 40% and 20% target health, combo and fight; one failing case per precondition, bound +∞),
+  `bound-property.test.ts` (the same hero, random problems with target health drawn from 100% down to 10%).
 
 **Per node** (`cooldownsStayPositive`, checked in `boundWith`): the engine reads a cooldown ≤ 0 as "no cooldown" (A14 lets
 (1 − c × cooldown%/100) go below 0; M18 floors item cooldowns at 0), which means one cast: fewer casts, not more, so the
@@ -955,3 +970,62 @@ stats). **A157** covers all of it.
   Bebop, Dynamo, Seven, Mo & Krill, Yamato with Superior Cooldown and Superior Duration in a brute-forced pool, any / gun /
   spirit, and a check that cooldown reduction lowers Bebop's weapon damage), `ability-pass.test.ts` (Mo & Krill and Yamato
   added), `bound-property.test.ts` (channel heroes with cooldown and duration items owned, each build type): 0 violations.
+
+## Ability pass, Stage 2: row forms (2026-12-03)
+
+Three data forms for ability rows (plan `docs/plans/2026-12-03-ability-pass-stage2.md`, Task 2; AE7, AE8, AE10 in
+[ability-effects.md](ability-effects.md)). None is a new game formula: each says how an ability page's own numbers combine,
+and a curation uses one only where the page (or its props) states that combination; anything the page leaves open stays
+"Not counted" (M47, R5). They are **ability rows only**: the Dataset check (`packages/schema/src/dataset.ts`, run by the
+ingest) rejects any of them on an item row, a modifier or a condition of an item, so M40.1's item preconditions are
+unchanged. Rows with none of these forms give exactly the numbers they gave before (no trace step is added, and the only new
+arithmetic on them is a multiplication by exactly 1).
+
+## M50. Products of props (AE7) (`scaling` in the trace)
+A `ValueRef` may be `{ product: [ref, ref, ...] }`: two or more prop or const refs (no nesting). It resolves to the product
+of its factors, each resolved as a ref of its own (upgrade deltas A6, spirit scaling M1, A14/A15/A16, `negate`), so a factor's
+spirit scaling scales that factor only. Its `approximate` flag and assumptions are the union of the factors'; the trace starts
+with the first factor's steps and adds one × step per later factor that names its resolution. It may stand wherever a
+`ValueRef` may (amount, dps, duration, a threshold); the Dataset check verifies every factor's prop. Example: damage per
+bullet `Damage` (40 + 1 × SP) × `Bullets` 3 at 50 SP: (40 + 50) × 3 = 270, then amps and resist as any amount
+(`ability-forms.test.ts`).
+
+## M51. Percent bonuses and damage that grows as the target loses health (AE7, AE8) (`scaling` in the trace)
+**Percent bonuses (`multipliers`, every row kind except `build_up`).** Each entry `{ pct, condition, minTier }` whose tier is
+reached and whose condition is on multiplies the row's amount by (1 + pct / 100); entries multiply together. The condition is
+a toggle (a zone toggle works through M42 as any condition does) or a context condition (target health, distance; M14); a
+`stacks` condition is rejected by the Dataset check (a stack count has no meaning here). Where "the amount" is, per kind:
+- `instant`: the hit's amount after its scaling and after `healthScaling` (below) or `amountPctOfHealth` (M52), before amps
+  and mitigation; `hits` is not multiplied.
+- `dot`: the dps; on a ramp (M24) every tick (dps, `increasePerTick` and `cap` each × the factor).
+- `pulse`: the per-pulse amount.
+- `percent_health`: the percent rate (for a compounding row, M25, inside the exponent).
+- `on_hit_proc`: the proc's own amount, also when it is a % of the triggering hit (M22); rows it fires (`onTrigger`, M26)
+  take only their own bonuses.
+- `build_up`: not supported (its value is a meter fill, not damage); the Dataset check rejects it.
+Example: 90 with +25% below 50% target health: 90 at 100% health, 112.5 at 20%, then × 0.7 at 30% spirit resist = 78.75.
+
+**Health scaling (`healthScaling`, `instant` only).** `{ maxAmount, fromPct, toPct }`, fromPct > toPct: with h the target's
+current health % (`input.target.currentHealthPct`), the amount is `amount` when h ≥ fromPct, `maxAmount` when h ≤ toPct, and
+amount + (maxAmount − amount) × (fromPct − h) / (fromPct − toPct) in between. Percent bonuses then apply to that amount. The
+form is a straight line between the two thresholds: a curation uses it only where the page gives the damage at full health
+and at (or below) a stated health, growing linearly in between; any other shape needs a ruling (R5). Example: 90 at ≥ 80%,
+200 at ≤ 20%: 90 at 100%, 145 at 50%, 200 at 10%.
+
+## M52. Hits that are a percentage of the target's health, and executes (AE10) (`spirit_power` in the trace, as `percent_health`)
+**`amountPctOfHealth` (`instant` only; not with `healthScaling`, schema refine).** `{ percent, of }`: the hit's amount is
+percent / 100 × the target's max health (`of: 'max'`) or current health, max health × currentHealthPct / 100
+(`of: 'current'`), in place of `amount` (not read; curations set `{ const: 0 }`); `hits` still multiplies and percent
+bonuses (M51) apply. Amps, falloff, crit, resist, shred, `ignoresResist` and `ignoresAmps` then apply exactly as on a
+`percent_health` row (the same `finish` path in `sources/profiles.ts`): the percentage is of health, and the hit is then
+amped and mitigated by its damage type like any other hit. Example: 10% of 2500 max health = 250 per hit, 175 at 30% spirit
+resist; current at 40% health: 10% of 1000 = 100, 70 at 30% resist.
+
+**Executes (controller ruling).** An execute is an `instant` with `amountPctOfHealth: { percent: { const: 100 }, of: 'current' }`,
+`damageType: 'pure'`, `ignoresResist: true`, `ignoresAmps: true`, gated by a `context` condition (`source: 'targetHealthPct'`,
+`op: 'lte'`, threshold = the ability's threshold prop, resolved with zero spirit power as every context threshold, M14). It
+deals the target's current health once per cast (`hits` 1). At the default target health of 100% the condition is off, so
+the row does not exist and every number is unchanged; it counts only when the user sets target health at or below the
+threshold. In the fight (M38) target health is a fixed input, not reduced by the damage dealt, so each cast in the window
+counts the same execute (the model has no target death) and the ability's other rows of the same cast count too. Example:
+threshold 15%, target at 10% of 2500: 250, whatever the resist and amps; at 20%: nothing.

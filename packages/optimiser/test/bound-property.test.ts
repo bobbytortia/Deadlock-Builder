@@ -3,6 +3,7 @@ import { dpRoom, lpRoom } from '../src/index.ts';
 import type { Room } from '../src/index.ts';
 import { loadDataset } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
+import { FORMS_HERO, withAbilityForms } from './abilityForms.ts';
 
 const ds = loadDataset();
 
@@ -92,6 +93,21 @@ describe('M49: the bound with channel weapon locks (cooldown reduction adds cast
       expect(res.violations).toEqual([]);
       expect(res.problems).toBe(4);
       expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M50–M52: the bound with products, percent bonuses, health scaling and percent-of-health hits', () => {
+  it('is at least the brute-force optimum on random problems for a hero whose abilities use every new form', { timeout: 180_000 }, () => {
+    // target health drawn from `healths` moves the context-gated bonus (≤ 50%), the health scaling (100% → 30%), the
+    // current-health hit and the execute (≤ 25%); random souls and items move spirit power, cooldown and duration
+    const data = withAbilityForms(ds);
+    const healths = [100, 60, 45, 30, 25, 20, 10];
+    for (const [seed, damage] of [[20261210, 'any'], [20261211, 'spirit']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [FORMS_HERO], damage, measures: ['fight', 'combo'], healths });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
     }
   });

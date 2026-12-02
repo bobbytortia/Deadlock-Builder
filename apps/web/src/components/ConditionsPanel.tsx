@@ -13,9 +13,15 @@ export interface ApplicableCondition {
   props: PropMap;
 }
 
+/** A ref's base value (no scaling): a const, a prop's base, or the product of its factors' (M50). Missing props read `missing`. */
+function baseOf(ref: ValueRef, props: PropMap, missing: number): number {
+  if ('const' in ref) return ref.const;
+  if ('product' in ref) return ref.product.reduce((a, f) => a * baseOf(f, props, missing), 1);
+  return props[ref.prop]?.value.base ?? missing;
+}
+
 function resolveMax(ref: ValueRef, props: PropMap): number {
-  if ('const' in ref) return Math.max(0, Math.floor(ref.const));
-  return Math.max(0, Math.floor(props[ref.prop]?.value.base ?? 0));
+  return Math.max(0, Math.floor(baseOf(ref, props, 0)));
 }
 
 /** Conditions that matter for this build: global ones, owned items', and unlocked abilities' (at or above the effect's minTier). */
@@ -31,7 +37,8 @@ export function applicableConditions(idx: DatasetIndex, build: BuildState): Appl
     const ab = idx.abilityByKey.get(key);
     if (!ab || st === 'locked') return;
     for (const def of ab.conditions) {
-      const refs = [...ab.damage, ...ab.modifiers].filter((e) => e.condition === def.id);
+      // M51: a row's percent bonuses carry their own condition and tier
+      const refs = [...ab.damage, ...ab.modifiers, ...ab.damage.flatMap((p) => p.multipliers ?? [])].filter((e) => e.condition === def.id);
       const applies = refs.length === 0 || refs.some((e) => e.minTier <= st);
       if (applies) out.push({ def, owner: ab.name, props: ab.props });
     }
@@ -42,7 +49,7 @@ export function applicableConditions(idx: DatasetIndex, build: BuildState): Appl
 type ContextDef = Extract<ConditionDef, { kind: 'context' }>;
 
 function contextThreshold(def: ContextDef, props: PropMap): number {
-  return 'const' in def.threshold ? def.threshold.const : (props[def.threshold.prop]?.value.base ?? NaN);
+  return baseOf(def.threshold, props, NaN);
 }
 
 /**

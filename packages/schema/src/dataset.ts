@@ -114,8 +114,9 @@ export const Dataset = z
           if (!props.has(v.prop)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${id}.${field} → unknown prop ${v.prop}` });
           return;
         }
-        if (Array.isArray(v)) return;
-        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x); // nested refs: ramp, accumulate
+        // nested refs: ramp, accumulate, healthScaling, amountPctOfHealth, and inside arrays: a product's factors (M50), multipliers (M51)
+        if (Array.isArray(v)) { v.forEach((x, i) => walk(id, `${field}[${i}]`, x)); return; }
+        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x);
       };
       for (const e of effects) {
         for (const [field, v] of Object.entries(e)) walk(String(e.id), field, v);
@@ -138,6 +139,18 @@ export const Dataset = z
           ctx.addIssue({ code: 'custom', message: `${owner} effect ${e.id} → undefined condition ${e.condition}` });
         }
       }
+      // M51: a multiplier's condition is defined, and is a toggle or context condition (a stack count has no meaning as a
+      // percent bonus); build_up rows take none (their amount is a meter fill, not damage)
+      const kindOf = new Map<string, string>([...d.globalConditions, ...(conditions as Array<{ id: string; kind?: string }>)].map((c) => [c.id, c.kind ?? '']));
+      for (const p of damage) {
+        if (p.multipliers === undefined) continue;
+        if (p.kind === 'build_up') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multipliers are not supported on a build_up (M51)` });
+        for (const m of p.multipliers) {
+          if (m.condition === null) continue;
+          if (!conds.has(m.condition)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id} multiplier → undefined condition ${m.condition}` });
+          else if (kindOf.get(m.condition) === 'stacks') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multiplier condition ${m.condition} is a stacks condition (toggle or context only, M51)` });
+        }
+      }
       for (const m of modifiers) {
         const c = m.appliesTo?.kind === 'slot_condition' ? m.appliesTo.condition : undefined;
         if (c !== undefined && !conds.has(c)) {
@@ -156,9 +169,20 @@ export const Dataset = z
       checkRefs(a.key, keys, [...a.damage, ...a.modifiers]);
       checkOwner(a.key, a.conditions, a.damage, a.modifiers);
     }
+    // M50–M52 forms are for ability rows only: the optimiser bound's item preconditions (M40.1) assume affine item values
+    const hasProduct = (v: unknown): boolean =>
+      v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
     for (const i of d.items) {
       checkRefs(i.key, new Set(Object.keys(i.props)), [...i.damage, ...i.modifiers]);
       checkOwner(i.key, i.conditions, i.damage, i.modifiers);
+      const onlyAbility = (what: string, e: { id: string }) =>
+        ctx.addIssue({ code: 'custom', message: `${i.key} effect ${e.id}: ${what} is allowed on ability rows only (M50–M52)` });
+      for (const e of [...i.damage, ...i.modifiers, ...i.conditions]) if (hasProduct(e)) onlyAbility('product', e);
+      for (const p of i.damage) {
+        if (p.multipliers !== undefined) onlyAbility('multipliers', p);
+        if (p.kind === 'instant' && p.healthScaling !== undefined) onlyAbility('healthScaling', p);
+        if (p.kind === 'instant' && p.amountPctOfHealth !== undefined) onlyAbility('amountPctOfHealth', p);
+      }
     }
     if (d.levels.some((l, idx) => l.level !== idx)) {
       ctx.addIssue({ code: 'custom', message: 'levels must be ordered 0..N without gaps' });

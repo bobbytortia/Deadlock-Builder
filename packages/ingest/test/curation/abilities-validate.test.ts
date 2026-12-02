@@ -2,10 +2,12 @@
  * Guards every ability curation in every batch (ability pass, Tasks 4-10). Passes with empty batches; as they fill it checks:
  * the key is an ability; every ValueRef prop exists on it (base props or an upgrade delta), in damage, modifiers and
  * conditions; `source` matches data/ability-pages.json for that key; every `minTier` is 0-3; `zone` only on dot/pulse profiles
- * and toggle conditions; and the dataset with all of them applied passes `Dataset.parse`.
+ * and toggle conditions; and the dataset with all of them applied passes `Dataset.parse`. The M50–M52 forms (`product`,
+ * `multipliers`, `healthScaling`, `amountPctOfHealth`) have their refs checked and are allowed on ability rows only.
  * Also self-tests the batch helpers in ability-helpers.ts on a throwaway curation.
  */
 import { readFileSync } from 'node:fs';
+import { Dataset } from '@dbm/schema';
 import { describe, expect, it } from 'vitest';
 import { ABILITY_CURATIONS } from '../../src/curation/abilities/index.ts';
 import type { Curation } from '../../src/curation/types.ts';
@@ -144,5 +146,70 @@ describe('M49 channel marks: where `channel` may appear', () => {
       expect(c.modifiers, k).toEqual([]);
       expect((c.conditions ?? []).filter((x) => 'zone' in x && x.zone === true), k).toEqual([]);
     }
+  });
+});
+
+describe('M50–M52 forms (product, multipliers, healthScaling, amountPctOfHealth): validated refs, ability rows only', () => {
+  const key = 'citadel_ability_self_vacuum'; // Singularity: DPS, AbilityChannelTime, TickRate, AbilityCooldown
+  const src = { page: 'Dynamo', url: 'https://deadlock.wiki/Dynamo', revid: 244406 };
+  const row = {
+    id: 'hit', kind: 'instant', label: 'Hit', damageType: 'spirit', amount: { prop: 'DPS' }, hits: { const: 1 },
+    condition: null, minTier: 0, citation: null, assumptions: [], approximate: false,
+    falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true,
+  };
+  const cur = (damage: unknown[], conditions: unknown[] = []): Curation => ({ source: src, damage, modifiers: [], conditions, modelNotes: null } as unknown as Curation);
+  // Every ref of every form, each pointing at a prop that is not on the ability
+  const missing = cur([
+    { ...row, id: 'a', amount: { product: [{ prop: 'DPS' }, { prop: 'NoFactor' }] }, multipliers: [{ pct: { prop: 'NoPct' }, condition: null, minTier: 0 }], healthScaling: { maxAmount: { prop: 'NoMax' }, fromPct: { prop: 'NoFrom' }, toPct: { prop: 'NoTo' } } },
+    { ...row, id: 'b', amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'NoHealthPct' }, of: 'current' } },
+  ]);
+  const MISSING = ['NoFactor', 'NoPct', 'NoMax', 'NoFrom', 'NoTo', 'NoHealthPct'];
+
+  it('the per-curation check reports a missing prop inside each form', () => {
+    const p = problems(key, missing).join('\n');
+    for (const m of MISSING) expect(p).toMatch(new RegExp(`prop ${m} is not on`));
+  });
+  it('the ingest (Dataset.parse) fails on a missing prop inside each form', () => {
+    let msg = '';
+    try { datasetWith({ [key]: missing }); } catch (e) { msg = String(e); }
+    for (const m of MISSING) expect(msg).toMatch(new RegExp(`unknown prop ${m}`));
+  });
+  it('the forms with real props pass on an ability row', () => {
+    const good = cur([
+      { ...row, amount: { product: [{ prop: 'DPS' }, { prop: 'AbilityChannelTime' }] }, multipliers: [{ pct: { const: 10 }, condition: `ability.${key}.low`, minTier: 3 }], healthScaling: { maxAmount: { prop: 'DPS' }, fromPct: { const: 100 }, toPct: { const: 30 } } },
+      { ...row, id: 'execute', damageType: 'pure', ignoresResist: true, ignoresAmps: true, amount: { const: 0 }, amountPctOfHealth: { percent: { const: 100 }, of: 'current' }, condition: `ability.${key}.low` },
+    ], [{ kind: 'context', id: `ability.${key}.low`, label: 'Low', source: 'targetHealthPct', op: 'lte', threshold: { const: 20 } }]);
+    expect(problems(key, good)).toEqual([]);
+    expect(() => datasetWith({ [key]: good })).not.toThrow();
+  });
+  it('a stacks condition on a multiplier, and multipliers on a build_up, fail the ingest', () => {
+    const stacks = cur(
+      [{ ...row, multipliers: [{ pct: { const: 10 }, condition: `ability.${key}.st`, minTier: 0 }] }],
+      [{ kind: 'stacks', id: `ability.${key}.st`, label: 'Stacks', max: { const: 3 }, default: 0 }],
+    );
+    expect(() => datasetWith({ [key]: stacks })).toThrow(/is a stacks condition/);
+    const bu = cur([row, { ...row, id: 'meter', kind: 'build_up', perHitPct: { const: 10 }, trigger: 'bullet', onTrigger: 'hit', multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] }]);
+    expect(() => datasetWith({ [key]: bu })).toThrow(/not supported on a build_up/);
+  });
+
+  const FORM_KEYS = ['multipliers', 'healthScaling', 'amountPctOfHealth'];
+  const hasProduct = (v: unknown): boolean =>
+    v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
+  const formsIn = (owner: string, c: { damage: unknown[]; modifiers: unknown[]; conditions: unknown[] }): string[] => [
+    ...(c.damage as Array<Record<string, unknown>>).flatMap((d) => FORM_KEYS.filter((k) => d[k] !== undefined).map((k) => `${owner}.${String(d.id)}: ${k}`)),
+    ...[...c.damage, ...c.modifiers, ...c.conditions].filter(hasProduct).map((e) => `${owner}.${String((e as { id: string }).id)}: product`),
+  ];
+  it('no item (curations and data/dataset.json) uses a form: the bound\'s item preconditions (M40.1) stay unchanged', async () => {
+    const { registry } = await import('../../src/curation/index.ts');
+    const fromCurations = Object.entries(registry.items).flatMap(([k, c]) => formsIn(k, c));
+    const fromData = ds.items.flatMap((i) => formsIn(i.key, i));
+    expect([...fromCurations, ...fromData]).toEqual([]);
+  });
+  it('an item row with a form fails the ingest (Dataset.parse)', () => {
+    const out = structuredClone(loadDataset());
+    const it0 = out.items.find((i) => i.damage.some((d) => d.kind === 'on_hit_proc'))!;
+    it0.damage = it0.damage.map((d) => (d.kind === 'on_hit_proc' ? { ...d, multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } : d));
+    expect(formsIn(it0.key, it0).length).toBeGreaterThan(0);
+    expect(() => Dataset.parse(out)).toThrow(/multipliers is allowed on ability rows only/);
   });
 });

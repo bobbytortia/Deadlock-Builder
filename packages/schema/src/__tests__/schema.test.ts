@@ -284,6 +284,94 @@ describe('Task 14 schema additions', () => {
   });
 });
 
+describe('ability pass Stage 2 forms (M50–M52)', () => {
+  const common = { condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'x', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+  const hit = { ...common, id: 'h', kind: 'instant', amount: { prop: 'Damage' }, hits: { const: 1 } };
+  it('M50: a product of two or more prop / const refs parses; nesting, one factor or extra keys fail', () => {
+    expect(ValueRef.safeParse({ product: [{ prop: 'A' }, { const: 2 }] }).success).toBe(true);
+    expect(ValueRef.safeParse({ product: [{ prop: 'A', negate: true }, { prop: 'B' }, { prop: 'C' }] }).success).toBe(true);
+    expect(ValueRef.safeParse({ product: [{ prop: 'A' }] }).success).toBe(false);
+    expect(ValueRef.safeParse({ product: [{ prop: 'A' }, { product: [{ prop: 'B' }, { prop: 'C' }] }] }).success).toBe(false);
+    expect(ValueRef.safeParse({ product: [{ prop: 'A' }, { const: 2 }], negate: true }).success).toBe(false);
+    expect(DamageProfile.safeParse({ ...hit, amount: { product: [{ prop: 'A' }, { prop: 'B' }] } }).success).toBe(true);
+  });
+  it('M51: multipliers parse on every row kind; entries are strict and minTier is 0-3', () => {
+    const m = { pct: { prop: 'BonusPct' }, condition: 'ability.x.low', minTier: 3 };
+    expect(DamageProfile.parse({ ...hit, multipliers: [m] })).toMatchObject({ multipliers: [m] });
+    const dot = { ...common, id: 'd', kind: 'dot', dps: { const: 10 }, duration: { const: 5 }, tickInterval: null };
+    expect(DamageProfile.safeParse({ ...dot, multipliers: [{ ...m, condition: null }] }).success).toBe(true);
+    expect(DamageProfile.safeParse({ ...hit, multipliers: [{ ...m, minTier: 4 }] }).success).toBe(false);
+    expect(DamageProfile.safeParse({ ...hit, multipliers: [{ ...m, extra: 1 }] }).success).toBe(false);
+    expect(DamageProfile.safeParse({ ...hit, multipliers: [{ pct: { const: 10 }, minTier: 0 }] }).success).toBe(false); // condition required (nullable)
+  });
+  it('M51/M52: healthScaling and amountPctOfHealth parse on an instant, not together', () => {
+    const hs = { maxAmount: { prop: 'MaxDamage' }, fromPct: { const: 100 }, toPct: { prop: 'MinHealthPct' } };
+    const ph = { percent: { prop: 'HealthPct' }, of: 'current' };
+    expect(DamageProfile.parse({ ...hit, healthScaling: hs })).toMatchObject({ healthScaling: hs });
+    expect(DamageProfile.parse({ ...hit, amountPctOfHealth: ph })).toMatchObject({ amountPctOfHealth: ph });
+    expect(DamageProfile.safeParse({ ...hit, amountPctOfHealth: { ...ph, of: 'missing' } }).success).toBe(false);
+    expect(DamageProfile.safeParse({ ...hit, healthScaling: { ...hs, extra: 1 } }).success).toBe(false);
+    const both = DamageProfile.safeParse({ ...hit, healthScaling: hs, amountPctOfHealth: ph });
+    expect(both.success).toBe(false);
+    expect(both.error?.issues.map((i) => i.message).join('\n')).toMatch(/healthScaling and amountPctOfHealth/);
+  });
+  it('Dataset: a missing prop inside a product, a multiplier, healthScaling or amountPctOfHealth is reported', () => {
+    const d = makeFixture();
+    const a = d.abilities[0]!;
+    a.damage = [{
+      ...hit, id: 'h', amount: { product: [{ prop: 'Damage' }, { prop: 'NoProd' }] },
+      multipliers: [{ pct: { prop: 'NoMult' }, condition: null, minTier: 0 }],
+      healthScaling: { maxAmount: { prop: 'NoMax' }, fromPct: { prop: 'NoFrom' }, toPct: { const: 0 } },
+    } as never, {
+      ...hit, id: 'p', amount: { const: 0 }, amountPctOfHealth: { percent: { prop: 'NoPct' }, of: 'max' },
+    } as never];
+    const msgs = issues(d).join('\n');
+    for (const p of ['NoProd', 'NoMult', 'NoMax', 'NoFrom', 'NoPct']) expect(msgs).toMatch(new RegExp(`unknown prop ${p}`));
+  });
+  it('Dataset: a multiplier condition must be defined on the owner or globally', () => {
+    const d = makeFixture();
+    d.abilities[0]!.damage[0] = { ...d.abilities[0]!.damage[0]!, multipliers: [{ pct: { const: 10 }, condition: 'ability.nope', minTier: 0 }] } as never;
+    expect(issues(d)).toContainEqual(expect.stringContaining('undefined condition ability.nope'));
+  });
+  it('Dataset: the new forms are rejected on items (ability rows only, M40.1)', () => {
+    const forms: Array<[string, Record<string, unknown>]> = [
+      ['product', { amount: { product: [{ prop: 'DamagePerChain' }, { const: 2 }] } }],
+      ['multipliers', { multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] }],
+      ['healthScaling', { kind: 'instant', amount: { const: 1 }, hits: { const: 1 }, healthScaling: { maxAmount: { const: 2 }, fromPct: { const: 100 }, toPct: { const: 0 } } }],
+      ['amountPctOfHealth', { kind: 'instant', amount: { const: 0 }, hits: { const: 1 }, amountPctOfHealth: { percent: { const: 5 }, of: 'max' } }],
+    ];
+    for (const [name, patch] of forms) {
+      const d = makeFixture();
+      d.items[0]!.damage[0] = { ...d.items[0]!.damage[0]!, ...patch } as never;
+      expect(issues(d), name).toContainEqual(expect.stringContaining(`${name} is allowed on ability rows only`));
+    }
+    const d = makeFixture();
+    d.items[1]!.modifiers.push({ ...d.items[1]!.modifiers[0]!, id: 'pm', value: { product: [{ const: 1 }, { const: 2 }] } } as never);
+    expect(issues(d)).toContainEqual(expect.stringContaining('product is allowed on ability rows only'));
+  });
+  it('Dataset: multipliers on a build_up and a stacks condition on a multiplier are rejected', () => {
+    const d = makeFixture();
+    const a = d.abilities[0]!;
+    a.conditions = [...a.conditions, { kind: 'stacks', id: 'ability.ability_sleep_dagger.st', label: 's', max: { const: 3 }, default: 0 }];
+    a.damage = [
+      { ...hit, id: 'h', amount: { prop: 'Damage' }, multipliers: [{ pct: { const: 10 }, condition: 'ability.ability_sleep_dagger.st', minTier: 0 }] } as never,
+      { ...common, id: 'b', kind: 'build_up', perHitPct: { const: 10 }, trigger: 'bullet', onTrigger: 'h', multipliers: [{ pct: { const: 10 }, condition: null, minTier: 0 }] } as never,
+    ];
+    const msgs = issues(d).join('\n');
+    expect(msgs).toMatch(/multiplier condition ability\.ability_sleep_dagger\.st is a stacks condition/);
+    expect(msgs).toMatch(/multipliers are not supported on a build_up/);
+  });
+  it('the fixture with the new forms on an ability row is valid', () => {
+    const d = makeFixture();
+    d.abilities[0]!.damage[0] = {
+      ...d.abilities[0]!.damage[0]!, amount: { product: [{ prop: 'Damage' }, { const: 2 }] },
+      multipliers: [{ pct: { const: 10 }, condition: 'ability.ability_sleep_dagger.target_hit', minTier: 1 }],
+      healthScaling: { maxAmount: { prop: 'Damage' }, fromPct: { const: 100 }, toPct: { const: 30 } },
+    } as never;
+    expect(issues(d)).toEqual([]);
+  });
+});
+
 describe('ground effects (M42)', () => {
   const base = { heroKey: 'hero_haze', boons: 0, abilities: ['locked', 0, 'locked', 'locked'], items: [] };
   it('groundStaySeconds defaults to 1.5, also when an older input gives combat without it', () => {

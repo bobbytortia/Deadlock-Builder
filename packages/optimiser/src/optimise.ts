@@ -1,5 +1,5 @@
 import { effectiveHp, fightDamage, measure } from '@dbm/engine';
-import type { ConditionDef, Dataset } from '@dbm/schema';
+import type { ConditionDef, Dataset, ValueRef } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
 import { preferTiers } from './tiers.ts';
 import { isSearchFeasible, toInput } from './feasible.ts';
@@ -186,7 +186,7 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
     if (def.kind === 'ability_slot') continue;
     const who = owner ? `${owner.name}: ` : '';
     if (def.kind === 'context') {
-      const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveAtZero(owner, def.threshold.prop, problem.boons) : NaN;
+      const t = owner ? refAtZero(owner, def.threshold, problem.boons) : 'const' in def.threshold ? def.threshold.const : NaN;
       const x = def.source === 'distance' ? s.combat.distanceMeters : s.target.currentHealthPct;
       const on = def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
       // flip it by replacing the definition with a toggle in the opposite state (the settings themselves stay unchanged)
@@ -209,7 +209,7 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
       out.push(`${who}assumes ${bareLabel(def.label)}: ramps up over the fight`);
       continue;
     }
-    const max = def.kind !== 'stacks' ? NaN : 'const' in def.max ? def.max.const : owner ? resolveAtZero(owner, def.max.prop, problem.boons) : NaN;
+    const max = def.kind !== 'stacks' ? NaN : owner ? refAtZero(owner, def.max, problem.boons) : 'const' in def.max ? def.max.const : NaN;
     if (def.kind === 'stacks' && n > 0 && max !== 1) out.push(`${who}assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
     else out.push(`${who}assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
   }
@@ -229,6 +229,13 @@ export function hasZone(x: { damage: ReadonlyArray<object>; conditions: Readonly
 
 /** "Ramp (assumes full stacks)" → "Ramp": a ramp line says how the stacks build, so the label's own assumption goes. */
 const bareLabel = (label: string): string => label.replace(/\s*\(assumes [^)]*\)\s*$/, '');
+
+/** A ref at zero spirit power: a const, a prop (boon scaling only), or a product of those (M50; abilities only, never reached here). */
+function refAtZero(item: Item, ref: ValueRef, boons: number): number {
+  if ('const' in ref) return ref.const;
+  if ('product' in ref) return ref.product.reduce((a, f) => a * refAtZero(item, f, boons), 1);
+  return resolveAtZero(item, ref.prop, boons);
+}
 
 function resolveAtZero(item: Item, prop: string, boons: number): number {
   const p = item.props[prop];

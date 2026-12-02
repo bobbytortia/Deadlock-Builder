@@ -39,9 +39,27 @@ export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgrad
 
 /**
  * Resolve a ValueRef against an owner at its current upgrade state, then apply scaling.
- * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), A16 (not applied).
+ * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), A16 (not applied), M50 (product of refs).
  */
 export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Resolved {
+  if ('product' in ref) {
+    // M50: the product of the factors, each resolved as a ref of its own (upgrades, scaling, negate); the trace shows each factor
+    const parts = ref.product.map((f) => resolveValue(owner, f, ctx));
+    const first = parts[0]!;
+    const t = Trace.from(first.trace, first.value);
+    for (let i = 1; i < parts.length; i++) {
+      const f = parts[i]!;
+      // one step per later factor, its own resolution in the label, so the running result stays the product so far
+      t.mul(`× ${f.trace.map((s) => s.label).join('; ')} = ${round(f.value)} (product, M50)`, f.value, { sourceKey: owner.key, citation: 'scaling' });
+    }
+    return {
+      value: t.value,
+      approximate: parts.some((p) => p.approximate),
+      assumptions: uniq(parts.flatMap((p) => p.assumptions)),
+      trace: t.steps,
+      notes: parts.flatMap((p) => p.notes),
+    };
+  }
   if ('const' in ref) {
     return {
       value: ref.const,

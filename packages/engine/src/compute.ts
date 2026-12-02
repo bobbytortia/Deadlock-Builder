@@ -86,6 +86,16 @@ const itemOwner = (i: Item): Owner => ({
   modifiers: i.modifiers,
 });
 
+/** The conditions an owner's rows read: each row's own gate and its M51 percent bonuses' gates (the row cache keys on them). */
+function rowCondIds(o: Owner): string[] {
+  const ids = new Set<string>();
+  for (const p of o.damage as DamageProfile[]) {
+    if (p.condition !== null) ids.add(p.condition);
+    for (const m of p.multipliers ?? []) if (m.condition !== null) ids.add(m.condition);
+  }
+  return [...ids];
+}
+
 /**
  * M19: does an `appliesTo` filter match this ability?
  * ultimate = slot 4; not_ultimate = slots 1-3; slot_condition = the slot held by an ability_slot condition;
@@ -223,7 +233,7 @@ export function makeShared(dataset: Dataset, draft: BuildInputDraft): Shared | n
     rowCache: new Map(),
     r2Cache: new Map(),
     scaleCache: new Map(),
-    condIds: new Map(itemOwners.map((o) => [o, [...new Set((o.damage as DamageProfile[]).flatMap((p) => (p.condition === null ? [] : [p.condition])))]] as const)),
+    condIds: new Map(itemOwners.map((o) => [o, rowCondIds(o)] as const)),
     itemProfiles: new Map(itemOwners.flatMap((o) => (o.damage as DamageProfile[]).map((p) => [`${o.key}.${p.id}`, { o, p }] as const))),
   };
 }
@@ -441,11 +451,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     sh.rowCache.set(full, rows.map((r) => ({ ...r })));
     return rows;
   };
-  const condIdsOf = (o: Owner): string[] => {
-    const ids = new Set<string>();
-    for (const p of o.damage as DamageProfile[]) if (p.condition !== null) ids.add(p.condition);
-    return [...ids];
-  };
+  const condIdsOf = rowCondIds;
   const condSig = (o: Owner): string => {
     const ids = sh?.condIds.get(o) ?? condIdsOf(o);
     if (ids.length === 0) return '';

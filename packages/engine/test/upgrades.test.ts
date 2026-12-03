@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ability, AbilityUpgradeTier, Dataset, DamageProfile, Scale, UpgradeDelta } from '@dbm/schema';
 import { Dataset as DatasetSchema } from '@dbm/schema';
 import { makeFixture } from '../../schema/src/__tests__/fixture.ts';
-import { applyUpgradeDelta, computeBuild } from '../src/index.ts';
+import { applyUpgradeDelta, computeBuild, conditionThreshold } from '../src/index.ts';
 import { applyUpgrades } from '../src/resolve/index.ts';
 import type { Owner } from '../src/types.ts';
 import { build } from './helpers.ts';
@@ -103,5 +103,26 @@ describe('A6 end to end: a Flawless Advance-shaped spirit row at T3', () => {
     const t3 = at(3);
     expect(t3.perUse).toBeCloseTo(162.5, 9);
     expect(t3.assumptions).toContain('A6');
+  });
+});
+
+describe('conditionThreshold (M14, Stage 2 review finding 1)', () => {
+  const owl = {
+    key: 'ability_owl',
+    props: {},
+    upgrades: [{ deltas: {} }, { deltas: {} }, { deltas: { LowHealthEnemyThresholdPct: { op: 'add', value: 22, scales: [] } } }] as unknown as Ability['upgrades'],
+    state: 0,
+  };
+  it('a const reads as is, with or without an owner', () => {
+    expect(conditionThreshold({ const: 15 }, null, 0)).toBe(15);
+  });
+  it('a prop only an upgrade sets resolves at the owner\'s tier (0 below it)', () => {
+    expect(conditionThreshold({ prop: 'LowHealthEnemyThresholdPct' }, { ...owl, state: 3 }, 0)).toBe(22);
+    expect(conditionThreshold({ prop: 'LowHealthEnemyThresholdPct' }, { ...owl, state: 2 }, 0)).toBe(0);
+  });
+  it('a prop with no owner is NaN; spirit scaling reads zero spirit power, boon scaling the boons', () => {
+    expect(conditionThreshold({ prop: 'X' }, null, 0)).toBeNaN();
+    const o = { key: 'i', props: { X: { key: 'X', value: { base: 10, scales: [{ type: 'spirit', coef: 1 }, { type: 'power_increase', coef: 2 }] } } }, upgrades: [], state: 0 } as never;
+    expect(conditionThreshold({ prop: 'X' }, o, 3)).toBe(16);
   });
 });

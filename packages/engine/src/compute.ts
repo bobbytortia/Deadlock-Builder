@@ -21,7 +21,7 @@ import type {
 import { StatKey as StatKeyEnum } from '@dbm/schema';
 import { scopeMatches } from './mitigation.ts';
 import type { MitEnv } from './mitigation.ts';
-import { applyUpgrades, resolveValue } from './resolve/index.ts';
+import { applyUpgrades, conditionThreshold, resolveValue } from './resolve/index.ts';
 import { meleeSources } from './sources/melee.ts';
 import { profileSources } from './sources/profiles.ts';
 import { NON_APPROX, effectivePellets, reloadSeconds, weaponSource } from './sources/weapon.ts';
@@ -29,7 +29,7 @@ import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates, StatsResult } from './stats.ts';
 import { uniq } from './trace.ts';
 import { NO_WEAPON_SCALE } from './types.ts';
-import type { ActiveMod, EnemyMod, Env, Owner, ResolveCtx } from './types.ts';
+import type { ActiveMod, EnemyMod, Env, Owner } from './types.ts';
 import { abilityWarnings } from './validate.ts';
 
 const MAX_ITEMS = 12;
@@ -359,7 +359,6 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   for (const c of dataset.globalConditions) defs.set(c.id, c);
   for (const o of owners) for (const c of o.conditions) { defs.set(c.id, c); defOwner.set(c.id, o); }
   // condition thresholds resolve at zero stats, and (M54) with no weapon or melee figures: the stats depend on the conditions
-  const condCtx: ResolveCtx = { sp: 0, boons: input.boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE };
   const condValue = (id: string) => {
     const def = defs.get(id);
     if (!def) return { on: false, stacks: 0, isStacks: false };
@@ -367,7 +366,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       // M14: context § on when the input's distance / target health % `op` the threshold. User input is ignored.
       // The threshold resolves with zero spirit power and no ability stats (they depend on which conditions are on).
       const owner = defOwner.get(id);
-      const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveValue(owner, def.threshold, condCtx).value : NaN;
+      const t = conditionThreshold(def.threshold, owner ?? null, input.boons);
       const x = def.source === 'distance' ? input.combat.distanceMeters : input.target.currentHealthPct;
       const on = def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
       return { on, stacks: on ? 1 : 0, isStacks: false };

@@ -1,6 +1,10 @@
 import type { AssumptionId, ScaledValue, UpgradeDelta, ValueRef } from '@dbm/schema';
 import { Trace, uniq } from '../trace.ts';
+import { NO_WEAPON_SCALE } from '../types.ts';
 import type { Owner, Resolved, ResolveCtx } from '../types.ts';
+
+/** The parts of an owner a value resolves against: its props, its upgrades and the tier bought. */
+export type ValueOwner = Pick<Owner, 'key' | 'props' | 'upgrades' | 'state'>;
 
 /**
  * Scale types that A16 says are not applied. `weapon_damage` is a category marker with no numeric effect (M54, gate ruling S4);
@@ -32,7 +36,7 @@ export function applyUpgradeDelta(cur: ScaledValue, d: UpgradeDelta): ScaledValu
 }
 
 /** A6: upgrade deltas of tiers 1..state applied in order on top of the base prop. */
-export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgraded: boolean } {
+export function applyUpgrades(owner: ValueOwner, key: string): ScaledValue & { upgraded: boolean } {
   let upgraded = false;
   const baseProp = owner.props[key];
   let cur: ScaledValue = { base: baseProp ? baseProp.value.base : 0, scales: baseProp ? baseProp.value.scales.map((s) => ({ ...s })) : [] };
@@ -50,7 +54,7 @@ export function applyUpgrades(owner: Owner, key: string): ScaledValue & { upgrad
  * M1 (spirit), A14 (duration/range/cooldown/charges), A15 (boon scaling), M54 (weapon and melee scales), A16 (not applied),
  * M50 (product of refs).
  */
-export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Resolved {
+export function resolveValue(owner: ValueOwner, ref: ValueRef, ctx: ResolveCtx): Resolved {
   if ('product' in ref) {
     // M50: the product of the factors, each resolved as a ref of its own (upgrades, scaling, negate); the trace shows each factor
     const parts = ref.product.map((f) => resolveValue(owner, f, ctx));
@@ -172,6 +176,18 @@ export function resolveValue(owner: Owner, ref: ValueRef, ctx: ResolveCtx): Reso
   // M1 note (Task 14): `negate` flips the sign of the resolved value, for props the data stores with the opposite sign
   if (ref.negate === true) t.mul('Negated (ValueRef negate)', -1, { sourceKey: owner.key });
   return { value: t.value, approximate, assumptions: uniq(assumptions), trace: t.steps, notes };
+}
+
+/**
+ * M14: a context condition's threshold. A const reads as is; a prop resolves against its owner at the owner's current tier
+ * (upgrades 1..state applied) with zero spirit power, no ability stats and no weapon or melee figures (they depend on which
+ * conditions are on); only boon scaling applies. NaN for a prop with no owner. Shared by the engine, the optimiser's
+ * "This result assumes…" list and the web's conditions panel, so all three read the same threshold.
+ */
+export function conditionThreshold(ref: ValueRef, owner: ValueOwner | null, boons: number): number {
+  if ('const' in ref) return ref.const;
+  if (!owner) return NaN;
+  return resolveValue(owner, ref, { sp: 0, boons, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE }).value;
 }
 
 export function round(n: number, dp = 4): number {

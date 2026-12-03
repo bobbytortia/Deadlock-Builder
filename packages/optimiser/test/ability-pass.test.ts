@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveHp } from '@dbm/engine';
 import type { BuildType, Dataset, MeasureSpec } from '@dbm/schema';
-import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, prepareBound, toInput } from '../src/index.ts';
+import { bestTiers, boundWith, buildProblem, compatible, conditionsRelied, isSearchFeasible, optimise, prepareBound, toInput } from '../src/index.ts';
 import type { OptimiseRequest, Problem } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
 
@@ -84,4 +84,34 @@ describe('M40 bound with the curated ability rows', () => {
       expect(worst).toBeGreaterThanOrEqual(1 - 1e-9);
     });
   }
+});
+
+describe('conditionsRelied reads the unlocked abilities\' conditions (Stage 2 review, finding 2)', () => {
+  const at = (pct: number, o: Partial<OptimiseRequest> = {}) =>
+    req({ heroKey: 'hero_deadpack', souls: 3000, measure: { kind: 'fight', windowSeconds: 10 }, settings: { ...SETTINGS, target: { ...SETTINGS.target, currentHealthPct: pct } }, ...o });
+  const LOW = /^Close The Deal: assumes target health below 50% \(your setting: 20%\)$/;
+
+  it('Deadman Danny at 20% target health: the result relies on Close The Deal\'s low-health bonus; at 100% it does not', () => {
+    const low = optimise(ds, at(20, { timeLimitMs: 3000 }));
+    if (low.status === 'infeasible') throw new Error(low.reason);
+    expect(low.best.abilities[3]).not.toBe('locked');
+    expect(low.conditionsRelied.some((l) => LOW.test(l))).toBe(true);
+    const full = optimise(ds, at(100, { timeLimitMs: 3000 }));
+    if (full.status === 'infeasible') throw new Error(full.reason);
+    expect(full.conditionsRelied.some((l) => l.startsWith('Close The Deal:'))).toBe(false);
+  });
+
+  it('a locked ability\'s conditions are not read; Guided Owl\'s execute threshold resolves at its tier', () => {
+    const p = buildProblem(ds, at(20));
+    if ('status' in p) throw new Error(p.reason);
+    const locked = conditionsRelied(ds, p, { items: [], abilities: [0, 0, 0, 'locked'], value: 0, ehp: 0 });
+    expect(locked.some((l) => l.startsWith('Close The Deal:'))).toBe(false);
+    const owl = (pct: number) => {
+      const q = buildProblem(ds, req({ heroKey: 'hero_orion', souls: 3000, measure: { kind: 'fight', windowSeconds: 10 }, settings: { ...SETTINGS, target: { ...SETTINGS.target, currentHealthPct: pct } } }));
+      if ('status' in q) throw new Error(q.reason);
+      return conditionsRelied(ds, q, { items: [], abilities: [0, 0, 0, 3], value: 0, ehp: 0 });
+    };
+    expect(owl(20)).toContain('Guided Owl: assumes target health below 22% (your setting: 20%)');
+    expect(owl(100).some((l) => l.startsWith('Guided Owl:'))).toBe(false);
+  });
 });

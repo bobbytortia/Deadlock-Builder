@@ -33,6 +33,10 @@ export type { Charges } from './compute.ts';
 /** A6 (S8): one upgrade delta applied to a value and its scales (used by the optimiser's bound, so both read a prop alike). */
 export { applyUpgradeDelta } from './resolve/index.ts';
 
+/** M14: a context condition's threshold at the owner's tier and zero spirit power (the optimiser's condition lines, the web panel). */
+export { conditionThreshold } from './resolve/index.ts';
+export type { ValueOwner } from './resolve/index.ts';
+
 /** M43 (A135): a fight row's delivery class and its weight under a build type (shared by the measure and the optimiser's bound). */
 export { deliveryOf, deliveryWeight } from './delivery.ts';
 export type { Delivery } from './delivery.ts';

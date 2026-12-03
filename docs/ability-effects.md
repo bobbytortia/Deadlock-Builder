@@ -474,4 +474,5 @@ left out (under-marking). No upgrade lifts a lock on any marked row, so none nee
 **Not marked (auto)**, rows left as they are: Abstract Landscape (0.6 s), Rallying Charge (0.7 s), Riposte (0.8 s), Death Slam
 (2.3 s), Return to Shadows (3 s), Lurking Terrors (7 s), Barrage (2 s), Enchanter's Satchel (1.5 s), Shining Wonder (9999),
 Telekinesis (1.25 s) carry `AbilityChannelTime` but are `auto`. Rejuvenating Aurora, Jumpstart and Shadow Transformation
-(`no_damage`) and Flight and Boot Kick (`unmodelled`) have no rows.
+(`no_damage`) and Flight (`unmodelled`) have no rows; Boot Kick, `unmodelled` here before Stage 2, is now curated with
+one row (its melee kick).

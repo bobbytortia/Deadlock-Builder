@@ -44,6 +44,8 @@ Resume here. Most recent at the top.
     ability (A160: Rend T3, Bashdown T3, Puddle Punch T3).
   - Heavy Barrage's start ramp is ignored (A162). Ira Domini locks only the page's swap and reload animations, not the aiming
     time between stakes (A167). An execute counts on every cast in the window (the fight has no target death, M52).
+  - Heavy Barrage has no weapon lock: the page does not say McGinnis cannot shoot during it. If she cannot, her gun is
+    over-counted while it runs.
 - **Known under-counts:** executes and low-health bonuses read the target health before the hit (S9); Life Drain's T3
   charges count one cast per cooldown (S17); Screwjab Dagger's per-stack bonus and T3 refund, Serrated Knives' shared
   refreshed bleed (S12); Rapid Recharge's cut of the time between charges and charge refunds (M53); Kinetic Carbine at the

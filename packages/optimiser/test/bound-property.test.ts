@@ -3,6 +3,7 @@ import { dpRoom, lpRoom } from '../src/index.ts';
 import type { Room } from '../src/index.ts';
 import { loadDataset } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
+import { CHARGES_HERO, FORMS_HERO, SCALES_HERO, withAbilityForms, withChargedForms, withWeaponScales } from './abilityForms.ts';
 
 const ds = loadDataset();
 
@@ -89,6 +90,70 @@ describe('M49: the bound with channel weapon locks (cooldown reduction adds cast
     const always = ['upgrade_cooldown_reduction', 'upgrade_imbued_duration_extender'];
     for (const [seed, damage] of [[20261207, 'any'], [20261208, 'gun'], [20261209, 'spirit']] as const) {
       const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 7000, soulsMax: 16000, heroes, always, damage, measures: ['fight'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M50–M52: the bound with products, percent bonuses, health scaling and percent-of-health hits', () => {
+  it('is at least the brute-force optimum on random problems for a hero whose abilities use every new form', { timeout: 180_000 }, () => {
+    // target health drawn from `healths` moves the context-gated bonus (≤ 50%), the health scaling (100% → 30%), the
+    // current-health hit and the execute (≤ 25%); random souls and items move spirit power, cooldown and duration
+    const data = withAbilityForms(ds);
+    const healths = [100, 60, 45, 30, 25, 20, 10];
+    for (const [seed, damage] of [[20261210, 'any'], [20261211, 'spirit']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [FORMS_HERO], damage, measures: ['fight', 'combo'], healths });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M53: the bound with ability charges', () => {
+  it('is at least the brute-force optimum for a synthetic hero with a charged instant, channel and zone, each build type', { timeout: 180_000 }, () => {
+    // Extra Charge always in the pool (bonus charges); random souls and items move cooldown reduction, duration and spirit power
+    const data = withChargedForms(ds);
+    for (const [seed, damage] of [[20261212, 'any'], [20261213, 'spirit'], [20261214, 'gun']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [CHARGES_HERO], always: ['upgrade_extra_charge'], damage, measures: ['fight', 'fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+  it('is at least the brute-force optimum for real charged heroes with Extra Charge and Rapid Recharge in the pool', { timeout: 180_000 }, () => {
+    const heroes = ['hero_gigawatt', 'hero_forge', 'hero_unicorn', 'hero_inferno', 'hero_shiv', 'hero_punkgoat'];
+    for (const [seed, damage] of [[20261215, 'any'], [20261216, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 6000, soulsMax: 16000, heroes, always: ['upgrade_extra_charge', 'upgrade_rapid_recharge'], damage, measures: ['fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M54: the bound with weapon and melee scales on ability values', () => {
+  // Titan Round (weapon %) and Melee Charge (melee %, heavy melee %) always in the pool; random souls and items move weapon %,
+  // melee %, spirit power (heavy melee and bullet spirit scaling), cooldown and duration
+  const always = ['upgrade_titan_round', 'upgrade_melee_charge'];
+  it('is at least the brute-force optimum for a synthetic hero with every scale type, each build type', { timeout: 180_000 }, () => {
+    const data = withWeaponScales(ds);
+    for (const [seed, damage] of [[20261217, 'any'], [20261218, 'spirit'], [20261219, 'gun']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [SCALES_HERO], always, damage, measures: ['fight', 'fight', 'combo'] });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(4);
+      expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+  it('is at least the brute-force optimum for real heroes whose rows read these scales (Bebop, Rat King, Venator, Calico)', { timeout: 180_000 }, () => {
+    const heroes = ['hero_bebop', 'hero_ratking', 'hero_priest', 'hero_nano'];
+    for (const [seed, damage] of [[20261220, 'any'], [20261221, 'spirit']] as const) {
+      const res = runBoundProperty(ds, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 4000, soulsMax: 16000, heroes, always, damage, measures: ['fight', 'combo'] });
       expect(res.violations).toEqual([]);
       expect(res.problems).toBe(4);
       expect(res.alwaysOwned).toBeGreaterThan(0);

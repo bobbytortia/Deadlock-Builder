@@ -91,6 +91,8 @@ export interface PropertyOptions {
   conditions?: Record<string, boolean | number>;
   /** Choices for `combat.groundStaySeconds` (M42); absent: 1.5 with no random draw. */
   stays?: number[];
+  /** Choices for the target's current health % (M51, M52); absent: the usual draw (100%, or 20-100%). */
+  healths?: number[];
   /** M43: the build type of every fight measure (no draw, so older seeds keep their problems); absent: any. */
   damage?: BuildType;
   log?: (line: string) => void;
@@ -147,7 +149,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
       combat: { distanceMeters: pick([0, 0, 10, 20, 30]), headshotRate: pick([0, 0, 0.15, 0.3, 0.6]), groundStaySeconds: o.stays ? pick(o.stays) : 1.5 }, // M42 (no draw by default, so older seeds keep their problems)
       target: {
         maxHealth: pick([1500, 2500, 4000]),
-        currentHealthPct: r() < 0.6 ? 100 : 20 + Math.round(r() * 80),
+        currentHealthPct: o.healths ? pick(o.healths) : r() < 0.6 ? 100 : 20 + Math.round(r() * 80),
         bulletResistPct: resist(r),
         spiritResistPct: resist(r),
         meleeResistPct: 0,

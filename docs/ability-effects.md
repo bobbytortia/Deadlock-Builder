@@ -51,12 +51,14 @@ The brief's list has no label for two common shapes, so these rows use two extra
 
 - **Upgrade key mismatch:** Aura of Suffering T2 adds to `MinDps`, but the base prop is `MinDPS`, so the T2 "+6 Min
   DPS" never reaches the prop the engine reads.
-- **`multiply` deltas that read like additions:** Flawless Advance T3 multiplies `BaseDamage` ×30, `MaxDamageBeforePerfect`
-  ×45 and `PerfectDamage` ×65 (and their spirit scales ×1.15), while the upgrade text says "+65 Perfect Damage with improved
-  Spirit scaling". Ground Strike T3 multiplies the per-meter props ×2.2 and appends a 0.04 spirit scale, while the page
-  gives a +0.03255 per meter scale. Puddle Punch T3 multiplies `Damage` by −40, which gives the `melee` scale a coefficient
-  of 0.6 × −40 = −24 (the engine clamps the damage at 0; M40.1's "scale coefficients ≥ 0 on damage inputs" fails, so
-  Viscous's bound becomes +∞ once that row reads the scale).
+- **`multiply` deltas that read like additions** (corrected in Stage 2, Task 3b, ruling S8; see the "A6 note" in
+  docs/mechanics.md): in Flawless Advance T3 and Puddle Punch T3 the `Multiply` sits only on the delta's Scale. The ingest
+  now keeps those as additions whose scale multiplies the existing coefficient: Flawless Advance T3 adds +30 / +45 / +65 to
+  `BaseDamage`, `MaxDamageBeforePerfect` and `PerfectDamage` with the spirit coefficient ×1.15 (the card's "+65 Perfect Damage
+  with improved Spirit scaling"); Puddle Punch T3 adds −40 to `Damage` and multiplies its `melee` coefficient by 0, so
+  `Damage` is 0 from T3 (the heavy-melee `DamageHeavyMelee` takes over) and no coefficient is negative (Viscous's bound is
+  finite). Still open: Ground Strike T3 multiplies the per-meter props ×2.2 at entry level and its own 0.04 spirit scale is
+  not appended, while the page gives a +0.03255 per meter scale (the stomp only is counted, so no row reads it).
 - **Units:** Time Wall `FriendlyBulletDamageBonus` is a percent (its T2 text says "+35% Weapon Damage"), not flat.
   `MaxShots` (Living Ink, Slam Fire), `SkullCount` (Jar of Dead), `BatCount` and `BonusBatsPerProc` (Nox Nostra) are
   counts, not seconds. `MarksTotal`, `NumBloodShards`, `Detonations`, `MaxRats`, `MaxStabs` are counts (dataset says
@@ -324,7 +326,7 @@ NaN, infinite or negative figure.
 ### Still `unmodelled` (30), by what they wait for
 
 - **AE2, weapon and melee scales (8):** Exploding Uppercut, Kinetic Carbine, Gutshot, Ira Domini, Scrap Grenade, Puddle Punch
-  (also R10: its T3 coefficient), Flying Slash, Boot Kick (also R5: the bonus's trigger).
+  (also R10: its T3 coefficient, fixed in Stage 2 by S8), Flying Slash, Boot Kick (also R5: the bonus's trigger).
 - **AE3, weapon-fire abilities (2):** Bullet Dance, Slam Fire (also AE10, and R5: `Damage`).
 - **AE4, timed bullet-proc windows (3):** Power Surge, Flight, Full Auto.
 - **AE5, ability modifiers; buff-only, R4 (7):** Time Wall, Bloodscent, Tag Along, Grapple, Essence Theft, Rain of Arrows,
@@ -332,8 +334,87 @@ NaN, infinite or negative figure.
 - **AE7, products (1):** Heavy Barrage.
 - **AE9 and ability-owned bullet procs (2):** Fixation, Love Bites.
 - **R5, an open question first (7):** Flow State (trail vs flick, which figure), Lil Helpers (what `Damage` hits), Flawless
-  Advance (R10: T3 multiply deltas; the stab figure), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark
+  Advance (the stab figure; its R10 T3 deltas were fixed in Stage 2 by S8), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark
   (what applies a mark; AE9), Rat Swarm (rats per target; AE7), Card Trick (card rate; AE6).
+
+## Stage 2 gate rulings (controller, 2026-12-03)
+
+Plan: docs/plans/2026-12-03-ability-pass-stage2.md ("Amendments at the Task 1 gate"); research: docs/ability-pass/stage2-research.md.
+
+- **S1 `melee`, `heavy_melee`:** base + coef × the hero's light or heavy melee before mitigation (boons, weapon % at 50%, melee %, heavy melee spirit scaling); no flat weapon damage, crit or falloff in the scale (M54).
+- **S2 `weapon_damage_increase`:** base + coef × weapon % (reading W1), always `approximate` (A158).
+- **S3 `weapon_power`:** per-bullet damage without flat weapon damage × burst × (1 + Σcoef/100) (reading P1), `approximate` (A159).
+- **S4 `weapon_damage` next to boon scaling:** a category marker with no numeric effect (A16); Ira Domini's `BonusDamage` is base + boon scaling; Consecrating Grenade's burn stays out.
+- **S5 Charges:** N charges at the start, one recharge at a time over the cooldown, casts at least `AbilityCooldownBetweenCharge` apart (not cut by cooldown reduction); bonus charges only for abilities with ≥ 1 charge; Rapid Recharge's gap cut not modelled (M53).
+- **S6 Event-charged abilities** (cooldown ≤ 0 or `AbilityChargesConditionally`: Card Trick, Jar of Dead, Healing Needles) cast as before.
+- **S7 Charges are automatic** for every ability, curated or auto; regression pins use heroes with no charged ability.
+- **S8 Scale-only `Multiply`** on an upgrade delta is an addition whose scale multiplies the existing coefficient (A6 note; Flawless Advance T3, Puddle Punch T3).
+- **S9 Executes:** the M52 pattern gated on the input target health (`lte` the threshold); Ira Domini's is `ExecuteThreshold`% of max health, not a kill.
+- **S10 Missing-health hits:** `amountPctOfHealth.of: 'missing'`; Rake's part is curated with it.
+- **S11 Percent-of-health parts with no named damage type** (Paradoxical Swap T3, Borrowed Decree T3) stay "Not counted".
+- **S12 Left out with a note:** Screwjab Dagger's per-stack bonus, Serrated Knives' shared bleed, Slam Fire, Close The Deal's fall, Assassinate's low-health bonus, Boot Kick's `BonusDamage`, Rat Swarm, Card Trick, Time Wall, Fixation, Splatter's bounces.
+- **S13 Mini Turret T3:** dps = `TurretDPS` × `AttackSpeedMult` × 0.01 (A161).
+- **S14 Heavy Barrage:** a zone dot of `DamagePerRocket` × `GrenadesPerSecond` for `AbilityDuration`, ramp ignored (A162); a channel only if a source says McGinnis cannot shoot (none does).
+- **S15 Vexing Bolt's assistant copy:** a second hit of `MinDamage` × `CloneDamagePercentage` × 0.01 behind the default-off toggle "Spectral Assistant out".
+- **S16 Scrap Grenade:** curated only if the page supports one target taking each detonation; it does not, so it stays unmodelled.
+- **S17 Charges that do not stack on one target** count as one cast per cooldown (`chargesStack: false`): Life Drain.
+- **S18 Melee Charge on heavy-melee-scaled abilities:** the bonus enters every cast's heavy melee figure, flagged by A160 (an over-count when the ability is cast more often than the bonus recharges).
+- **S19 Lethal Venom:** health scaling from `VenomMinDamage` to `VenomMaxDamage` between the two health props, a straight line by assumption (A163); M51 amended to allow stated end points with the shape declared.
+- **S20 Ira Domini's weapon lock:** a `channel` lock on the stakes row of 3.6 s, the page's swap, reload and swap-back literals (A167).
+- **S21 Accepted as curated:** Kinetic Carbine at the uncharged shot; Scrap Grenade unmodelled; Ira Domini's T3 `hits: { const: 2 }`; additive amps off on `weapon_damage_increase` rows and on for Kinetic Carbine.
+- **S22 Low-health thresholds:** each keeps the comparison its card wording supports (`lte` "half-health enemies" for Itani Lo Sahn and the executes, `lt` "under 50%" for Close The Deal); the notes say which.
+- **S23 Charged auto abilities whose pages were not cached:** the five hero pages read; a `chargesStack: false` entry only where a page shows a second charge only refreshes the first (none did); Leaping Slash checked (auto row right).
+- **S24 Charges in general:** each charge's cast counts its rows' damage on the one target unless the page shows otherwise (A166).
+
+## Stage 2 outcome (Task 8, 2026-12-03)
+
+`pnpm ingest --offline` after the three curation batches and the rulings above: `heroes 44 · abilities 176 · items 156 ·
+curated 54/92 · auto 65 · unmodelled 23 · warnings 3` (curated abilities/items; unmodelled 23 = 22 abilities + 1 item).
+Abilities: curated 54 (Stage 1: 45), auto 65 (66), unmodelled 22 (30), no_damage 35 (35).
+
+| group | curated (full) | curated (partial, `approximate`) | unmodelled | auto |
+|---|---|---|---|---|
+| The 30 Stage 1 `unmodelled` abilities | 1 (Puddle Punch) | 7 | 22 | — |
+| The 45 Stage 1 curated abilities | 14 (Stage 1: 10) | 31 | 0 | — |
+| `auto` abilities | — | 1 (Rake) | 0 | 65 |
+
+Fully curated now (15): Luggage Cart, Hotel Guest, Singularity, Burrow, Combo, Hyper Beam, Power Slash, Feed The Birds, Naptime,
+Strix Salvo (Stage 1), and Rend, Bashdown, Lightning Ball, Itani Lo Sahn, Puddle Punch.
+
+**Newly curated (9):** Exploding Uppercut, Puddle Punch, Flying Slash, Boot Kick (melee scales); Kinetic Carbine, Gutshot,
+Ira Domini (weapon scales; Ira Domini also the blessed stakes, the execute and a 3.6 s weapon lock); Heavy Barrage (a product
+zone dot); Rake (auto → curated, its missing-health part).
+
+**Extended:** Lightning Ball, Mini Turret (T3 fire rate, A161), Screwjab Dagger, Serrated Knives, Threadsap, Bashdown, Living
+Ink (A164), Assassinate (charges cast by M53); Rend and Bashdown (their melee parts); Chimera Mk1 and Jettison Fuel (their
+weapon parts); Vexing Bolt (the assistant's copy, S15); Lethal Venom (growth with missing health, S19); Itani Lo Sahn and Close
+The Deal (low-health bonuses); Guided Owl (T3 execute). Auto rows that changed without curation: Grapple Arm and Leaping
+Slash (melee scales), Consecrating Grenade and Rule, Ratannia! (weapon % scales, unchanged at 0 weapon %), and the 13
+time-charged auto abilities (one cast per charge, A166).
+
+**S23 decisions** (pages fetched through the ingest client): Holliday rev 244410 (Powder Keg, Bounce Pad), Paige rev 244419
+(Bookwyrm), Infernus rev 246771 (Napalm, Flame Dash), Kelvin rev 245410 (Frost Grenade): none says a second charge on the
+same target only refreshes the first, so all six stay auto and are counted per charge (A166). Calico rev 244403: the page
+gives Leaping Slash's non-melee base as `ImpactDamage` and says the dash stops at the first hero hit, which the auto row (one
+melee hit of 10 + 0.8 × light melee) matches; left auto.
+
+Data checks (a script, not kept): every curated ability's rows are exactly its curation's; every `zone` row is a `dot` or
+`pulse`; `computeBuild` and `fightDamage` (10 s; any, gun, spirit) for all 44 heroes with every ability at T3, at 0 and 100
+spirit power, default conditions and every ability toggle on, target health 100% and 20%: no NaN, infinite or negative figure
+(352 builds). Rows above 2,000 per cast at 100 spirit power with no items: Hyper Beam 5,710, Storm Cloud 3,036, Last Stand
+2,350 (all Stage 1 channels; no Stage 2 row). Optimiser: the M40.1 preconditions hold for all 44 heroes (fight 10 s, any / gun
+/ spirit, 9k and 48.6k souls): every bound is finite. Before/after Best build: docs/ability-pass/stage2-results.md.
+
+### Still `unmodelled` (22), by what they wait for
+
+- **AE3, weapon-fire abilities (2):** Bullet Dance, Slam Fire (also its percent-of-health part, and R5: `Damage`).
+- **AE4, timed bullet-proc windows (3):** Power Surge, Flight, Full Auto.
+- **AE5, ability modifiers; buff-only, R4 (7):** Time Wall, Bloodscent, Tag Along, Grapple, Essence Theft, Rain of Arrows,
+  Blasted.
+- **AE9 and ability-owned bullet procs (2):** Fixation, Love Bites.
+- **R5, an open question first (8):** Flow State (trail vs flick, which figure), Lil Helpers (what `Damage` hits), Flawless
+  Advance (the stab figure), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark (what applies a mark; AE9),
+  Rat Swarm (rats per target, S12), Card Trick (card rate; S6), Scrap Grenade (whether one target takes each detonation, S16).
 
 ## Channels (weapon locked)
 
@@ -343,7 +424,7 @@ Each of the 45 curated abilities was checked against its cached wiki section (`s
 cannot act; the lock length is a prop, never a guess, and where the page gives no length for part of the commitment, that part is
 left out (under-marking). No upgrade lifts a lock on any marked row, so none needs a tier gate.
 
-**Marked (16).** Lock at T0 (T3 where it differs).
+**Marked (17).** Lock at T0 (T3 where it differs). Ira Domini was added in Stage 2 (gate ruling S20).
 
 | Ability (hero) | Row | Lock | Evidence |
 |---|---|---|---|
@@ -363,6 +444,7 @@ left out (under-marking). No upgrade lifts a lock on any marked row, so none nee
 | Last Stand (Warden) | `pulses` dot | `AbilityCastDelay` 2 s | page: "while channeling" means the AbilityCastDelay casting period; nothing says Warden cannot shoot while the pulses run |
 | Guided Owl (Grey Talon) | `damage` instant | `AbilityCastDelay` 1.5 s | card: "After 1.5s cast time"; the owl flight is channelled (page) but its length is the player's, so it is not locked |
 | Paradoxical Swap (Paradox) | `swap` instant | `MinSwapTime` 0.6 s | page: during the swap (~1.25 s) "neither Paradox nor her target(s) are able to perform any actions"; only the shortest swap is locked |
+| Ira Domini (Venator) | `stakes` instant | `{ const: 3.6 }` s (A167) | Venator page rev 246620: about 1 s to swap weapons at the start and at the end and about 0.8 s to reload between stakes, no shooting during them; 1 + 2 × 0.8 + 1 (3 stakes). The aiming time between stakes is not locked |
 
 **Checked, not marked.**
 - **Life Drain (Lady Geist):** the card says "You can shoot and use other abilities during the drain, but your move speed is
@@ -392,4 +474,5 @@ left out (under-marking). No upgrade lifts a lock on any marked row, so none nee
 **Not marked (auto)**, rows left as they are: Abstract Landscape (0.6 s), Rallying Charge (0.7 s), Riposte (0.8 s), Death Slam
 (2.3 s), Return to Shadows (3 s), Lurking Terrors (7 s), Barrage (2 s), Enchanter's Satchel (1.5 s), Shining Wonder (9999),
 Telekinesis (1.25 s) carry `AbilityChannelTime` but are `auto`. Rejuvenating Aurora, Jumpstart and Shadow Transformation
-(`no_damage`) and Flight and Boot Kick (`unmodelled`) have no rows.
+(`no_damage`) and Flight (`unmodelled`) have no rows; Boot Kick, `unmodelled` here before Stage 2, is now curated with
+one row (its melee kick).

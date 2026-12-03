@@ -5,13 +5,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ABILITY_BATCH_3 } from '../../src/curation/abilities/batch3.ts';
-import { abilityRow, abilityRows, curatedAbility } from './ability-helpers.ts';
+import { abilityCastTimes, fightDamage } from '@dbm/engine';
+import { abilityRow, abilityRows, curatedAbility, datasetWith } from './ability-helpers.ts';
 
 const B = ABILITY_BATCH_3;
 const kinds = (key: string) => curatedAbility(B, key).damage.map((d) => [d.id, d.kind, d.minTier]);
 
 describe('batch 3: curated abilities', () => {
-  it('Threadsap: one flat burst; bullet bonus, stolen spirit and charges named as not counted', () => {
+  it('Threadsap: one flat burst; bullet bonus and stolen spirit named as not counted; charges counted (M53)', () => {
     const key = 'ability_baba_bubbling_brew';
     const a = curatedAbility(B, key);
     expect(a.modelStatus).toBe('curated');
@@ -19,9 +20,22 @@ describe('batch 3: curated abilities', () => {
     expect(a.damage[0]).toMatchObject({ amount: { prop: 'Damage' }, hits: { const: 1 }, approximate: true });
     expect(a.modelNotes).toMatch(/MagicDamagePerBullet.*\(AE4\)/);
     expect(a.modelNotes).toMatch(/\(AE5\)/);
-    expect(a.modelNotes).toMatch(/\(AE6/);
+    expect(a.modelNotes).not.toMatch(/AE6|R8/);
+    expect(a.modelNotes).toMatch(/Charges \(M53\): T3 makes it 2 charges/);
     // Damage = 50 flat, no spirit scale: 50 at any spirit power, T3 included
     expect(abilityRow(B, key, 'burst', { tier: 3, spiritPower: 120 }).perUse).toBeCloseTo(50, 6);
+  });
+
+  it('Threadsap T3: 2 charges 6 s apart (cooldown 26 - 12 = 14 s): 2 bursts in a 10 s fight, at 0 and 6 s (M53)', () => {
+    const key = 'ability_baba_bubbling_brew';
+    const row = abilityRow(B, key, 'burst', { tier: 3 });
+    expect(row.charges).toEqual({ count: 2, gapSeconds: 6 });
+    expect(abilityCastTimes(row.cooldownSeconds, 10, row.charges ?? null)).toEqual([0, 6]);
+    const fight = fightDamage(datasetWith(B), { heroKey: 'hero_baba', boons: 0, abilities: [3, 'locked', 'locked', 'locked'], items: [] }, 10);
+    expect(fight.bySource[`${key}.burst`]! / row.perUse!).toBeCloseTo(2, 9);
+    // T2: one charge, one burst in 10 s
+    const t2 = abilityRow(B, key, 'burst', { tier: 2 });
+    expect(abilityCastTimes(t2.cooldownSeconds, 10, t2.charges ?? null)).toEqual([0]);
   });
 
   it('Granny Long Legs: one heavy-melee ground pound per cast', () => {
@@ -66,17 +80,36 @@ describe('batch 3: curated abilities', () => {
     expect(on.perUse).toBeCloseTo(575, 6);
   });
 
-  it('Itani Lo Sahn: impact and delayed hit; the low-health bonus is not counted (AE7)', () => {
+  it('Itani Lo Sahn: impact and delayed hit; +BonusDamagePercent% on the delayed hit at or below the threshold (M51)', () => {
     const key = 'ability_fencer_ultimate';
     const a = curatedAbility(B, key);
+    const cond = 'ability.ability_fencer_ultimate.low_health';
     expect(kinds(key)).toEqual([['impact', 'instant', 0], ['delayed', 'instant', 0]]);
-    expect(a.damage.map((d) => d.approximate)).toEqual([false, true]);
-    expect(a.modelNotes).toMatch(/BonusDamagePercent.*\(AE7\)/);
-    // SP 100: impact 70 + 0.77 x 100 = 147; delayed 200 + 2.6 x 100 = 460
+    expect(a.damage.map((d) => d.approximate)).toEqual([false, false]);
+    expect(a.damage[1]).toMatchObject({
+      amount: { prop: 'DelayedDamage' },
+      multipliers: [{ pct: { prop: 'BonusDamagePercent' }, condition: cond, minTier: 0 }],
+    });
+    expect(a.conditions).toEqual([
+      { kind: 'context', id: cond, label: 'Target at or below the low-health threshold', source: 'targetHealthPct', op: 'lte', threshold: { prop: 'LowHealthEnemyThresholdPct' } },
+    ]);
+    expect(a.modelNotes).not.toMatch(/AE7/);
+    // SP 100: impact 70 + 0.77 x 100 = 147; delayed 200 + 2.6 x 100 = 460 at the default 100% target health (bonus off)
     expect(abilityRow(B, key, 'impact', { tier: 0, spiritPower: 100 }).perUse).toBeCloseTo(147, 6);
     expect(abilityRow(B, key, 'delayed', { tier: 0, spiritPower: 100 }).perUse).toBeCloseTo(460, 6);
-    // T3 touches only BonusDamagePercent: the delayed hit is unchanged
     expect(abilityRow(B, key, 'delayed', { tier: 3, spiritPower: 100 }).perUse).toBeCloseTo(460, 6);
+    // target at 51%: still off; at 50% (the threshold, lte) and 40%: on
+    const at = (pct: number, tier: 0 | 3) =>
+      abilityRow(B, key, 'delayed', { tier, spiritPower: 100, target: { maxHealth: 2500, currentHealthPct: pct } }).perUse;
+    expect(at(51, 0)).toBeCloseTo(460, 6);
+    // T0: 460 x (1 + 60 / 100) = 736
+    expect(at(50, 0)).toBeCloseTo(736, 6);
+    expect(at(40, 0)).toBeCloseTo(736, 6);
+    // T3: BonusDamagePercent 60 + 60 = 120: 460 x 2.2 = 1012
+    expect(at(40, 3)).toBeCloseTo(1012, 6);
+    // the impact never takes the bonus
+    expect(abilityRow(B, key, 'impact', { tier: 3, spiritPower: 100, target: { maxHealth: 2500, currentHealthPct: 40 } }).perUse)
+      .toBeCloseTo(147, 6);
   });
 
   it('Borrowed Decree: one ghoul explosion; more ghouls and T3 named as not counted', () => {
@@ -85,7 +118,8 @@ describe('batch 3: curated abilities', () => {
     expect(kinds(key)).toEqual([['ghoul_explosion', 'instant', 0]]);
     expect(a.damage[0]).toMatchObject({ amount: { prop: 'Damage' }, hits: { const: 1 }, approximate: true });
     expect(a.modelNotes).toMatch(/further ghouls.*\(R5\)/);
-    expect(a.modelNotes).toMatch(/CurrentHealthDamagePercentage.*\(AE10\)/);
+    expect(a.modelNotes).toMatch(/CurrentHealthDamagePercentage.*names its damage type \(gate ruling S11, R5\)/);
+    expect(a.damage).toHaveLength(1); // S11: the T3 % of current health stays out
     // Damage = 115 + 1.27 x SP; SP 100: 115 + 127 = 242
     expect(abilityRow(B, key, 'ghoul_explosion', { tier: 0, spiritPower: 100 }).perUse).toBeCloseTo(242, 6);
   });
@@ -129,7 +163,7 @@ describe('batch 3: unmodelled abilities (R3, R4, R5)', () => {
     ['ability_familiar_attach', /Buff-only \(R4\).*\(AE5\)/],
     ['ability_familiar_helpinghands', /The page does not say what Damage hits/],
     ['ability_frank_painaura', /gives the tick.*no hold time/],
-    ['ability_fencer_lunge', /T3.*multiply.*x65.*hold timing/],
+    ['ability_fencer_lunge', /T3 adds 30, 45 and 65.*1\.15.*hold timing/],
     ['ability_necro_fear', /Buff-only \(R4\).*\(AE5/],
     ['mirage_sand_phantom', /what applies a mark/],
   ];

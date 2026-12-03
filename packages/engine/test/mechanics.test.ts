@@ -4,10 +4,11 @@ import { makeFixture } from '../../schema/src/__tests__/fixture.ts';
 import { computeBuild } from '../src/index.ts';
 import { combineMultiplicative, critMultiplier, damageTakenFactor, falloffScale } from '../src/mitigation.ts';
 import { resolveValue } from '../src/resolve/index.ts';
+import { NO_WEAPON_SCALE } from '../src/types.ts';
 import type { Owner } from '../src/types.ts';
 import { build } from './helpers.ts';
 
-const ctx = (sp: number) => ({ sp, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0 });
+const ctx = (sp: number) => ({ sp, boons: 0, durationPct: 0, rangePct: 0, cooldownPct: 0, charges: 0, weapon: NO_WEAPON_SCALE });
 const owner = (props: Owner['props'], upgrades: Owner['upgrades'] = [], state = 0): Owner => ({
   kind: 'ability', key: 'x', name: 'x', props, upgrades, state, slot: 1, modelStatus: 'curated', modelNotes: null,
   conditions: [], damage: [], modifiers: [],
@@ -624,7 +625,8 @@ describe('M31 combo second cast (E20)', () => {
   });
   it('charged filter (Recharging Rush): only abilities with charges recast', () => {
     const ds = refresher({ kind: 'charged' }, [], 2);
-    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(230, 9); // Sleep Dagger has charges
+    // Sleep Dagger has 2 charges: cast twice in the combo (M53) and recast once by the item: 2 × 65 + 100 + 65 = 295
+    expect(go(ds, true).summary.fullComboDamage).toBeCloseTo(295, 9);
     expect(go(refresher({ kind: 'charged' }), true).summary.fullComboDamage).toBeCloseTo(165, 9); // none have charges: no extra
   });
 });

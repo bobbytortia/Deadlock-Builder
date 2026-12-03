@@ -86,7 +86,10 @@ export function parseValue(owner: string, key: string, v: unknown, report?: Repo
       suffix = p.suffix;
     } else return fail(`${owner}.${key}: Value is not numeric`);
     const scales = parseScales(owner, key, o.Scale);
-    return { base, scales, suffix, multiply: o.Multiply === true || scales.some((s) => s.multiply) };
+    // A6 (ruling S8): only an entry-level `Multiply` makes the value multiply. `Multiply` on a Scale alone stays on that scale
+    // (`multiply: true`) and the delta adds (the engine scales the existing coefficient of that type). Both present (Baba Hexing
+    // Brew T3): the entry-level reading, as before.
+    return { base, scales, suffix, multiply: o.Multiply === true };
   }
   return null;
 }

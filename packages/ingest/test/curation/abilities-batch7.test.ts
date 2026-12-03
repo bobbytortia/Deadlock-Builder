@@ -7,12 +7,57 @@ import { ABILITY_BATCH_7 as B } from '../../src/curation/abilities/batch7.ts';
 import { abilityRow, abilityRows, curatedAbility } from './ability-helpers.ts';
 
 describe('ability batch 7', () => {
-  it('curates exactly the three abilities it can fix today', () => {
+  it('curates the three Stage 1 fixes and Rake (Stage 2, S10)', () => {
     expect(Object.keys(B).sort()).toEqual([
       'ability_baba_hexing_brew',
+      'ability_vampirebat_steallife',
       'citadel_ability_chrono_pulse_grenade',
       'citadel_ability_hornet_sting',
     ]);
+  });
+
+  describe('Rake (Mina, rev 245411)', () => {
+    const key = 'ability_vampirebat_steallife';
+
+    it('restates the auto hit and adds MissingHealthDamagePercentage% of missing health, spirit', () => {
+      const a = curatedAbility(B, key);
+      expect(a.modelStatus).toBe('curated');
+      expect(a.chargesStack).toBeUndefined();
+      expect(a.damage.map((d) => [d.id, d.kind])).toEqual([
+        ['damage', 'instant'],
+        ['missing_health', 'instant'],
+      ]);
+      expect(a.damage[0]).toMatchObject({ amount: { prop: 'Damage' }, hits: { const: 1 }, damageType: 'spirit', falloff: false, canCrit: false, minTier: 0 });
+      expect(a.damage[1]).toMatchObject({
+        amount: { const: 0 },
+        hits: { const: 1 },
+        damageType: 'spirit',
+        falloff: false,
+        canCrit: false,
+        minTier: 0,
+        condition: null,
+        approximate: true,
+        amountPctOfHealth: { percent: { prop: 'MissingHealthDamagePercentage' }, of: 'missing' },
+      });
+      expect(a.modelNotes).toMatch(/Counted:.*missing health.*Not counted:/s);
+    });
+
+    it('T3, 100 spirit power, default 100% target health: slash 220, missing-health part 0', () => {
+      // Damage = 60 + 60 (T1) + 1 x 100 = 220; missing health 0
+      expect(abilityRow(B, key, 'damage', { tier: 3, spiritPower: 100 }).perUse).toBeCloseTo(220, 9);
+      expect(abilityRows(B, key, { tier: 3, spiritPower: 100 }).find((r) => r.id === `${key}.missing_health`)?.perUse ?? 0).toBe(0);
+    });
+
+    it('T3, 100 spirit power, target at 40% of 2500: missing part (6 + 7)% x 1500 = 195', () => {
+      const r = abilityRow(B, key, 'missing_health', { tier: 3, spiritPower: 100, target: { maxHealth: 2500, currentHealthPct: 40 } });
+      expect(r.perUse).toBeCloseTo(195, 9);
+    });
+
+    it('T0, 0 spirit power, target at 40% with 30% spirit resist: 60 x 0.7 = 42 and 6% x 1500 x 0.7 = 63', () => {
+      const target = { maxHealth: 2500, currentHealthPct: 40, spiritResistPct: 30 };
+      expect(abilityRow(B, key, 'damage', { tier: 0, spiritPower: 0, target }).perUse).toBeCloseTo(42, 9);
+      expect(abilityRow(B, key, 'missing_health', { tier: 0, spiritPower: 0, target }).perUse).toBeCloseTo(63, 9);
+    });
   });
 
   describe('Pulse Grenade', () => {

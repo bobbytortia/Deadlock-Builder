@@ -52,7 +52,11 @@ export const Scale = z.object({
   type: ScaleType,
   /** Coefficient. For `spirit`: added value per point of spirit power. */
   coef: z.number().finite(),
-  /** Raw `Multiply: true`. When set, the value multiplies instead of adding (seen on some upgrade deltas). */
+  /**
+   * Raw `Multiply: true` on the Scale only (seen on some upgrade deltas). On an `add` delta such a scale multiplies the existing
+   * coefficient(s) of its type instead of being appended, and the delta's value still adds (A6, gate ruling S8). A `Multiply` on
+   * the whole entry is the delta's `op: 'multiply'` instead.
+   */
   multiply: z.boolean(),
 });
 export type Scale = z.infer<typeof Scale>;
@@ -112,11 +116,19 @@ export type DamageScope = z.infer<typeof DamageScope>;
  * and scaling); `const` is a literal. Ingest checks that every `prop` reference exists, so when a
  * patch renames a key, ingest fails loudly.
  */
-export const ValueRef = z.union([
-  /** `negate: true` resolves to −(the resolved value): for a prop the data stores with the opposite sign (Spellslinger's reload). */
-  z.object({ prop: z.string().min(1), negate: z.literal(true).optional() }).strict(),
-  z.object({ const: z.number().finite() }).strict(),
-]);
+/** `negate: true` resolves to −(the resolved value): for a prop the data stores with the opposite sign (Spellslinger's reload). */
+export const PropRef = z.object({ prop: z.string().min(1), negate: z.literal(true).optional() }).strict();
+export type PropRef = z.infer<typeof PropRef>;
+export const ConstRef = z.object({ const: z.number().finite() }).strict();
+export type ConstRef = z.infer<typeof ConstRef>;
+/**
+ * M50: the product of two or more prop or const refs (no nesting), e.g. damage per bullet × bullets. Each factor resolves as a
+ * ref of its own (upgrades, scaling, `negate`); approximate and assumptions are the union. Ability effects only: the Dataset
+ * check rejects it anywhere in an item (the optimiser bound's item preconditions, M40.1, assume affine item values).
+ */
+export const ProductRef = z.object({ product: z.array(z.union([PropRef, ConstRef])).min(2) }).strict();
+export type ProductRef = z.infer<typeof ProductRef>;
+export const ValueRef = z.union([PropRef, ConstRef, ProductRef]);
 export type ValueRef = z.infer<typeof ValueRef>;
 
 /** How fully the engine understands an ability or item. Drives the UI's "approximate" badge. */

@@ -193,6 +193,16 @@ const DamageCommon = {
   ignoresResist: z.boolean().optional(),
   /** Skips additive and multiplicative amps (M28). */
   ignoresAmps: z.boolean().optional(),
+  /**
+   * M51: percent bonuses on the row's own amount. Each active entry (tier reached, condition on) multiplies the row's scaled
+   * amount (after spirit and other scales, before amps and mitigation) by (1 + pct / 100); entries multiply together. Where the
+   * amount sits for each kind is in docs/mechanics.md M51 (not supported on `build_up`, nor on an `on_hit_proc` with
+   * `amountPctOfHit`). The condition is a toggle or a context condition (the Dataset check rejects any other kind). Ability rows
+   * only (the Dataset check rejects it on an item).
+   */
+  multipliers: z
+    .array(z.object({ pct: ValueRef, condition: z.string().nullable(), minTier: z.number().int().min(0).max(3) }).strict())
+    .optional(),
 };
 
 /**
@@ -216,6 +226,22 @@ export const DamageProfile = z.discriminatedUnion('kind', [
     hits: ValueRef,
     /** M49: the hit ends a channel or charge-up of `duration` seconds during which the hero cannot shoot. */
     channel: ChannelLock.optional(),
+    /**
+     * M51 (AE8): the amount grows as the target loses health. At target health % ≥ `fromPct` it is `amount`, at ≤ `toPct`
+     * `maxAmount`, linear in between (`fromPct` > `toPct` at every tier at zero stats, checked by the Dataset check). Target
+     * health % is `input.target.currentHealthPct`. Ability rows only.
+     */
+    healthScaling: z.object({ maxAmount: ValueRef, fromPct: ValueRef, toPct: ValueRef }).strict().optional(),
+    /**
+     * M52 (AE10): the hit is `percent`% of the target's max health, current health (max × currentHealthPct / 100) or missing
+     * health (`missing`, ruling S10: max × (1 − currentHealthPct / 100)) instead of
+     * `amount` (then ignored; curations set it to `{ const: 0 }`); `hits` still multiplies. Amps, resist, `ignoresResist` and
+     * `ignoresAmps` as on a `percent_health` row. An execute is this at 100% of current health, pure, gated by a context
+     * condition on target health (M52). Ability rows only.
+     */
+    amountPctOfHealth: z.object({ percent: ValueRef, of: z.enum(['max', 'current', 'missing']) }).strict().optional(),
+  }).refine((p) => p.healthScaling === undefined || p.amountPctOfHealth === undefined, {
+    message: 'an instant cannot have both healthScaling and amountPctOfHealth',
   }),
   /** Damage per second for a duration, delivered in ticks (e.g. Afterburn burn, Flame Dash). */
   z.object({

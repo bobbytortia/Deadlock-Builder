@@ -52,6 +52,7 @@ function conditionsOff(dataset: Dataset, ramps: ReadonlyMap<string, number>): Da
 /** A value at the given boons with no spirit power (power_increase scales only), as the optimiser reads condition caps. */
 function atBoons(item: Item, ref: ValueRef, boons: number): number {
   if ('const' in ref) return ref.const;
+  if ('product' in ref) return ref.product.reduce((a, f) => a * atBoons(item, f, boons), 1); // M50 (abilities only; never on an item)
   const p = item.props[ref.prop];
   if (!p) return NaN;
   let v = p.value.base;

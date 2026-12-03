@@ -19,6 +19,45 @@ Resume here. Most recent at the top.
 
 ## Log
 
+### 2026-12-03: Ability pass Stage 2 done (branch `ability-stage2`, not merged)
+- **What:** plan docs/plans/2026-12-03-ability-pass-stage2.md. Engine: products, percent bonuses and health scaling,
+  percent-of-health hits and executes (M50–M52), charges (M53), weapon and melee scales on ability values (M54), scale-only
+  `Multiply` on upgrade deltas (A6 note, S8). Curation in three batches (notes in docs/ability-pass/stage2-batch*.md) and
+  the Task 8 rulings S17–S24 (Lethal Venom's growth with missing health, Ira Domini's 3.6 s weapon lock, the charge rule).
+  Assumptions A158–A167, mechanics M50–M55; rulings S1–S24 in docs/ability-effects.md, "Stage 2 gate rulings".
+- **Outcome** (`pnpm ingest --offline`): abilities curated 54, auto 65, unmodelled 22, no_damage 35 (Stage 1: 45 / 66 / 30 /
+  35). Newly curated: Exploding Uppercut, Puddle Punch, Flying Slash, Boot Kick, Kinetic Carbine, Gutshot, Ira Domini, Heavy
+  Barrage, Rake. The 22 still unmodelled, by what they wait for: docs/ability-effects.md, "Stage 2 outcome".
+- **Checks:** data checks (rows equal their curations, zones are dots or pulses, no NaN / infinite / negative figure for all
+  44 heroes at T3 with 0 and 100 spirit power, conditions default and all toggles on, target health 100% and 20%); every
+  package's tests and `pnpm build` pass; the M40.1 preconditions hold for all 44 heroes (every bound finite).
+- **Best build before/after** (Full, fight 10 s, min green 3; Any, Gun, Spirit; 12 heroes): docs/ability-pass/stage2-results.md.
+  Gun scores are unchanged; Spirit builds rise most for McGinnis (+47%), Venator (+40%), Shiv (+24%) and Celeste (+23%); no
+  run is proven at Full within 10 s, before or after.
+- **Known over-counts:**
+  - Auto ground areas are not zones: Entangling Thorns' patch and Bookwyrm's and Flame Dash's burning trails count their whole
+    duration per cast, where M42 would count the 1.5 s ground stay (R7 not applied to auto rows; a Stage 3 curation).
+  - Charges are counted per charge on the one target where the page is silent (A166): Kinetic Pulse, Pillow Toss, Charged
+    Shot, Hex-Lined Snap Trap, Entangling Thorns, Radiant Daggers, Powder Keg, Bounce Pad, Bookwyrm, Napalm, Flame Dash, Frost
+    Grenade, and the curated charged rows; Living Ink spends every charge on Empower (A164).
+  - A heavy melee bonus with its own cooldown (Melee Charge, Crushing Fists) counts on every cast of a heavy-melee-scaled
+    ability (A160: Rend T3, Bashdown T3, Puddle Punch T3).
+  - Heavy Barrage's start ramp is ignored (A162). Ira Domini locks only the page's swap and reload animations, not the aiming
+    time between stakes (A167). An execute counts on every cast in the window (the fight has no target death, M52).
+  - Heavy Barrage has no weapon lock: the page does not say McGinnis cannot shoot during it. If she cannot, her gun is
+    over-counted while it runs.
+- **Known under-counts:** executes and low-health bonuses read the target health before the hit (S9); Life Drain's T3
+  charges count one cast per cooldown (S17); Screwjab Dagger's per-stack bonus and T3 refund, Serrated Knives' shared
+  refreshed bleed (S12); Rapid Recharge's cut of the time between charges and charge refunds (M53); Kinetic Carbine at the
+  uncharged shot (S21); Rend's close range not widened by range items (context thresholds, M14); Puddle Punch T3 is +41%
+  where the page says about +60% (data wins); the combo counts ability-damage procs once per ability, not per charge (M53).
+- **Stage 3 (own plan):** AE5 ability modifiers with the M40.5 bound extension (Time Wall, Bloodscent, Tag Along, Grapple,
+  Essence Theft, Rain of Arrows, Blasted, and the buff parts of curated abilities), AE3 weapon-fire abilities (Bullet Dance,
+  Slam Fire), AE4 timed proc windows (Power Surge, Flight, Full Auto), AE9 per-bullet stacks and ability-owned bullet procs
+  (Fixation, Love Bites, Djinn's Mark); the R5 questions (Flow State, Lil Helpers, Flawless Advance's stab figure, Aura of
+  Suffering, Rat Swarm, Card Trick, Scrap Grenade); zones for the auto ground areas above.
+- **Still to do for Stage 2 (plan Task 8):** a fresh whole-branch review, one fix wave, a browser check of two heroes.
+
 ### 2026-12-02: Ability pass Stage 1 done (branch `ability-pass`, not merged)
 - **What:** the 72 `unmodelled` abilities were classified (docs/ability-effects.md, gate rulings R1–R12) and curated in seven
   batches (`packages/ingest/src/curation/abilities/batch1.ts` … `batch7.ts`, notes in docs/ability-pass/). Task 11 integrated
@@ -32,16 +71,14 @@ Resume here. Most recent at the top.
   `bound-property.test.ts`): Seven, Lady Geist, Dynamo, Bebop, McGinnis, Celeste, Baba, Victor (toggle on), fight 10 s,
   any / gun / spirit, Lane and Early souls: no violation.
 - **Web:** the "Not counted yet" note now says the abilities' effects (not only damage) aren't modelled yet.
-- **R10 data fixes: none made.** The ingest has a unit override (`UNIT_BY_KEY`, `fixUnits`) but no mechanism for upgrade
-  delta keys or operations, so none of these is a one-line fix; they stay open:
+- **R10 data fixes.** Stage 2 Task 3b fixed scale-only `Multiply` on upgrade deltas (A6, ruling S8: Flawless Advance T3,
+  Puddle Punch T3). Still open (the ingest has a unit override, `UNIT_BY_KEY` / `fixUnits`, but no mechanism for upgrade delta
+  keys or entry-level operations):
   - Aura of Suffering T2 adds to `MinDps` while the base prop is `MinDPS` (the T2 "+6 Min DPS" never lands).
-  - Flawless Advance T3 multiplies `BaseDamage` ×30, `MaxDamageBeforePerfect` ×45, `PerfectDamage` ×65 (and their spirit
-    scales ×1.15) where the upgrade text says "+65 Perfect Damage with improved Spirit scaling". Flawless Advance stays
-    `unmodelled` until this is fixed.
-  - Ground Strike T3 (Lash's equivalent) multiplies the per-meter props ×2.2 and appends a 0.04 spirit scale; the page gives
+  - Ground Strike T3 (Lash's equivalent): the raw delta is an entry-level `Multiply` ×2.2 that also carries a spirit scale
+    (0.04 on `StompDamagePerMeterPrimary`). The engine (A6, `applyUpgradeDelta`) multiplies the value and the existing spirit
+    coefficient by 2.2 (5.5 → 12.1, 0.04 → 0.088 per meter) and does not append the delta's own scale; the page gives
     +0.03255 spirit per meter. Ground Strike counts the stomp only, so this does not affect a counted row yet.
-  - Puddle Punch T3 multiplies `Damage` by −40, a −24 `melee` coefficient. Harmless while `melee` is unresolved (A16); it
-    must be fixed before AE2, or M40.1 fails for Viscous.
 - **Other open data oddities:** Time Wall `FriendlyBulletDamageBonus` and Blasted `BulletDamageAmp` are percents stored as
   flat; `MaxShots` (Living Ink, Slam Fire) is a count stored as seconds; `MarksTotal`, `NumBloodShards`, `Detonations`,
   `MaxRats`, `MaxStabs`, `TargetsPerTick` are counts stored as unknown or metres; Itani Lo Sahn's T3 card text is a

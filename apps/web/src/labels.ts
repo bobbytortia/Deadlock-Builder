@@ -11,4 +11,4 @@ export const WEAPON_DPS_INCL_PROCS = 'Weapon DPS incl. procs';
 export const SUSTAINED_INCL_PROCS = 'Sustained DPS incl. procs';
 export const SUSTAINED_INCL_PROCS_HINT = 'weapon + item procs, with reloads';
 export const FULL_COMBO = 'Full combo damage';
-export const FULL_COMBO_HINT = 'every ability once';
+export const FULL_COMBO_HINT = 'every ability once per charge';

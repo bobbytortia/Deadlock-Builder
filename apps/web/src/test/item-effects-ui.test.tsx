@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { screen, within, fireEvent } from '@testing-library/react';
-import type { BuildReport, ConditionDef } from '@dbm/schema';
+import type { BuildReport, ConditionDef, Dataset } from '@dbm/schema';
+import rawDataset from '@data/dataset.json';
+import { indexDataset } from '../data/dataset';
 import { ConditionsPanel, contextActive } from '../components/ConditionsPanel';
 import { BreakdownTable, SummaryCards } from '../components/Results';
 import { emptyBuild } from '../state/build';
@@ -25,7 +27,7 @@ function indexWithContext(def: ConditionDef) {
 
 describe('context conditions', () => {
   it('contextActive compares like the engine', () => {
-    const at = (op: Ctx['op']) => contextActive({ ...closeQuarters, op }, 15, {});
+    const at = (op: Ctx['op']) => contextActive({ ...closeQuarters, op }, 15, 15);
     expect(at('lt')).toBe(false);
     expect(at('lte')).toBe(true);
     expect(at('gte')).toBe(true);
@@ -132,5 +134,39 @@ describe('item source rows', () => {
     const last = steps[steps.length - 1]!;
     expect(last).toHaveTextContent('Item effect');
     expect(within(last).getByRole('link')).toBeInTheDocument();
+  });
+});
+
+describe('ability context thresholds resolve at the ability\'s tier (Stage 2 review, finding 1)', () => {
+  // Guided Owl (Grey Talon) has LowHealthEnemyThresholdPct only as its T3 delta (+22), no base prop
+  const realIdx = () => indexDataset(rawDataset as unknown as Dataset);
+  const ID = 'cond-ability.ability_guided_arrow.execute';
+  const owl = (tier: BuildState['abilities'][number], pct: number): BuildState => ({
+    ...emptyBuild(),
+    heroKey: 'hero_orion',
+    abilities: ['locked', 'locked', 'locked', tier],
+    target: { ...emptyBuild().target, currentHealthPct: pct },
+  });
+  it('T3 at 20% target health: active, threshold 22% (as the engine reads it)', () => {
+    renderWithData(<ConditionsPanel build={owl(3, 20)} dispatch={noop} />, realIdx());
+    const row = screen.getByTestId(ID);
+    expect(row).toHaveTextContent(/: active \(target health at or below 22%\)/);
+    expect(row).not.toHaveTextContent('?');
+  });
+  it('T3 at 100%: inactive, threshold 22%', () => {
+    renderWithData(<ConditionsPanel build={owl(3, 100)} dispatch={noop} />, realIdx());
+    expect(screen.getByTestId(ID)).toHaveTextContent(/: inactive \(target health at or below 22%\)/);
+  });
+  it('below T3 the execute row does not apply, so the condition is not listed', () => {
+    for (const tier of [0, 2] as const) {
+      const { unmount } = renderWithData(<ConditionsPanel build={owl(tier, 20)} dispatch={noop} />, realIdx());
+      expect(screen.queryByTestId(ID)).toBeNull();
+      unmount();
+    }
+  });
+  it('a base-prop threshold still reads its base (Close The Deal, 50%)', () => {
+    const b: BuildState = { ...emptyBuild(), heroKey: 'hero_deadpack', abilities: ['locked', 'locked', 'locked', 0], target: { ...emptyBuild().target, currentHealthPct: 20 } };
+    renderWithData(<ConditionsPanel build={b} dispatch={noop} />, realIdx());
+    expect(screen.getByTestId('cond-ability.ability_deadpack_ultimate.low_health')).toHaveTextContent(/: active \(target health below 50%\)/);
   });
 });

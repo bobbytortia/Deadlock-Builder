@@ -9,8 +9,8 @@
  * damage rows. The rows are combined by measure-specific envelopes that are monotone in every ingredient (M40.6–M40.8), the
  * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9).
  */
-import { computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
-import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, StatKey, ValueRef } from '@dbm/schema';
+import { abilityCastTimes, applyUpgradeDelta, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
+import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, ScaledValue, StatKey, ValueRef } from '@dbm/schema';
 import type { Problem } from './types.ts';
 
 type Item = Dataset['items'][number];
@@ -155,6 +155,9 @@ export function cooldownsStayPositive(checks: ReadonlyArray<CdCheck>, sp: number
 /** M1/A15: base + Σ spirit coef × SP + Σ boon coef × boons, then `negate`. Items carry only these two scale types (checked in M40.1). */
 function resolveItem(item: Item, ref: ValueRef, sp: number, boons: number): number {
   if ('const' in ref) return ref.const;
+  // M50 products are ability-only (Dataset check, and M40.1 fails on one in an item): a product of affine values is not affine,
+  // so hiOf / loOf would not hold for it. Resolved honestly here; never reached on valid data.
+  if ('product' in ref) return ref.product.reduce((a, f) => a * resolveItem(item, f, sp, boons), 1);
   const p = item.props[ref.prop];
   if (!p) return 0;
   let v = p.value.base;
@@ -215,43 +218,68 @@ function slotValue(def: ConditionDef | undefined, problem: Problem): number | nu
 
 // ───────────────────────── M40.1 data preconditions ─────────────────────────
 
-const HIGHER_BETTER_FIELDS = new Set(['amount', 'hits', 'dps', 'perPulse', 'percentPerSecond', 'extraTargets', 'amountPctOfHit', 'increasePerTick', 'cap', 'critBonusPct', 'procChancePct', 'perHitPct', 'duration']);
-const FIXED_FIELDS = new Set(['tickInterval', 'interval']);
+// M51 `pct` (a percent bonus), `maxAmount` (health scaling) and M52 `percent` (percent of health) are damage inputs; the
+// health-scaling thresholds `fromPct` / `toPct` are fixed (a threshold that moved with the stats would move the interpolation)
+const HIGHER_BETTER_FIELDS = new Set(['amount', 'hits', 'dps', 'perPulse', 'percentPerSecond', 'extraTargets', 'amountPctOfHit', 'increasePerTick', 'cap', 'critBonusPct', 'procChancePct', 'perHitPct', 'duration', 'pct', 'maxAmount', 'percent']);
+const FIXED_FIELDS = new Set(['tickInterval', 'interval', 'fromPct', 'toPct']);
+/** The fields a row's M51 percent bonuses multiply (directly or through `healthScaling` / `amountPctOfHealth`). */
+const AMOUNT_FIELDS = new Set(['amount', 'dps', 'perPulse', 'percentPerSecond', 'amountPctOfHit', 'increasePerTick', 'cap', 'maxAmount', 'percent']);
 const COOLDOWN_FIELDS = new Set(['cooldown']);
 
-/** Every `{ prop }` a profile reads, with the field name it sits under and whether the ref negates it (M1 `negate`). */
-function propsByField(p: DamageProfile): Array<{ field: string; prop: string; negate: boolean }> {
-  const out: Array<{ field: string; prop: string; negate: boolean }> = [];
+/**
+ * Every `{ prop }` a profile reads, with the field name it sits under, whether the ref negates it (M1 `negate`), and whether it
+ * is a factor of an M50 product (a factor keeps the field of the product, so `amount: { product: [...] }` reads as `amount`).
+ */
+function propsByField(p: DamageProfile): Array<{ field: string; prop: string; negate: boolean; inProduct: boolean }> {
+  const out: Array<{ field: string; prop: string; negate: boolean; inProduct: boolean }> = [];
+  const walk = (v: unknown, field: string, inProduct: boolean): void => {
+    if (v === null || typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, field, inProduct)); return; }
+    const rec = v as Record<string, unknown>;
+    if (typeof rec.prop === 'string') out.push({ field, prop: rec.prop, negate: rec.negate === true, inProduct });
+    for (const [k, x] of Object.entries(rec)) walk(x, k === 'product' ? field : k, inProduct || k === 'product');
+  };
+  walk(p, '', false);
+  return out;
+}
+
+/** M50 products and M51 percent bonuses in a profile, with the field a product sits under, for the M40.1 checks. */
+function formsOf(p: DamageProfile): { products: Array<{ field: string; factors: ValueRef[] }>; pcts: ValueRef[] } {
+  const products: Array<{ field: string; factors: ValueRef[] }> = [];
   const walk = (v: unknown, field: string): void => {
     if (v === null || typeof v !== 'object') return;
     if (Array.isArray(v)) { v.forEach((x) => walk(x, field)); return; }
     const rec = v as Record<string, unknown>;
-    if (typeof rec.prop === 'string') out.push({ field, prop: rec.prop, negate: rec.negate === true });
-    for (const [k, x] of Object.entries(rec)) walk(x, k);
+    if (Array.isArray(rec.product)) products.push({ field, factors: rec.product as ValueRef[] });
+    for (const [k, x] of Object.entries(rec)) if (k !== 'product') walk(x, k);
   };
   walk(p, '');
-  return out;
+  return { products, pcts: (p.multipliers ?? []).map((m) => m.pct) };
 }
 
 type ScaleList = Array<{ type: string; coef: number }>;
 
-/** A prop at every reachable tier (A6 mirror): the base value and scales, upgrades applied in order ('add' adds, 'mul' multiplies both). */
+/**
+ * A prop at every reachable tier: the base value and scales, upgrades applied in order by the engine's own A6 step
+ * (`applyUpgradeDelta`: 'add' adds and appends, a scale with multiply scales the existing coefficient of its type; 'multiply'
+ * multiplies both).
+ */
 function propAtTiers(owner: Item | Ability, key: string): Array<{ base: number; scales: ScaleList }> {
   const p0 = owner.props[key]?.value;
   const ups = 'upgrades' in owner ? owner.upgrades : [];
-  let cur = { base: p0?.base ?? 0, scales: (p0?.scales ?? []).map((s) => ({ type: s.type, coef: s.coef })) };
+  let cur: ScaledValue = { base: p0?.base ?? 0, scales: (p0?.scales ?? []).map((s) => ({ ...s })) };
   const out = [cur];
   for (const u of ups) {
     const d = u.deltas[key];
-    if (d) cur = d.op === 'add'
-      ? { base: cur.base + d.value, scales: cur.scales.concat(d.scales.map((s) => ({ type: s.type, coef: s.coef }))) }
-      : { base: cur.base * d.value, scales: cur.scales.map((s) => ({ ...s, coef: s.coef * d.value })) };
+    if (d) cur = applyUpgradeDelta(cur, d);
     out.push(cur);
   }
   return out;
 }
 
 const MULT_SCALES = new Set(['duration', 'range', 'radius', 'cooldown', 'charge_cooldown']);
+/** M54: scale types that read the hero's weapon and melee figures (L, H, B, weapon %), each non-decreasing in the boosters. */
+const WEAPON_SCALES = new Set(['melee', 'heavy_melee', 'weapon_damage_increase', 'weapon_power']);
 
 /** Profile kinds whose per-second damage cannot fall as their duration grows (M37's refreshing build-up reads it). */
 const steadyRow = (p: DamageProfile | undefined): boolean =>
@@ -261,17 +289,27 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
   const bad: string[] = [];
   const ss = hero.spiritScaling;
   for (const k of ['bulletDamage', 'roundsPerSecond', 'fireRatePct', 'clipSize'] as const) if (ss[k] < 0) bad.push(`hero spirit scaling ${k} is negative`);
+  /** M54: a damage input reads heavy melee, which carries the hero's heavy melee spirit scaling (A8). */
+  let readsHeavy = false;
   // `negate` (M1) flips the resolved value, so every slope is read with the sign s = −1 for a negated ref
-  const okScale = (owner: Item | Ability, prop: string, field: string, negate: boolean): void => {
+  /**
+   * `nonneg` (M50 product factors, M51 percent bonuses): the value multiplies the row, so it must be ≥ 0 at zero stats (base +
+   * boons, sign included) at every tier and carry no negative coefficient of any scale type; then it is ≥ 0 and non-decreasing
+   * in every stat, and so is a product of such values with a non-decreasing amount.
+   */
+  const okScale = (owner: Item | Ability, prop: string, field: string, negate: boolean, nonneg = false): void => {
     const sg = negate ? -1 : 1;
     for (const { base, scales } of propAtTiers(owner, prop)) {
       // the additive part before any multiplicative scale (boons are fixed by the souls); its sign decides which way a
       // multiplicative scale moves the value
       const add0 = sg * (base + scales.filter((s) => s.type === 'power_increase').reduce((a, s) => a + s.coef * boons, 0));
       const hasMult = scales.some((s) => MULT_SCALES.has(s.type) && s.coef !== 0);
+      const what = field === 'pct' ? 'percent bonus (M51)' : 'product factor (M50) or amount under a percent bonus (M51)';
+      if (nonneg && add0 < 0) bad.push(`${owner.key}.${prop} (${field || 'value'}): a ${what} below 0 at zero stats`);
       for (const sc of scales) {
         const s = { type: sc.type, coef: sg * sc.coef };
         const where = `${owner.key}.${prop} (${field || 'value'}${negate ? ', negated' : ''})`;
+        if (nonneg && s.type !== 'power_increase' && s.coef < 0) bad.push(`${where}: a ${what} with a negative ${s.type} coefficient`);
         if (!('upgrades' in owner) && !['spirit', 'power_increase'].includes(s.type)) bad.push(`${where}: item scale ${s.type}`);
         if (s.type === 'power_increase') continue; // boons are fixed by the souls
         if (FIXED_FIELDS.has(field)) { bad.push(`${where}: an interval that scales (${s.type})`); continue; }
@@ -280,9 +318,14 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
           if (s.type === 'spirit' && s.coef > 0) bad.push(`${where}: cooldown grows with spirit power`);
           if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef < 0) bad.push(`${where}: cooldown grows with cooldown reduction`);
           if (['duration', 'range', 'radius', 'max_charges'].includes(s.type)) bad.push(`${where}: cooldown scales with ${s.type}`);
+          // M54: a weapon or melee figure only rises with the boosters, so a cooldown that read one could grow
+          if (WEAPON_SCALES.has(s.type) && s.coef !== 0) bad.push(`${where}: cooldown scales with ${s.type}`);
         } else if (HIGHER_BETTER_FIELDS.has(field)) {
-          if (['spirit', 'duration', 'range', 'radius', 'max_charges'].includes(s.type) && s.coef < 0) bad.push(`${where}: a damage input falls as ${s.type} grows`);
+          // M54: melee / heavy_melee / weapon_damage_increase / weapon_power coefficients ≥ 0 at every reachable tier (L, H, B and
+          // weapon % are non-decreasing in the boosters, M40.4; weapon_power's B × burst × (1 + Σcoef/100) needs Σcoef ≥ −100)
+          if (['spirit', 'duration', 'range', 'radius', 'max_charges', ...WEAPON_SCALES].includes(s.type) && s.coef < 0) bad.push(`${where}: a damage input falls as ${s.type} grows`);
           if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef !== 0) bad.push(`${where}: a damage input scales with cooldown reduction`);
+          if (s.type === 'heavy_melee' && s.coef !== 0) readsHeavy = true;
         }
       }
       // a multiplicative scale (A14) multiplies the additive part: with that part below 0 a larger stat lowers the value
@@ -294,9 +337,39 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
     ...items.map((i) => [i, i.damage as DamageProfile[]] as [Item, DamageProfile[]]),
   ];
   for (const [o, ps] of ownersProfiles) {
-    for (const p of ps) for (const { field, prop, negate } of propsByField(p)) okScale(o, prop, field, negate);
+    // a row with percent bonuses multiplies its amount by them: the amount must be ≥ 0 too, or a larger bonus would lower it
+    for (const p of ps) {
+      const bonused = (p.multipliers ?? []).length > 0;
+      for (const { field, prop, negate, inProduct } of propsByField(p)) okScale(o, prop, field, negate, inProduct || field === 'pct' || (bonused && AMOUNT_FIELDS.has(field)));
+    }
+    // M50–M52 forms: ability rows only (the Dataset check rejects them on items; checked again here, as the item terms of the
+    // bound read item values as affine in spirit power); a product only where a larger value is better or the value is fixed;
+    // const factors and const percent bonuses ≥ 0
+    for (const p of ps) {
+      const { products, pcts } = formsOf(p);
+      const item = !('upgrades' in o);
+      if (item && (products.length > 0 || pcts.length > 0 || (p.kind === 'instant' && (p.healthScaling !== undefined || p.amountPctOfHealth !== undefined)))) {
+        bad.push(`${o.key}.${p.id}: a product, percent bonus, health scaling or percent-of-health hit (M50–M52) on an item row`);
+      }
+      for (const { field, factors } of products) {
+        if (!HIGHER_BETTER_FIELDS.has(field) && !FIXED_FIELDS.has(field)) bad.push(`${o.key}.${p.id}: a product (M50) in ${field || 'a value'}, where a larger value is not always better`);
+        for (const f of factors) if ('const' in f && f.const < 0) bad.push(`${o.key}.${p.id}: a product factor (M50) below 0 (${f.const})`);
+      }
+      for (const r of pcts) if ('const' in r && r.const < 0) bad.push(`${o.key}.${p.id}: a percent bonus (M51) below 0 (${r.const})`);
+      if (pcts.length > 0) {
+        const walk = (v: unknown, field: string): void => {
+          if (v === null || typeof v !== 'object' || Array.isArray(v)) return;
+          const rec = v as Record<string, unknown>;
+          if (typeof rec.const === 'number' && AMOUNT_FIELDS.has(field) && rec.const < 0) bad.push(`${o.key}.${p.id}: an amount below 0 (${field}) under a percent bonus (M51)`);
+          for (const [k, x] of Object.entries(rec)) if (k !== 'multipliers' && k !== 'product') walk(x, k);
+        };
+        walk(p, '');
+      }
+    }
     if ('AbilityCooldown' in o.props) okScale(o, 'AbilityCooldown', 'cooldown', false);
     if ('AbilityChargeUpTime' in o.props) okScale(o, 'AbilityChargeUpTime', 'cooldown', false);
+    // M53: the gap between charges shortens or stays as the stats rise (no spirit growth, no duration or charge scale)
+    if ('upgrades' in o && ('AbilityCooldownBetweenCharge' in o.props || o.upgrades.some((u) => 'AbilityCooldownBetweenCharge' in u.deltas))) okScale(o, 'AbilityCooldownBetweenCharge', 'cooldown', false);
     // M37: a refreshing build-up is bounded by its triggered row's per-second damage, which must not fall as duration grows
     for (const p of ps) {
       if (p.kind !== 'build_up' || p.refreshOnHit !== true) continue;
@@ -304,9 +377,17 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
       if (!steadyRow(t)) bad.push(`${o.key}: a refreshing build-up (M37) triggers a ${t?.kind ?? 'missing'} row whose per-second damage can fall as its duration grows (ramp or compounding)`);
     }
   }
+  // M54: H carries the hero's heavy melee spirit scaling (A8); with a negative one more spirit power would lower a heavy-melee-scaled row
+  if (readsHeavy && ss.heavyMelee < 0) bad.push('hero spirit scaling heavyMelee is negative and a damage input reads heavy melee (M54)');
   // M40.5: ability rows depend only on their own tier when abilities carry no stat modifiers (none do today)
   for (const a of abilities) if (a && a.modifiers.length > 0) bad.push(`${a.key}: ability modifiers would make one ability's tier change another's rows`);
+  // M50: a product anywhere in an item modifier or condition (a value, a threshold, a stack cap) is not affine in spirit power,
+  // which the item terms assume (M40.1); the Dataset check rejects it in data, the bound fails on it too
+  const hasProduct = (v: unknown): boolean =>
+    v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
   for (const it of items) {
+    for (const m of it.modifiers) if (hasProduct(m)) bad.push(`${it.key}: a product (M50) in an item modifier (${m.id})`);
+    for (const c of it.conditions) if (hasProduct(c)) bad.push(`${it.key}: a product (M50) in an item condition (${c.id})`);
     for (const m of it.modifiers) {
       if (m.magazineLimited === true) bad.push(`${it.key}: a magazine-limited clip modifier (M35) is not covered by the fight envelope`);
       if ('prop' in m.value) for (const s of it.props[m.value.prop]?.value.scales ?? []) if (!['spirit', 'power_increase'].includes(s.type)) bad.push(`${it.key}.${m.value.prop}: modifier scale ${s.type}`);
@@ -711,11 +792,17 @@ function castCount(cooldown: number | null, seconds: number): number {
   return Math.min(10000, Math.ceil(seconds / cooldown - 1e-9));
 }
 
-function castTimes(cooldown: number | null, seconds: number): number[] {
-  const n = castCount(cooldown, seconds);
-  if (cooldown === null || !(cooldown > 0) || !Number.isFinite(cooldown)) return n > 0 ? [0] : [];
-  return Array.from({ length: n }, (_, i) => i * cooldown);
-}
+/**
+ * M38 / M53: a row's cast times, the engine's own function (an ability row's charges included). M40.7: the k-th cast time never
+ * comes later with more charges, a shorter cooldown or a shorter gap (a max-plus recursion in them), so at the node's ceilings
+ * (bonus charges at their ceiling, cooldown at its smallest; the gap is not cut by cooldown reduction) every cast comes no later
+ * and there are at least as many casts in the window as in any completion.
+ */
+const castTimes = (r: Pick<DamageSourceResult, 'cooldownSeconds' | 'charges'>, seconds: number): number[] =>
+  abilityCastTimes(r.cooldownSeconds, seconds, r.charges ?? null);
+
+/** M53: the whole charges of a count (at least 1), as the engine's combo counts them. */
+const wholeCharges = (count: number | undefined): number => (count === undefined ? 1 : Math.max(1, Math.floor(count + 1e-9)));
 
 /** M38 fireSeconds, for a magazine of `clip` rounds at `rps` (no M35 limited rounds: excluded by M40.1). */
 function fireSeconds(rps: number, clip: number, reload: number, seconds: number): number {
@@ -765,8 +852,12 @@ export function pageChainRateCeil(hps: number, chancePct: number, cd: number): n
 // ───────────────────────── node evaluation ─────────────────────────
 
 interface AbilityView {
-  /** Per ability index, per tier: combo per-use sum, fight cast envelope, largest single hit after amps, cast count, slot. */
+  /**
+   * Per ability index, per tier: per-use sum (one cast: what an extra cast repeats), combo sum (one cast per charge, M53), fight
+   * cast envelope, largest single hit after amps, cast count in the window (M53 charges included), slot.
+   */
   perUse: Array<Map<Tier, number>>;
+  combo: Array<Map<Tier, number>>;
   fight: Array<Map<Tier, number>>;
   maxHit: Array<Map<Tier, number>>;
   casts: Array<Map<Tier, number>>;
@@ -972,6 +1063,7 @@ class Evaluator {
     const n = prep.abilities.length;
     const view: AbilityView = {
       perUse: Array.from({ length: n }, () => new Map()),
+      combo: Array.from({ length: n }, () => new Map()),
       fight: Array.from({ length: n }, () => new Map()),
       maxHit: Array.from({ length: n }, () => new Map()),
       casts: Array.from({ length: n }, () => new Map()),
@@ -988,7 +1080,9 @@ class Evaluator {
         let f = 0;
         let mh = 0;
         let cd: number | null = null;
+        let charges: DamageSourceResult['charges'];
         for (const r of rows) {
+          charges ??= r.charges;
           pu += Math.max(0, r.perUse ?? 0);
           // M43: each ability row at its build-type weight, so the tier maximisation runs on the weighted sums
           const p = a.damage.find((q) => `${a.key}.${q.id}` === r.id) as DamageProfile | undefined;
@@ -997,9 +1091,11 @@ class Evaluator {
           if (cd === null && r.cooldownSeconds !== null) cd = r.cooldownSeconds;
         }
         view.perUse[i]!.set(t, pu);
+        // M53: the combo casts an ability once per charge; the count at the node's bonus-charge ceiling is ≥ every completion's
+        view.combo[i]!.set(t, pu * wholeCharges(charges?.count));
         view.fight[i]!.set(t, f);
         view.maxHit[i]!.set(t, mh);
-        view.casts[i]!.set(t, castCount(cd, this.T));
+        view.casts[i]!.set(t, this.T > 0 ? castTimes({ cooldownSeconds: cd, charges }, this.T).length : 0);
       });
     });
     return view;
@@ -1036,7 +1132,7 @@ class Evaluator {
     const kind = this.prep.problem.req.measure.kind;
     const w = this.weapon;
     if (kind === 'weapon') return w?.sustainedPerSecond ?? 0; // M40.6: M4 is monotone in every ingredient
-    if (kind === 'combo') return this.bestTierSum(this.ab.perUse);
+    if (kind === 'combo') return this.bestTierSum(this.ab.combo);
     const pellets = this.prep.hero.weapon.hitOnceAcrossAllBullets ? 1 : this.prep.hero.weapon.bulletsPerShot;
     const weaponFight = this.weight('weapon', null) > 0 ? (w?.perHit.final ?? 0) * pellets * this.aMax : 0; // M40.7, M43
     return weaponFight + this.bestTierSum(this.ab.fight);
@@ -1061,7 +1157,7 @@ class Evaluator {
       if (steady && !zone) rho = r.perSecond;
     }
     let total = 0;
-    for (const t of castTimes(r.cooldownSeconds, T)) total += Math.min(perUse, rho * (T - t));
+    for (const t of castTimes(r, T)) total += Math.min(perUse, rho * (T - t));
     return total;
   }
 
@@ -1264,7 +1360,9 @@ class Evaluator {
           total += Math.max(0, env);
           continue;
         }
-        // ability_damage: fires ≤ min(casts of the abilities that may trigger it, the proc's period cap)
+        // ability_damage: fires ≤ min(casts of the abilities that may trigger it, the proc's period cap). A once-per-combo proc
+        // (M34 accumulate) repeats only once per cooldown of its slowest ability (M53: 0, c, 2c, …), never more often than that
+        // ability's charged casts, which `casts` already counts (at the ceilings, M40.7), so the larger count stays an upper bound
         const o = orig as Proc;
         const allowed = (i: number): boolean => (o.ultimateOnly === true ? this.ab.slot[i] === 4 : true);
         const casts = topSum(this.maxOver(this.ab.casts, allowed), this.prep.problem.unlocks);

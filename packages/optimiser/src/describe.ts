@@ -68,6 +68,7 @@ function valueText(item: Item): Val {
   return (r) => {
     if (!r) return '?';
     if ('const' in r) return fmtNum(r.const);
+    if ('product' in r) return r.product.map((f) => valueText(item)(f)).join(' × ');
     const sv = item.props[r.prop]?.value;
     if (!sv) return '?';
     const base = r.negate ? -sv.base : sv.base;
@@ -89,7 +90,7 @@ function conditionLabel(item: Item, id: string, globals: ReadonlyArray<Condition
 
 function modifierText(item: Item, m: Modifier, globals: ReadonlyArray<ConditionDef>): string {
   const t = STAT[m.stat];
-  const raw = 'const' in m.value ? m.value.const : (item.props[m.value.prop]?.value.base ?? NaN);
+  const raw = 'const' in m.value ? m.value.const : 'product' in m.value ? NaN : (item.props[m.value.prop]?.value.base ?? NaN);
   const n = 'prop' in m.value && m.value.negate ? -raw : raw;
   const num = Number.isNaN(n) ? '?' : `${n >= 0 ? '+' : '−'}${fmtNum(Math.abs(n))}`;
   let s = `${m.target === 'enemy' ? 'Enemy: ' : ''}${num}${t.unit} ${t.text}`;

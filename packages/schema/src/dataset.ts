@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { Ability } from './ability.ts';
 import { ConditionDef } from './effects.ts';
-import { IsoDate } from './common.ts';
+import { IsoDate, type ValueRef } from './common.ts';
 import { Hero } from './hero.ts';
 import { Item } from './item.ts';
 
@@ -114,8 +114,9 @@ export const Dataset = z
           if (!props.has(v.prop)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${id}.${field} → unknown prop ${v.prop}` });
           return;
         }
-        if (Array.isArray(v)) return;
-        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x); // nested refs: ramp, accumulate
+        // nested refs: ramp, accumulate, healthScaling, amountPctOfHealth, and inside arrays: a product's factors (M50), multipliers (M51)
+        if (Array.isArray(v)) { v.forEach((x, i) => walk(id, `${field}[${i}]`, x)); return; }
+        for (const [k, x] of Object.entries(v)) walk(id, `${field}.${k}`, x);
       };
       for (const e of effects) {
         for (const [field, v] of Object.entries(e)) walk(String(e.id), field, v);
@@ -138,6 +139,24 @@ export const Dataset = z
           ctx.addIssue({ code: 'custom', message: `${owner} effect ${e.id} → undefined condition ${e.condition}` });
         }
       }
+      // M51: a multiplier's condition is defined, and is a toggle or context condition (a stack count has no meaning as a
+      // percent bonus, and an ability_slot value would read as always on); build_up rows take none (their amount is a meter
+      // fill, not damage); an on_hit_proc with amountPctOfHit takes none (on an ability there is no triggering hit, so the
+      // amount is always 0)
+      const kindOf = new Map<string, string>([...d.globalConditions, ...(conditions as Array<{ id: string; kind?: string }>)].map((c) => [c.id, c.kind ?? '']));
+      for (const p of damage) {
+        if (p.multipliers === undefined) continue;
+        if (p.kind === 'build_up') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multipliers are not supported on a build_up (M51)` });
+        if (p.kind === 'on_hit_proc' && p.amountPctOfHit != null) {
+          ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multipliers cannot be combined with amountPctOfHit (M51)` });
+        }
+        for (const m of p.multipliers) {
+          if (m.condition === null) continue;
+          const kind = kindOf.get(m.condition);
+          if (!conds.has(m.condition)) ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id} multiplier → undefined condition ${m.condition}` });
+          else if (kind !== 'toggle' && kind !== 'context') ctx.addIssue({ code: 'custom', message: `${owner} effect ${p.id}: multiplier condition ${m.condition} is a ${kind} condition (toggle or context only, M51)` });
+        }
+      }
       for (const m of modifiers) {
         const c = m.appliesTo?.kind === 'slot_condition' ? m.appliesTo.condition : undefined;
         if (c !== undefined && !conds.has(c)) {
@@ -151,14 +170,46 @@ export const Dataset = z
         }
       }
     };
+    // A ref's value at an upgrade tier with zero stats: the base after the tier's deltas (A6, as the engine's
+    // applyUpgradeDelta: 'add' adds, 'multiply' multiplies), scales left out; a product multiplies its factors (M50).
+    const atTier = (a: Dataset['abilities'][number], ref: ValueRef, tier: number): number => {
+      if ('const' in ref) return ref.const;
+      if ('product' in ref) return ref.product.reduce((acc, f) => acc * atTier(a, f, tier), 1);
+      let v = a.props[ref.prop]?.value.base ?? 0;
+      for (let t = 0; t < tier; t++) {
+        const dl = a.upgrades[t]?.deltas[ref.prop];
+        if (dl) v = dl.op === 'add' ? v + dl.value : v * dl.value;
+      }
+      return ref.negate === true ? -v : v;
+    };
     for (const a of d.abilities) {
       const keys = new Set([...Object.keys(a.props), ...a.upgrades.flatMap((u) => Object.keys(u.deltas))]);
       checkRefs(a.key, keys, [...a.damage, ...a.modifiers]);
       checkOwner(a.key, a.conditions, a.damage, a.modifiers);
+      // M51: healthScaling's thresholds are fixed fields with fromPct > toPct at every tier (the linear part divides by the gap)
+      for (const p of a.damage) {
+        if (p.kind !== 'instant' || p.healthScaling === undefined) continue;
+        for (let t = 0; t <= 3; t++) {
+          const from = atTier(a, p.healthScaling.fromPct, t);
+          const to = atTier(a, p.healthScaling.toPct, t);
+          if (!(from > to)) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: healthScaling fromPct ${from} must be above toPct ${to} at tier ${t} (M51)` });
+        }
+      }
     }
+    // M50–M52 forms are for ability rows only: the optimiser bound's item preconditions (M40.1) assume affine item values
+    const hasProduct = (v: unknown): boolean =>
+      v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
     for (const i of d.items) {
       checkRefs(i.key, new Set(Object.keys(i.props)), [...i.damage, ...i.modifiers]);
       checkOwner(i.key, i.conditions, i.damage, i.modifiers);
+      const onlyAbility = (what: string, e: { id: string }) =>
+        ctx.addIssue({ code: 'custom', message: `${i.key} effect ${e.id}: ${what} is allowed on ability rows only (M50–M52)` });
+      for (const e of [...i.damage, ...i.modifiers, ...i.conditions]) if (hasProduct(e)) onlyAbility('product', e);
+      for (const p of i.damage) {
+        if (p.multipliers !== undefined) onlyAbility('multipliers', p);
+        if (p.kind === 'instant' && p.healthScaling !== undefined) onlyAbility('healthScaling', p);
+        if (p.kind === 'instant' && p.amountPctOfHealth !== undefined) onlyAbility('amountPctOfHealth', p);
+      }
     }
     if (d.levels.some((l, idx) => l.level !== idx)) {
       ctx.addIssue({ code: 'custom', message: 'levels must be ordered 0..N without gaps' });

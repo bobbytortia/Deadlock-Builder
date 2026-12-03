@@ -16,6 +16,16 @@
  *
  * Batch 7 curates three of its eleven abilities (Pulse Grenade, Baba's Brew, Crow Familiar). The other eight keep their
  * automatic rows; docs/ability-pass/batch7.md says why for each.
+ *
+ * Stage 2 (docs/plans/2026-12-03-ability-pass-stage2.md, Task 7): Rake gains its missing-health part (S10). The other auto
+ * abilities whose numbers change through charges (M53) or weapon and melee scales (M54) were checked and left auto;
+ * docs/ability-pass/stage2-batch67.md gives the evidence for each.
+ *
+ * Task 8 (gate ruling S23): the hero pages missing from the cache were read (Holliday rev 244410, Paige 244419, Infernus
+ * 246771, Kelvin 245410, Calico 244403). None says that Powder Keg, Bounce Pad, Bookwyrm, Napalm, Flame Dash or Frost Grenade
+ * only refreshes on a target hit by two charges, so they stay auto and are counted per charge (S24, A166 on their auto rows).
+ * Leaping Slash's auto row (ImpactDamage, melee, 10 + 0.8 x light melee) matches the page ("base damage (non-melee scaling)
+ * is ImpactDamage"; the dash stops at the first hero hit): left auto.
  */
 import type { Curation } from '../types.ts';
 
@@ -153,5 +163,59 @@ export const ABILITY_BATCH_7: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Impact hit (ImpactDamage) plus a bleed of DotHealthPercent of the target\'s current health every TickRate (1 s) for DebuffDuration, each tick taken from the health left (compounding, as M25). The bleed\'s base is the health before the impact hit lands (A28). Not counted: the bullet and spirit resist reductions on the target (BulletResistReduction, TechArmorDamageReduction) (AE5).',
+  },
+
+  /**
+   * Rake (Mina, slot 1; page Mina rev 245411). Stage 2 (gate ruling S10). The auto row counted only `Damage`. The card: the
+   * slash deals spirit damage that grows with the target's missing health, `MissingHealthDamagePercentage` ("Missing Health
+   * Damage", card type spirit; T3 +7). Curated as the auto hit restated plus a second spirit hit of that percentage of the
+   * target's missing health (M52 `of: 'missing'`), 0 at the default 100% target health. Not charged.
+   */
+  ability_vampirebat_steallife: {
+    source: { page: 'Mina', url: 'https://deadlock.wiki/Mina', revid: 245411 },
+    damage: [
+      {
+        kind: 'instant',
+        id: 'damage',
+        label: 'Damage',
+        condition: null,
+        minTier: 0,
+        citation: 'spirit_power',
+        assumptions: [],
+        approximate: false,
+        damageType: 'spirit',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: true,
+        amount: { prop: 'Damage' },
+        hits: { const: 1 },
+      },
+      {
+        kind: 'instant',
+        id: 'missing_health',
+        label: 'Missing health damage',
+        condition: null,
+        minTier: 0,
+        citation: 'spirit_power',
+        // ASSUMPTION(A165): the card gives the percentage and says the damage grows with missing health; that it is this
+        // percentage of the target's max minus current health, added to the slash, is the card's reading with no worked
+        // number on the page
+        assumptions: ['A165'],
+        approximate: true,
+        damageType: 'spirit',
+        falloff: false,
+        canCrit: false,
+        critBonusPct: null,
+        additiveAmpsApply: true,
+        amount: { const: 0 }, // not read: amountPctOfHealth replaces it (M52)
+        hits: { const: 1 },
+        amountPctOfHealth: { percent: { prop: 'MissingHealthDamagePercentage' }, of: 'missing' },
+      },
+    ],
+    modifiers: [],
+    conditions: [],
+    modelNotes:
+      'Counted: the slash, one spirit hit of Damage (T1 +60), plus MissingHealthDamagePercentage% (T3 +7) of the target\'s missing health as spirit damage (card type spirit), so 0 at full health (gate ruling S10, M52). Not counted: the execute of non-heroes below TrooperExecuteThreshold (heroes only here); the heal per kill and the float are not damage.',
   },
 };

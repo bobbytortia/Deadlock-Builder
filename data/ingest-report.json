@@ -2420,9 +2420,9 @@
   },
   "modelStatus": {
     "counts": {
-      "curated": 137,
-      "auto": 66,
-      "unmodelled": 31,
+      "curated": 146,
+      "auto": 65,
+      "unmodelled": 23,
       "no_damage": 98
     },
     "unmodelled": [
@@ -2436,27 +2436,19 @@
       "ability_necro_fear",
       "ability_power_jump",
       "ability_power_surge",
-      "ability_priest_knockback",
-      "ability_priest_weaponswap",
       "ability_punkgoat_blasted",
       "ability_ratking_ratnibble",
       "ability_ratking_scrap_grenade",
       "ability_stacking_damage",
       "ability_vampirebat_lovebites",
-      "ability_werewolf_kickflip",
       "ability_werewolf_unloadgun",
       "citadel_ability_card_toss",
-      "citadel_ability_chrono_kinetic_carbine",
       "citadel_ability_chrono_time_wall",
-      "citadel_ability_flying_strike",
       "citadel_ability_hornet_leap",
       "citadel_ability_lash",
-      "citadel_ability_rocket_barrage",
-      "citadel_ability_uppercut",
       "citadel_ability_wraith_rapidfire",
       "mirage_sand_phantom",
-      "upgrade_return_fire",
-      "viscous_telepunch"
+      "upgrade_return_fire"
     ]
   },
   "heroStartingResists": [

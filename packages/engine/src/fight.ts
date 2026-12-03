@@ -1,6 +1,7 @@
 import type { BuildInputDraft, BuildType, Dataset, DamageProfile, DamageSourceResult, FightResult } from '@dbm/schema';
 import { computeCore } from './compute.ts';
-import type { CoreOpts, CoreResult, FightMeta } from './compute.ts';
+import { wholeCharges } from './compute.ts';
+import type { Charges, CoreOpts, CoreResult, FightMeta } from './compute.ts';
 import { deliveryOf } from './delivery.ts';
 import type { Delivery } from './delivery.ts';
 
@@ -19,12 +20,46 @@ export function averageRampStacks(seconds: number, cap: number, rate: { perSecon
   return cap - (cap * tMax) / (2 * seconds); // ∫ = cap·tMax/2 + cap·(T − tMax)
 }
 
-/** M38: times 0, c, 2c, … while t < T (one cast at t = 0 when there is no cooldown). */
-function castTimes(cooldown: number | null, seconds: number): number[] {
+/**
+ * M38: times 0, c, 2c, … while t < T (one cast at t = 0 when there is no cooldown).
+ * M53: with N ≥ 2 whole charges: N charges at t = 0; a cast whenever a charge is held and at least the gap has passed since the
+ * last cast; while fewer than N are held one recharge timer of one cooldown runs, restoring one charge at a time. With N ≤ 1
+ * (or no charges) exactly M38's times. The k-th cast time is a max-plus expression in the cooldown, the gap and the earlier
+ * times, so it never comes later with more charges, a shorter cooldown or a shorter gap (the bound relies on this, M40.7).
+ */
+export function castTimes(cooldown: number | null, seconds: number, charges: Charges | null = null): number[] {
   if (!(seconds > 0)) return [];
   if (cooldown === null || !(cooldown > 0) || !Number.isFinite(cooldown)) return [0];
-  const n = Math.min(10000, Math.ceil(seconds / cooldown - 1e-9));
-  return Array.from({ length: n }, (_, i) => i * cooldown);
+  const n = wholeCharges(charges?.count);
+  if (charges === null || n <= 1) {
+    const count = Math.min(10000, Math.ceil(seconds / cooldown - 1e-9));
+    return Array.from({ length: count }, (_, i) => i * cooldown);
+  }
+  const gap = Math.max(0, charges.gapSeconds);
+  const end = seconds - 1e-9 * cooldown; // as M38: a cast at T (within rounding) is outside the window
+  const out: number[] = [];
+  let held = n;
+  let recharge = Infinity; // when the running recharge ends (Infinity: none runs, all charges held)
+  let last = -Infinity;
+  while (out.length < 10000) {
+    let t = Math.max(0, last + gap);
+    // charges restored by t (one at a time; the next recharge starts as one ends while still below N)
+    while (recharge <= t) {
+      held++;
+      recharge = held < n ? recharge + cooldown : Infinity;
+    }
+    if (held < 1) {
+      t = recharge; // wait for the next charge
+      held++;
+      recharge = held < n ? recharge + cooldown : Infinity;
+    }
+    if (!(t < end)) break;
+    out.push(t);
+    held--;
+    if (recharge === Infinity) recharge = t + cooldown; // below N: the recharge timer starts
+    last = t;
+  }
+  return out;
 }
 
 /** M38: seconds of firing in the first `seconds`: a full first magazine, a reload, then cycles of (cycle clip, reload). */
@@ -180,7 +215,12 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
     if (!abilityCooldown.has(s.origin.key) || abilityCooldown.get(s.origin.key) === null) abilityCooldown.set(s.origin.key, s.cooldownSeconds);
   }
   // M49: a channel ability that is not cast has no cast times (it fires no ability-triggered proc)
-  const timesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds));
+  // M53: an ability's charges set its cast times (every row, proc, lock and zone of it reads the same times)
+  const chargesOf = (s: DamageSourceResult): Charges | null => (s.origin.kind === 'ability' ? meta.charges.get(s.origin.key) ?? null : null);
+  const timesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds, meta.charges.get(key) ?? null));
+  // M34 / M53: a once-per-combo proc repeats with the combo, once per cooldown of its slowest ability (M38's uncharged rhythm
+  // 0, c, 2c, …), whatever the charge count: a charged cast is not a new full combo
+  const comboTimesOf = (key: string): number[] => (notCast?.has(key) ? [] : castTimes(abilityCooldown.get(key) ?? null, seconds, null));
 
   // M49: an extra cast (M31) never repeats a channel: the shares of abilities with a channel row count 0, cast or not
   const channelKeys = meta.channels.size === 0 ? null : new Set(channelAbilities(core));
@@ -201,7 +241,7 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
     // M42: a zone profile's damage per use falls in the first min(duration, stay) seconds (0: the contact tick only)
     const spread = s.durationSeconds !== null && meta.zoneRows.has(s.id) ? Math.min(s.durationSeconds, Math.max(0, stay)) : s.durationSeconds;
     let total = 0;
-    for (const t of castTimes(s.cooldownSeconds, seconds)) {
+    for (const t of castTimes(s.cooldownSeconds, seconds, chargesOf(s))) {
       // the part of the effect that falls inside the window: ticks landing before T
       let frac: number;
       if (mask === null) frac = spread !== null && spread > 0 ? Math.min(1, (seconds - t) / spread) : 1;
@@ -238,7 +278,7 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
       }
       bySource[s.id] = mask === null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
     } else if (role.kind === 'proc') {
-      const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, timesOf);
+      const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, comboTimesOf);
       const at = procFires(times, role.period);
       const fires = mask === null ? at.length : at.filter((t) => inMask(t, mask)).length;
       bySource[s.id] = fires * role.perFire;
@@ -260,7 +300,7 @@ function result(bySource: Record<string, number>, classes: Classes): FightResult
   return { total, bySource, ...classTotals(bySource, classes) };
 }
 
-/** A combo repeats when its slowest ability is back: the cast times of the key with the longest cooldown. */
+/** A combo repeats when its slowest ability is back: the times (one per cooldown, M53) of the key with the longest cooldown. */
 function longestCooldownTimes(keys: string[], cd: Map<string, number | null>, timesOf: (k: string) => number[]): number[] {
   let best: string | null = null;
   let bestCd = -1;
@@ -284,7 +324,8 @@ function zoneCoverage(core: CoreResult, ownerKey: string | null, stay: number, s
   const rows = ownerKey === null ? [] : core.report.sources.filter((s) => (s.origin.kind === 'ability' || s.origin.kind === 'item') && s.origin.key === ownerKey);
   const row = rows.find((s) => core.meta.zoneRows.has(s.id)) ?? rows.find((s) => s.cooldownSeconds !== null) ?? rows[0];
   const length = Math.min(row?.durationSeconds ?? Infinity, Math.max(0, stay));
-  const times = row ? castTimes(row.cooldownSeconds, seconds) : seconds > 0 ? [0] : [];
+  const charges = row && row.origin.kind === 'ability' ? core.meta.charges.get(row.origin.key) ?? null : null; // M53
+  const times = row ? castTimes(row.cooldownSeconds, seconds, charges) : seconds > 0 ? [0] : [];
   return mergeIntervals(times.map((t) => [t, Math.min(seconds, t + length)] as const));
 }
 
@@ -301,7 +342,9 @@ function channelLocks(core: CoreResult, seconds: number, notCast: ReadonlySet<st
     const len = channels.get(s.id);
     if (len === undefined) continue;
     if (notCast !== null && s.origin.kind === 'ability' && notCast.has(s.origin.key)) continue;
-    for (const t of castTimes(s.cooldownSeconds, seconds)) xs.push([t, Math.min(seconds, t + len)]);
+    // M53: each cast of a charged channel locks the weapon
+    const charges = s.origin.kind === 'ability' ? core.meta.charges.get(s.origin.key) ?? null : null;
+    for (const t of castTimes(s.cooldownSeconds, seconds, charges)) xs.push([t, Math.min(seconds, t + len)]);
   }
   const merged = mergeIntervals(xs);
   return merged.length === 0 ? null : merged;

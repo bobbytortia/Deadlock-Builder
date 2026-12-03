@@ -312,4 +312,11 @@ describe('tier delta text', () => {
     expect(summariseDeltas(a, 0)).toBe('Cooldown −17s, Bullet Resist Reduction +10');
     expect(summariseDeltas(a, 1)).toBe('Damage +0.4 × spirit power');
   });
+  it('a scale with multiply on an add delta scales the existing coefficient (A6, S8: Flawless Advance T3)', () => {
+    const a = {
+      ...ab,
+      upgrades: [ab.upgrades[0], ab.upgrades[1], { ...ab.upgrades[2], deltas: { Damage: { op: 'add', value: 65, scales: [{ type: 'spirit', coef: 1.15, multiply: true }] } } }],
+    } as typeof ab;
+    expect(summariseDeltas(a, 2)).toBe('Damage +65 spirit power scaling ×1.15');
+  });
 });

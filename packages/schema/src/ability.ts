@@ -47,5 +47,11 @@ export const Ability = z.object({
   modelStatus: ModelStatus,
   /** Free text from curation explaining what isn't modelled, shown in the UI tooltip. */
   modelNotes: z.string().nullable(),
+  /**
+   * M53 (gate ruling S17): `false` when the ability's charges do not stack on one target (the page does not say several casts
+   * can hit the same target at once), so it casts once per cooldown like an uncharged ability. Absent: charges count (M53).
+   * Set only by a curation.
+   */
+  chargesStack: z.literal(false).optional(),
 });
 export type Ability = z.infer<typeof Ability>;

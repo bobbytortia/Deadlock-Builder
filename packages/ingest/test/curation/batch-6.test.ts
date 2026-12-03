@@ -67,7 +67,7 @@ describe('batch 6: registry', () => {
       const item = snap.items.find((i) => i.key === `upgrade_${short}`)!;
       const def = batch6[`upgrade_${short}`]!.conditions.find((c) => c.id === `item.upgrade_${short}.${id}`)!;
       if (def.kind !== 'stacks') throw new Error('not a stacks condition');
-      const max = 'prop' in def.max ? item.props[def.max.prop]!.value.base : def.max.const;
+      const max = 'prop' in def.max ? item.props[def.max.prop]!.value.base : 'const' in def.max ? def.max.const : NaN;
       expect(def.default).toBe(max);
     };
     check('spellslinger_headshots', 'headshot_stacks'); // MaxStacks 4 (rev 204549)

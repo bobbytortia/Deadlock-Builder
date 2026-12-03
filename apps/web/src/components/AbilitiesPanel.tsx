@@ -109,7 +109,13 @@ export function summariseDeltas(ab: Ability, t: number): string {
     const bits: string[] = [];
     if (d.op === 'multiply') bits.push(`\u00d7${n(d.value)}`);
     else if (d.value !== 0 || d.scales.length === 0) bits.push(`${d.value > 0 ? '+' : d.value < 0 ? '\u2212' : ''}${n(Math.abs(d.value))}${unitSuffix(ab, k)}`);
-    for (const sc of d.scales) bits.push(`+${n(sc.coef)} \u00d7 ${sc.type === 'spirit' ? 'spirit power' : sc.type.replace(/_/g, ' ')}`);
+    for (const sc of d.scales) {
+      const what = sc.type === 'spirit' ? 'spirit power' : sc.type.replace(/_/g, ' ');
+      // A6 (S8): a scale with multiply scales the existing coefficient of its type (shown only under an 'add' delta; a
+      // 'multiply' delta already scales every coefficient by its value)
+      if (sc.multiply) { if (d.op === 'add') bits.push(`${what} scaling \u00d7${n(sc.coef)}`); }
+      else bits.push(`+${n(sc.coef)} \u00d7 ${what}`);
+    }
     parts.push(`${label} ${bits.join(' ')}`);
   }
   return parts.length ? parts.join(', ') : 'No listed change';

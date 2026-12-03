@@ -58,7 +58,7 @@ export function abilityCardMeta(owner: string, slot: Record<string, unknown>): C
 const TIER_COST = [1, 2, 5] as const;
 
 /** The part of an Ability that curation or auto-classification decides. */
-export type AbilityModel = Pick<Ability, 'damage' | 'modifiers' | 'conditions' | 'modelStatus' | 'modelNotes'>;
+export type AbilityModel = Pick<Ability, 'damage' | 'modifiers' | 'conditions' | 'modelStatus' | 'modelNotes' | 'chargesStack'>;
 
 /**
  * An ability's model fields. A curation replaces the automatic classification entirely (its auto rows are dropped, never
@@ -87,6 +87,7 @@ export function abilityModel(
     conditions: structuredClone(cur.conditions),
     modelStatus: cur.modelStatus ?? 'curated',
     modelNotes: cur.modelNotes,
+    ...(cur.chargesStack === false ? { chargesStack: false as const } : {}), // M53, S17
   };
 }
 

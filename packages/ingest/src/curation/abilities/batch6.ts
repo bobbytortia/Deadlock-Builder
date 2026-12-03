@@ -20,6 +20,10 @@
  * Assumption ids: the proposed shared assumptions take A136-A141 in order (R11): AP3 = A138 (every hit of a multi-hit
  * lands), AP4 = A139 (full channel or charge), AP5 = A140 (target stays in an area the ability keeps on it), AP6 = A141 (kill/pickup stacks 0).
  * No values were changed; notes in docs/ability-pass/batch6.md.
+ *
+ * Stage 2 (docs/plans/2026-12-03-ability-pass-stage2.md, Task 7; notes in docs/ability-pass/stage2-batch67.md): charges
+ * are counted by the engine (M53) for Living Ink and Assassinate; Guided Owl gains its T3 execute (M52, S9), the one
+ * condition in this batch.
  */
 import type { DamageProfile } from '@dbm/schema';
 import type { Curation } from '../types.ts';
@@ -65,8 +69,9 @@ const livingInkSplash: DamageProfile = {
   kind: 'instant',
   id: 'splash',
   label: 'Empowered bullet splash',
-  // ASSUMPTION(A138): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it
-  assumptions: ['A138'],
+  // ASSUMPTION(A138): all MaxShots (3) empowered bullets hit the target and each splashes `Damage` on it.
+  // ASSUMPTION(A164): every charge is spent on Empower (Draw unused); A166: each charge's Empower counts on the target (S24)
+  assumptions: ['A138', 'A164', 'A166'],
   approximate: true,
   amount: { prop: 'Damage' },
   hits: { prop: 'MaxShots' }, // a count (3), though the dataset labels its unit seconds; it has no duration scale
@@ -113,6 +118,27 @@ const assassinateShot: DamageProfile = {
   hits: { const: 1 },
 };
 
+/** Guided Owl T3: the execute (M52 pattern, gate ruling S9), gated on the build's target health. */
+const GUIDED_OWL_EXECUTE = 'ability.ability_guided_arrow.execute';
+const guidedOwlExecute: DamageProfile = {
+  ...spirit,
+  kind: 'instant',
+  id: 'execute',
+  label: 'T3 execute',
+  condition: GUIDED_OWL_EXECUTE,
+  minTier: 3,
+  // The page: T3 kills targets left below the threshold after the hit, as pure damage. Gated on the input target health
+  // before the hit (S9), so it under-counts; marked approximate for that.
+  assumptions: [],
+  approximate: true,
+  damageType: 'pure',
+  ignoresResist: true,
+  ignoresAmps: true,
+  amount: { const: 0 }, // not read: amountPctOfHealth replaces it (M52)
+  hits: { const: 1 },
+  amountPctOfHealth: { percent: { const: 100 }, of: 'current' },
+};
+
 // ── Abrams, Grey Talon, Lash, Warden, Ivy: one spirit hit each ──────────────────────────────────────────────────────
 
 const oneHit = (id: string, label: string, prop: string, approximate: boolean, assumptions: string[] = []): DamageProfile => ({
@@ -151,11 +177,12 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     modifiers: [],
     conditions: [],
     modelNotes:
-      'Counted: the spirit splash of each of the MaxShots (3) empowered bullets, Damage per bullet, all landing on the target. ' +
-      'Not counted: the empowered bullets\' own weapon damage (BulletDamageMultiplier, the page\'s 1.2x on top of weapon damage; ' +
-      'whether that is 1.2x or 2.2x is an open gate question) (AE3); the T2 fire rate per stack (BonusFireRatePerStack, MaxStacks, ' +
-      'StackDuration) and the -20% FireRateSlow while empowered (AE5); the second charge and Draw, which spends a charge (AE6). ' +
-      'One Empower per cooldown (R8).',
+      'Counted: the spirit splash of each of the MaxShots (3) empowered bullets, Damage per bullet, all landing on the target; ' +
+      'one Empower per charge (AbilityCharges 2, at least AbilityCooldownBetweenCharge 7 s apart, M53), every charge spent on ' +
+      'Empower. Not counted: the empowered bullets\' own weapon damage (BulletDamageMultiplier, the page\'s 1.2x on top of ' +
+      'weapon damage; whether that is 1.2x or 2.2x is an open gate question) (AE3); the T2 fire rate per stack ' +
+      '(BonusFireRatePerStack, MaxStacks, StackDuration) and the -20% FireRateSlow while empowered (AE5); Draw, which also ' +
+      'spends a charge (page) and is assumed unused.',
   },
   ability_artist_rollingprojectile: unmodelled(
     VIOLET,
@@ -187,8 +214,9 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     HAZE,
     'Not counted: the stacking weapon buff, +DamageBonusFixedPerStack flat weapon damage per stack on the fixated target ' +
       '(bullets only, with falloff), up to MaxStacks, stacks lasting AbilityDuration (AE5, with the per-bullet stack ramp ' +
-      'AE9); the T1 spirit hit (ProcDamage) every ProcDamageStackCount stacks, without falloff (AE9); the T3 ' +
-      'weapon_damage_increase scale on the per-stack bonus (AE2).',
+      'AE9); the T1 spirit hit (ProcDamage) every ProcDamageStackCount stacks, without falloff (AE9). The T3 ' +
+      'weapon_damage_increase scale on the per-stack bonus (AE2) now resolves (M54) and shows in the props, but the bonus it ' +
+      'scales is still not counted (S12).',
   ),
   ability_bullet_flurry: unmodelled(
     HAZE,
@@ -208,10 +236,12 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     conditions: [],
     modelNotes:
       'Counted: the scoped shot, one spirit hit of Damage (its card type is spirit damage; hitscan, no falloff, page), at ' +
-      'full charge (the page: 50% to 100% over the first TimeToFullCharge of scoping). Not counted: LowHealthEnemyDamageBonus ' +
-      'below LowHealthEnemyThresholdPct (flat or scaling with missing health is open) (AE7/AE8); HeadshotBonus (whether it ' +
-      'is a crit % for this shot is open); the second charge (AE6); the weapon damage per kill stacks, 0 stacks assumed ' +
-      '(AE5, A141).',
+      'full charge (the page: 50% to 100% over the first TimeToFullCharge of scoping), once per charge: AbilityCharges (2) ' +
+      'shots at least AbilityCooldownBetweenCharge (2.5 s) apart (M53). Each shot is counted at full charge: Vindicta stays ' +
+      'scoped after a shot (page), and the 2.5 s gap is longer than the 1 s to full charge even if the charge restarts. ' +
+      'Not counted: LowHealthEnemyDamageBonus below LowHealthEnemyThresholdPct (flat or scaling with missing health is ' +
+      'open; left out by gate ruling S12) (AE7/AE8); HeadshotBonus (whether it is a crit % for this shot is open); the ' +
+      'weapon damage per kill stacks, 0 stacks assumed (AE5, A141).',
   },
   ability_power_jump: unmodelled(
     GREY_TALON,
@@ -222,13 +252,25 @@ export const ABILITY_BATCH_6: Record<string, Curation> = {
     source: GREY_TALON,
     // M49 + ASSUMPTION(A157): no shooting during the AbilityCastDelay cast time (1.5 s, card) before the owl launches; the
     // owl's flight, also channelled (page), is the player's choice of length and is not locked.
-    damage: [{ ...oneHit('damage', 'Owl explosion', 'Damage', true, ['A157']), channel: { duration: { prop: 'AbilityCastDelay' } } } as DamageProfile],
+    damage: [{ ...oneHit('damage', 'Owl explosion', 'Damage', true, ['A157']), channel: { duration: { prop: 'AbilityCastDelay' } } } as DamageProfile, guidedOwlExecute],
     modifiers: [],
-    conditions: [],
+    conditions: [
+      {
+        kind: 'context',
+        id: GUIDED_OWL_EXECUTE,
+        label: 'Target at or below the Guided Owl execute threshold',
+        source: 'targetHealthPct',
+        op: 'lte',
+        threshold: { prop: 'LowHealthEnemyThresholdPct' }, // T3 delta only: 22
+      },
+    ],
     modelNotes:
-      'Counted: the owl\'s spirit explosion (Damage; T1 +85). Not counted: the T3 execute of targets left below ' +
-      'LowHealthEnemyThresholdPct (pure damage, after the hit) (AE10); the permanent spirit power per kill ' +
-      '(BonusTechPowerPerKill), 0 stacks assumed (AE5, A141).',
+      'Counted: the owl\'s spirit explosion (Damage; T1 +85); the T3 execute (M52, gate ruling S9): pure damage equal to the ' +
+      'target\'s current health, once per cast, when the target health set in the build is at or below ' +
+      'LowHealthEnemyThresholdPct (22%; off at the default 100%). The page checks the threshold after the owl\'s spirit ' +
+      'damage lands; the build\'s target health is read before it, so a target the explosion itself pushes under 22% is not ' +
+      'executed here (an under-count). Not counted: the permanent spirit power per kill (BonusTechPowerPerKill), 0 stacks ' +
+      'assumed (AE5, A141).',
   },
   citadel_ability_lash_down_strike: {
     source: LASH,

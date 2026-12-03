@@ -1,4 +1,5 @@
-import { effectiveHp, fightDamage, measure } from '@dbm/engine';
+import { conditionThreshold, effectiveHp, fightDamage, measure } from '@dbm/engine';
+import type { ValueOwner } from '@dbm/engine';
 import type { ConditionDef, Dataset } from '@dbm/schema';
 import { prepareBound } from './bound.ts';
 import { preferTiers } from './tiers.ts';
@@ -10,6 +11,9 @@ import { buildProblem } from './problem.ts';
 import type { OptimiseRequest, OptimiseResult, Problem, Scored } from './types.ts';
 
 type Item = Dataset['items'][number];
+type Ability = Dataset['abilities'][number];
+/** An owned item or an unlocked ability of the hero, with the tier its values resolve at (items: 0). */
+type CondOwner = { kind: 'item' | 'ability'; key: string; name: string; at: ValueOwner };
 
 export interface OptimiseOptions {
   onProgress?(evaluated: number, best: Scored, phase: 1 | 2): void;
@@ -163,9 +167,10 @@ function noGreenEhp(dataset: Dataset, req: OptimiseRequest, deadlineMs: number):
 }
 
 /**
- * Spec 6.2: the conditions and context states the best build's value rests on. Each condition an owned item reads (and the
- * global ones) is flipped in turn; a state whose flip lowers the value by at least 0.5% is listed with the setting behind it,
- * prefixed with the owning item's name. A one-stack condition reads on/off; under the fight measure a stored ramp the
+ * Spec 6.2: the conditions and context states the best build's value rests on. Each condition an owned item or an unlocked
+ * ability of the hero reads (and the global ones) is flipped in turn; a state whose flip lowers the value by at least 0.5% is listed with the setting behind it,
+ * prefixed with the owning item's or ability's name. Thresholds and stack maxima resolve like the engine's (conditionThreshold:
+ * the owner's tier, zero spirit power). A one-stack condition reads on/off; under the fight measure a stored ramp the
  * build's conditions don't set reads "ramps up over the fight" (M38), not its default stack count.
  */
 export function conditionsRelied(dataset: Dataset, problem: Problem, best: Scored): string[] {
@@ -174,9 +179,18 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
   const input = toInput(problem, best.items, best.abilities);
   const base = measure(dataset, input, req.measure);
   const owned = best.items.map((k) => dataset.items.find((i) => i.key === k)).filter((i): i is Item => i !== undefined);
-  const defs: Array<{ def: ConditionDef; owner: Item | null }> = [
+  // the hero's abilities unlocked in the result, each at its tier (Stage 2: ability context and toggle conditions move results)
+  const heroAbilities: Array<{ ab: Ability; tier: number }> = [];
+  for (const ab of dataset.abilities) {
+    const st = ab.heroKey === req.heroKey ? best.abilities[ab.slot - 1] : undefined;
+    if (st !== undefined && st !== 'locked') heroAbilities.push({ ab, tier: st });
+  }
+  const itemOwner = (i: Item): CondOwner => ({ kind: 'item', key: i.key, name: i.name, at: { key: i.key, props: i.props, upgrades: [], state: 0 } });
+  const abilityOwner = ({ ab, tier }: { ab: Ability; tier: number }): CondOwner => ({ kind: 'ability', key: ab.key, name: ab.name, at: { key: ab.key, props: ab.props, upgrades: ab.upgrades, state: tier } });
+  const defs: Array<{ def: ConditionDef; owner: CondOwner | null }> = [
     ...dataset.globalConditions.map((def) => ({ def, owner: null })),
-    ...owned.flatMap((o) => o.conditions.map((def) => ({ def, owner: o }))),
+    ...owned.flatMap((o) => o.conditions.map((def) => ({ def, owner: itemOwner(o) }))),
+    ...heroAbilities.flatMap((a) => a.ab.conditions.map((def) => ({ def, owner: abilityOwner(a) }))),
   ];
   const out: string[] = [];
   // relied on = the current state is favourable: flipping it would lower the value (a state whose flip would raise it is not
@@ -186,12 +200,13 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
     if (def.kind === 'ability_slot') continue;
     const who = owner ? `${owner.name}: ` : '';
     if (def.kind === 'context') {
-      const t = 'const' in def.threshold ? def.threshold.const : owner ? resolveAtZero(owner, def.threshold.prop, problem.boons) : NaN;
+      const t = conditionThreshold(def.threshold, owner?.at ?? null, problem.boons);
       const x = def.source === 'distance' ? s.combat.distanceMeters : s.target.currentHealthPct;
       const on = def.op === 'lt' ? x < t : def.op === 'lte' ? x <= t : def.op === 'gt' ? x > t : x >= t;
       // flip it by replacing the definition with a toggle in the opposite state (the settings themselves stay unchanged)
       const flipped: ConditionDef = { kind: 'toggle', id: def.id, label: def.label, default: !on };
-      const ds = owner ? { ...dataset, items: dataset.items.map((i) => (i.key === owner.key ? { ...i, conditions: i.conditions.map((c) => (c.id === def.id ? flipped : c)) } : i)) } : dataset;
+      const swap = <T extends { key: string; conditions: ConditionDef[] }>(x: T): T => (x.key === owner?.key ? { ...x, conditions: x.conditions.map((c) => (c.id === def.id ? flipped : c)) } : x);
+      const ds = !owner ? dataset : owner.kind === 'item' ? { ...dataset, items: dataset.items.map(swap) } : { ...dataset, abilities: dataset.abilities.map(swap) };
       if (!moved(measure(ds, input, req.measure))) continue;
       const near = def.op === 'lt' || def.op === 'lte';
       const r = Math.round(t * 100) / 100;
@@ -209,13 +224,12 @@ export function conditionsRelied(dataset: Dataset, problem: Problem, best: Score
       out.push(`${who}assumes ${bareLabel(def.label)}: ramps up over the fight`);
       continue;
     }
-    const max = def.kind !== 'stacks' ? NaN : 'const' in def.max ? def.max.const : owner ? resolveAtZero(owner, def.max.prop, problem.boons) : NaN;
+    const max = def.kind !== 'stacks' ? NaN : conditionThreshold(def.max, owner?.at ?? null, problem.boons);
     if (def.kind === 'stacks' && n > 0 && max !== 1) out.push(`${who}assumes ${def.label}: ${n} stack${n === 1 ? '' : 's'}`);
     else out.push(`${who}assumes ${def.label}: ${n > 0 ? 'on' : 'off'}`);
   }
   // M42: a zone effect (ground area) in the build rests on the time-in-ground-effects setting
-  const heroAbilities = dataset.abilities.filter((a) => a.heroKey === req.heroKey && best.abilities[a.slot - 1] !== undefined && best.abilities[a.slot - 1] !== 'locked');
-  if ([...owned, ...heroAbilities].some(hasZone)) {
+  if ([...owned, ...heroAbilities.map((a) => a.ab)].some(hasZone)) {
     out.push(`assumes ${Math.round(s.combat.groundStaySeconds * 100) / 100} s in ground effects`);
   }
   return out;
@@ -229,11 +243,3 @@ export function hasZone(x: { damage: ReadonlyArray<object>; conditions: Readonly
 
 /** "Ramp (assumes full stacks)" → "Ramp": a ramp line says how the stacks build, so the label's own assumption goes. */
 const bareLabel = (label: string): string => label.replace(/\s*\(assumes [^)]*\)\s*$/, '');
-
-function resolveAtZero(item: Item, prop: string, boons: number): number {
-  const p = item.props[prop];
-  if (!p) return NaN;
-  let v = p.value.base;
-  for (const sc of p.value.scales) if (sc.type === 'power_increase') v += sc.coef * boons;
-  return v;
-}

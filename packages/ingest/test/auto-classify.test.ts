@@ -57,6 +57,17 @@ describe('autoClassify', () => {
     expect(r.damage[0]).toMatchObject({ id: 'impact_damage', minTier: 1 });
   });
 
+  it('S24: rows of an ability charged by time cite A166; charged by events (S6) or uncharged: none', () => {
+    const cards: CardMetaMap = new Map([['Damage', tech('Damage')]]);
+    const ids = (raw: Record<string, unknown>, upgrades: Parameters<typeof autoClassify>[1] = []) =>
+      classify(raw, cards, upgrades).damage[0]!.assumptions;
+    expect(ids({ Damage: 50, AbilityCharges: 2, AbilityCooldown: 30 })).toEqual(['A166']);
+    expect(ids({ Damage: 50, AbilityCooldown: 30 }, [{}, {}, { AbilityCharges: { op: 'add', value: 2, scales: [] } }])).toEqual(['A166']);
+    expect(ids({ Damage: 50, AbilityCharges: 2, AbilityCooldown: 30, AbilityChargesConditionally: 1 })).toEqual([]);
+    expect(ids({ Damage: 50, AbilityCharges: 2, AbilityCooldown: 0 })).toEqual([]);
+    expect(ids({ Damage: 50, AbilityCooldown: 30 })).toEqual([]);
+  });
+
   it('lowerSnake', () => {
     expect(lowerSnake('DamagePerProjectile')).toBe('damage_per_projectile');
     expect(lowerSnake('DPS')).toBe('dps');

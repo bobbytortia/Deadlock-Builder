@@ -129,6 +129,12 @@ export interface DamageSourceResult {
   sustainedPerSecond: number | null;
   durationSeconds: number | null;
   cooldownSeconds: number | null;
+  /**
+   * M53: on every row of an ability that uses charges (time-charged, `AbilityCharges` ≥ 1 at its tier): the charge count with
+   * bonus charges (`ability_charges`) and the minimum gap between casts (`AbilityCooldownBetweenCharge`, 0 if absent). Absent
+   * on other rows. Each charge is restored after `cooldownSeconds`, one at a time.
+   */
+  charges?: { count: number; gapSeconds: number };
   /** Damage to extra targets (chains, jumps), reported separately and not included above. */
   extraTargets: { count: number; perTarget: number } | null;
   /** For build-up profiles: shots needed to trigger at the current distance. */
@@ -168,7 +174,7 @@ export interface BuildReport {
   summary: {
     weaponDps: number; // while firing, at the input's distance and headshot rate
     weaponSustainedDps: number; // including reload
-    /** Every ability's damage cast once (instant + full DoT), plus item procs that trigger once. */
+    /** Every ability's damage cast once per charge (M53: N casts of an ability with N charges; instant + full DoT), plus item procs that trigger once. */
     fullComboDamage: number;
     /**
      * Item proc damage per second **while firing**, at the input's distance and headshot rate: the `perSecond` of item

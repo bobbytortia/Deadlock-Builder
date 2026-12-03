@@ -81,6 +81,19 @@ describe('parseDelta (upgrades, A6)', () => {
     expect(parseDelta('a', 'SilenceDuration', { Value: 1.3333, Multiply: true })).toEqual({ op: 'multiply', value: 1.3333, scales: [] });
     expect(parseDelta('a', 'StompDamagePerMeterPrimary', { Value: 2.2, Scale: { Value: 0.04, Type: 'spirit' }, Multiply: true })?.op).toBe('multiply');
   });
+  it('Multiply only on the Scale → add, the scale keeps multiply (A6, ruling S8: Puddle Punch, Flawless Advance T3)', () => {
+    expect(parseDelta('a', 'Damage', { Value: -40, Scale: { Value: 0, Type: 'melee', Multiply: true } })).toEqual({
+      op: 'add', value: -40, scales: [{ type: 'melee', coef: 0, multiply: true }],
+    });
+    expect(parseDelta('a', 'PerfectDamage', { Value: 65, Scale: { Value: 1.15, Type: 'spirit', Multiply: true } })).toEqual({
+      op: 'add', value: 65, scales: [{ type: 'spirit', coef: 1.15, multiply: true }],
+    });
+  });
+  it('Multiply on both the entry and its Scale → multiply, as before (Baba Hexing Brew T3)', () => {
+    expect(parseDelta('a', 'DamagePerSecond', { Value: 1.3333, Scale: { Value: 1.3333, Type: 'spirit', Multiply: true }, Multiply: true })).toEqual({
+      op: 'multiply', value: 1.3333, scales: [{ type: 'spirit', coef: 1.3333, multiply: true }],
+    });
+  });
   it('numeric string → number', () => expect(parseDelta('a', 'SlowDuration', '2s')).toEqual({ op: 'add', value: 2, scales: [] }));
   it('DescKey is not a delta', () => expect(parseDelta('a', 'DescKey', 'x_t1_desc')).toBeNull());
 });

@@ -32,7 +32,7 @@ The brief's list has no label for two common shapes, so these rows use two extra
 - **`on_hit_proc`:** spirit damage added to each bullet for a window (Power Surge, Flight, Full Auto) or always (Love
   Bites). The engine already has the `on_hit_proc` profile kind.
 - **`enemy_debuff`:** a debuff the ability puts on the target that raises your damage (resist shred, damage amp), or an
-  enemy-output cut (lane mode only). It is an ability `modifier`, which M40.1 forbids today (AE5).
+  enemy-output cut (lane mode only). It is an ability `modifier`, which M40.1 forbade until Stage 3 (AE5; M56).
 
 `build_up` (Love Bites) is also used: it is an existing profile kind from the item pass.
 
@@ -207,7 +207,8 @@ optimiser bound (packages/optimiser/src/bound.ts, M40.1 preconditions, M40.5 tie
   the gap is the bound. **Bound:** yes. M40.1 today sets the bound to +∞ (nothing proven) for any hero with an ability
   modifier, because M40.5 reads each ability's rows at its own tier. Keeping proofs needs M40.5 extended: fold each
   ability's modifiers at its highest reachable tier into the booster ceilings X (sound because a modifier only raises
-  stats).
+  stats). *Done in Stage 3 (M56): the per-ingredient maximum over the reachable tiers, with the modifiers that could
+  lower a measure failing a precondition.*
 - **AE6 Charges (14).** Casts per cooldown cycle = `AbilityCharges` (with `AbilityCooldownBetweenCharge` between
   them) in `fullComboDamage` and the fight timeline. Living Ink, Threadsap (T3), Time Wall (T3), Lightning Ball (T1),
   Life Drain (T3), Mini Turret (T2), Assassinate, Bashdown (T2), Rat Swarm, Serrated Knives (also its stack count),
@@ -415,6 +416,38 @@ spirit power, default conditions and every ability toggle on, target health 100%
 - **R5, an open question first (8):** Flow State (trail vs flick, which figure), Lil Helpers (what `Damage` hits), Flawless
   Advance (the stab figure), Aura of Suffering (hold time and climb; R10: `MinDps`), Djinn's Mark (what applies a mark; AE9),
   Rat Swarm (rats per target, S12), Card Trick (card rate; S6), Scrap Grenade (whether one target takes each detonation, S16).
+
+## Stage 3 gate rulings (controller, 2026-12-03)
+
+Plan: docs/plans/2026-12-03-ability-pass-stage3.md ("Amendments at the Task 1 gate", where each ruling is given in full);
+research: docs/ability-pass/stage3-research.md.
+
+- **G1 Timed conditions:** a cast-started buff or debuff with a duration prop is weighted by the share of time it is up (in a
+  fight the seconds its windows cover; elsewhere duration ÷ cooldown). No "low uptime defaults off" rule.
+- **G2 Defaults:** AP2 / A137 kept (on when the hero's own cast or hit starts it; off when it needs an enemy action, a
+  positioning choice, a revive or a death). Aura of Suffering's T3 amp is on.
+- **G3 Stats:** amps are `amp_additive` on the enemy; shreds by absolute value; the wiki's reworked amp categories are not modelled.
+- **G4 Flat or percent weapon damage** per the research table; Bloodscent's per-kill stat and Essence Theft are unit-open (out);
+  Bloodscent's amp sits behind a context condition on target health.
+- **G5 No schema equivalent:** left out with a note (item range and duration, barrier, multishot, evasion, lifesteal, unlimited
+  ammo, instant reload, double weapon range, spin-up, Flow State's ramp).
+- **G6 Kill and pickup stacks** default to 0 (A141). **G7** No "own rows" scope filter: Time Wall is a default-off build-wide
+  timed toggle. **G8** A buff-only ability that gains a modifier becomes `curated`. **G9** Stack defaults: what one cast applies
+  when the page says, else 1.
+- **G10 Bullet-triggered rows owned by abilities** count as an item's do. **G11** Timed bullet procs (Power Surge, Flight, Full
+  Auto, Threadsap) are bullet procs behind a timed toggle; Power Surge fires once per burst.
+- **G12 Bullet Dance** is a timed fire-rate and flat-damage buff on Haze's own gun (no weapon-fire form). **G13 Slam Fire:**
+  the percent-of-current-health hits only, per shot. **G14 Living Ink:** the empowered bullets' extra stays out (1.2× or 2.2×
+  is open); its T2 fire-rate stacks count.
+- **G15 Love Bites' bite:** a build-up with a per-target cooldown that starts at each bite. **G16 Fixation:** stacks per bullet
+  hit gating flat weapon damage; the T1 spirit hit once per multiple of 20 stacks reached. **G17 Card Trick:** the starting
+  hand plus a bullets-only build-up at the body-shot rate (a floor). **G18** Lethal Venom T3's build-up and Essence Theft stay
+  out; Djinn's Mark and Scrap Grenade stay `unmodelled`.
+- **G19 Floors (M45):** Flow State, Flawless Advance, Aura of Suffering (at `MinDPS`), Rat Swarm (one rat). **G20** Lil Helpers
+  is `no_damage` (Rem rev 247553). **G21** Aura of Suffering's `MinDps` key is aliased in the ingest. **G22** Unchanged: Nox
+  Nostra bats, Light Eater's mark, Ground Strike T3, Paradoxical Swap T3, Borrowed Decree T3, Boot Kick's bonus, Still Life,
+  Alchemical Flask's weapon debuff. **G23** Grapple's weapon bonus refreshes. **G24** Pulse Grenade's amp is a timed stacks
+  condition, default 1.
 
 ## Channels (weapon locked)
 

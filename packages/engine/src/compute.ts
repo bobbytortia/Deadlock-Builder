@@ -27,6 +27,7 @@ import { profileSources } from './sources/profiles.ts';
 import { NON_APPROX, effectivePellets, reloadSeconds, weaponSource } from './sources/weapon.ts';
 import { collectActive, resolveStats, unitOf, weaponStats } from './stats.ts';
 import type { Gates, StatsResult } from './stats.ts';
+import { isBulletTriggered } from './delivery.ts';
 import { uniq } from './trace.ts';
 import { NO_WEAPON_SCALE } from './types.ts';
 import type { ActiveMod, EnemyMod, Env, Owner } from './types.ts';
@@ -172,6 +173,27 @@ export interface FightMeta {
   extraCastShares: Map<string, Map<string, number>>;
   /** M53: the charges of each time-charged ability (by ability key): count with bonus charges, and the gap between casts. */
   charges: Map<string, Charges>;
+  /**
+   * M57: each timed condition that is on (an unlocked ability's `lasts`): its window and cast rhythm, for the fight's windows.
+   * Empty in a fight's own re-evaluation (`CoreOpts.timedShares` given: the shares are the fight's).
+   */
+  timed: TimedInfo[];
+  /** M57 / M58: ability-owned bullet-triggered rows gated by a timed condition: source id -> condition id. */
+  timedRows: Map<string, string>;
+}
+
+/** M57: a timed condition's window length and the cast rhythm of its ability, at the build's stats. */
+export interface TimedInfo {
+  id: string;
+  ownerKey: string;
+  /** `lasts` resolved with the build's stats (a duration scale reads ability duration %). */
+  lasts: number;
+  /** The ability's resolved cooldown; null: none (one cast at t = 0, share 1 outside a fight). */
+  cooldown: number | null;
+  /** M53: the ability's charges (the fight's cast times read them). */
+  charges: Charges | null;
+  /** The steady share: min(1, lasts ÷ cooldown), 1 with no cooldown. */
+  steady: number;
 }
 
 /** M53: an ability's charges. `count` may be fractional (a bound's ceiling); only its whole charges count. */
@@ -245,6 +267,12 @@ export interface CoreOpts {
   /** Item-dependent work done once; `abilities` then replaces the input's ability tiers. */
   shared?: Shared;
   abilities?: BuildInput['abilities'];
+  /**
+   * M57: the share of time each timed condition is up, by condition id, replacing the steady share (the fight's own:
+   * covered seconds of the merged windows ÷ the window). Given, a bullet-triggered row gated by a timed condition is not weighted
+   * here: the fight counts the firing seconds inside the windows.
+   */
+  timedShares?: ReadonlyMap<string, number>;
 }
 
 /** Resolves the item-dependent part of `computeBuild` once. Returns null for an unknown hero (use `computeBuild`). */
@@ -304,7 +332,7 @@ function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] 
 
 export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
   const sh = opts.shared;
-  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map(), charges: new Map() };
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map(), charges: new Map(), timed: [], timedRows: new Map() };
   let input: BuildInput;
   let tooMany = false;
   if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
@@ -401,13 +429,66 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     return { label: `Slot 4 not allowed; using slot ${refusedSlot.get(f.condition)}`, op: 'set' as const, operand: refusedSlot.get(f.condition)!, result: refusedSlot.get(f.condition)!, sourceKey: null, citation: 'items' as const, assumption: null };
   };
 
+  // ── M57: timed conditions ──
+  // A timed condition (an ability's toggle or stacks condition with `lasts`) weights what it gates by the share of time it is up.
+  // The share is min(1, lasts ÷ cooldown) here (`computeBuild` and everything read from it) or the fight's own (`opts.timedShares`).
+  // `lasts` and the cooldown must be known before the stats are final, and the Dataset check forbids a timed modifier on the stats
+  // that move them (ability cooldown, duration, charges, item cooldown; spirit power only where nothing scales with it), so a
+  // pre-pass that resolves the stats with the timed modifiers left out reads them exactly.
+  const timedDefs = new Map<string, Extract<ConditionDef, { kind: 'toggle' | 'stacks' }>>();
+  for (const o of abilityOwners) for (const c of o.conditions) if ((c.kind === 'toggle' || c.kind === 'stacks') && c.lasts !== undefined) timedDefs.set(c.id, c);
+  const timedOn = [...timedDefs.keys()].filter((id) => condValue(id).on);
+  const overrides = opts.timedShares;
+  const buildTimedInfos = (ctxFor: (o: Owner) => Env['ctx']): TimedInfo[] =>
+    timedOn.map((id) => {
+      const o = defOwner.get(id)!;
+      const c = ctxFor(o);
+      const lasts = Math.max(0, resolveValue(o, timedDefs.get(id)!.lasts!, c).value);
+      const cd = hasPropAnywhere(o, 'AbilityCooldown') ? resolveValue(o, { prop: 'AbilityCooldown' }, c).value : 0;
+      const cooldown = cd > 0 ? cd : null;
+      return { id, ownerKey: o.key, lasts, cooldown, charges: chargesOf(o, c), steady: cooldown === null ? 1 : Math.min(1, lasts / cooldown) };
+    });
+  let timedInfos: TimedInfo[] | null = null;
+  const shareOf = (id: string): number => overrides !== undefined ? overrides.get(id) ?? 1 : timedInfos?.find((t) => t.id === id)?.steady ?? 1;
+
   // ── stats ──
   // M20: derived gates. Spirit damage is decided from the presence of an active spirit profile, not its size.
   const gates: Gates = {
     headshots: input.combat.headshotRate > 0,
     spiritDamage: owners.some((o) => o.damage.some((p) => p.damageType === 'spirit' && p.minTier <= o.state && isOn(p.condition))),
   };
-  const everyActive = collectActive(owners, (id) => condValue(id), gates);
+  let everyActive = collectActive(owners, (id) => condValue(id), gates);
+  if (timedOn.length > 0 && everyActive.some((m) => m.mod.condition !== null && timedDefs.has(m.mod.condition))) {
+    const isTimed = (m: ActiveMod): boolean => m.mod.condition !== null && timedDefs.has(m.mod.condition);
+    if (overrides === undefined) {
+      // pre-pass: the stats without the timed modifiers (cached with the tier-variant work, `Shared.r2Cache`)
+      const nonExtra = everyActive.filter((m) => m.mod.extraCast !== true && !isTimed(m));
+      const activePre = nonExtra.filter((m) => m.mod.appliesTo === undefined);
+      const filteredPre = nonExtra.filter((m) => m.mod.appliesTo !== undefined);
+      const sig = (ms: ActiveMod[]) => ms.map((m) => `${m.owner.key}@${m.owner.state}.${m.mod.id}*${m.mult}`).join(',');
+      const resolvePre = (key: string, act: ActiveMod[]): StatsResult => {
+        if (!sh) return resolveStats({ dataset, hero, input, items, active: act });
+        const k = `pre|${gates.headshots ? 1 : 0}${gates.spiritDamage ? 1 : 0}|${key}`;
+        const hit = sh.r2Cache.get(k);
+        if (hit) return hit;
+        const r = resolveStats({ dataset, hero, input, items, active: act });
+        sh.r2Cache.set(k, r);
+        return r;
+      };
+      const basePre = sig(activePre);
+      timedInfos = buildTimedInfos((o) => {
+        const mine = filteredPre.filter((m) => matchesAbility(m.mod.appliesTo, o, condValue));
+        const dropped = o.slot === 4 ? activePre.filter((m) => m.mod.exceptUltimate === true) : [];
+        if (mine.length === 0 && dropped.length === 0) return resolvePre(basePre, activePre).ctx;
+        return resolvePre(`${basePre}|${sig(dropped)}|${sig(mine)}`, [...activePre.filter((m) => !dropped.includes(m)), ...mine]).ctx;
+      });
+    }
+    everyActive = everyActive.map((m) => {
+      if (!isTimed(m)) return m;
+      const share = shareOf(m.mod.condition!);
+      return { ...m, mult: m.mult * share, stacks: m.mult, share };
+    });
+  }
   // M31: `extraCast` modifiers carry no stat of their own, so they leave the stat pipeline. (M32's resistIgnoreChance
   // modifiers stay in it harmlessly: value 0, read separately below.)
   const extraCasts = everyActive.filter((m) => m.mod.extraCast === true);
@@ -546,6 +627,22 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     x.trace = [...x.trace, { label: 'Negative damage clamped to 0', op: 'set', operand: 0, result: 0, sourceKey: x.origin.key, citation: null, assumption: null }];
     warnings.push({ code: 'negative_damage_clamped', message: `${x.label}: damage resolved below 0 and was set to 0.` });
   }
+  // M58: the ability-owned rows the bullets trigger (a bullet or headshot proc, a build-up) count as an item's do: over firing
+  // seconds (weapon measure, fight) and as one hit in the combo, never as casts. `abilityVia` are the rows such a row fires
+  // (`onTrigger`, or a build-up's triggered row): counted through their parent. M57: `meta.timedRows` are those gated by a timed condition.
+  const abilityBullet = new Set<string>();
+  const abilityVia = new Set<string>();
+  for (const o of abilityOwners) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (!isBulletTriggered(p) || p.minTier > o.state || !isOn(p.condition)) continue;
+      abilityBullet.add(`${o.key}.${p.id}`);
+      if (p.condition !== null && timedDefs.has(p.condition)) meta.timedRows.set(`${o.key}.${p.id}`, p.condition);
+      if (p.kind === 'build_up') abilityVia.add(`${o.key}.${p.onTrigger}`);
+      else if (p.kind === 'on_hit_proc') for (const id of p.onTrigger ?? []) abilityVia.add(`${o.key}.${id}`);
+    }
+  }
+  /** An ability row that is a cast: not a bullet-triggered row and not one fired through such a row. */
+  const isCast = (x: DamageSourceResult): boolean => x.origin.kind === 'ability' && !abilityBullet.has(x.id) && !abilityVia.has(x.id);
   // M53: the charges of each time-charged ability, on its rows (the fight's cast times and the combo read them)
   for (const o of abilityOwners) {
     const ch = chargesOf(o, abilityCtx.get(o) ?? ctx);
@@ -562,7 +659,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   // ability_slot condition (or a slot_condition modifier) triggers on that imbued slot's hit; otherwise the first ability hit.
   const baseBullet = hero.weapon.bulletDamage + hero.perBoon.bulletDamage * input.boons; // M3 baseBullet
   // the ability rows are final before any item row is built: scan them once, not once per item
-  const abilityHits = sources.filter((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0);
+  const abilityHits = sources.filter((x) => isCast(x) && x.perHit.afterAmps > 0);
   const lightMelee = sources.find((x) => x.id === 'melee.light')?.perHit.afterAmps ?? null;
   const itemEnvFor = (o: Owner): Env => {
     let slotCond: string | null = null;
@@ -613,7 +710,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     return period === null && limited ? Infinity : period;
   };
   const abilityKeysOf = (pred: (x: DamageSourceResult) => boolean): string[] =>
-    uniq(sources.filter((x) => x.origin.kind === 'ability' && pred(x)).map((x) => x.origin.key));
+    uniq(sources.filter((x) => isCast(x) && pred(x)).map((x) => x.origin.key));
   const procInfo = new Map<string, { keys: string[]; mode: 'cast' | 'combo'; period: number | null }>();
   // M27: an ability_damage proc with a threshold fires once per qualifying ability cast, never per hit
   const procCount = new Map<string, number>();
@@ -625,7 +722,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       if (!row) continue;
       if (!p.minTriggerDamage) {
         // M36 (Lightning Scroll): the proc is the ultimate's. It fires once only if an unlocked slot-4 ability deals damage.
-        const ult = sources.some((x) => x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0);
+        const ult = sources.some((x) => isCast(x) && x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0);
         const fires = ult ? 1 : 0;
         procCount.set(row.id, fires);
         procInfo.set(row.id, { keys: abilityKeysOf((x) => x.origin.kind === 'ability' && x.origin.slot === 4 && x.perHit.afterAmps > 0), mode: 'cast', period: procPeriod(o, p, false) });
@@ -642,7 +739,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
         const win = resolveValue(o, p.accumulate.windowSeconds, ctx).value;
         let sum = 0;
         for (const x of sources) {
-          if (x.origin.kind !== 'ability' || x.damageType !== 'spirit') continue;
+          if (!isCast(x) || x.damageType !== 'spirit') continue;
           // perUse is after mitigation; scale it back to after-amps by the row's own afterAmps / final ratio
           sum += x.perHit.final > 0 ? (x.perUse ?? 0) * (x.perHit.afterAmps / x.perHit.final) : x.perHit.afterAmps * (x.hitsPerUse ?? 1);
         }
@@ -661,7 +758,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       // charge-up, fires once per combo
       const qualifying = new Set<string>();
       for (const x of sources) {
-        if (x.origin.kind === 'ability' && x.damageType === 'spirit' && x.perHit.afterAmps >= threshold && (p.ultimateOnly !== true || x.origin.slot === 4)) qualifying.add(x.origin.key);
+        if (isCast(x) && x.origin.kind === 'ability' && x.damageType === 'spirit' && x.perHit.afterAmps >= threshold && (p.ultimateOnly !== true || x.origin.slot === 4)) qualifying.add(x.origin.key);
       }
       const limited = p.cooldown !== null || 'AbilityChargeUpTime' in o.props;
       const count = limited ? Math.min(qualifying.size, 1) : qualifying.size;
@@ -708,15 +805,20 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   }
   for (const s of sources) {
     // M53: an ability with N charges is cast N times in the combo
-    if (s.origin.kind === 'ability') combo += (s.perUse ?? 0) * wholeCharges(meta.charges.get(s.origin.key)?.count);
-    else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += procCount.has(s.id) ? s.perUse ?? 0 : s.perHit.final;
+    if (s.origin.kind === 'ability') {
+      // M58: an ability's bullet proc adds its hit once, as an item's does (not × charges: it is no cast; a timed one counts in full,
+      // M57: one hit is a count, not a rate); a build-up and the rows a bullet row fires add nothing here (M26 adds the nested ones)
+      if (abilityBullet.has(s.id)) { if (s.profileKind === 'on_hit_proc') combo += s.perHit.final; }
+      else if (!abilityVia.has(s.id)) combo += (s.perUse ?? 0) * wholeCharges(meta.charges.get(s.origin.key)?.count); // M53: N charges, N casts
+    } else if (s.origin.kind === 'item' && s.profileKind === 'on_hit_proc') combo += procCount.has(s.id) ? s.perUse ?? 0 : s.perHit.final;
     // M15: item damage rows (instant, dot, pulse, percent_health) add their perUse once; build-ups add nothing
     else if (s.origin.kind === 'item' && !viaTrigger.has(s.id) && (s.profileKind === 'instant' || s.profileKind === 'dot' || s.profileKind === 'pulse' || s.profileKind === 'percent_health')) combo += s.perUse ?? 0;
   }
   // M26: nested profiles a proc fires join the combo once per proc
-  for (const o of itemOwners) {
+  for (const o of [...itemOwners, ...abilityOwners]) {
     for (const p of o.damage as DamageProfile[]) {
       if (p.kind !== 'on_hit_proc' || !p.onTrigger || p.minTier > o.state || !isOn(p.condition)) continue;
+      if (o.kind === 'ability' && !isBulletTriggered(p)) continue; // M58: only an ability's bullet procs (its other procs have no count)
       // a counted proc (M27/M34/M36) has already scaled its nested rows by the count
       for (const id of p.onTrigger) combo += byIdEarly.get(`${o.key}.${id}`)?.perUse ?? 0;
     }
@@ -732,7 +834,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       matched++;
       let share = 0;
       for (const x of sources) {
-        if (x.origin.kind !== 'ability' || x.origin.key !== a.key) continue;
+        if (!isCast(x) || x.origin.kind !== 'ability' || x.origin.key !== a.key) continue; // M58: a bullet row is no cast
         extra += x.perUse ?? 0; // summed row by row as before (bit for bit)
         share += x.perUse ?? 0;
       }
@@ -791,8 +893,10 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   }
   const procIds = new Set<string>();
   const viaBuildUp = new Set<string>();
-  for (const o of itemOwners) {
+  // M58: an ability's bullet-triggered rows count here as an item's do (only those: its other rows are casts)
+  for (const o of [...itemOwners, ...abilityOwners]) {
     for (const p of o.damage as DamageProfile[]) {
+      if (o.kind === 'ability' && !abilityBullet.has(`${o.key}.${p.id}`)) continue;
       if (p.kind === 'build_up') {
         viaBuildUp.add(`${o.key}.${p.onTrigger}`);
         const bu = byId.get(`${o.key}.${p.id}`);
@@ -824,19 +928,34 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       if (p.kind === 'build_up' || (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot'))) procIds.add(`${o.key}.${p.id}`);
     }
   }
+  // M57: outside a fight a bullet row gated by a timed condition counts its per-second figure × the steady share (in a fight the
+  // firing seconds inside the windows count instead: `opts.timedShares` given, the row keeps its while-up figure)
+  if (overrides === undefined && meta.timedRows.size > 0) {
+    timedInfos ??= buildTimedInfos((o) => abilityCtx.get(o) ?? ctx);
+    for (const [rid, cid] of meta.timedRows) {
+      const row = byId.get(rid);
+      const share = timedInfos.find((t) => t.id === cid)?.steady ?? 1;
+      if (!row || share === 1) continue;
+      if (row.perSecond !== null) row.perSecond *= share;
+      if (row.sustainedPerSecond !== null) row.sustainedPerSecond *= share;
+      row.approximate = true;
+      row.trace = [...row.trace, { label: `Timed (${cid}): up ${round4(share)} of the time, so the per-second figure × ${round4(share)} (M57)`, op: 'mul', operand: share, result: row.sustainedPerSecond ?? row.perSecond ?? 0, sourceKey: row.origin.key, citation: null, assumption: null }];
+    }
+  }
   let procDps = 0;
   let procSustainedDps = 0;
   for (const x of sources) {
-    if (x.origin.kind === 'item' && procIds.has(x.id) && !viaBuildUp.has(x.id)) {
+    if ((x.origin.kind === 'item' || abilityBullet.has(x.id)) && procIds.has(x.id) && !viaBuildUp.has(x.id)) {
       procDps += x.perSecond ?? 0;
       procSustainedDps += x.sustainedPerSecond ?? x.perSecond ?? 0;
     }
   }
 
   // ── M38 fight roles ──
-  for (const o of itemOwners) {
+  for (const o of [...itemOwners, ...abilityOwners]) {
     for (const p of o.damage as DamageProfile[]) {
       if (p.minTier > o.state || !isOn(p.condition)) continue;
+      if (o.kind === 'ability' && !isBulletTriggered(p)) continue; // M58: an ability's other rows are casts (no role)
       const id = `${o.key}.${p.id}`;
       if (p.kind === 'build_up') {
         meta.roles.set(`${o.key}.${p.onTrigger}`, { kind: 'skip' });
@@ -914,7 +1033,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   // extraCast modifiers carry their own A26 row.
   const ownerByKey = new Map<string, Owner>(owners.map((o) => [o.key, o]));
   const triggerOf = new Map<string, string>();
-  for (const o of itemOwners) for (const p of o.damage as DamageProfile[]) if (p.kind === 'on_hit_proc') triggerOf.set(`${o.key}.${p.id}`, p.trigger);
+  for (const o of owners) for (const p of o.damage as DamageProfile[]) if (p.kind === 'on_hit_proc') triggerOf.set(`${o.key}.${p.id}`, p.trigger); // M58: an ability's bullet procs too
   const isWeaponRow = (s: DamageSourceResult) => s.origin.kind === 'weapon' || s.origin.kind === 'alt_fire';
   const isMeleeRow = (s: DamageSourceResult) => s.origin.kind === 'melee_light' || s.origin.kind === 'melee_heavy';
   const isBulletProc = (s: DamageSourceResult) => { const t = triggerOf.get(s.id); return t === 'bullet' || t === 'headshot'; };
@@ -1039,6 +1158,8 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       if (aff.taints && modTaints) s.approximate = true;
     }
   }
+
+  meta.timed = overrides === undefined ? (timedInfos ??= buildTimedInfos((o) => abilityCtx.get(o) ?? ctx)) : [];
 
   const approximate = sources.some((s) => s.approximate || s.modelStatus === 'auto' || s.modelStatus === 'unmodelled') || unmodelled.length > 0;
 

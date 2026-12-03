@@ -93,6 +93,19 @@ function procFires(times: number[], period: number | null): number[] {
 
 /** M42: half-open time intervals [a, b) inside the window, sorted and disjoint. `null` = the whole window. */
 type Mask = ReadonlyArray<readonly [number, number]> | null;
+/** M57: the merged windows of each timed condition in [0, T), by condition id. */
+type TimedWindows = ReadonlyMap<string, ReadonlyArray<readonly [number, number]>>;
+
+/** The part of two sorted, disjoint interval lists that lies in both. */
+function intersect(a: ReadonlyArray<readonly [number, number]>, b: ReadonlyArray<readonly [number, number]>): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (const [a0, a1] of a) for (const [b0, b1] of b) {
+    const lo = Math.max(a0, b0);
+    const hi = Math.min(a1, b1);
+    if (hi > lo) out.push([lo, hi]);
+  }
+  return out;
+}
 
 /** Sorts and merges intervals (overlapping or touching ones become one); empty ones are dropped. */
 function mergeIntervals(xs: ReadonlyArray<readonly [number, number]>): Array<[number, number]> {
@@ -126,31 +139,34 @@ function firingClock(w: NonNullable<FightMeta['weapon']>, locks: Mask): FireAt {
 /** M43: each counted source id's class; `ability` is a spirit row from the hero's own ability. */
 type RowClass = Delivery | 'ability';
 type Classes = Map<string, RowClass>;
-/** An item row's own data profile, by source id (`<item_key>.<profile_id>`); null when it has none (an extra cast). */
+/** A row's own data profile, by source id (`<owner_key>.<profile_id>`; M58: an ability's too); null when it has none (an extra cast). */
 type ProfileOf = (s: DamageSourceResult) => DamageProfile | null;
 
 /**
  * Item index by key, per items array. Checked on every lookup (the array's length and the item at the stored index), so an item
  * pushed, removed or replaced later rebuilds it; the profile is read from the item itself, so a changed `damage` is seen too.
  */
-const itemIndex = new WeakMap<Dataset['items'], { length: number; at: Map<string, number> }>();
-function itemProfiles(dataset: Dataset): ProfileOf {
-  const items = dataset.items;
+const ownerIndex = new WeakMap<ReadonlyArray<{ key: string }>, { length: number; at: Map<string, number> }>();
+function ownerFinder<T extends { key: string }>(list: ReadonlyArray<T>): (key: string) => T | undefined {
   const build = () => {
-    const idx = { length: items.length, at: new Map(items.map((it, i) => [it.key, i] as const)) };
-    itemIndex.set(items, idx);
+    const idx = { length: list.length, at: new Map(list.map((it, i) => [it.key, i] as const)) };
+    ownerIndex.set(list, idx);
     return idx;
   };
-  const find = (key: string) => {
-    let idx = itemIndex.get(items);
-    if (idx === undefined || idx.length !== items.length) idx = build();
+  return (key) => {
+    let idx = ownerIndex.get(list);
+    if (idx === undefined || idx.length !== list.length) idx = build();
     let i = idx.at.get(key);
-    if (i === undefined || items[i]?.key !== key) i = build().at.get(key);
-    return i === undefined ? undefined : items[i];
+    if (i === undefined || list[i]?.key !== key) i = build().at.get(key);
+    return i === undefined ? undefined : list[i];
   };
+}
+function itemProfiles(dataset: Dataset): ProfileOf {
+  const findItem = ownerFinder(dataset.items);
+  const findAbility = ownerFinder(dataset.abilities);
   return (s) => {
-    const it = find(s.origin.key);
-    return ((it?.damage ?? []) as DamageProfile[]).find((p) => `${it!.key}.${p.id}` === s.id) ?? null;
+    const o = s.origin.kind === 'item' ? findItem(s.origin.key) : s.origin.kind === 'ability' ? findAbility(s.origin.key) : undefined;
+    return ((o?.damage ?? []) as DamageProfile[]).find((p) => `${o!.key}.${p.id}` === s.id) ?? null;
   };
 }
 
@@ -184,13 +200,14 @@ function classTotals(bySource: Record<string, number>, classes: Classes): { gun:
  * M49: with `locks` (the seconds a channel runs, A157) the firing timeline pauses during each lock, so the weapon row and every
  * bullet-triggered rate row count only firing outside them; casts and ability-triggered procs are unchanged.
  */
-function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon, locks: Mask = null, notCast: ReadonlySet<string> | null = null): Record<string, number> {
+function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, classes: Classes, mask: Mask = null, timeline: FightMeta['weapon'] = core.meta.weapon, locks: Mask = null, notCast: ReadonlySet<string> | null = null, windows: TimedWindows | null = null): Record<string, number> {
   const { report, meta } = core;
   const bySource: Record<string, number> = {};
   // M43 (A135): the delivery class of each row the fight counts; a nested row follows its parent proc
   const classify = (s: DamageSourceResult): void => {
     if (s.origin.kind === 'ability') {
-      classes.set(s.id, 'ability');
+      // M58: an ability's bullet-triggered row is the gun's (an item's bullet proc is); its other rows are the ability class
+      classes.set(s.id, deliveryOf('ability', profileOf(s)) === 'gun' ? 'gun' : 'ability');
       return;
     }
     const d = deliveryOf(s.origin.kind, s.origin.kind === 'item' ? profileOf(s) : null);
@@ -269,14 +286,19 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
     if (role === undefined) {
       bySource[s.id] = castDamage(s);
     } else if (role.kind === 'rate') {
-      let d = (s.perSecond ?? 0) * fire;
+      // M57: a row gated by a timed condition counts only the firing seconds inside its windows (and outside a lock: the clock
+      // already pauses there), and inside this piece's mask (M42); otherwise all firing seconds (× the mask's share)
+      const cond = meta.timedRows.get(s.id);
+      const own = cond === undefined || windows === null ? null : windows.get(cond) ?? [];
+      const inWindows = own === null ? null : (mask === null ? own : intersect(own, mask)).reduce((n, [a, b]) => n + (fireAt ? fireAt(b) - fireAt(a) : 0), 0);
+      let d = (s.perSecond ?? 0) * (inWindows ?? fire);
       if (role.magazineLimited) {
         // M35: one magazine per use; uses come every perUse / sustained seconds
         const perUse = s.perUse ?? 0;
         const period = s.sustainedPerSecond !== null && s.sustainedPerSecond > 0 && perUse > 0 ? perUse / s.sustainedPerSecond : null;
         d = Math.min(d, perUse * castTimes(period, seconds).length);
       }
-      bySource[s.id] = mask === null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
+      bySource[s.id] = mask === null || inWindows !== null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
     } else if (role.kind === 'proc') {
       const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, comboTimesOf);
       const at = procFires(times, role.period);
@@ -362,6 +384,22 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
     opts = { stackOverrides: new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const)) };
     core = computeCore(dataset, input, opts);
   }
+  // M57: timed conditions. Each covers the merged windows [cast, cast + lasts) of its ability's cast times (M38, charges included, M53)
+  // in [0, T). Its modifiers count weighted by the covered share of the window (the whole fight is scored again with those shares);
+  // the bullet-triggered rows it gates count the firing seconds inside the windows (`fromReport`).
+  let windows: TimedWindows | null = null;
+  if (core.meta.timed.length > 0) {
+    const w = new Map<string, Array<[number, number]>>();
+    const shares = new Map<string, number>();
+    for (const t of core.meta.timed) {
+      const merged = mergeIntervals(castTimes(t.cooldown, seconds, t.charges).map((c) => [c, Math.min(seconds, c + t.lasts)] as const));
+      w.set(t.id, merged);
+      shares.set(t.id, seconds > 0 ? merged.reduce((n, [a, b]) => n + (b - a), 0) / seconds : 0);
+    }
+    windows = w;
+    opts = { ...opts, timedShares: shares };
+    core = computeCore(dataset, input, opts);
+  }
   const profileOf = itemProfiles(dataset);
   const zones = core.meta.zoneConds;
   // M42: the pieces of the window, each scored with its own report (no zones: one piece, the whole window)
@@ -399,10 +437,10 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
   const score = (notCast: ReadonlySet<string> | null): FightResult => {
     const classes: Classes = new Map();
     const locks = channelLocks(core, seconds, notCast);
-    if (parts.length === 1 && parts[0]!.mask === null) return result(fromReport(core, seconds, profileOf, classes, null, core.meta.weapon, locks, notCast), classes);
+    if (parts.length === 1 && parts[0]!.mask === null) return result(fromReport(core, seconds, profileOf, classes, null, core.meta.weapon, locks, notCast, windows), classes);
     const bySource: Record<string, number> = {};
     for (const { core: part, mask } of parts) {
-      const r = fromReport(part, seconds, profileOf, classes, mask, core.meta.weapon, locks, notCast);
+      const r = fromReport(part, seconds, profileOf, classes, mask, core.meta.weapon, locks, notCast, windows);
       for (const [id, v] of Object.entries(r)) bySource[id] = (bySource[id] ?? 0) + v;
     }
     return result(bySource, classes);

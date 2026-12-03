@@ -91,8 +91,14 @@ export interface Resolved {
 export interface ActiveMod {
   mod: Ability['modifiers'][number];
   owner: Owner;
-  /** Stack count for `stacks` conditions, otherwise 1. */
+  /**
+   * What the value is multiplied by: the stack count of a `stacks` condition (else 1), times `share` for a timed condition (M57).
+   */
   mult: number;
+  /** M57: the share of time a timed condition is up (steady or the fight's), already inside `mult`. */
+  share?: number;
+  /** M57: the stack count (1 for a toggle) a timed condition's `mult` was built from. */
+  stacks?: number;
 }
 
 export interface EnemyMod {

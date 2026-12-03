@@ -140,7 +140,7 @@ export function resolveStats(a: StatsArgs): StatsResult {
     if (am.mod.stat === 'spirit_power' || am.mod.stat === 'spirit_power_pct') continue;
     const r = resolveValue(am.owner, am.mod.value, spCtx).value * am.mult;
     if (r === 0) continue;
-    const label = `${am.owner.name}: ${am.mod.stat}${am.mult !== 1 ? ` × ${am.mult} stacks` : ''}`;
+    const label = `${am.owner.name}: ${am.mod.stat}${multLabel(am)}`;
     traceFor(am.mod.stat).add(label, r, {
       sourceKey: am.owner.key,
       citation: am.mod.citation ?? defaultCitation(am.mod.stat),
@@ -194,7 +194,7 @@ export function resolveStats(a: StatsArgs): StatsResult {
         if (am.mod.stat !== stat) continue;
         const v = resolveValue(am.owner, am.mod.value, spCtx).value * am.mult;
         vals.push(v);
-        t.add(`${am.owner.name}: ${stat}`, v, { sourceKey: am.owner.key, citation: am.mod.citation ?? defaultCitation(stat) });
+        t.add(`${am.owner.name}: ${stat}${multLabel(am)}`, v, { sourceKey: am.owner.key, citation: am.mod.citation ?? defaultCitation(stat) });
       }
       if (stat.endsWith('shred')) {
         t.set('Combined multiplicatively', combineMultiplicative(vals.map(Math.abs)), { citation: 'damage_resistance' });
@@ -419,6 +419,13 @@ export function collectActive(
     }
   }
   return out;
+}
+
+/** The trace label for what a modifier's value was multiplied by: stacks (M21), and for a timed condition the share of time it is up (M57). */
+function multLabel(am: ActiveMod): string {
+  if (am.share === undefined) return am.mult !== 1 ? ` × ${am.mult} stacks` : '';
+  const stacks = am.stacks !== undefined && am.stacks !== 1 ? ` × ${am.stacks} stacks` : '';
+  return `${stacks} × ${round(am.share)} of the time up (M57)`;
 }
 
 function round(n: number, dp = 4): number {

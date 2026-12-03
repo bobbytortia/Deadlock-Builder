@@ -429,7 +429,9 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
       for (const sc of scales) {
         const s = { type: sc.type, coef: sg * sc.coef };
         const where = `${owner.key}.${prop} (${field || 'value'}${negate ? ', negated' : ''})`;
-        if (nonneg && s.type !== 'power_increase' && s.coef < 0) bad.push(`${where}: a ${what} with a negative ${s.type} coefficient`);
+        // M40.1 (cooldown-scaled input): a `cooldown` scale with coefficient ≤ 0 multiplies by 1 + |coef| × cooldown%/100 ≥ 1, which is ≥ 0 and
+        // non-decreasing in the ability cooldown % ceiling, so it keeps a factor or an amount non-negative and non-decreasing
+        if (nonneg && s.type !== 'power_increase' && s.coef < 0 && s.type !== 'cooldown') bad.push(`${where}: a ${what} with a negative ${s.type} coefficient`);
         if (!('upgrades' in owner) && !['spirit', 'power_increase'].includes(s.type)) bad.push(`${where}: item scale ${s.type}`);
         if (s.type === 'power_increase') continue; // boons are fixed by the souls
         if (FIXED_FIELDS.has(field)) { bad.push(`${where}: an interval that scales (${s.type})`); continue; }
@@ -444,7 +446,12 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
           // M54: melee / heavy_melee / weapon_damage_increase / weapon_power coefficients ≥ 0 at every reachable tier (L, H, B and
           // weapon % are non-decreasing in the boosters, M40.4; weapon_power's B × burst × (1 + Σcoef/100) needs Σcoef ≥ −100)
           if (['spirit', 'duration', 'range', 'radius', 'max_charges', ...WEAPON_SCALES].includes(s.type) && s.coef < 0) bad.push(`${where}: a damage input falls as ${s.type} grows`);
-          if ((s.type === 'cooldown' || s.type === 'charge_cooldown') && s.coef !== 0) bad.push(`${where}: a damage input scales with cooldown reduction`);
+          // M40.1: a `cooldown` scale with coefficient ≤ 0 (the value rises with cooldown reduction, Card Trick's generation rate) is allowed:
+          // the engine multiplies by 1 − coef × cooldown%/100 ≥ 1 and the engine pass reads the cooldown % at its ceiling, which is
+          // at least every build's (penalties count 0, M40.2.3). With coefficient > 0 the value falls as the ceiling rises: fails.
+          // `charge_cooldown` is never applied by the engine (M53), so any coefficient on a damage input is a modelling error: fails.
+          if (s.type === 'cooldown' && s.coef > 0) bad.push(`${where}: a damage input falls as cooldown reduction grows`);
+          if (s.type === 'charge_cooldown' && s.coef !== 0) bad.push(`${where}: a damage input scales with cooldown reduction`);
           if (s.type === 'heavy_melee' && s.coef !== 0) readsHeavy = true;
         }
       }
@@ -490,6 +497,8 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
     if ('AbilityChargeUpTime' in o.props) okScale(o, 'AbilityChargeUpTime', 'cooldown', false);
     // M53: the gap between charges shortens or stays as the stats rise (no spirit growth, no duration or charge scale)
     if ('upgrades' in o && ('AbilityCooldownBetweenCharge' in o.props || o.upgrades.some((u) => 'AbilityCooldownBetweenCharge' in u.deltas))) okScale(o, 'AbilityCooldownBetweenCharge', 'cooldown', false);
+    // M59: a build-up's per-target cooldown is an ability row's: an item's build-up envelopes (M40.6–M40.7, the tangent bound) read no cooldown
+    if (!('upgrades' in o)) for (const p of ps) if (p.kind === 'build_up' && p.cooldown != null) bad.push(`${o.key}.${p.id}: a build-up cooldown on an item row (M59: ability rows only)`);
     // M37: a refreshing build-up is bounded by its triggered row's per-second damage, which must not fall as duration grows
     for (const p of ps) {
       if (p.kind !== 'build_up' || p.refreshOnHit !== true) continue;
@@ -1245,6 +1254,8 @@ class Evaluator {
   private readonly aMax: number;
   private readonly fireMax: number;
   private readonly itemCdPct: number;
+  /** The node's ability cooldown % ceiling (the engine pass's own stat): M59's per-target cooldown reads it through a `cooldown` scale. */
+  private readonly cdPct: number;
 
   constructor(prep: BoundPrep, reps: BuildReport[]) {
     this.prep = prep;
@@ -1267,6 +1278,7 @@ class Evaluator {
     const pellets = w.hitOnceAcrossAllBullets ? 1 : w.bulletsPerShot;
     this.hps = rps * pellets;
     this.itemCdPct = r0.stats.item_cooldown_pct.value;
+    this.cdPct = r0.stats.ability_cooldown_pct.value;
     // M40.7 fight timeline ceilings
     const clip = r0.stats.clipSize.value;
     const pct = r0.stats.reload_time_pct.value;
@@ -1476,6 +1488,19 @@ class Evaluator {
     return n;
   }
 
+  /**
+   * M59: a build-up's per-target cooldown at its smallest over every completion, null when there is none. The prop's affine part at the
+   * larger end of the spirit range that makes it smallest (M40.1: spirit coefficient ≤ 0), times 1 − coef × cooldown%/100 for each
+   * `cooldown` scale it carries at the node's ability cooldown % ceiling (the engine multiplies by the real, smaller, percent; M40.1 keeps every
+   * factor positive: `cooldownsStayPositive`). Ability cooldown reduction does not cut a prop with no such scale, nor item cooldown reduction.
+   */
+  private buildUpCd(item: Item, p: DamageProfile): number | null {
+    if (p.kind !== 'build_up' || p.cooldown == null) return null;
+    let c = this.resolveLo(item, p.cooldown);
+    if ('prop' in p.cooldown) for (const sc of item.props[p.cooldown.prop]?.value.scales ?? []) if (sc.type === 'cooldown') c *= Math.max(0, 1 - (sc.coef * this.cdPct) / 100);
+    return c > 0 ? c : null;
+  }
+
   /** M40.6: weapon measure: Σ over the item's bullet and headshot procs and build-ups of a monotone sustained envelope. */
   private weaponItem(info: RowItemInfo, rep: BuildReport): number {
     const rows = this.rowsOf(rep, info.item.key);
@@ -1494,7 +1519,11 @@ class Evaluator {
         const trig = rows.get(`${info.item.key}.${p.onTrigger}`);
         if (!trig || row.shotsToTrigger === null || row.shotsToTrigger <= 0) continue;
         if (p.refreshOnHit === true) total += Math.max(0, trig.perSecond ?? 0); // M37 uptime ≤ 1
-        else total += (hpsSus / row.shotsToTrigger) * Math.max(0, trig.perUse ?? 0); // A24 cap dropped
+        else {
+          // M59: the trigger rate is also at most 1 / cooldown (A24's cap dropped)
+          const cd = this.buildUpCd(info.item, p);
+          total += Math.min(hpsSus / row.shotsToTrigger, cd !== null ? 1 / cd : Infinity) * Math.max(0, trig.perUse ?? 0);
+        }
       }
     }
     return total;
@@ -1620,7 +1649,11 @@ class Evaluator {
         const trig = rows.get(`${info.item.key}.${p.onTrigger}`);
         if (!trig || row.shotsToTrigger === null || row.shotsToTrigger <= 0) continue;
         if (p.refreshOnHit === true) total += Math.max(0, trig.perSecond ?? 0) * this.fireMax;
-        else total += ((pellets * this.aMax) / row.shotsToTrigger) * Math.max(0, trig.perUse ?? 0);
+        else {
+          // M59: with a cooldown the triggers are also at most one per cooldown from the start: castTimes' count (ceil(T / cooldown))
+          const cd = this.buildUpCd(info.item, p);
+          total += Math.min((pellets * this.aMax) / row.shotsToTrigger, cd !== null ? castCount(cd, this.T) : Infinity) * Math.max(0, trig.perUse ?? 0);
+        }
         continue;
       }
       total += this.castEnv(row, p);

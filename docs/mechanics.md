@@ -537,7 +537,7 @@ any hero in today's dataset):
   coefficients are ≥ 0 on damage inputs at every reachable tier (Puddle Punch's T3 `Damage` was −24 before the A6 fix; any
   negative one makes the bound +∞ unless the ability is left `unmodelled`, whose props no row reads), and when a damage input
   carries a `heavy_melee` scale the hero's heavy melee spirit scaling is ≥ 0; tick and pulse intervals do not scale; cooldowns
-  (a profile's cooldown, `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit
+  (a profile's cooldown, a build-up's per-target cooldown (M59), `AbilityCooldown`, `AbilityChargeUpTime`) can only shrink (cooldown coefficients ≥ 0, spirit
   coefficients ≤ 0, no other scale, a weapon or melee scale included);
   an ability's gap between charges (`AbilityCooldownBetweenCharge`, M53) follows the same rule (it is not cut by cooldown
   reduction, so in practice it is fixed; a gap that grew with spirit power would give fewer casts at the ceiling);
@@ -569,6 +569,28 @@ any hero in today's dataset):
   is not magazine-limited, not a page-chain rate, and has no %-of-hit amount (an ability row has no triggering hit); any failing
   one gives +∞ with the reason `<ability>.<row>…` (`abilityBulletProblems`). Every other input is a damage input, held to the
   rules above;
+- **M59 / M60 and the `cooldown`-scaled damage input (Task 4).**
+  *A `cooldown` scale on a damage input* (Card Trick's `CardResourceGenPctScale`, coefficient −1, a factor of the `product` in a
+  build-up's `perHitPct`). What the engine computes: after the additive scales (spirit, boons, weapon, melee) the value is multiplied
+  by `1 − coef × C/100`, C the ability cooldown % of the resolution context (A14; no step at C = 0), so with coef −1 it is
+  `(base + additive) × (1 + C/100)`. **Condition:** such an input is non-decreasing in the boosters when (i) its `cooldown` coefficient is ≤ 0
+  (the factor `1 + |coef| × C/100` is ≥ 1 and rises with C), (ii) its additive part (base + boons, sign included, at every tier) is ≥ 0 (the
+  existing "negative value under a multiplicative scale" rule) and its other coefficients obey the damage-input rules (spirit etc. ≥ 0; in a
+  product or percent bonus, no negative coefficient of any other type), and (iii) the engine pass reads C at the node's ability cooldown %
+  ceiling, which is ≥ every completion's C (the ceiling sums non-negative ingredients: penalties count 0, M40.2.3, and carries what the abilities
+  give, M40.2.5). Then value(C_real) ≤ value(C_ceiling) for each factor, each is ≥ 0, so the product and the rows built on it are
+  non-decreasing. A `cooldown` coefficient > 0 on a damage input (the value falls as C rises) fails, as does a negated ref whose effective
+  coefficient is then > 0, and any non-zero `charge_cooldown` scale (never applied, M53). Before this task every non-zero `cooldown` scale on a
+  damage input failed. Evidence: `packages/optimiser/test/ae9-bound.test.ts` (Infernus with a Card-Trick-shaped build-up and a cooldown-limited
+  build-up at different tiers: brute force over small pools for weapon, combo and fight measures; the property run; failing cases).
+  *A build-up's per-target cooldown* is a cooldown field: it can only shrink (coefficient of `cooldown` ≥ 0, spirit ≤ 0, no duration, range,
+  charge or weapon scale), and the per-node check (`cooldownsStayPositive`) reads it like any other cooldown. Ability cooldown % cuts it only through a
+  `cooldown` scale the prop carries: the bound's value is the prop's affine part at its smallest over the spirit range times `1 − coef × C/100` at
+  the ceiling C (the engine's, smaller, real percent gives a larger value). A build-up cooldown on an **item** row fails (the item envelopes and the
+  tangent bound read none; the Dataset check keeps it off items too).
+  *A per-hit stack ramp* (M60) adds no precondition: it counts at min(cap, max) like any stored ramp (M40.2.1) because the average over firing
+  seconds never exceeds the cap; its `perHit` and `headshotBonus` are never read by the bound. The stacks condition's cap and max follow the M56
+  rules (they scale only with boons).
 - **M40.1 (e), every self or enemy stat a modifier can name.** *Fails (+∞) when the value can be below 0 over [0, SP̄]:*
   `fire_rate_pct`, `clip_size_pct`, `clip_size_flat` and `reload_time_pct` (the fight bound anchors the rate at `rpsLow`, the
   clip at `clipLow` and the reload at its base; a build that fires slower, holds less or reloads slower than the base is below
@@ -763,7 +785,10 @@ keeps weapon items for the combo of such a hero (`heroHasBulletRow`).
   A24's cap (rate ≤ 1/nested duration) is dropped: with a nested DoT it is not monotone in duration %.
 - magazine-limited proc: the engine's sustained value (clip × chance × hit ÷ cooldown, monotone).
 - build-up: with `refreshOnHit` (M37) the triggered row's per-second damage (uptime ≤ 1; the uptime term is not monotone in fire
-  rate); otherwise bullets per second over the reload cycle ÷ shots × the triggered per-use damage (A24's cap dropped).
+  rate); otherwise bullets per second over the reload cycle ÷ shots × the triggered per-use damage (A24's cap dropped). With a per-target cooldown (M59, abilities only) the rate is
+  min(bullets per second over the reload cycle ÷ shots, 1 ÷ the smallest cooldown): the engine's rate is the same minimum with A24's cap
+  and a larger or equal cooldown (M40.1), both factors of the minimum are non-decreasing in the ingredients (shots shrink with the per-hit %,
+  the cooldown with cooldown reduction).
 
 **M40.7 Fight measure** (M38). Weapon: hit × pellets × A, where A is the rounds fired in [0, T). The time to fire amount a is
 a/r + (reloads before a) × reload, non-increasing in the fire rate r and, when the reload does not depend on the clip, in the clip;
@@ -771,7 +796,9 @@ so A is largest at the ceilings. For reload-single heroes (reload = delay + time
 between the base clip and the ceiling. Rate rows (procs, build-ups): rate × firing seconds = min(chance × pellets × A,
 firing seconds ÷ cooldown) × damage, with firing seconds ≤ min(T, A_max ÷ base fire rate) (firing time can fall as r rises, so it
 gets its own ceiling); magazine-limited rows also ≤ per-use × uses; refresh build-ups per-second × firing seconds; others
-pellets × A ÷ shots × triggered per-use. Casts: each cast at t adds perUse × min(1, (T − t)/duration), not monotone in duration
+pellets × A ÷ shots × triggered per-use; a build-up with a per-target cooldown (M59) min(pellets × A ÷ shots, ⌈T ÷ the smallest cooldown⌉) × triggered per-use (the
+engine's triggers are at least one cooldown apart from the first, so at most the cast count of a row with that cooldown, M38; and each needs
+shots hits, so at most the hits ÷ shots). Casts: each cast at t adds perUse × min(1, (T − t)/duration), not monotone in duration
 (ticks are floored); it is bounded by min(perUse, ρ × (T − t)) with ρ the row's steady per-second damage (DoT without ramp, pulse,
 non-compounding percent of health, where perUse ≤ ρ × duration), else perUse; a zone row (M42) takes perUse (it spreads over
 min(duration, stay), so near T it can outrun ρ × (T − t)); a passive endless pulse adds perSecond × T.

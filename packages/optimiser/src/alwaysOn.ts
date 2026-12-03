@@ -88,7 +88,7 @@ export function scoringView(dataset: Dataset, req: OptimiseRequest): { dataset: 
     const boons = levelAtSouls(dataset.levels, req.souls).boons;
     for (const item of dataset.items) {
       for (const def of item.conditions) {
-        if (def.kind !== 'stacks' || def.ramp === undefined) continue;
+        if (def.kind !== 'stacks' || def.ramp === undefined || def.ramp.perHit !== undefined) continue; // M60: a per-hit ramp has no build-independent rate
         const r = def.ramp;
         const cap = Math.min(atBoons(item, r.cap, boons), atBoons(item, def.max, boons));
         const rate = r.perSecond !== undefined ? { perSecond: atBoons(item, r.perSecond, boons) } : { secondsToMax: atBoons(item, r.secondsToMax!, boons) };
@@ -99,7 +99,9 @@ export function scoringView(dataset: Dataset, req: OptimiseRequest): { dataset: 
     // the average is taken at the tier where it is smallest (a count the build never falls below: nothing is over-counted)
     for (const a of dataset.abilities) {
       for (const def of a.conditions) {
-        if (def.kind !== 'stacks' || def.ramp === undefined) continue;
+        // M60: a per-hit ramp's rate is the build's hits per second (fire rate items change it): no build-independent average, so
+        // outside a fight it keeps the off-state default of 0 stacks, which is below every build's average (nothing is over-counted)
+        if (def.kind !== 'stacks' || def.ramp === undefined || def.ramp.perHit !== undefined) continue;
         const r = def.ramp;
         let lowest = Infinity;
         for (let t = 0; t <= 3; t++) {

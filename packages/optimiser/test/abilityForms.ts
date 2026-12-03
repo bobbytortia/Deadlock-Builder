@@ -316,3 +316,59 @@ export function withTimedForms(ds: Dataset): Dataset {
   });
   return out;
 }
+
+/**
+ * Ability pass Stage 3, Task 4 (M59, M60, and the `cooldown`-scaled damage input): a copy of the dataset where Infernus's abilities
+ * carry the three AE9 forms at different tiers, for the M40 bound tests (synthetic props):
+ * - Incendiary Projectile (slot 1): the stacks condition `fix`, built per bullet hit (`PerHit` 1, `HsBonus` 2 extra on a headshot, cap
+ *   `FixCap` 30, +20 at T2, max `FixMax` 30, +20 at T2), gating flat weapon damage (`FixFlat` 0.25 per stack) and, from T2, weapon damage % (`FixPct` 0.4 per stack).
+ * - Flame Dash (slot 2): from T1 a build-up `meter` (12% per bullet) with a per-target cooldown `MeterCd` (6 s, with a `cooldown` scale
+ *   of 1, so cooldown reduction cuts it; T3 takes 2 s off) that fires the nested `bite` (40 + 0.5 spirit power).
+ * - Afterburn (slot 3): a Card-Trick-shaped build-up `cards`: per-hit % = `GenScale` (68, a `cooldown` scale of -1, T3 +8) × `CardPer` (4)
+ *   × 0.01, no cooldown, firing the nested `card` (45 + 0.55 spirit power).
+ * - Fire Bomb (slot 4): from T2 a build-up `meter4` (30% per bullet) with a plain per-target cooldown `PlainCd` (3 s, no scale), firing `blast` (25).
+ */
+export const AE9_IDS = { fix: 'ability.ability_incendiary_projectile.fix' };
+export function withAe9Forms(ds: Dataset): Dataset {
+  const row = (o: Record<string, unknown>): DamageProfile => ({ ...common, condition: null, damageType: 'spirit', ...o }) as unknown as DamageProfile;
+  const scaledProp = (key: string, base: number, scales: Array<{ type: 'cooldown' | 'spirit'; coef: number }>): Prop => ({
+    key, unit: 'flat', label: null, cardType: null, conditional: false, value: { base, scales: scales.map((s) => ({ ...s, multiply: false })) },
+  });
+  let out = mapAbility(ds, 'ability_incendiary_projectile', (a) => {
+    a.props = { ...a.props, PerHit: prop('PerHit', 1), HsBonus: prop('HsBonus', 2), FixCap: prop('FixCap', 30), FixMax: prop('FixMax', 30), FixFlat: prop('FixFlat', 0.25), FixPct: prop('FixPct', 0.4) };
+    a.upgrades[1]!.deltas.FixCap = { op: 'add', value: 20, scales: [] };
+    a.upgrades[1]!.deltas.FixMax = { op: 'add', value: 20, scales: [] };
+    a.conditions = [{ kind: 'stacks', id: AE9_IDS.fix, label: 'Fixation', max: { prop: 'FixMax' }, default: 0, ramp: { perHit: { prop: 'PerHit' }, headshotBonus: { prop: 'HsBonus' }, cap: { prop: 'FixCap' } } } as ConditionDef];
+    a.modifiers = [
+      modOf('fix_flat', 'flat_weapon_damage', 'self', { prop: 'FixFlat' }, AE9_IDS.fix, 0),
+      modOf('fix_pct', 'weapon_damage_pct', 'self', { prop: 'FixPct' }, AE9_IDS.fix, 2),
+    ] as Ability['modifiers'];
+  });
+  out = mapAbility(out, 'ability_flame_dash', (a) => {
+    a.props = { ...a.props, MeterCd: scaledProp('MeterCd', 6, [{ type: 'cooldown', coef: 1 }]), Bite: scaledProp('Bite', 40, [{ type: 'spirit', coef: 0.5 }]) };
+    a.upgrades[2]!.deltas.MeterCd = { op: 'add', value: -2, scales: [] };
+    a.damage = [
+      ...a.damage,
+      row({ id: 'meter', label: 'meter', minTier: 1, kind: 'build_up', trigger: 'bullet', perHitPct: { const: 12 }, onTrigger: 'bite', cooldown: { prop: 'MeterCd' } }),
+      row({ id: 'bite', label: 'bite', minTier: 1, kind: 'instant', amount: { prop: 'Bite' }, hits: { const: 1 } }),
+    ];
+  });
+  out = mapAbility(out, 'ability_afterburn', (a) => {
+    a.props = { ...a.props, GenScale: scaledProp('GenScale', 68, [{ type: 'cooldown', coef: -1 }]), CardPer: prop('CardPer', 4), CardDmg: prop('CardDmg', 45, 0.55) };
+    a.upgrades[2]!.deltas.GenScale = { op: 'add', value: 8, scales: [] };
+    a.damage = [
+      ...a.damage,
+      row({ id: 'cards', label: 'cards', kind: 'build_up', trigger: 'bullet', perHitPct: { product: [{ prop: 'GenScale' }, { prop: 'CardPer' }, { const: 0.01 }] }, onTrigger: 'card' }),
+      row({ id: 'card', label: 'card', kind: 'instant', amount: { prop: 'CardDmg' }, hits: { const: 1 } }),
+    ];
+  });
+  out = mapAbility(out, 'ability_fire_bomb', (a) => {
+    a.props = { ...a.props, PlainCd: prop('PlainCd', 3) };
+    a.damage = [
+      ...a.damage,
+      row({ id: 'meter4', label: 'meter4', minTier: 2, kind: 'build_up', trigger: 'bullet', perHitPct: { const: 30 }, onTrigger: 'blast', cooldown: { prop: 'PlainCd' } }),
+      row({ id: 'blast', label: 'blast', minTier: 2, kind: 'instant', amount: { const: 25 }, hits: { const: 1 } }),
+    ];
+  });
+  return out;
+}

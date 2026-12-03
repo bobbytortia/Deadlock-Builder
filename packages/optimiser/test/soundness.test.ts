@@ -919,16 +919,51 @@ describe('M56: ability modifiers (self buffs and enemy debuffs from abilities, v
       failsOn(addMod(data, 'ability_afterburn', { id: 'r', stat: 'reload_time_pct', value: { const: -20 } }), MODS_HERO, GUN10, 9000, ['upgrade_crackshot'], 'reload_time_pct modifier (r)');
       const item = mapItem(data, 'upgrade_crackshot', (i) => ({ ...i, modifiers: [...i.modifiers, { ...baseM, id: 'neg', stat: 'fire_rate_pct', value: { const: -5 } } as Dataset['items'][number]['modifiers'][number]] }));
       failsOn(item, MODS_HERO, GUN10, 9000, ['upgrade_crackshot'], 'upgrade_crackshot: a fire_rate_pct modifier (neg) can be below 0');
-      const off = addMod(data, 'ability_afterburn', { id: 'slow', stat: 'fire_rate_pct', value: { const: -30 }, condition: MOD_IDS.buffed.replace('incendiary_projectile', 'afterburn') });
-      // the condition belongs to no ability of the hero's here (undefined id): never on, so never counted
-      const p = problemFor(off, GUN10, 9000, at({}, 100));
-      expect(prepareBound(off, p).reasons.join('\n')).not.toContain('slow');
+      const OFF = 'ability.ability_afterburn.slow_on';
+      const off = mapAbility(addMod(data, 'ability_afterburn', { id: 'slow', stat: 'fire_rate_pct', value: { const: -30 }, condition: OFF }), 'ability_afterburn', (a) => {
+        a.conditions = [{ kind: 'toggle', id: OFF, label: 'Slow on', default: false } as ConditionDef];
+      });
+      expect(() => DatasetSchema.parse(off)).not.toThrow();
+      // a default-off toggle: never counted, so no penalty to fail on; switched on, it fails
+      expect(prepareBound(off, problemFor(off, GUN10, 9000, at({}, 100))).reasons.join('\n')).not.toContain('slow');
+      expect(prepareBound(off, problemFor(off, GUN10, 9000, at({ [OFF]: true }, 100))).reasons.join('\n')).toContain('fire_rate_pct modifier (slow)');
     });
-    it('C1: a spirit power penalty fails on a hero whose clip scales with spirit power (Haze), not on one that does not (Infernus)', () => {
+    it('C1: a spirit power penalty fails on a hero whose clip scales with spirit power (Haze); N1 below fails it for every hero', () => {
       const haze = ds.abilities.find((a) => a.heroKey === 'hero_haze')!.key;
       failsOn(addMod(ds, haze, { id: 'sp_pen', stat: 'spirit_power', value: { const: -20 } }), 'hero_haze', GUN10, 9000, ['upgrade_crackshot'], 'spirit_power penalty (sp_pen)');
-      const inf = addMod(data, 'ability_afterburn', { id: 'sp_pen', stat: 'spirit_power', value: { const: -20 } });
-      expect(prepareBound(inf, problemFor(inf, GUN10, 9000, at({}, 100))).reasons).toEqual([]);
+    });
+    it('N1: a spirit power penalty fails for every hero, and a spirit-scaled clip with it is the counterexample (Atlas: clip 1 + 0.01 SP, spirit power -320)', () => {
+      const d = mapAbility(ds, 'citadel_ability_passive_beefy', (a) => {
+        a.props.Clip = prop('Clip', 1, 0.01);
+        a.modifiers = [
+          { ...baseM, id: 'clip', stat: 'clip_size_flat', value: { prop: 'Clip' } },
+          { ...baseM, id: 'sp_pen', stat: 'spirit_power', value: { const: -320 } },
+        ] as unknown as Ability['modifiers'];
+      });
+      failsOn(d, 'hero_atlas', GUN10, 1600, ['upgrade_high_velocity_mag', 'upgrade_rapid_rounds'], 'spirit_power penalty (sp_pen)');
+      for (const stat of ['spirit_power', 'spirit_power_pct']) {
+        const e = addMod(data, 'ability_afterburn', { id: 'pen', stat, value: { const: -100 } });
+        failsOn(e, MODS_HERO, { kind: 'combo' }, 9000, [CDR], `${stat} penalty (pen)`);
+      }
+    });
+    it('N2: the stat and value of a resist-ignore-chance modifier are read too (fire rate -30 with a 10% chance fails)', () => {
+      const d = addMod(data, 'ability_afterburn', { id: 'ric_slow', stat: 'fire_rate_pct', target: 'enemy', value: { const: -30 }, resistIgnoreChance: { const: 10 } });
+      // the engine applies a self fire rate; target 'self' is what it reads
+      const self = addMod(data, 'ability_afterburn', { id: 'ric_slow', stat: 'fire_rate_pct', value: { const: -30 }, resistIgnoreChance: { const: 10 } });
+      failsOn(self, MODS_HERO, GUN10, 9000, ['upgrade_crackshot', 'upgrade_siphon_bullets'], 'fire_rate_pct modifier (ric_slow) can be below 0');
+      expect(prepareBound(d, problemFor(d, GUN10, 9000, at({}, 100))).ok).toBe(true); // an enemy fire rate is inert for your damage
+    });
+    it('N2: a +40% weapon damage on Armor Piercer\'s chance modifier counts (weapon measure, bound >= brute force)', { timeout: 120_000 }, () => {
+      const AP = 'upgrade_aprounds';
+      const d = mapItem(data, AP, (i) => ({ ...i, modifiers: i.modifiers.map((m) => (m.resistIgnoreChance !== undefined ? { ...m, stat: 'weapon_damage_pct', target: 'self', value: { const: 40 } } : m)) as typeof i.modifiers }));
+      expect(d.items.find((i) => i.key === AP)!.modifiers.some((m) => m.resistIgnoreChance !== undefined && m.stat === 'weapon_damage_pct')).toBe(true);
+      const p0 = buildProblem(d, req({ heroKey: MODS_HERO, souls: 9000, measure: { kind: 'weapon' }, settings: at({}, 100) }));
+      if ('status' in p0) throw new Error(p0.reason);
+      const p: Problem = { ...p0, candidates: p0.candidates.filter((c) => [AP, 'upgrade_crackshot', HV_MAG].includes(c.key)) };
+      expect(p.candidates.length).toBe(3);
+      const prep = prepareBound(d, p);
+      expect(prep.reasons).toEqual([]);
+      for (const partial of [[], [HV_MAG]]) atLeast(boundWith(prep, partial, compatible(p, partial)), truthOver(d, p, partial));
     });
     it('C2: a negative spirit damage reduction on the enemy fails (it raises the damage taken); a positive one is a penalty to you and is dropped', () => {
       const neg = addMod(data, 'ability_afterburn', { id: 'sdr', stat: 'spirit_damage_reduction', target: 'enemy', value: { const: -50 }, minTier: 2 });

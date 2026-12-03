@@ -579,7 +579,6 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     return Math.max(1, typeof raw === 'number' ? raw : 0, def.default, mx);
   }
 
-  const ssFeeds = hero.spiritScaling.roundsPerSecond !== 0 || hero.spiritScaling.fireRatePct !== 0 || hero.spiritScaling.clipSize !== 0;
   // M40.2 ingredients
   const ingredients: Ingr[] = [];
   const index = new Map<string, number>();
@@ -620,16 +619,17 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
         // M32: chances combine as independent events, so −ln(1 − p) adds
         const p = Math.min(100, Math.max(0, hiOf(it, m.resistIgnoreChance, problem.boons, spHi)));
         add(idx({ kind: 'ric', stat: 'bullet_resist_shred', target: 'enemy', scope: 'bullet', appliesTo: undefined }), p >= 100 ? RIC_CAP : Math.min(RIC_CAP, -Math.log(1 - p / 100)));
-        continue;
+        // the engine also applies the modifier's own stat and value (N2): fall through to the normal handling
       }
       const enemy = m.target === 'enemy';
       if (enemy !== ENEMY_STATS.has(m.stat)) continue; // the engine ignores self amps and enemy non-enemy stats
       // M40.1 (e): a penalty counts as 0 only where dropping it is provably safe. These stats have an anchor in the fight bound
       // (rpsLow, clipLow, the reload) or raise damage when negative, so a value that can be below 0 fails the precondition.
       if (NO_PENALTY_STATS.has(m.stat) || (m.stat === 'spirit_damage_reduction' && enemy)) {
-        if (loOf(it, m.value, problem.boons, 0) < 0 || loOf(it, m.value, problem.boons, spHi) < 0) lateBad.push(`${it.key}: a ${m.stat} modifier (${m.id}) can be below 0 (M40.1 (e): ${m.stat === 'spirit_damage_reduction' ? 'a negative reduction raises the damage taken' : 'the fight bound anchors the rate, the clip and the reload at their base values'})`);
+        if (loOf(it, m.value, problem.boons, spHi) < 0) lateBad.push(`${it.key}: a ${m.stat} modifier (${m.id}) can be below 0 (M40.1 (e): ${m.stat === 'spirit_damage_reduction' ? 'a negative reduction raises the damage taken' : 'the fight bound anchors the rate, the clip and the reload at their base values'})`);
       }
-      if ((m.stat === 'spirit_power' || m.stat === 'spirit_power_pct') && (ssFeeds) && loOf(it, m.value, problem.boons, 0) < 0) lateBad.push(`${it.key}: a ${m.stat} penalty (${m.id}) on a hero whose rounds per second, fire rate or clip scale with spirit power (M40.1 (e))`);
+      // N1: total spirit power must stay >= 0 so every value is read inside [0, SP̄]: no spirit power penalty at all
+      if ((m.stat === 'spirit_power' || m.stat === 'spirit_power_pct') && !enemy && resolveItem(it, m.value, 0, problem.boons) < 0) lateBad.push(`${it.key}: a ${m.stat} penalty (${m.id}) could push spirit power below 0, outside the range the values are read over (M40.1 (e))`);
       if (m.stat === 'spirit_damage_reduction') continue; // it lowers your spirit damage: a penalty, counted as 0
       const spAt = m.stat === 'spirit_power' || m.stat === 'spirit_power_pct' ? 0 : spHi; // SP stats resolve at zero SP (M2)
       const appliesTo = m.exceptUltimate === true ? undefined : m.appliesTo; // exceptUltimate: counted for the ultimate too (optimistic)

@@ -562,16 +562,18 @@ any hero in today's dataset):
   clip at `clipLow` and the reload at its base; a build that fires slower, holds less or reloads slower than the base is below
   them, so dropping the penalty is not an upper bound: found by counterexample, Infernus −30% fire rate and Atlas −2 rounds, bound
   below the truth); an enemy `spirit_damage_reduction` (M9: the damage factor is 1 − Σ/100, so a negative one raises the damage
-  taken); and `spirit_power` / `spirit_power_pct` below 0 on a hero whose rounds per second, fire rate % or clip scale with spirit
-  power (the same anchors read spirit power 0 as the least). *A penalty counts as 0, provably safe because every engine step is
+  taken); and **any** `spirit_power` / `spirit_power_pct` whose value can be below 0, for every hero, items and abilities alike
+  (total spirit power must stay ≥ 0 so that every value is read inside [0, SP̄]: with spirit power below 0 a spirit-scaled value
+  that is ≥ 0 on [0, SP̄] goes negative and the anchors read spirit power 0 as the least; found by counterexample, Atlas with
+  clip 1 + 0.01 SP and −320 spirit power; no item in the dataset has such a value). *A penalty counts as 0, provably safe because every engine step is
   non-decreasing in the stat (M40.4) and no anchor reads it:* `weapon_damage_pct`, `flat_weapon_damage`, `crit_bonus_scale_pct`,
   `melee_damage_pct`, `heavy_melee_damage_pct`, `ability_duration_pct`, `ability_range_pct`, `ability_cooldown_pct` (the per-node
   check, M40.1, only guards the large positive side), `ability_charges`, `item_cooldown_pct`, `amp_additive`,
-  `amp_multiplicative`, `amp_instance` (enemy; a negative amp lowers the damage taken), `spirit_power` and `spirit_power_pct` on a
-  hero with no such scaling (damage inputs and cooldowns are monotone in spirit power by the other preconditions), a positive
+  `amp_multiplicative`, `amp_instance` (enemy; a negative amp lowers the damage taken), a positive
   enemy `spirit_damage_reduction` (it cuts your damage), `max_health`, `max_health_pct`, `bullet_resist`, `spirit_resist`
   (effective health is monotone in them, so the booster ceiling holds). *Shred* stats count `|value|` (M8 takes the strength).
-  *Resist-ignore chance* clamps to [0, 100] (a negative chance is 0). *Inert for your damage, ingredient irrelevant:*
+  *Resist-ignore chance* clamps to [0, 100] (a negative chance is 0); a modifier that carries one also keeps its own stat and
+  value, which the engine applies, so that stat and value go through this table like any other (a fire rate −30 with a chance fails). *Inert for your damage, ingredient irrelevant:*
   `headshot_flat_damage` and `falloff_range_pct` (not applied, notApplied), `bullet_speed_pct`, `melee_resist`, the two
   lifesteal stats (displayed only), `enemy_weapon_damage_pct` and `enemy_fire_rate_pct` (lane output only), a self amp and an
   enemy modifier on a non-enemy stat (the engine ignores both). Fields: `scope` and `appliesTo` key the ingredient;
@@ -640,8 +642,8 @@ ability filter), plus its listed cost on its category's spend (M11):
    real Early build.) Shred strength is |value| (M8).
 3. **Penalties count as 0** (spec 6.6.3) only for the stats M40.1 (e) lists as safe: a negative contribution to such a
    stat is dropped (Cursed Relic's and Cheat Death's −amp), a positive enemy spirit damage reduction is dropped, and self-target
-   amps (which the engine ignores) are ignored. A penalty on fire rate, clip, reload, a negative enemy spirit damage reduction, or a
-   spirit power penalty on a hero whose rate or clip scales with it, fails M40.1 instead.
+   amps (which the engine ignores) are ignored. A penalty on fire rate, clip, reload, any spirit power penalty, or a negative enemy
+   spirit damage reduction fails M40.1 instead.
 4. Combination: additive stats sum. Spirit power % and multiplicative/instance amps multiply, so their ingredient is
    Σ ln(1 + v/100). Shred combines to 1 − Π(1 − rᵢ) ≤ Σ rᵢ, so its ingredient is Σ|v|. Armor Piercer chances combine as independent
    events (M32), so the ingredient is Σ −ln(1 − p).

@@ -93,3 +93,101 @@ Intended shapes, to be confirmed or replaced from Task 1's findings:
 - [ ] Before/after Best build table (Any, Gun, Spirit; Full; fight 10 s; min green 3) for the Stage 2 twelve plus the heroes with a newly curated ability.
 - [ ] Update `docs/ability-effects.md` ("Stage 3 gate rulings", "Stage 3 outcome", what is still unmodelled and why), `docs/progress.md`, README counts, the "Not counted yet" wording.
 - [ ] Whole-branch review (fresh reviewer), one fix wave, browser check of two heroes.
+
+---
+
+## Amendments at the Task 1 gate (2026-12-03)
+
+Evidence: `docs/ability-pass/stage3-research.md` (sections 2, 4, 5, 6). These rulings bind Tasks 3–9 and replace the "Tasks 3–5" sketch above. Order: Task 2 (merged) → Task 3 → Task 4 → Tasks 6–8 → Task 9. There is no Task 5: AE3 needs no engine form (G12, G13).
+
+### Rulings (G1–G24)
+
+**How buffs and debuffs count**
+
+- **G1 Timed conditions.** A buff or debuff that starts with a cast of its ability (or with that cast's hit) and has a duration prop is gated by a condition with `lasts: <the duration prop>`. Its effect is weighted by the share of time it is up: in a fight, the share of [0, T) covered by the windows [cast, cast + lasts) of the engine's own cast times (charges included, overlapping windows merged); everywhere else (stat panel, sustained figures, the combo) the steady share min(1, lasts ÷ the ability's cooldown). This generalises M42's zone toggles and replaces the proposed "below 20% uptime defaults off" rule. Time-averaging a stat is exact for damage that is linear in it and an approximation otherwise (two buffs up at the same moment multiply; the average does not): stated as an assumption, rows `approximate`.
+- **G2 Defaults (AP2 / A137 kept).** On: started by the hero's own cast or hit. Off: needs an enemy action, a positioning choice, a revive or a death (Time Wall, Flow State T3, Rain of Arrows, Shocking Reanimation's revive parts). Aura of Suffering's T3 amp is on (the aura's own damage row already assumes the target stands inside it). Every label names what starts the buff and, for a timed one, the duration prop's meaning ("for 6 s after a cast").
+- **G3 Stats.** Outgoing and incoming amps are `amp_additive`, `target: 'enemy'` (the engine drops a self amp); shreds use `bullet_resist_shred` / `spirit_resist_shred` (read by absolute value). The wiki's reworked amp categories (26 Nov 2026) are not modelled: one assumption says so.
+- **G4 Flat or percent weapon damage** as the research table (4.1): percent for Exploding Uppercut, Slam Fire, Time Wall, Assassinate; flat for Shoulder Charge, Grapple, Rain of Arrows, Bullet Dance, Fixation. Bloodscent's per-kill stat and Essence Theft are unit-open: not curated. Bloodscent's amp is curated behind a context condition on target health at `LowHealthThreshold` (the card's reading; off at 100%), with the page's "isolated" wording noted.
+- **G5 No schema equivalent: left out with a "Not counted" note.** Item range and duration, barrier, multishot, evasion, lifesteal, unlimited ammo, instant reload, double weapon range, spin-up, Flow State's ramp (its T3 amp counts at the full value behind its default-off toggle).
+- **G6 Kill and pickup stacks** are stacks conditions with default 0 (A141): Guided Owl, Assassinate, Leech Therapy T2 spirit power (its fire rate per leech is unit-open: out).
+- **G7 No "own rows" scope filter.** Time Wall is a build-wide, default-off timed toggle; Slam Fire T1's weapon % is not counted.
+- **G8 A buff-only ability that gains a modifier becomes `curated`** and leaves the "Not counted yet" list; what is still left out stays in `modelNotes`.
+- **G9 Stack defaults.** A stack count one cast applies, when the page states it, is the default (capped by the max); otherwise 1. A stacks condition may also be timed (G1).
+
+**Bullet-triggered rows owned by abilities**
+
+- **G10 They count as an item's do** (weapon measure, combo, fight), with the delivery class an item's bullet proc has (M43). Shocking Reanimation T1's per-bullet damage and fire rate ride the existing "Victor has just revived" toggle. Love Bites' passive is a permanent bullet proc with a +50% headshot bonus.
+- **G11 Timed bullet procs** (Power Surge, Flight, Full Auto, Threadsap) are bullet procs gated by a timed toggle (G1): in a fight they count the firing seconds inside the windows (not while the weapon is locked); elsewhere rate × the steady share. Threadsap applies to every target (the card says every bullet). **Power Surge fires once per burst** (the card's wording, and the lower reading): chance = 1 ÷ the weapon's bullets per burst, a literal pinned by a test against the hero's weapon data, `approximate`.
+- **G12 Bullet Dance needs no weapon-fire form.** The dance is Haze's own gun firing faster with a flat bonus: a timed toggle of `AbilityDuration` gating `fire_rate_pct` (`BonusFireRate`) and `flat_weapon_damage` (`WeaponDamageBonus`). Crit and falloff as her normal bullets; evasion and ammo use not counted; `approximate`.
+- **G13 Slam Fire:** one `instant`, bullet damage, `amountPctOfHealth` = `CurrentHealthDamagePercentage` of current health, `hits` = `MaxShots`, per shot not per pellet (the lower reading), plus the T3 percent once (`minTier: 3`). Its fire-rate burst, reload and T1 weapon % are not counted (G5, G7). No engine work.
+- **G14 Living Ink:** the empowered bullets' extra stays not counted (1.2× or 2.2× is still open, and no form expresses a share of a bullet); its T2 fire rate per Empower stack is a stacks condition (default 1, timed by `StackDuration`). The 20% slow while empowered is not counted (it lasts three bullets).
+
+**AE9**
+
+- **G15 Love Bites' bite:** a `build_up` on bullets with `BuildUpPerShot`, the nested `BonusDamage` hit, and a per-target cooldown `PerTargetCooldown` that starts at each bite ("initial" read as the base value before T3; assumption). The T3 fire rate after a bite is a plain toggle, default on.
+- **G16 Fixation:** a stacks condition whose stacks build per bullet hit (one per hit; headshots add `HeadshotStacks` − 1 at the settings' headshot rate), max `MaxStacks`, gating `flat_weapon_damage` = `DamageBonusFixedPerStack` per stack. The T1 spirit hit is counted once each time the count first reaches a multiple of `ProcDamageStackCount` up to the cap (the lower reading): `instant` rows whose `hits` literals are `MaxStacks` ÷ `ProcDamageStackCount` at the tier, pinned by a test.
+- **G17 Card Trick:** the starting hand (one `instant` of `Damage` with `hits` = `AbilityCharges`) plus a bullets-only `build_up` whose per-hit percent is `CardResourceGenPctScale` × `CardResourcePerBulletHit` × 0.01 and whose nested row is `Damage`. Body-shot rate only, no melee, no spade bonus, no jokers: a floor, `approximate`. Needs the bound to accept the `cooldown` scale on that prop (Task 4).
+- **G18 Lethal Venom T3's build-up and Essence Theft** stay not counted (trigger cooldown and per-bullet rate not stated). **Djinn's Mark and Scrap Grenade stay `unmodelled`.**
+
+**Open questions**
+
+- **G19 Floors on the Light Eater precedent (M45), each `approximate`:** Flow State one `MinDamage` hit per cast; Flawless Advance one `BaseDamage` hit per cast; Aura of Suffering a dot at `MinDPS` for `AbilityDuration` (not a zone: it travels with Victor) plus the T3 amp; Rat Swarm one rat (`DamagePerBite` every `BiteInterval` for `AbilityDuration`; its shred not counted, the cap is not stated).
+- **G20 Lil Helpers is `no_damage`:** the current page (Rem rev 247553) says the helpers' damage is dealt while following troopers.
+- **G21 Aura of Suffering's `MinDps` key (R10)** is fixed in the ingest with a one-line, test-covered alias to `MinDPS`, in the batch that owns Victor.
+- **G22 Unchanged:** Nox Nostra bats, Light Eater's mark, Ground Strike T3, Paradoxical Swap T3, Borrowed Decree T3, Boot Kick's bonus, Still Life, Alchemical Flask's weapon debuff (inert for the hero's own damage).
+- **G23 Grapple's weapon bonus refreshes** (one buff, the page's section), it does not stack.
+- **G24 Pulse Grenade's amp** is a timed stacks condition, default 1 (one pulse lands in the default ground-stay time), max the pulse count the props give.
+
+### Task 3: Timed conditions and ability-owned bullet rows (AE4, G1, G10, G11)
+
+**Owner:** engine. After Task 2 is merged. **Files:** `packages/schema/src/effects.ts`, `dataset.ts`, schema tests; `packages/engine/src/stats.ts`, `compute.ts`, `fight.ts`, `sources/profiles.ts`, `delivery.ts`, new `packages/engine/test/timed-conditions.test.ts` and `ability-bullet-rows.test.ts`; `packages/optimiser/src/bound.ts`, `relevance.ts`, `alwaysOn.ts` and the soundness / bound-property tests; `apps/web` where the Conditions panel or a stat line must show the share; `docs/mechanics.md` (M57, M58; M40 text), `docs/assumptions.md` (text proposed, numbers from A168).
+
+**Interfaces (produces):**
+
+```ts
+// effects.ts, ConditionDef: `toggle` and `stacks` gain
+/** G1: the effect lasts this many seconds after each cast of the condition's ability. Ability conditions only. */
+lasts: ValueRef.optional()
+```
+
+- **Dataset check:** `lasts` only on a condition owned by an ability; not together with `zone`; a modifier gated by a timed condition may not give `ability_cooldown_pct`, `ability_duration_pct`, `ability_charges` or `item_cooldown_pct` (they would move the windows they depend on); a timed condition may gate modifiers and bullet-triggered rows (`on_hit_proc` with trigger `bullet` or `headshot`, `build_up`) only.
+- **Share.** Steady share = min(1, lasts ÷ cooldown) with the ability's resolved cooldown (1 when the ability has no cooldown). Fight share = covered seconds of ∪[t_k, t_k + lasts) ∩ [0, T) ÷ T from `abilityCastTimes`. `lasts` resolves with the build's stats (a duration scale reads duration %). A modifier's value is multiplied by the share (and by the stack count for a stacks condition); the trace shows the share. A timed condition that is off contributes nothing.
+- **Bullet-triggered rows.** Widen the three item-only loops (`compute.ts` build-up, `procDps`, the fight roles) so an ability-owned `on_hit_proc` (bullet or headshot trigger) or `build_up` row counts exactly as an item's: weapon measure, combo, fight rate rows, the same delivery class. Gated by a timed condition: per-second × the steady share outside the fight; in the fight, the firing seconds that fall inside the windows (use the M42 mask and M49 lock machinery).
+- **Reuse M42.** Read how a `zone` toggle is masked in the fight first; `lasts` should be the same mechanism with a different window length, not a parallel one.
+- **Bound.** A timed condition counts as plainly on (share ≤ 1, so the ceiling holds; say so in M40.2). Ability-owned bullet rows take the item-row envelopes of M40.6–M40.8 with the ability's tier handled as M40.5 does (each reachable tier; the row's props follow the M40.1 rules for damage inputs). New preconditions return +∞, each with a failing test. Relevance: weapon items stay relevant for a hero with an ability-owned bullet row in every build type that weighs it.
+
+- [ ] Schema and Dataset-check tests first (each rule above has a failing case).
+- [ ] Engine tests first, hand-computed on a synthetic hero: a timed toggle's steady share and fight share (one cast, two casts whose windows overlap, a charged ability, a window longer than the fight); a timed stacks condition; a timed weapon % buff changes the fight total by exactly value × share on a weapon-only build; an ability-owned bullet proc equals the same proc owned by an item (weapon measure, combo, fight; any / gun / spirit); a windowed proc counts no firing seconds inside a channel lock or outside its windows; tier gating of an ability-owned proc; a timed condition off.
+- [ ] Implement; bound, relevance, always-on; soundness by brute force and bound-property with a synthetic hero carrying a timed buff, a windowed bullet proc and an untimed ability-owned proc at different tiers.
+- [ ] Web: the timed toggle shows in the Conditions panel; the stat tooltip shows the share (component test).
+- [ ] Regression: `pnpm ingest --offline` leaves the dataset unchanged; pins unchanged; `pnpm -r typecheck`; each package's tests one at a time.
+- [ ] Docs: M57 (timed conditions), M58 (bullet-triggered rows owned by abilities), M40 text, proposed assumption text in the handback. Commit `engine: timed conditions and ability-owned bullet rows (M57, M58)`.
+
+### Task 4: Build-up cooldown, stacks per bullet hit, cooldown-scaled inputs (AE9, G15–G17)
+
+**Owner:** engine. After Task 3. **Files:** as Task 3, tests in `packages/engine/test/ae9.test.ts`; `docs/mechanics.md` (M59, M60; M40 text).
+
+**Interfaces (produces):**
+
+```ts
+// effects.ts, `build_up`: G15. The status cannot fire again on the target for this many seconds after it fires. Ability rows only.
+cooldown: ValueRef.nullable().optional()
+
+// effects.ts, stacks `ramp`: a third way to build, G16. Stacks gained per bullet that hits (the engine's hits per second,
+// pellets as it counts them); `headshotBonus` extra stacks on a headshot, weighted by the settings' headshot rate.
+// Exactly one of perSecond, secondsToMax, perHit. Ability conditions only.
+perHit: ValueRef.optional(), headshotBonus: ValueRef.optional()
+```
+
+- **Build-up with a cooldown.** Trigger rate = min(bullets per second × perHitPct ÷ 100, 1 ÷ cooldown); in the fight the first trigger comes when the meter fills and the next no sooner than the cooldown after it and a refill. Not with `refreshOnHit`.
+- **Stacks per hit.** The ramp's per-second rate is hits per second × (perHit + headshotBonus × headshot rate); the fight averages it as M38 does every ramp; outside the fight the condition reads as existing ramps do. Dataset check: a modifier gated by a per-hit ramp may not give `fire_rate_pct`, `clip_size_pct`, `clip_size_flat` or `reload_time_pct` (no cycle).
+- **`cooldown` scale on a damage input.** Card Trick's `CardResourceGenPctScale` carries a `cooldown` scale that makes the value rise with cooldown reduction. State in M40.1 exactly when such an input is non-decreasing in the boosters and accept it then; otherwise it fails the precondition. Test with a synthetic prop shaped like Card Trick's.
+- **Bound** for each form (the build-up's rate cap is non-decreasing in fire rate and cooldown reduction; a per-hit ramp counts at min(cap, max) as stored ramps do), with soundness and bound-property tests and one failing case per new precondition.
+
+- [ ] Tests first (hand-computed): a build-up limited by its cooldown in the weapon measure and in a 10 s fight (first trigger time, second trigger time); stacks per hit reaching the cap mid-fight and its average; headshot bonus at a 50% headshot rate; the cooldown-scaled input at 0% and 30% cooldown reduction.
+- [ ] Implement; bound and tests; regression as Task 3.
+- [ ] Docs: M59 (build-up with a cooldown), M60 (stacks per bullet hit), M40 text. Commit `engine: build-up cooldown and stacks per bullet hit (M59, M60)`.
+
+### Tasks 6–8 (curation) — amended
+
+Worklist: `docs/ability-pass/stage3-research.md` sections 3 and 4, as ruled by G1–G24. Batch file sets as written above; worktrees `.claude/worktrees/s2-b23` (Task 6), `s2-b45` (Task 7), `s2-b67` (Task 8), each on a new branch from `ability-stage3` after Task 4. Every modifier's `minTier` is the tier that adds its prop. Every timed condition's `lasts` is a prop. A part the rulings leave out is named in `modelNotes` with the ruling's reason. Task 6 also makes the G21 ingest fix.

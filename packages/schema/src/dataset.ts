@@ -244,6 +244,41 @@ export const Dataset = z
         }
       }
     }
+    // M59 (G15): a build-up's per-target cooldown is an ability row's; not with refreshOnHit (a refreshing meter has no re-trigger to
+    // space); not gated by a timed condition (the fight spaces the triggers on the firing clock, which a window would have to cut)
+    for (const a of d.abilities) {
+      for (const p of a.damage) {
+        if (p.kind !== 'build_up' || p.cooldown == null) continue;
+        if (p.refreshOnHit === true) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: a build-up cooldown cannot be combined with refreshOnHit (M59)` });
+        if (p.condition !== null && timedOf.get(a.key)?.has(p.condition) === true) {
+          ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: a build-up with a cooldown cannot be gated by timed condition ${p.condition} (M59)` });
+        }
+      }
+    }
+    for (const i of d.items) {
+      for (const p of i.damage) {
+        if (p.kind === 'build_up' && p.cooldown != null) ctx.addIssue({ code: 'custom', message: `${i.key} effect ${p.id}: a build-up cooldown is allowed on ability rows only (M59)` });
+      }
+    }
+    // M60 (G16): a per-hit ramp (stacks per bullet that hits) is an ability condition's. A modifier it gates may not move the hit
+    // rate the ramp is built from: fire rate, clip, reload, and spirit power (a hero's rounds per second can scale with it, A8)
+    const perHitRamp = (c: ConditionDef): boolean => c.kind === 'stacks' && c.ramp !== undefined && c.ramp.perHit !== undefined;
+    for (const c of [...d.globalConditions, ...d.items.flatMap((i) => i.conditions)]) {
+      if (perHitRamp(c)) ctx.addIssue({ code: 'custom', message: `${c.id}: a per-hit ramp is for ability conditions only (M60)` });
+    }
+    const HIT_RATE_STATS = new Set(['fire_rate_pct', 'clip_size_pct', 'clip_size_flat', 'reload_time_pct', 'spirit_power', 'spirit_power_pct']);
+    for (const a of d.abilities) {
+      const perHit = a.conditions.flatMap((c) => (c.kind === 'stacks' && c.ramp !== undefined && c.ramp.perHit !== undefined ? [c] : []));
+      if (perHit.length === 0) continue;
+      const keys = new Set([...Object.keys(a.props), ...a.upgrades.flatMap((u) => Object.keys(u.deltas))]);
+      checkRefs(a.key, keys, perHit.map((c) => ({ id: c.id, perHit: c.ramp!.perHit, headshotBonus: c.ramp!.headshotBonus, cap: c.ramp!.cap })));
+      const ids = new Set(perHit.map((c) => c.id));
+      for (const m of a.modifiers) {
+        if (m.condition !== null && ids.has(m.condition) && HIT_RATE_STATS.has(m.stat)) {
+          ctx.addIssue({ code: 'custom', message: `${a.key} effect ${m.id}: a modifier gated by per-hit ramp ${m.condition} gives ${m.stat}, which feeds the hit rate the stacks are built from (M60)` });
+        }
+      }
+    }
     // M57: a timed buff that gives spirit power moves spirit power, which moves a window or cooldown that scales with it: circular
     for (const h of d.heroes) {
       const own = d.abilities.filter((a) => h.abilityKeys.includes(a.key));

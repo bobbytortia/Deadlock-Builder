@@ -179,7 +179,7 @@ describe('effects additions (item-effects Task 3)', () => {
       expect(ConditionDef.parse(JSON.parse(JSON.stringify(parsed)))).toEqual({ ...stacks, ramp });
     }
   });
-  it('a ramp needs exactly one of perSecond and secondsToMax', () => {
+  it('a ramp needs exactly one of perSecond, secondsToMax and perHit', () => {
     const cap = { const: 5 };
     expect(ConditionDef.safeParse({ ...stacks, ramp: { cap } }).success).toBe(false);
     expect(ConditionDef.safeParse({ ...stacks, ramp: { cap, perSecond: { const: 1 }, secondsToMax: { const: 2 } } }).success).toBe(false);
@@ -524,5 +524,72 @@ describe('timed conditions (M57, G1)', () => {
     const cd = timed({ modifiers: [sp] });
     cd.abilities[0]!.props.AbilityCooldown = { ...cd.abilities[0]!.props.AbilityCooldown!, value: { base: 30, scales: [{ type: 'spirit', coef: -0.01, multiply: false }] } };
     expect(issues(cd)).toContainEqual(expect.stringContaining('circular'));
+  });
+});
+
+describe('build-up cooldown and stacks per bullet hit (M59, M60)', () => {
+  const stacks = { kind: 'stacks', id: 'ability.ability_sleep_dagger.fix', label: 'Stacks', max: { const: 40 }, default: 0 };
+  const common = { condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'x', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+  const trig = { ...common, id: 'trig', kind: 'instant', amount: { const: 5 }, hits: { const: 1 } };
+  const bu = (o: Record<string, unknown> = {}) => ({ ...common, id: 'meter', kind: 'build_up', perHitPct: { const: 10 }, trigger: 'bullet', onTrigger: 'trig', ...o });
+  const mod = (stat: string, condition: string | null = stacks.id) => ({ id: 'm', stat, target: 'self', value: { const: 1 }, scope: 'all', condition, minTier: 0, citation: null, assumptions: [], approximate: false });
+  const withEffects = (o: { cond?: Record<string, unknown>; modifiers?: unknown[]; damage?: unknown[] } = {}) => {
+    const d = makeFixture();
+    const a = d.abilities[0]!;
+    a.props = { ...a.props, Cd: { key: 'Cd', value: { base: 10, scales: [] }, unit: 'seconds', label: null, cardType: null, conditional: false } };
+    a.conditions = [...a.conditions, { ...stacks, ...(o.cond ?? {}) } as never];
+    a.modifiers = [...a.modifiers, ...((o.modifiers ?? []) as never[])];
+    a.damage = [...a.damage, ...((o.damage ?? []) as never[])];
+    return d;
+  };
+  it('build_up takes an optional nullable cooldown (a value ref)', () => {
+    expect(DamageProfile.parse(bu({ cooldown: { prop: 'Cd' } }))).toMatchObject({ cooldown: { prop: 'Cd' } });
+    expect(DamageProfile.parse(bu({ cooldown: null }))).toMatchObject({ cooldown: null });
+    expect('cooldown' in DamageProfile.parse(bu())).toBe(false);
+  });
+  it('a ramp takes exactly one of perSecond, secondsToMax and perHit; headshotBonus only with perHit', () => {
+    const cap = { const: 40 };
+    const ok = ConditionDef.parse({ ...stacks, ramp: { perHit: { const: 1 }, headshotBonus: { const: 2 }, cap } });
+    expect(ok).toMatchObject({ ramp: { perHit: { const: 1 }, headshotBonus: { const: 2 } } });
+    expect(ConditionDef.parse(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { perHit: { const: 1 }, cap } }).success).toBe(true);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { perHit: { const: 1 }, perSecond: { const: 1 }, cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { perHit: { const: 1 }, secondsToMax: { const: 1 }, cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { perSecond: { const: 1 }, headshotBonus: { const: 2 }, cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { headshotBonus: { const: 2 }, cap } }).success).toBe(false);
+    expect(ConditionDef.safeParse({ ...stacks, ramp: { cap } }).success).toBe(false);
+  });
+  it('accepts a build-up cooldown on an ability row and a per-hit ramp on an ability condition', () => {
+    const d = withEffects({ cond: { ramp: { perHit: { const: 1 }, headshotBonus: { const: 2 }, cap: { const: 40 } } }, modifiers: [mod('flat_weapon_damage')], damage: [bu({ cooldown: { prop: 'Cd' } }), trig] });
+    expect(issues(d)).toEqual([]);
+  });
+  it('a build-up cooldown is for ability rows only, not with refreshOnHit, and not gated by a timed condition', () => {
+    const d = makeFixture();
+    d.items[1]!.damage = [bu({ cooldown: { const: 5 } }) as never, trig as never];
+    expect(issues(d)).toContainEqual(expect.stringContaining('a build-up cooldown is allowed on ability rows only'));
+    expect(issues(withEffects({ damage: [bu({ cooldown: { prop: 'Cd' }, refreshOnHit: true }), trig] }))).toContainEqual(expect.stringContaining('refreshOnHit'));
+    const timed = withEffects({ damage: [bu({ cooldown: { prop: 'Cd' }, condition: 'ability.ability_sleep_dagger.w' }), trig] });
+    timed.abilities[0]!.conditions.push({ kind: 'toggle', id: 'ability.ability_sleep_dagger.w', label: 'w', default: true, lasts: { prop: 'Cd' } } as never);
+    expect(issues(timed)).toContainEqual(expect.stringContaining('timed'));
+  });
+  it('a per-hit ramp is for ability conditions only, and its refs must exist', () => {
+    const d = makeFixture();
+    d.items[1]!.conditions = [{ ...stacks, id: 'item.upgrade_pristine_emblem.fix', ramp: { perHit: { const: 1 }, cap: { const: 5 } } } as never];
+    d.globalConditions = [{ ...stacks, id: 'global.fix', ramp: { perHit: { const: 1 }, cap: { const: 5 } } } as never];
+    const msgs = issues(d).join('\n');
+    expect(msgs).toMatch(/item\.upgrade_pristine_emblem\.fix: a per-hit ramp is for ability conditions only/);
+    expect(msgs).toMatch(/global\.fix: a per-hit ramp is for ability conditions only/);
+    expect(issues(withEffects({ cond: { ramp: { perHit: { prop: 'Nope' }, headshotBonus: { prop: 'Nope2' }, cap: { const: 5 } } } }))).toEqual(
+      expect.arrayContaining([expect.stringContaining('unknown prop Nope'), expect.stringContaining('unknown prop Nope2')]),
+    );
+  });
+  it('a modifier gated by a per-hit ramp may not give a stat that feeds the hit rate', () => {
+    const ramp = { perHit: { const: 1 }, cap: { const: 40 } };
+    for (const stat of ['fire_rate_pct', 'clip_size_pct', 'clip_size_flat', 'reload_time_pct', 'spirit_power', 'spirit_power_pct']) {
+      expect(issues(withEffects({ cond: { ramp }, modifiers: [mod(stat)] })), stat).toContainEqual(expect.stringContaining(`gives ${stat}`));
+    }
+    // other stats are fine, and the same stats behind a time ramp or another condition are fine
+    expect(issues(withEffects({ cond: { ramp }, modifiers: [mod('flat_weapon_damage'), mod('weapon_damage_pct')].map((m, i) => ({ ...m, id: `m${i}` })) }))).toEqual([]);
+    expect(issues(withEffects({ cond: { ramp: { perSecond: { const: 1 }, cap: { const: 40 } } }, modifiers: [mod('fire_rate_pct')] }))).toEqual([]);
   });
 });

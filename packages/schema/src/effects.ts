@@ -87,14 +87,23 @@ export const ConditionDef = z.discriminatedUnion('kind', [
     /** M57 (G1): as on a toggle: the stacks last this many seconds after each cast of the ability; counted weighted by the share of time up. */
     lasts: ValueRef.optional(),
     /**
-     * How the stacks build while you fight. Stored only: the engine does not use it yet.
-     * Exactly one of `perSecond` and `secondsToMax`.
+     * How the stacks build while you fight. Exactly one of `perSecond`, `secondsToMax` and `perHit`.
+     * `perSecond` and `secondsToMax` are time ramps (M38). M60 (G16): `perHit` is stacks gained per bullet that hits (the engine's
+     * hits per second, pellets as it counts them); `headshotBonus` is the extra stacks on a headshot, weighted by the settings'
+     * headshot rate (only with `perHit`). The per-hit form is for ability conditions only (the Dataset check).
      */
     ramp: z
-      .object({ perSecond: ValueRef.optional(), secondsToMax: ValueRef.optional(), cap: ValueRef })
-      .refine((r) => (r.perSecond === undefined) !== (r.secondsToMax === undefined), {
-        message: 'ramp needs exactly one of perSecond and secondsToMax',
+      .object({
+        perSecond: ValueRef.optional(),
+        secondsToMax: ValueRef.optional(),
+        perHit: ValueRef.optional(),
+        headshotBonus: ValueRef.optional(),
+        cap: ValueRef,
       })
+      .refine((r) => [r.perSecond, r.secondsToMax, r.perHit].filter((x) => x !== undefined).length === 1, {
+        message: 'ramp needs exactly one of perSecond, secondsToMax and perHit',
+      })
+      .refine((r) => r.headshotBonus === undefined || r.perHit !== undefined, { message: 'ramp headshotBonus needs perHit' })
       .optional(),
   }),
   /**
@@ -350,6 +359,12 @@ export const DamageProfile = z.discriminatedUnion('kind', [
      * first trigger it stays up: the row's `perSecond` is the triggered row's per-second damage (A24's cap does not apply).
      */
     refreshOnHit: z.boolean().optional(),
+    /**
+     * M59 (G15): the status cannot fire again on the target for this many seconds after it fires (Love Bites' per-target
+     * cooldown), so the trigger rate is at most 1 ÷ cooldown. Ability rows only; not together with `refreshOnHit` (the Dataset
+     * check). Null or absent: no cooldown. Ability cooldown reduction applies only through a `cooldown` scale on the prop.
+     */
+    cooldown: ValueRef.nullable().optional(),
   }),
 ]);
 export type DamageProfile = z.infer<typeof DamageProfile>;

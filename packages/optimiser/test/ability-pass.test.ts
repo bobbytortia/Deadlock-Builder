@@ -49,7 +49,7 @@ const HEROES: Array<{ hero: string; name: string; conditions?: Record<string, bo
 ];
 
 describe('M40 bound with the curated ability rows', () => {
-  it('the M40.1 preconditions hold for every hero (no ability modifiers, coefficients >= 0)', () => {
+  it('the M40.1 preconditions hold for every hero (any ability modifiers included: the M56 preconditions, coefficients >= 0)', () => {
     for (const h of ds.heroes) {
       const p = buildProblem(ds, req({ heroKey: h.key, souls: 9000, measure: { kind: 'fight', windowSeconds: 10 } }));
       if ('status' in p) throw new Error(p.reason);
@@ -57,7 +57,6 @@ describe('M40 bound with the curated ability rows', () => {
       expect(prep.reasons, h.key).toEqual([]);
       expect(prep.ok, h.key).toBe(true);
     }
-    expect(ds.abilities.every((a) => a.modifiers.length === 0 || a.modelStatus === 'auto')).toBe(true);
   });
 
   for (const { hero, name, conditions } of HEROES) {

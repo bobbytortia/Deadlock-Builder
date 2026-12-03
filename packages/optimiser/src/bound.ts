@@ -7,7 +7,9 @@
  * fractional-knapsack maximum over R under the remaining souls and slots (M40.3); the engine then scores one optimistic build
  * in a transformed dataset D⁺ (M40.4) whose stats are those maxima (synthetic "booster" items) and whose items keep only their
  * damage rows. The rows are combined by measure-specific envelopes that are monotone in every ingredient (M40.6–M40.8), the
- * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9).
+ * ability tiers are relaxed (M40.5), and the item rows of R join through a second knapsack (M40.9). An ability's stat modifiers are
+ * ingredients too (M56): per ability and ingredient the best reachable tier, summed over the abilities, added at every node; D⁺
+ * strips them from the abilities so the boosters carry them once.
  */
 import { abilityCastTimes, applyUpgradeDelta, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, ScaledValue, StatKey, ValueRef } from '@dbm/schema';
@@ -29,6 +31,8 @@ type Proc = Extract<DamageProfile, { kind: 'on_hit_proc' }>;
 const ENEMY_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['bullet_resist_shred', 'spirit_resist_shred', 'amp_additive', 'amp_multiplicative', 'amp_instance', 'spirit_damage_reduction']);
 /** Percent stats that combine multiplicatively in the engine (M2 spirit power %, M9 multiplicative and instance amps). */
 const LOG_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['spirit_power_pct', 'amp_multiplicative', 'amp_instance']);
+/** M40.1 (e): self stats whose negative value the bound cannot drop (anchors: base rate, base clip, base reload). */
+const NO_PENALTY_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['fire_rate_pct', 'clip_size_pct', 'clip_size_flat', 'reload_time_pct']);
 const SHRED_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['bullet_resist_shred', 'spirit_resist_shred']);
 const SLOTS = ['weapon', 'spirit', 'vitality'] as const;
 type ItemSlot = (typeof SLOTS)[number];
@@ -157,7 +161,7 @@ export function cooldownsStayPositive(checks: ReadonlyArray<CdCheck>, sp: number
   return true;
 }
 
-// ───────────────────────── value resolution (mirrors M1 / A15 for item props; items have no upgrade tiers) ─────────────────────────
+// ───────────────────────── value resolution (mirrors M1 / A15 for item props; an ability is read through `abilityAt`, its props as a tier leaves them) ─────────────────────────
 
 /** M1/A15: base + Σ spirit coef × SP + Σ boon coef × boons, then `negate`. Items carry only these two scale types (checked in M40.1). */
 function resolveItem(item: Item, ref: ValueRef, sp: number, boons: number): number {
@@ -341,7 +345,8 @@ function abilityModifierProblems(abilities: Array<Ability | undefined>, hasProdu
     const scaleCheck = (ref: { prop: string; negate: boolean }, allowed: ReadonlySet<string>, what: string, spiritNonNeg: boolean): void => {
       for (const { scales } of propAtTiers(a, ref.prop)) {
         for (const sc of scales) {
-          if (sc.coef === 0 || INERT_SCALES.has(sc.type)) continue;
+          // a weapon_power scale replaces the base by B × burst whatever its coefficient (resolveValue), so it is never skipped
+          if ((sc.coef === 0 && sc.type !== 'weapon_power') || INERT_SCALES.has(sc.type)) continue;
           if (!allowed.has(sc.type)) bad.push(`${a.key}.${ref.prop}: ${what} scale ${sc.type}`);
           else if (spiritNonNeg && sc.type === 'spirit' && (ref.negate ? -sc.coef : sc.coef) < 0) bad.push(`${a.key}.${ref.prop}: a modifier value falls as spirit power rises`);
         }
@@ -516,6 +521,8 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
   const global = new Map(dataset.globalConditions.map((c) => [c.id, c] as const));
 
   const reasons = checkPreconditions(hero, abilities, pool, problem.boons);
+  /** M40.1 (e): penalties the bound cannot drop, found once the ingredient pass has the values (spirit power ceiling) in hand. */
+  const lateBad: string[] = [];
 
   // root spirit power ceiling, used only to bound SP-scaled modifier values (M40.2): SP = (boons + flat + investment) × Π(1 + %)
   // (M2), with the flat sum and Σ ln(1 + %) each at their M40.3 knapsack maximum over the pool under the souls and slots, and
@@ -572,6 +579,7 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     return Math.max(1, typeof raw === 'number' ? raw : 0, def.default, mx);
   }
 
+  const ssFeeds = hero.spiritScaling.roundsPerSecond !== 0 || hero.spiritScaling.fireRatePct !== 0 || hero.spiritScaling.clipSize !== 0;
   // M40.2 ingredients
   const ingredients: Ingr[] = [];
   const index = new Map<string, number>();
@@ -616,6 +624,12 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
       }
       const enemy = m.target === 'enemy';
       if (enemy !== ENEMY_STATS.has(m.stat)) continue; // the engine ignores self amps and enemy non-enemy stats
+      // M40.1 (e): a penalty counts as 0 only where dropping it is provably safe. These stats have an anchor in the fight bound
+      // (rpsLow, clipLow, the reload) or raise damage when negative, so a value that can be below 0 fails the precondition.
+      if (NO_PENALTY_STATS.has(m.stat) || (m.stat === 'spirit_damage_reduction' && enemy)) {
+        if (loOf(it, m.value, problem.boons, 0) < 0 || loOf(it, m.value, problem.boons, spHi) < 0) lateBad.push(`${it.key}: a ${m.stat} modifier (${m.id}) can be below 0 (M40.1 (e): ${m.stat === 'spirit_damage_reduction' ? 'a negative reduction raises the damage taken' : 'the fight bound anchors the rate, the clip and the reload at their base values'})`);
+      }
+      if ((m.stat === 'spirit_power' || m.stat === 'spirit_power_pct') && (ssFeeds) && loOf(it, m.value, problem.boons, 0) < 0) lateBad.push(`${it.key}: a ${m.stat} penalty (${m.id}) on a hero whose rounds per second, fire rate or clip scale with spirit power (M40.1 (e))`);
       if (m.stat === 'spirit_damage_reduction') continue; // it lowers your spirit damage: a penalty, counted as 0
       const spAt = m.stat === 'spirit_power' || m.stat === 'spirit_power_pct' ? 0 : spHi; // SP stats resolve at zero SP (M2)
       const appliesTo = m.exceptUltimate === true ? undefined : m.appliesTo; // exceptUltimate: counted for the ultimate too (optimistic)
@@ -699,9 +713,10 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
   const rpsLow = w.spin ? w.spin.roundsPerSecondAtMaxSpin : w.roundsPerSecond;
   const clipLow = Math.floor(w.clipSize + 1e-9);
 
+  const allReasons = [...new Set([...reasons, ...lateBad])];
   return {
-    ok: reasons.length === 0,
-    reasons,
+    ok: allReasons.length === 0,
+    reasons: allReasons,
     dataset,
     problem,
     hero,

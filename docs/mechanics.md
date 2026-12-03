@@ -547,16 +547,37 @@ any hero in today's dataset):
   one makes the bound +∞, with the reason `<ability>…` in `reasons`): (a) no ability modifier is an extra cast (`extraCast`,
   M31: a row, which D⁺ would lose with the modifiers) or a magazine-limited clip modifier (M35); (b) no product (M50) in an
   ability modifier or in a condition it reads; (c) a modifier's value, and its resist-ignore chance, is affine in spirit power
-  and boons at every tier the ability can reach: a scale of another type (weapon, melee, duration, range, cooldown, charges)
+  and boons at every tier 0–3 (the check reads all of them, not only the tiers a problem can reach): a scale of another type (weapon, melee, duration, range, cooldown, charges)
   with a coefficient other than 0 fails (A16's inert types cannot move a value and are allowed), and a spirit coefficient
   below 0 after `negate` fails (the value would fall as spirit power rises: not needed by the argument in M40.2.5, but the
   data has none and the fence keeps every ability ingredient non-decreasing in spirit power); (d) the `max` and `ramp.cap` of a
   stacks condition a modifier reads scale only with boons (a stack cap does not scale; the spirit power ceiling reads it), and a
   context condition's threshold only with spirit power and boons (the engine reads it at zero spirit power and no weapon or
-  melee figures); (e) a stat with no ingredient does not exist: every stat a modifier can name becomes an ingredient (M40.2), or
-  is one the engine ignores for your damage (a self amp, an enemy-output stat), or a penalty counted as 0 (M40.2.3), so nothing
-  is silently dropped. A modifier's condition is a toggle, stacks or context condition (or an ability slot), fixed by the settings
+  melee figures); (e) **no stat is ignored without a reason, and a penalty is dropped only where that is provably safe** (the
+  table in the next paragraph; it applies to items and abilities alike, and is checked once the spirit power ceiling is known,
+  for every modifier that counts under the settings and the reachable tiers). A modifier's condition is a toggle, stacks or context condition (or an ability slot), fixed by the settings
   as for an item (M40.2.1); the one build-dependent gate, `requires: 'spirit_damage'` (M20), counts as met;
+- **M40.1 (e), every self or enemy stat a modifier can name.** *Fails (+∞) when the value can be below 0 over [0, SP̄]:*
+  `fire_rate_pct`, `clip_size_pct`, `clip_size_flat` and `reload_time_pct` (the fight bound anchors the rate at `rpsLow`, the
+  clip at `clipLow` and the reload at its base; a build that fires slower, holds less or reloads slower than the base is below
+  them, so dropping the penalty is not an upper bound: found by counterexample, Infernus −30% fire rate and Atlas −2 rounds, bound
+  below the truth); an enemy `spirit_damage_reduction` (M9: the damage factor is 1 − Σ/100, so a negative one raises the damage
+  taken); and `spirit_power` / `spirit_power_pct` below 0 on a hero whose rounds per second, fire rate % or clip scale with spirit
+  power (the same anchors read spirit power 0 as the least). *A penalty counts as 0, provably safe because every engine step is
+  non-decreasing in the stat (M40.4) and no anchor reads it:* `weapon_damage_pct`, `flat_weapon_damage`, `crit_bonus_scale_pct`,
+  `melee_damage_pct`, `heavy_melee_damage_pct`, `ability_duration_pct`, `ability_range_pct`, `ability_cooldown_pct` (the per-node
+  check, M40.1, only guards the large positive side), `ability_charges`, `item_cooldown_pct`, `amp_additive`,
+  `amp_multiplicative`, `amp_instance` (enemy; a negative amp lowers the damage taken), `spirit_power` and `spirit_power_pct` on a
+  hero with no such scaling (damage inputs and cooldowns are monotone in spirit power by the other preconditions), a positive
+  enemy `spirit_damage_reduction` (it cuts your damage), `max_health`, `max_health_pct`, `bullet_resist`, `spirit_resist`
+  (effective health is monotone in them, so the booster ceiling holds). *Shred* stats count `|value|` (M8 takes the strength).
+  *Resist-ignore chance* clamps to [0, 100] (a negative chance is 0). *Inert for your damage, ingredient irrelevant:*
+  `headshot_flat_damage` and `falloff_range_pct` (not applied, notApplied), `bullet_speed_pct`, `melee_resist`, the two
+  lifesteal stats (displayed only), `enemy_weapon_damage_pct` and `enemy_fire_rate_pct` (lane output only), a self amp and an
+  enemy modifier on a non-enemy stat (the engine ignores both). Fields: `scope` and `appliesTo` key the ingredient;
+  `exceptUltimate` counts for the ultimate too (optimistic); `requires: 'headshots'` is fixed by the settings;
+  `requires: 'spirit_damage'` counts as met; `extraCast` and `magazineLimited` fail (above); `negate` flips the value before
+  all of this.
 - a ref with `negate` (M1) is read with every slope's sign flipped, so a negated prop whose value falls as spirit power
   rises fails the damage-input rule above (gate finding I3);
 - a prop with a multiplicative scale (A14: duration, range, radius, cooldown) has an additive part (base + boons, sign
@@ -617,8 +638,10 @@ ability filter), plus its listed cost on its category's spend (M11):
    superset). Each ability's term is ≥ its contribution in every tier set, so SP̄ ≥ the spirit power of every build. (It was every
    pooled item at once; Thermal Detonator's shred, the only spirit-scaled modifier today, read 44% there against about 8% in a
    real Early build.) Shred strength is |value| (M8).
-3. **Penalties count as 0** (spec 6.6.3): a negative contribution to a higher-is-better stat is dropped (Cursed Relic's and
-   Cheat Death's −amp), spirit damage reduction is dropped, and self-target amps (which the engine ignores) are ignored.
+3. **Penalties count as 0** (spec 6.6.3) only for the stats M40.1 (e) lists as safe: a negative contribution to such a
+   stat is dropped (Cursed Relic's and Cheat Death's −amp), a positive enemy spirit damage reduction is dropped, and self-target
+   amps (which the engine ignores) are ignored. A penalty on fire rate, clip, reload, a negative enemy spirit damage reduction, or a
+   spirit power penalty on a hero whose rate or clip scales with it, fails M40.1 instead.
 4. Combination: additive stats sum. Spirit power % and multiplicative/instance amps multiply, so their ingredient is
    Σ ln(1 + v/100). Shred combines to 1 − Π(1 − rᵢ) ≤ Σ rᵢ, so its ingredient is Σ|v|. Armor Piercer chances combine as independent
    events (M32), so the ingredient is Σ −ln(1 − p).
@@ -636,7 +659,7 @@ x(C) + a(τ) ≤ x(C) + A, where a(τ) = Σ_i c_{i,τ_i} and x(C) = Σ_{i∈C} a
 and abilities alike (`collectActive` over every owner, M56), so each stat's combination rule (sum, Σ ln(1 + v/100), shred ≤ Σ|v|,
 chance Σ −ln(1 − p)) acts on the union, and each rule is monotone in every term.
 
-**M40.3 Ingredient ceilings.** X = x(P) + LP(R), per ingredient, where LP is the smaller of two relaxations of
+**M40.3 Ingredient ceilings.** X = x(P) + A + LP(R) (A: the ability vector, M40.2.5; 0 when no ability carries a modifier), per ingredient, where LP is the smaller of two relaxations of
 max Σ vᵢzᵢ (Σ cᵢzᵢ ≤ B, Σ zᵢ ≤ K, zᵢ ∈ {0, 1}): Dantzig's fractional knapsack on the souls alone, and the top-K values on the slots
 alone. Each drops a constraint and relaxes integrality, so each is ≥ the integer maximum, and X ≥ x(C) for every completion.
 **Green split:** while P still needs n greens, every completion owns at least n greens of R, which cost at least G = the n
@@ -692,7 +715,7 @@ ability rows and every build type, so no completion that owns them is dropped be
 separates by ability (the combo's ability per-use × charges, the fight's ability casts) is maximised exactly over the problem's valid tier
 sets: tighter than spec 6.6.1's "each ability at its best tier on its own", and valid. Terms that couple abilities (extra casts,
 ability-triggered procs, the largest triggering hit) use each ability's best reachable tier on its own, summed over the best
-`unlocks` abilities (spec 6.6.1). The weapon measure does not read ability rows (the M20 gate already counts as met).
+`unlocks` abilities (spec 6.6.1). (The M20 gate already counts as met.)
 **Charges (M53).** Whether an ability is charged, and its base count N0, are fixed by its tier (the `AbilityCharges` prop with
 the tier's upgrades, no stat scaling; `AbilityCooldown` at the tier), so the per-tier rows read at the node's ceilings carry
 N = N0 + the node's `ability_charges` ceiling (a sum ingredient, M40.2; possibly fractional, only whole charges count, and
@@ -1281,8 +1304,12 @@ an item's, in this order:
 5. **Scope.** `target: 'self'` modifiers feed the build's stats; `target: 'enemy'` modifiers on an enemy-side stat feed the
    target (M8, M9); a self amp, or an enemy modifier on a non-enemy stat, does nothing (as for an item). `appliesTo` (M19) limits
    a modifier to the matching abilities' own rows; `exceptUltimate` keeps it out of the ultimate's own resolution.
-An ability differs from an item in only three ways: it costs nothing (no M11 investment, no spend), its values read its props at
-its tier, and its modifier is gated by its tier. The trace step of a stat line carries the ability's name and key (the label is
+An ability differs from an item in three ways: it costs nothing (no M11 investment, no spend), its values read its props at
+its tier, and its modifier is gated by its tier. A fourth, in lane mode only: A127's debuff uptime reads `itemTiming`
+(`engine/src/lane.ts`, `compute.ts`), which exists for item owners only, so an ability's `enemy_weapon_damage_pct` /
+`enemy_fire_rate_pct` debuff would count at 100% uptime. No ability carries such a debuff yet; the timed conditions of the next
+task will handle it (the engine is unchanged). Lane mode's `nonDominatedTierSets` (A133) assumes a higher tier is never worse,
+which an ability penalty at a higher tier would break (no proof depends on it: the optimiser's bound ranges over every tier set). The trace step of a stat line carries the ability's name and key (the label is
 `<ability name>: <stat>`, the same form as an item's), so the web's stat tooltips name the ability.
 
 **No double count.** An ability's modifier changes the *build's* stats. A row of the same ability whose own amount already
@@ -1302,7 +1329,9 @@ by step (each inequality is one the code asserts, `packages/optimiser/src/bound.
    valid, looser ceiling. The tier sets' ability points and unlock counts are ignored too (looser, valid).
 3. *Values.* Each contribution is the modifier's value at the larger end of [0, SP̄] (an affine function of spirit power, by the
    M40.1 precondition (c), takes its extremes at the ends), times its stack count or toggle state at the settings (taken exactly,
-   or at min(cap, max) for a stored ramp in a fight: at least the time average), counted only when the condition is on and the
+   or at min(cap, max) for a stored ramp in a fight: at least the time average; the bound's `conditions` record also gets that
+   count for an ability's ramp, so the ability's own rows gated by the condition read it in D⁺ as an item's do: without it a
+   ramp-gated row would read its default of 0 stacks and be lost), counted only when the condition is on and the
    tier is reached. A modifier that lowers a higher-is-better stat contributes 0 (penalty). SP̄ includes the abilities' flat spirit
    power and spirit power % (M40.2.2), so it is ≥ the spirit power of every build whatever its tier set; the modifiers' values at
    SP ≤ SP̄ are then ≤ their values at the larger end.
@@ -1332,7 +1361,9 @@ reduction, flat spirit power, spirit power % from tier 3, an enemy amp behind a 
 tier set for the weapon, combo and fight measures, any / gun / spirit, Lane and Early, toggles, stacks and target health
 varied; the ability vector and the spirit power ceiling checked by value; one failing case per precondition; phase 2 proves the
 optimum), `bound-property.test.ts` (random problems with the same hero, drawn toggles and stacks), `ability-modifiers.test.ts`
-(an ability's modifier gives the same stats as an item's; relevance; the always-on view), `apps/web/src/test/
+(an ability's modifier gives the same stats as an item's; relevance; the always-on view); the review fixes are in
+`soundness.test.ts` ("M40.1 (e)": the counterexamples for fire rate, clip, reload, spirit power and spirit damage reduction; "mutation
+guards": the cooldown, tier-maximum, sum, ramp and cap cases; "more modifier fields"; "minEhp"), `apps/web/src/test/
 ability-modifiers-ui.test.tsx` (the toggle in the Conditions panel; the stat line names the ability).
 
 ## A6 note (Stage 2, Task 3b, ruling S8). Scale-only `Multiply` on upgrade deltas

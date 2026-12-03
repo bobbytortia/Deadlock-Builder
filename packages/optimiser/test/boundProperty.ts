@@ -9,7 +9,7 @@
  */
 import { effectiveHp } from '@dbm/engine';
 import type { BuildType, Dataset, MeasureSpec } from '@dbm/schema';
-import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
+import { boundWith, exactScore, buildProblem, compatible, isSearchFeasible, lpKnapsack, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem } from '../src/index.ts';
 
 export const TRICKY = [
@@ -117,9 +117,9 @@ function allScores(ds: Dataset, p: Problem): Map<string, number> {
   for (let mask = 0; mask < 1 << n; mask++) {
     const items = [...lockedKeys, ...p.candidates.filter((_, i) => (mask >> i) & 1).map((c) => c.key)];
     if (!isSearchFeasible(p, items)) continue;
-    const { abilities, value } = bestTiers(ds, p, items, 'exhaustive');
-    const ehp = effectiveHp(ds, toInput(p, items, abilities), p.req.bulletShare).ehp;
-    if (!isSearchFeasible(p, items, ehp)) continue;
+    const sc = exactScore(ds, p, items); // phase 2's own: the best tier set whose effective health meets minEhp
+    if (sc === null) continue;
+    const value = sc.value;
     out.set([...items].sort().join(','), value);
   }
   return out;

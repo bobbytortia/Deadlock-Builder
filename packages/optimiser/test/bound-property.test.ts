@@ -168,9 +168,9 @@ describe('M56: the bound with ability modifiers', () => {
     // the ability toggles and stack counts are drawn too (a separate random stream)
     const data = withAbilityModifiers(ds);
     for (const [seed, damage] of [[20261222, 'any'], [20261223, 'spirit'], [20261224, 'gun']] as const) {
-      const res = runBoundProperty(data, { seed, problems: 4, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [MODS_HERO], damage, measures: ['weapon', 'fight', 'combo', 'fight'], healths: [100, 60, 50, 30], abilityConditions: true });
+      const res = runBoundProperty(data, { seed, problems: 7, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [MODS_HERO], damage, measures: ['weapon', 'fight', 'combo', 'fight'], healths: [100, 60, 50, 30], abilityConditions: true });
       expect(res.violations).toEqual([]);
-      expect(res.problems).toBe(4);
+      expect(res.problems).toBe(7);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
     }
   });

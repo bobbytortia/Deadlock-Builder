@@ -78,8 +78,8 @@ export function relevantStats(kind: MeasureKind, ctx: RelevanceContext): Readonl
   // M56: a stat an ability modifier gives pulls in its whole family (weapon, ability, melee, defensive) for every measure
   const given = ctx.abilityGivenStats;
   if (given !== undefined && given.size > 0) {
-    for (const [family, members] of [[WEAPON_STATS, WEAPON_STATS], [ABILITY_STATS, ABILITY_STATS], [MELEE_STATS, MELEE_STATS], [DEFENSIVE_STATS, DEFENSIVE_STATS]] as const) {
-      if ([...given].some((g) => family.has(g))) for (const s of members) out.add(s);
+    for (const family of [WEAPON_STATS, ABILITY_STATS, MELEE_STATS, DEFENSIVE_STATS]) {
+      if ([...given].some((g) => family.has(g))) for (const s of family) out.add(s);
     }
   }
   return out;

@@ -1,5 +1,5 @@
 import { levelAtSouls } from '@dbm/builds';
-import { applyUpgradeDelta, averageRampStacks } from '@dbm/engine';
+import { averageRampStacks, conditionThreshold } from '@dbm/engine';
 import type { ConditionDef, Dataset, ValueRef } from '@dbm/schema';
 import type { OptimiseRequest } from './types.ts';
 
@@ -61,21 +61,9 @@ function atBoons(item: Item, ref: ValueRef, boons: number): number {
   return v;
 }
 
-/** `atBoons` for an ability at tier `t` (A6: the upgrades of tiers 1..t applied, as the engine reads the prop). */
-function atBoonsAt(a: Ability, ref: ValueRef, boons: number, t: number): number {
-  if ('const' in ref) return ref.const;
-  if ('product' in ref) return ref.product.reduce((acc, f) => acc * atBoonsAt(a, f, boons, t), 1);
-  const p = a.props[ref.prop];
-  let cur = { base: p?.value.base ?? 0, scales: (p?.value.scales ?? []).map((s) => ({ ...s })) };
-  if (!p && !a.upgrades.some((u) => ref.prop in u.deltas)) return NaN;
-  for (let i = 0; i < t && i < a.upgrades.length; i++) {
-    const d = a.upgrades[i]!.deltas[ref.prop];
-    if (d) cur = applyUpgradeDelta(cur, d);
-  }
-  let v = cur.base;
-  for (const sc of cur.scales) if (sc.type === 'power_increase') v += sc.coef * boons;
-  return v;
-}
+/** `atBoons` for an ability at tier `t`: the engine's own threshold read (A6 upgrades to tier t, boons, no spirit power). */
+const atBoonsAt = (a: Ability, ref: ValueRef, boons: number, t: number): number =>
+  conditionThreshold(ref, { key: a.key, props: a.props, upgrades: a.upgrades, state: t }, boons);
 
 /**
  * The dataset and request a run scores under (docs/specs/always-on-only.md). Without `alwaysOnOnly` they are the inputs

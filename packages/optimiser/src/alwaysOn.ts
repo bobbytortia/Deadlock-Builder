@@ -1,9 +1,10 @@
 import { levelAtSouls } from '@dbm/builds';
-import { averageRampStacks } from '@dbm/engine';
+import { applyUpgradeDelta, averageRampStacks } from '@dbm/engine';
 import type { ConditionDef, Dataset, ValueRef } from '@dbm/schema';
 import type { OptimiseRequest } from './types.ts';
 
 type Item = Dataset['items'][number];
+type Ability = Dataset['abilities'][number];
 
 /** Default window a ramp is averaged over for a non-fight measure with the option on (the fight window's default). */
 export const RAMP_WINDOW_DEFAULT = 10;
@@ -60,6 +61,22 @@ function atBoons(item: Item, ref: ValueRef, boons: number): number {
   return v;
 }
 
+/** `atBoons` for an ability at tier `t` (A6: the upgrades of tiers 1..t applied, as the engine reads the prop). */
+function atBoonsAt(a: Ability, ref: ValueRef, boons: number, t: number): number {
+  if ('const' in ref) return ref.const;
+  if ('product' in ref) return ref.product.reduce((acc, f) => acc * atBoonsAt(a, f, boons, t), 1);
+  const p = a.props[ref.prop];
+  let cur = { base: p?.value.base ?? 0, scales: (p?.value.scales ?? []).map((s) => ({ ...s })) };
+  if (!p && !a.upgrades.some((u) => ref.prop in u.deltas)) return NaN;
+  for (let i = 0; i < t && i < a.upgrades.length; i++) {
+    const d = a.upgrades[i]!.deltas[ref.prop];
+    if (d) cur = applyUpgradeDelta(cur, d);
+  }
+  let v = cur.base;
+  for (const sc of cur.scales) if (sc.type === 'power_increase') v += sc.coef * boons;
+  return v;
+}
+
 /**
  * The dataset and request a run scores under (docs/specs/always-on-only.md). Without `alwaysOnOnly` they are the inputs
  * themselves. With it: every condition is off (toggles off, stacks 0, distance and health checks false), the user's
@@ -88,6 +105,21 @@ export function scoringView(dataset: Dataset, req: OptimiseRequest): { dataset: 
         const cap = Math.min(atBoons(item, r.cap, boons), atBoons(item, def.max, boons));
         const rate = r.perSecond !== undefined ? { perSecond: atBoons(item, r.perSecond, boons) } : { secondsToMax: atBoons(item, r.secondsToMax!, boons) };
         ramps.set(def.id, averageRampStacks(window, cap, rate));
+      }
+    }
+    // M56: an ability's stored ramp the same way. Its cap and rate can change with the tier, which the stack default cannot, so
+    // the average is taken at the tier where it is smallest (a count the build never falls below: nothing is over-counted)
+    for (const a of dataset.abilities) {
+      for (const def of a.conditions) {
+        if (def.kind !== 'stacks' || def.ramp === undefined) continue;
+        const r = def.ramp;
+        let lowest = Infinity;
+        for (let t = 0; t <= 3; t++) {
+          const cap = Math.min(atBoonsAt(a, r.cap, boons, t), atBoonsAt(a, def.max, boons, t));
+          const rate = r.perSecond !== undefined ? { perSecond: atBoonsAt(a, r.perSecond, boons, t) } : { secondsToMax: atBoonsAt(a, r.secondsToMax!, boons, t) };
+          lowest = Math.min(lowest, averageRampStacks(window, cap, rate));
+        }
+        if (Number.isFinite(lowest)) ramps.set(def.id, lowest);
       }
     }
   }

@@ -61,6 +61,12 @@ export interface RelevanceContext {
   meleeFeedsProcs?: boolean;
   /** A minimum-EHP constraint is set, so defensive stats can matter on any item. */
   needsDefence: boolean;
+  /**
+   * M56: the stats the hero's abilities give through their modifiers (any tier, any condition). An ability's buff changes what
+   * the measures read (the weapon measure now reads ability tiers, and a weapon or cooldown buff meets the items' own), so an
+   * item on a stat in a family an ability gives stays in every measure (keeping an item is always safe).
+   */
+  abilityGivenStats?: ReadonlySet<StatKey>;
 }
 
 export function relevantStats(kind: MeasureKind, ctx: RelevanceContext): ReadonlySet<StatKey> {
@@ -69,6 +75,13 @@ export function relevantStats(kind: MeasureKind, ctx: RelevanceContext): Readonl
   if (kind === 'combo' || kind === 'fight' || ctx.abilityFeedsProcs === true) for (const s of ABILITY_STATS) out.add(s);
   if (ctx.meleeFeedsProcs === true || (ctx.meleeFeedsAbilities === true && kind !== 'weapon')) for (const s of MELEE_STATS) out.add(s);
   if (ctx.needsDefence) for (const s of DEFENSIVE_STATS) out.add(s);
+  // M56: a stat an ability modifier gives pulls in its whole family (weapon, ability, melee, defensive) for every measure
+  const given = ctx.abilityGivenStats;
+  if (given !== undefined && given.size > 0) {
+    for (const [family, members] of [[WEAPON_STATS, WEAPON_STATS], [ABILITY_STATS, ABILITY_STATS], [MELEE_STATS, MELEE_STATS], [DEFENSIVE_STATS, DEFENSIVE_STATS]] as const) {
+      if ([...given].some((g) => family.has(g))) for (const s of members) out.add(s);
+    }
+  }
   return out;
 }
 
@@ -100,6 +113,13 @@ export function heroScalesWithMelee(dataset: Dataset, heroKey: string): boolean 
   return heroHasScale(dataset, heroKey, MELEE_SCALES);
 }
 
+/** M56: every stat a modifier of one of the hero's abilities gives (any tier, condition and target). */
+export function abilityGivenStats(dataset: Dataset, heroKey: string): Set<StatKey> {
+  const out = new Set<StatKey>();
+  for (const a of dataset.abilities) if (a.heroKey === heroKey) for (const m of a.modifiers) out.add(m.stat);
+  return out;
+}
+
 /** The pool-dependent parts of the context: which %-of-hit procs exist (they read the stats of the hit that triggers them). */
 export function relevanceContext(dataset: Dataset, heroKey: string, items: ReadonlyArray<Item>, needsDefence: boolean): RelevanceContext {
   const pct = items.flatMap((i) => i.damage).filter((p) => p.kind === 'on_hit_proc' && (p.amountPctOfHit != null || p.amountPctOf != null));
@@ -110,6 +130,7 @@ export function relevanceContext(dataset: Dataset, heroKey: string, items: Reado
     abilityFeedsProcs: trig('ability_damage'),
     meleeFeedsProcs: trig('melee'),
     needsDefence,
+    abilityGivenStats: abilityGivenStats(dataset, heroKey),
   };
 }
 

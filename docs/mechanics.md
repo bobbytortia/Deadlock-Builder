@@ -1488,3 +1488,58 @@ An ability's `on_hit_proc` with trigger `bullet` or `headshot`, or `build_up`, c
   against the hero's weapon data.
 Tests: `packages/engine/test/ability-bullet-rows.test.ts` (the same rows owned by an ability and by an item give the same weapon,
 combo and fight figures, any / gun / spirit; windows, overlap, channel lock; tier gating; the extra cast).
+
+## M59. Build-up with a per-target cooldown (AE9, G15) (`build_up`, `fightDamage`; Mina rev 245375 "PerTargetCooldown", Build-Up page)
+`build_up.cooldown` (a `ValueRef`, nullable, optional): after the status fires on the target it cannot fire again for this many
+seconds. Ability rows only, not together with `refreshOnHit`, not gated by a timed condition (M57: the fight spaces the triggers on
+the firing clock, which a window would have to cut): the Dataset check. A value of 0 or below, or null, is no cooldown.
+- **Rate** (weapon measure, `procDps`, `procSustainedDps`, M15): triggers per second = min(hits per second ÷ shots to trigger,
+  1 ÷ cooldown), then A24's cap (1 ÷ the triggered effect's duration) as for any build-up; damage per second = that × the triggered
+  row's per-use damage. `procDps` reads the hits per second while firing, `procSustainedDps` the sustained cycle's (M4), as before.
+- **The meter during the cooldown (the choice, proposed assumption).** The meter keeps filling while the status is on cooldown
+  (capped at 100%). The next trigger is the first hit at or after the cooldown's end that finds the meter full. That is the reading
+  `min(hits per second ÷ shots, 1 ÷ cooldown)` implies: when firing is fast enough the next trigger comes exactly at the cooldown's
+  end, so the rate is 1 ÷ cooldown. The lower reading (the meter starts to fill only after the cooldown ends) would give
+  1 ÷ (cooldown + refill time). The meter's own decay (M12) is not modelled, as for every build-up.
+- **Fight (M38).** A build-up with a cooldown triggers at discrete times, not as a rate over firing seconds (a build-up without one is
+  unchanged). With F = shots ÷ hits per second (seconds of firing to fill the meter) and the weapon's firing clock c(t) (the M38 magazine
+  timeline, paused during a channel lock, M49, so a reload or a lock fills nothing): the first trigger is at the first t with
+  c(t) = F; after a trigger at t_k the next is the first instant at or after e = max(t_k + spacing, the t with c(t) = c(t_k) + F)
+  at which the weapon is firing (a full meter needs a hit: when e falls in a reload or a lock the trigger waits for firing to resume).
+  spacing = max(cooldown, the triggered effect's duration) (A24). Only triggers before T count; each deals the triggered row's per-use
+  damage, a DoT or pulse cut by the ticks that land before T as a cast's are (M38) and, in a zone piece (M42), only inside it. The
+  cooldown is wall-clock seconds, the refill is firing time. Delivery is gun (M58). Example (synthetic hero, 9.5238 hits per second,
+  magazine 2.625 s, reload 2.35 s): 5 shots, a 2 s cooldown: triggers at 0.525, 2.525, 5.40, 7.40 s; a fifth would need the third
+  magazine (10.275 s), so four in 10 s. Tests: `packages/engine/test/ae9.test.ts`.
+- **Which cooldown.** The prop's own value (A6 upgrades, A14 scales). Ability cooldown reduction does **not** cut it unless the prop
+  carries a `cooldown` scale (as `AbilityCooldownBetweenCharge` does not, M53); item cooldown reduction never applies to an ability row.
+- **A `cooldown`-type scale on a damage input** (Card Trick's `CardResourceGenPctScale`: 68, T3 76, one scale of type `cooldown`,
+  coefficient −1). The engine's A14 branch multiplies the value built so far (base plus the additive scales: spirit, boons, weapon and
+  melee) by `1 − coef × cooldown% ÷ 100`, so with coefficient −1 and 30% ability cooldown reduction `68 × 1.3 = 88.4`; at 0% no step
+  is added. The other multiplicative scales (duration, range) multiply on top. Used as a factor of a `product` (M50) in `perHitPct`:
+  `CardResourceGenPctScale × CardResourcePerBulletHit × 0.01` = 2.72% at 0%, 3.536% at 30%. Note: the research (stage3-research 4.4)
+  reads the page's `100 − 10000 ÷ (100 + CDR)` percent as agreeing with this; the two differ for any CDR above 0 (at 30: +23.1% on the
+  page's expression, +30% from the data's scale; the page's CDR variable may be a different quantity). The engine's behaviour is unchanged.
+  The bound's treatment is in M40.1.
+
+## M60. Stacks per bullet hit (AE9, G16) (`fightDamage`; Haze's Fixation, Fixation page)
+`stacks.ramp.perHit` (a `ValueRef`) with an optional `headshotBonus`: a third way for a stack count to build (exactly one of
+`perSecond`, `secondsToMax`, `perHit`; `headshotBonus` only with `perHit`; ability conditions only). The count rises by `perHit` for every
+bullet that hits and by `headshotBonus` more on a headshot, up to `cap` (limited to the condition's `max`, as M38).
+- **Rate.** Stacks per second of firing = hits per second × (perHit + headshotBonus × the settings' headshot rate), the hits per
+  second the weapon row uses (rounds per second × the bullets that deal damage per shot: `hitOnceAcrossAllBullets` counts one, M4).
+- **Fight (M38).** The ramp averages as every ramp does (0 at the start, linear to the cap, `cap × (1 − t_max ÷ 2T)` once the cap is
+  reached), but **over firing time, not wall time**: the stacks change only with bullets, and the bullet damage they raise is dealt only
+  while firing, so the figure that multiplies the per-second damage is the average over the firing seconds. `averageRampStacks` is
+  evaluated with the window's firing seconds (the M38 magazine timeline with the locks of every channel ability cast, M49) in place of T
+  and the rate per firing second. A 4 s window on the synthetic hero holds 2.625 s of firing: 9.5238 × 2.625 ÷ 2 = 12.5 stacks, not the
+  wall-time 9.5238 × 4 ÷ 2 = 19.05. The locks are those of every channel ability cast; a fight that leaves a channel uncast fires a little more, so the average used is a little
+  lower than that fight's (a floor). Outside the fight (`computeBuild`, the weapon measure, the combo) the condition reads its default stack count, as every
+  stored ramp does; a count the build sets wins in the fight too.
+- **Not modelled:** stack decay (Fixation's stacks last 6 s or 11 s: the page does not say whether they refresh), whether stacks past the
+  cap keep producing a stack-count proc, and the stacks' own lifetime beyond the ramp (G16: the lower reading).
+- **Dataset check (no cycle).** A modifier gated by a per-hit ramp may not give `fire_rate_pct`, `clip_size_pct`, `clip_size_flat`,
+  `reload_time_pct`, `spirit_power` or `spirit_power_pct` (they move the hit rate the stacks are built from, directly or through a hero's
+  fire-rate scaling with spirit power, A8).
+Tests: `packages/engine/test/ae9.test.ts` (the cap reached mid-fight, the firing-time average, a 50% headshot rate, pellets, a count set
+by the build), schema `Dataset` cases.

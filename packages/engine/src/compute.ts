@@ -135,6 +135,19 @@ export type FightRole =
   | { kind: 'skip' }
   | { kind: 'rate'; magazineLimited: boolean }
   | {
+      /**
+       * M59: a build-up with a per-target cooldown: discrete triggers, the first when the meter fills (`shots` hits at `hps` per
+       * firing second), each later one no sooner than `cooldown` seconds (and the triggered effect's `duration`, A24) after the
+       * previous and a full refill. Each trigger deals `perFire` (the triggered row's per-use damage).
+       */
+      kind: 'trigger';
+      shots: number;
+      hps: number;
+      cooldown: number;
+      duration: number | null;
+      perFire: number;
+    }
+  | {
       kind: 'proc';
       /** Ability keys whose casts trigger the proc. */
       keys: string[];
@@ -153,6 +166,8 @@ export interface RampInfo {
   cap: number;
   perSecond?: number;
   secondsToMax?: number;
+  /** M60: stacks per second of FIRING (hits per second × (perHit + headshotBonus × headshot rate)); the fight averages it over firing time. */
+  perFiringSecond?: number;
   /** The build's conditions record gives this id a value: it wins over the ramp. */
   explicit: boolean;
 }
@@ -178,6 +193,8 @@ export interface FightMeta {
    * Empty in a fight's own re-evaluation (`CoreOpts.timedShares` given: the shares are the fight's).
    */
   timed: TimedInfo[];
+  /** M59: build-ups with a per-target cooldown (source id), with what the fight needs to space their triggers. */
+  buildUps: Map<string, { shots: number; hps: number; cooldown: number; duration: number | null; perFire: number }>;
   /** M57 / M58: ability-owned bullet-triggered rows gated by a timed condition: source id -> condition id. */
   timedRows: Map<string, string>;
 }
@@ -332,7 +349,7 @@ function conditionWarnings(dataset: Dataset, input: BuildInput): BuildWarning[] 
 
 export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: CoreOpts): CoreResult {
   const sh = opts.shared;
-  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map(), charges: new Map(), timed: [], timedRows: new Map() };
+  const meta: FightMeta = { weapon: null, roles: new Map(), ramps: [], zoneRows: new Set(), zoneConds: [], groundStaySeconds: 0, channels: new Map(), extraCastShares: new Map(), charges: new Map(), timed: [], timedRows: new Map(), buildUps: new Map() };
   let input: BuildInput;
   let tooMany = false;
   if (sh) input = { ...sh.input, abilities: opts.abilities ?? sh.input.abilities };
@@ -915,12 +932,27 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
           procIds.add(`${o.key}.${p.id}`);
           continue;
         }
+        // M59: a per-target cooldown (ability cooldown reduction applies only through a `cooldown` scale on its prop, A14)
+        let cooldown: number | null = null;
+        if (p.cooldown != null) {
+          const cr = resolveValue(o, p.cooldown, abilityCtx.get(o) ?? ctx);
+          if (cr.value > 0) {
+            cooldown = cr.value;
+            bu.assumptions = uniq([...bu.assumptions, ...cr.assumptions]);
+          }
+        }
         const rate = (hps: number) => {
           let r = hps / bu.shotsToTrigger!;
+          // M59: the trigger rate is at most 1 / cooldown (the meter keeps filling while the status is on cooldown)
+          if (cooldown !== null) r = Math.min(r, 1 / cooldown);
           // ASSUMPTION(A24): a triggered effect can't re-trigger while it is active: rate <= 1 / duration
           if (trig.durationSeconds !== null && trig.durationSeconds > 0) r = Math.min(r, 1 / trig.durationSeconds);
           return r;
         };
+        if (cooldown !== null) {
+          meta.buildUps.set(`${o.key}.${p.id}`, { shots: bu.shotsToTrigger, hps: hpsFiring, cooldown, duration: trig.durationSeconds, perFire: trig.perUse ?? 0 });
+          bu.trace = [...bu.trace, { label: `Per-target cooldown ${round4(cooldown)} s: triggers per second ≤ min(${round4(hpsFiring)} hits per second / ${bu.shotsToTrigger} shots, 1 / ${round4(cooldown)})`, op: 'set', operand: cooldown, result: rate(hpsFiring), sourceKey: o.key, citation: 'build_up', assumption: null }];
+        }
         bu.perSecond = rate(hpsFiring) * (trig.perUse ?? 0);
         bu.sustainedPerSecond = rate(hpsSustained) * (trig.perUse ?? 0);
         bu.assumptions = uniq([...bu.assumptions, 'A24']);
@@ -960,7 +992,9 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       const id = `${o.key}.${p.id}`;
       if (p.kind === 'build_up') {
         meta.roles.set(`${o.key}.${p.onTrigger}`, { kind: 'skip' });
-        meta.roles.set(id, { kind: 'rate', magazineLimited: false });
+        const bc = meta.buildUps.get(id);
+        // M59: a build-up with a cooldown triggers discretely; any other is a rate over firing seconds
+        meta.roles.set(id, bc !== undefined ? { kind: 'trigger', ...bc } : { kind: 'rate', magazineLimited: false });
       } else if (p.kind === 'on_hit_proc') {
         for (const nid of p.onTrigger ?? []) meta.roles.set(`${o.key}.${nid}`, { kind: 'skip' });
         if (p.trigger === 'bullet' || p.trigger === 'headshot') {
@@ -1009,6 +1043,10 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
       cap,
       ...(def.ramp.perSecond !== undefined ? { perSecond: resolveValue(owner, def.ramp.perSecond, ctx).value } : {}),
       ...(def.ramp.secondsToMax !== undefined ? { secondsToMax: resolveValue(owner, def.ramp.secondsToMax, ctx).value } : {}),
+      // M60: stacks per bullet hit: hits per second while firing × (perHit + headshotBonus × the settings' headshot rate)
+      ...(def.ramp.perHit !== undefined
+        ? { perFiringSecond: env.weaponHps * (resolveValue(owner, def.ramp.perHit, ctx).value + (def.ramp.headshotBonus !== undefined ? resolveValue(owner, def.ramp.headshotBonus, ctx).value : 0) * input.combat.headshotRate) }
+        : {}),
       explicit: input.conditions[id] !== undefined,
     });
   }

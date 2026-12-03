@@ -1,7 +1,7 @@
 import type { BuildInputDraft, BuildType, Dataset, DamageProfile, DamageSourceResult, FightResult } from '@dbm/schema';
 import { computeCore } from './compute.ts';
 import { wholeCharges } from './compute.ts';
-import type { Charges, CoreOpts, CoreResult, FightMeta } from './compute.ts';
+import type { Charges, CoreOpts, CoreResult, FightMeta, FightRole } from './compute.ts';
 import { deliveryOf } from './delivery.ts';
 import type { Delivery } from './delivery.ts';
 
@@ -134,6 +134,56 @@ type FireAt = (t: number) => number;
 function firingClock(w: NonNullable<FightMeta['weapon']>, locks: Mask): FireAt {
   if (locks === null || locks.length === 0) return (t) => fireSeconds(w, t);
   return (t) => fireSeconds(w, t - lengthIn(0, t, locks));
+}
+
+/**
+ * M59: the trigger times of a build-up with a per-target cooldown in [0, T), on the firing clock `fireAt`.
+ * The meter fills with the weapon's hits, so it needs F = shots ÷ hps seconds of firing after the previous trigger (the first: after
+ * the start); the cooldown (and, A24, the triggered effect's duration) is wall time. The meter keeps filling while the status is on
+ * cooldown, so the next trigger needs both: e = max(previous + spacing, the wall time the firing clock has run F more seconds).
+ * A trigger takes a hit: if the weapon is not firing at e (a reload, a channel lock: the clock is paused) it comes when firing
+ * resumes. Triggers at or after T do not count (as a cast at T does not, M38).
+ */
+function triggerTimes(role: Extract<FightRole, { kind: 'trigger' }>, seconds: number, fireAt: FireAt): number[] {
+  if (!(seconds > 0) || !(role.hps > 0) || !(role.cooldown > 0)) return [];
+  const fill = role.shots / role.hps;
+  const spacing = Math.max(role.cooldown, role.duration !== null && role.duration > 0 ? role.duration : 0);
+  const end = seconds - 1e-9 * spacing;
+  const TOL = 1e-12;
+  /** The smallest t in [0, T] where the firing clock has reached x (null: not by T). */
+  const reach = (x: number): number | null => {
+    if (!(fireAt(seconds) >= x - TOL)) return null;
+    let lo = 0;
+    let hi = seconds;
+    for (let i = 0; i < 100; i++) {
+      const mid = (lo + hi) / 2;
+      if (fireAt(mid) >= x - TOL) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  };
+  /** The first instant in [e, T] at which the weapon is firing (the clock moves past its value at e); null: none before T. */
+  const resume = (e: number): number | null => {
+    const x = fireAt(e);
+    if (!(fireAt(seconds) > x + TOL)) return null;
+    let lo = e;
+    let hi = seconds;
+    for (let i = 0; i < 100; i++) {
+      const mid = (lo + hi) / 2;
+      if (fireAt(mid) > x + TOL) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  };
+  const out: number[] = [];
+  let t = reach(fill);
+  while (t !== null && t < end && out.length < 10000) {
+    out.push(t);
+    const full = reach(fireAt(t) + fill);
+    if (full === null) break;
+    t = resume(Math.max(t + spacing, full));
+  }
+  return out;
 }
 
 /** M43: each counted source id's class; `ability` is a spirit row from the hero's own ability. */
@@ -299,6 +349,19 @@ function fromReport(core: CoreResult, seconds: number, profileOf: ProfileOf, cla
         d = Math.min(d, perUse * castTimes(period, seconds).length);
       }
       bySource[s.id] = mask === null || inWindows !== null ? d : d * fireShare; // M42: the share of firing seconds inside the mask
+    } else if (role.kind === 'trigger') {
+      // M59: discrete triggers on the firing clock, each dealing the triggered row's per-use damage (ticks past T cut as a cast's are)
+      let d = 0;
+      if (fireAt) {
+        const dur = role.duration !== null && role.duration > 0 ? role.duration : null;
+        for (const t of triggerTimes(role, seconds, fireAt)) {
+          let frac: number;
+          if (mask === null) frac = dur !== null ? Math.min(1, (seconds - t) / dur) : 1;
+          else frac = dur !== null ? lengthIn(t, Math.min(seconds, t + dur), mask) / dur : inMask(t, mask) ? 1 : 0;
+          d += role.perFire * frac;
+        }
+      }
+      bySource[s.id] = d;
     } else if (role.kind === 'proc') {
       const times = role.mode === 'cast' ? role.keys.flatMap(timesOf) : longestCooldownTimes(role.keys, abilityCooldown, comboTimesOf);
       const at = procFires(times, role.period);
@@ -381,7 +444,11 @@ export function fightWithCore(dataset: Dataset, input: BuildInputDraft, windowSe
   // M38: a stored ramp replaces the default stack count with its average over the window (a build's own value still wins)
   const ramps = core.meta.ramps.filter((r) => !r.explicit);
   if (ramps.length > 0) {
-    opts = { stackOverrides: new Map(ramps.map((r) => [r.id, averageRampStacks(seconds, r.cap, r)] as const)) };
+    // M60: a per-hit ramp builds with the bullets that hit, so its average runs over the firing seconds of the window (the weapon's
+    // magazine timeline with the channel locks of every channel ability cast, M49), not the wall seconds
+    let firing: number | null = null;
+    const firingSeconds = (): number => (firing ??= core.meta.weapon === null ? 0 : firingClock(core.meta.weapon, channelLocks(core, seconds, null))(seconds));
+    opts = { stackOverrides: new Map(ramps.map((r) => [r.id, r.perFiringSecond !== undefined ? averageRampStacks(firingSeconds(), r.cap, { perSecond: r.perFiringSecond }) : averageRampStacks(seconds, r.cap, r)] as const)) };
     core = computeCore(dataset, input, opts);
   }
   // M57: timed conditions. Each covers the merged windows [cast, cast + lasts) of its ability's cast times (M38, charges included, M53)

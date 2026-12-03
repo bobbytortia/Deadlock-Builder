@@ -557,6 +557,18 @@ any hero in today's dataset):
   table in the next paragraph; it applies to items and abilities alike, and is checked once the spirit power ceiling is known,
   for every modifier that counts under the settings and the reachable tiers). A modifier's condition is a toggle, stacks or context condition (or an ability slot), fixed by the settings
   as for an item (M40.2.1); the one build-dependent gate, `requires: 'spirit_damage'` (M20), counts as met;
+- **timed conditions (M57)** need no precondition of their own: D⁺ drops `lasts` from every ability condition, so a timed condition
+  is plainly on there (its share is at most 1, so the boosters' full-value ingredient is at least the engine's value × share,
+  for every stat whatever its sign: a penalty is dropped or fails as untimed, since value × share lies between the value and 0).
+  The Dataset check keeps the shapes that would escape that argument out of the data (a timed modifier that moves its own window
+  or carries a resist-ignore chance or an extra cast; a timed condition on anything but a modifier or a bullet-triggered row; a
+  channel row on an ability with a timed condition; a timed spirit power buff in a hero whose window or cooldown scales with
+  spirit power);
+- **ability-owned bullet-triggered rows (M58)** take the item-row envelopes, which read the chance and the proc's own cooldown as
+  item values: those two refs carry only spirit and power_increase scales at every tier (A16's inert types allowed), and the row
+  is not magazine-limited, not a page-chain rate, and has no %-of-hit amount (an ability row has no triggering hit); any failing
+  one gives +∞ with the reason `<ability>.<row>…` (`abilityBulletProblems`). Every other input is a damage input, held to the
+  rules above;
 - **M40.1 (e), every self or enemy stat a modifier can name.** *Fails (+∞) when the value can be below 0 over [0, SP̄]:*
   `fire_rate_pct`, `clip_size_pct`, `clip_size_flat` and `reload_time_pct` (the fight bound anchors the rate at `rpsLow`, the
   clip at `clipLow` and the reload at its base; a build that fires slower, holds less or reloads slower than the base is below
@@ -724,6 +736,18 @@ N = N0 + the node's `ability_charges` ceiling (a sum ingredient, M40.2; possibly
 ⌊N0 + x⌋ is non-decreasing in x) and the gap (no stat moves it, M40.1). Each tier's term uses that tier's own count, so the
 "highest reachable tier" is taken by the tier maximisation itself. The combo term of an ability is its per-use sum × ⌊N⌋;
 an extra cast (M31) still repeats one cast (the per-use sum alone).
+
+**Ability-owned bullet rows (M58).** An ability's bullet or headshot procs and build-ups (and the rows they fire) are not casts
+in any measure: the ability sums of M40.5 skip them (`castless`), including the largest triggering hit and the extra-cast per-use,
+as the engine does. Their value at tier t, read from the engine's D⁺ report of the uniform tier vector [t, t, t, t], is the
+item-row envelope of M40.6 (weapon), M40.8 (combo: the hit and its nested rows once) or M40.7 (fight: a rate row over firing
+seconds, weighted by `deliveryOf('ability', profile)` = gun), with the ability's tier as in M40.5: the row's value at each tier is
+added to that ability's weapon / combo / fight map and the tier sets maximise the sum exactly. The weapon measure therefore runs
+the tier variants (it ran with every ability locked before) for a hero with such a row. A timed gate (M57) is plainly on, so the
+envelope is the unwindowed one, at least the windowed real value: the fight counts firing seconds inside windows, which are at
+most all of them, and outside a fight the steady share is at most 1. The tangent bound (M40.10) has no model for these rows, so
+for such a hero the weapon measure takes the separable bound alone (`weaponRows` returns null): still valid, looser. Relevance
+keeps weapon items for the combo of such a hero (`heroHasBulletRow`).
 
 **M40.6 Weapon measure** (`weaponSustainedDps + procSustainedDps`). The weapon row is the engine's (M40.4). Per item:
 - bullet/headshot proc: r₀ × (main hit + nested per-use), r₀ = min(hits per second × c′, 1/cooldown) with c′ the chance (A11), or
@@ -1377,3 +1401,63 @@ value and multiplies the existing coefficient(s) of that scale type (none: nothi
 is then 65 + 65 = 130 with spirit 1.55 × 1.15 = 1.7825 (the card's "+65 Perfect Damage with improved Spirit scaling"); Puddle
 Punch T3 `Damage` is 20 + 20 − 40 = 0 with melee 0.6 × 0 = 0 (its T3 hit is heavy melee, `DamageHeavyMelee`). The optimiser's
 bound (M40.1) and the web's upgrade text read deltas through the same step. Test: `packages/engine/test/upgrades.test.ts`.
+
+## M57. Timed conditions: buffs and debuffs that last a set time after each cast (AE4, G1) (`stats`, `damage_amplification`, `damage_resistance`, `weapon_damage`)
+A toggle or stacks condition owned by an ability may carry `lasts`, a `ValueRef` in seconds (a duration scale reads ability
+duration %, A14). The effect it gates starts with a cast of the ability and lasts `lasts` seconds. It counts weighted by the
+share of time it is up, so a 6 s buff on a 24 s cooldown counts a quarter of its value. Two shares, no others:
+- **Steady share** (`computeBuild`, the stat panel, sustained figures, the weapon measure, the combo): min(1, `lasts` ÷ the
+  ability's resolved cooldown), 1 when the ability has no cooldown. The cooldown is the one the ability's rows use (A14, cooldown
+  reduction, M19's own stats for an ability with filtered modifiers); charges are ignored (a lower share, so a floor).
+- **Fight share** (`fightDamage`, so `measure` fight, M43, and lane damage): the covered seconds of the merged windows
+  [t, t + `lasts`) in [0, T) ÷ T, with t the ability's cast times of M38 (`castTimes`), charges included (M53). Overlapping windows
+  (back-to-back casts, a charged ability) count once; a window cut by the end of the fight counts what is inside; with no
+  cooldown there is one cast at t = 0.
+A modifier's value is multiplied by the share (and, for a stacks condition, by the stack count): the trace line reads
+`<ability>: <stat> × <share> of the time up (M57)`. A timed condition that is off contributes nothing, as any toggle. Time-averaging
+is exact for damage that is linear in the stat and an approximation otherwise (two buffs up together multiply, the average does
+not): the rows are `approximate` (proposed A168).
+**How the fight gets cast times and `lasts` before the stats are final.** They depend on the ability's cooldown, duration % and
+charges, and the Dataset check forbids a timed modifier on exactly those stats (`ability_cooldown_pct`, `ability_duration_pct`,
+`ability_charges`, `item_cooldown_pct`) and on spirit power in a hero whose window or cooldown scales with it. So a pre-pass
+resolves the stats with every timed modifier left out (per ability with its own filtered modifiers, M19), reads `lasts`, the
+cooldown and the charges from them exactly, and the main pass then multiplies. The pre-pass runs only for a build that has a timed
+modifier switched on (a build with none does no extra work), is cached with the other tier-variant work, and for a timed bullet
+row alone (no timed modifier) the main pass's own stats are the pre-pass. The fight does the same once more: the first
+evaluation's `meta.timed` (lasts, cooldown, charges) gives the windows, and the build is evaluated again with the fight shares
+(`CoreOpts.timedShares`), like M38's ramp averages and M42's zone pieces (it reuses their merging of intervals and their masks).
+**Bullet-triggered rows gated by a timed condition** (M58): outside a fight the row's per-second figure × the steady share; in a
+fight only the firing seconds that fall inside the windows (the M38 firing timeline, paused during channel locks, M49, so no
+firing second inside a lock counts) and, with zone pieces, inside the piece (M42). The row keeps its while-up figure in the fight's
+own evaluation, so nothing is weighted twice. In the **combo** a timed bullet proc adds its one hit unweighted, as any bullet proc
+(a hit is a count, not a rate; the bound's treatment is the same).
+**Lane mode (M41).** An ability's enemy-output debuff (`enemy_weapon_damage_pct`, `enemy_fire_rate_pct`) gated by a timed
+condition reaches `outputCut` already multiplied by its steady share (the modifier's value in `ownTargetMods`); M41's uptime
+(`itemTiming`) exists for item owners only, so an ability owner reads 1 and is weighted once. An untimed ability debuff stays at
+full value. A shred or amp crossing to a teammate is the source's steady-share value. Test: `timed-conditions.test.ts`.
+**Always-on only** treats a timed condition as any toggle or stacks default (off, 0): nothing it gates counts.
+**Not modelled:** the share of a timed buff with the stacks ramp (M38) is the product of the two averages; a timed condition's
+window does not shorten or lengthen with a refresh on hit.
+**Bound.** A timed condition counts as plainly on (M40.1, M40.2.1): share ≤ 1. Evidence: `packages/optimiser/test/timed-bound.test.ts`.
+Tests: `packages/engine/test/timed-conditions.test.ts` (steady share, fight share with one cast, two casts, overlapping windows,
+a charged ability, a window longer than the fight, stacks, lasts reading duration %, lane), schema `Dataset` cases, and
+`apps/web/src/test/timed-conditions-ui.test.tsx`.
+
+## M58. Bullet-triggered rows owned by abilities (AE4, G10, G11) (`items`, `build_up`)
+An ability's `on_hit_proc` with trigger `bullet` or `headshot`, or `build_up`, counts exactly as an item's does:
+- **Weapon measure** (`procDps`, `procSustainedDps`, M15): the same rate model (A11, A24, M37 refresh, M23 page chain on items); the
+  weapon's hits per second give the rate. The proc's own cooldown is not cut by item cooldown reduction (M18: an ability's is an
+  ability cooldown).
+- **Combo:** a proc adds its hit once and its nested rows once (M15, M26), not × charges (it is no cast); a build-up adds nothing;
+  the rows a bullet row fires (`onTrigger`, a build-up's triggered row) are never counted as casts, and an extra cast (M31)
+  does not repeat them. They are also never the "triggering ability hit" of an item's %-of-hit proc (M22, M25, M34, M36).
+- **Fight** (M38): a rate row over firing seconds (the M49 clock, so none inside a channel lock), as an item's; a timed gate
+  (M57) restricts it to the windows.
+- **Delivery (M43):** the class an item's bullet proc has, `gun`, whatever the damage type, so a Spirit build counts none of it
+  and a Gun build counts it (`deliveryOf('ability', profile)`).
+- **Tiers and conditions:** the row exists from its `minTier` and while its condition is on, as every ability row.
+- **Dataset check:** no `amountPctOfHit` on such a row (an ability row has no triggering hit). The bound's preconditions are in M40.1.
+- **Power Surge (G11)** fires once per burst: its chance is 1 ÷ the weapon's bullets per burst, a literal the curation pins
+  against the hero's weapon data.
+Tests: `packages/engine/test/ability-bullet-rows.test.ts` (the same rows owned by an ability and by an item give the same weapon,
+combo and fight figures, any / gun / spirit; windows, overlap, channel lock; tier gating; the extra cast).

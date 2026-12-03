@@ -64,11 +64,18 @@ export interface BoundPrep {
   dataset: Dataset;
   problem: Problem;
   hero: Dataset['heroes'][number];
-  /** D⁺ (M40.4): every item reduced to its damage rows (cost 0, stat modifiers removed, counted triggers relaxed). */
+  /** D⁺ (M40.4): every item reduced to its damage rows (cost 0, stat modifiers removed, counted triggers relaxed), and (M56) every ability stripped of its modifiers. */
   dsPlus: Dataset;
   ingredients: Ingr[];
   /** Ingredient contributions per item key (candidates and locks). */
   vec: Map<string, Array<[number, number]>>;
+  /**
+   * M56: what the hero's abilities give, per ingredient: for each ability the largest contribution over the tiers it can reach
+   * (0 when it is left locked), summed over the abilities. Added to x(P) at every node; it costs nothing.
+   */
+  abilityVec: Array<[number, number]>;
+  /** M40.2.2: the spirit power ceiling SP̄ at the root (items under the souls and slots, M56 abilities at their best reachable tiers). */
+  spiritCeiling: number;
   /** Per ingredient, the items with a positive contribution, by value per soul and by value (M40.3). */
   perIngr: Array<{ byRatio: Entry[]; byValue: Entry[] }>;
   /** Items whose damage rows (or extra casts) can count in this measure. */
@@ -277,6 +284,20 @@ function propAtTiers(owner: Item | Ability, key: string): Array<{ base: number; 
   return out;
 }
 
+/**
+ * M56: an ability as it reads at tier `t` (A6, the engine's `applyUpgradeDelta` for every prop), as an owner the item helpers
+ * (`resolveItem`, `condState`) can read: the props with the tier's upgrades applied, its conditions and its modifiers.
+ */
+function abilityAt(a: Ability, t: number): Item {
+  const keys = new Set([...Object.keys(a.props), ...a.upgrades.flatMap((u) => Object.keys(u.deltas))]);
+  const props: Record<string, unknown> = {};
+  for (const k of keys) {
+    const at = propAtTiers(a, k)[Math.min(t, a.upgrades.length)]!;
+    props[k] = { key: k, unit: 'flat', label: null, cardType: null, conditional: false, ...(a.props[k] ?? {}), value: { base: at.base, scales: at.scales } };
+  }
+  return { key: a.key, name: a.name, props, conditions: a.conditions, modifiers: a.modifiers } as unknown as Item;
+}
+
 const MULT_SCALES = new Set(['duration', 'range', 'radius', 'cooldown', 'charge_cooldown']);
 /** M54: scale types that read the hero's weapon and melee figures (L, H, B, weapon %), each non-decreasing in the boosters. */
 const WEAPON_SCALES = new Set(['melee', 'heavy_melee', 'weapon_damage_increase', 'weapon_power']);
@@ -284,6 +305,62 @@ const WEAPON_SCALES = new Set(['melee', 'heavy_melee', 'weapon_damage_increase',
 /** Profile kinds whose per-second damage cannot fall as their duration grows (M37's refreshing build-up reads it). */
 const steadyRow = (p: DamageProfile | undefined): boolean =>
   p !== undefined && ((p.kind === 'dot' && p.ramp === undefined) || p.kind === 'pulse' || (p.kind === 'percent_health' && !(p.of === 'current' && p.compounding === true)));
+
+/** Scale types the engine does not apply to a value (A16: category markers and types with no damage reading): they cannot move it. */
+const INERT_SCALES = new Set(['weapon_damage', 'healing', 'damage', 'parry_cd']);
+
+/** Every `{ prop }` in a value, condition or modifier, with its `negate` flag (M1). */
+function refsIn(v: unknown): Array<{ prop: string; negate: boolean }> {
+  const out: Array<{ prop: string; negate: boolean }> = [];
+  const walk = (x: unknown): void => {
+    if (x === null || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    const rec = x as Record<string, unknown>;
+    if (typeof rec.prop === 'string') out.push({ prop: rec.prop, negate: rec.negate === true });
+    Object.values(rec).forEach(walk);
+  };
+  walk(v);
+  return out;
+}
+
+/**
+ * M56, the M40.1 preconditions on ability modifiers (each returns the reason it fails, so the bound is +∞):
+ * - no extra-cast modifier (a row that D⁺ would lose with the modifiers) and no magazine-limited clip modifier (M35);
+ * - no product (M50) in a modifier or in a condition it reads;
+ * - a modifier's value (and a resist-ignore chance) is affine in spirit power and boons at every tier it can reach: a scale of
+ *   any other type (weapon, melee, duration, range, cooldown, charges) fails, and a spirit coefficient below 0 (after `negate`)
+ *   fails (the value would fall as spirit power rises);
+ * - a stacks condition's `max` and `ramp.cap` scale only with boons (the spirit power ceiling reads them); a context threshold
+ *   only with spirit power and boons (the engine reads it at zero spirit power).
+ * A scale type A16 leaves out cannot move a value, so it is allowed.
+ */
+function abilityModifierProblems(abilities: Array<Ability | undefined>, hasProduct: (v: unknown) => boolean): string[] {
+  const bad: string[] = [];
+  for (const a of abilities) {
+    if (!a) continue;
+    const scaleCheck = (ref: { prop: string; negate: boolean }, allowed: ReadonlySet<string>, what: string, spiritNonNeg: boolean): void => {
+      for (const { scales } of propAtTiers(a, ref.prop)) {
+        for (const sc of scales) {
+          if (sc.coef === 0 || INERT_SCALES.has(sc.type)) continue;
+          if (!allowed.has(sc.type)) bad.push(`${a.key}.${ref.prop}: ${what} scale ${sc.type}`);
+          else if (spiritNonNeg && sc.type === 'spirit' && (ref.negate ? -sc.coef : sc.coef) < 0) bad.push(`${a.key}.${ref.prop}: a modifier value falls as spirit power rises`);
+        }
+      }
+    };
+    for (const m of a.modifiers) {
+      if (m.extraCast === true) bad.push(`${a.key}: an extra cast modifier (${m.id}, M31) is a row that the optimistic pass would lose`);
+      if (m.magazineLimited === true) bad.push(`${a.key}: a magazine-limited clip modifier (M35, ${m.id}) is not covered by the fight envelope`);
+      if (hasProduct(m)) bad.push(`${a.key}: a product (M50) in an ability modifier (${m.id})`);
+      for (const r of refsIn([m.value, m.resistIgnoreChance])) scaleCheck(r, new Set(['spirit', 'power_increase']), 'modifier', true);
+      const def = m.condition === null ? undefined : a.conditions.find((c) => c.id === m.condition);
+      if (!def) continue;
+      if (hasProduct(def)) bad.push(`${a.key}: a product (M50) in an ability condition (${def.id})`);
+      if (def.kind === 'stacks') for (const r of refsIn([def.max, def.ramp?.cap])) scaleCheck(r, new Set(['power_increase']), 'stack cap', false);
+      if (def.kind === 'context') for (const r of refsIn(def.threshold)) scaleCheck(r, new Set(['spirit', 'power_increase']), 'condition', false);
+    }
+  }
+  return bad;
+}
 
 function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ability | undefined>, items: Item[], boons: number): string[] {
   const bad: string[] = [];
@@ -379,12 +456,13 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
   }
   // M54: H carries the hero's heavy melee spirit scaling (A8); with a negative one more spirit power would lower a heavy-melee-scaled row
   if (readsHeavy && ss.heavyMelee < 0) bad.push('hero spirit scaling heavyMelee is negative and a damage input reads heavy melee (M54)');
-  // M40.5: ability rows depend only on their own tier when abilities carry no stat modifiers (none do today)
-  for (const a of abilities) if (a && a.modifiers.length > 0) bad.push(`${a.key}: ability modifiers would make one ability's tier change another's rows`);
   // M50: a product anywhere in an item modifier or condition (a value, a threshold, a stack cap) is not affine in spirit power,
   // which the item terms assume (M40.1); the Dataset check rejects it in data, the bound fails on it too
   const hasProduct = (v: unknown): boolean =>
     v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
+  // M56 (M40.1): an ability's modifiers become ingredients at the best reachable tier; the preconditions below make each one an
+  // item-like ingredient (a value affine in spirit power and boons, a condition fixed by the settings, no row)
+  bad.push(...abilityModifierProblems(abilities, hasProduct));
   for (const it of items) {
     for (const m of it.modifiers) if (hasProduct(m)) bad.push(`${it.key}: a product (M50) in an item modifier (${m.id})`);
     for (const c of it.conditions) if (hasProduct(c)) bad.push(`${it.key}: a product (M50) in an item condition (${c.id})`);
@@ -458,8 +536,32 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     if (lp > 0) pctE.push({ key: it.key, v: lp, c: it.cost });
   }
   const lpAll = (es: Entry[]): number => lpKnapsack([...es].sort((a, b) => b.v / b.c - a.v / a.c), [...es].sort((a, b) => b.v - a.v), () => true, req.souls, problem.slots);
-  const flatAll = hero.perBoon.spiritPower * problem.boons + lpAll(flatE) + investmentBonus(dataset.investment.spirit, Math.min(req.souls, spiritSpend));
-  const spHi = Math.max(0, flatAll * Math.exp(lpAll(pctE)));
+  // M56: what the abilities give is a constant per ability, its largest over the tiers it can reach (a modifier below its tier, or
+  // an ability left locked, gives 0); conditions are not looked at (a superset), values are at zero spirit power (M2)
+  const affordable: Tier[][] = [0, 1, 2, 3].map((i) => [...new Set(problem.tierSets.map((s) => s[i]).filter((t): t is Tier => t !== 'locked' && t !== undefined))].sort());
+  let abilityFlat = 0;
+  let abilityLn = 0;
+  abilities.forEach((a, i) => {
+    if (!a) return;
+    let bestF = 0;
+    let bestL = 0;
+    for (const t of affordable[i]!) {
+      const view = abilityAt(a, t);
+      let f = 0;
+      let l = 0;
+      for (const m of a.modifiers) {
+        if (m.target !== 'self' || m.extraCast === true || m.minTier > t) continue;
+        if (m.stat === 'spirit_power') f += Math.max(0, resolveItem(view, m.value, 0, problem.boons)) * stackCeil(view, m);
+        else if (m.stat === 'spirit_power_pct') l += Math.log(1 + (Math.max(0, resolveItem(view, m.value, 0, problem.boons)) * stackCeil(view, m)) / 100);
+      }
+      bestF = Math.max(bestF, f);
+      bestL = Math.max(bestL, l);
+    }
+    abilityFlat += bestF;
+    abilityLn += bestL;
+  });
+  const flatAll = hero.perBoon.spiritPower * problem.boons + lpAll(flatE) + abilityFlat + investmentBonus(dataset.investment.spirit, Math.min(req.souls, spiritSpend));
+  const spHi = Math.max(0, flatAll * Math.exp(lpAll(pctE) + abilityLn));
 
   function stackCeil(it: Item, m: Modifier): number {
     if (m.condition === null) return 1;
@@ -485,15 +587,14 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
   };
   const slotDefs = new Map<string, ConditionDef>();
   const vec = new Map<string, Array<[number, number]>>();
-  for (const it of pool) {
-    const acc = new Map<number, number>();
-    const add = (i: number, v: number): void => {
-      if (v > 0 && Number.isFinite(v)) acc.set(i, (acc.get(i) ?? 0) + v);
-    };
-    add(idx({ kind: 'spend', stat: 'max_health', target: 'self', scope: 'all', appliesTo: undefined, slot: it.slot }), it.cost);
-    for (const m of it.modifiers) {
+  /**
+   * M40.2 for one owner: each modifier that counts under the settings adds its contribution to its ingredient. An item reads at
+   * tier 0 (`minTier` > 0 never counts); an ability (M56) is read at one tier with its props as that tier's upgrades leave them.
+   */
+  const contribute = (it: Item, mods: Modifier[], tier: number, add: (i: number, v: number) => void): void => {
+    for (const m of mods) {
       if (m.extraCast === true) continue; // a row (M31), not a stat
-      if (m.minTier > 0) continue;
+      if (m.minTier > tier) continue;
       if (m.requires === 'headshots' && !(req.settings.combat.headshotRate > 0)) continue; // M20: fixed by the settings
       // M20 `spirit_damage` depends on the build: counted as on (optimistic)
       let mult = 1;
@@ -527,8 +628,31 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
       if (LOG_STATS.has(m.stat)) add(idx({ kind: 'log', stat: m.stat, target: m.target, scope: enemy ? m.scope : 'all', appliesTo }), Math.log(1 + v / 100));
       else add(idx({ kind: 'sum', stat: m.stat, target: m.target, scope: enemy ? m.scope : 'all', appliesTo }), v);
     }
+  };
+  for (const it of pool) {
+    const acc = new Map<number, number>();
+    const add = (i: number, v: number): void => {
+      if (v > 0 && Number.isFinite(v)) acc.set(i, (acc.get(i) ?? 0) + v);
+    };
+    add(idx({ kind: 'spend', stat: 'max_health', target: 'self', scope: 'all', appliesTo: undefined, slot: it.slot }), it.cost);
+    contribute(it, it.modifiers, 0, add);
     vec.set(it.key, [...acc.entries()]);
   }
+  // M56: per ability and ingredient, the largest contribution over the tiers the ability can reach (the sum over its own
+  // modifiers at that tier), then summed over the abilities: ≥ the contribution of every valid tier set, ingredient by ingredient
+  const abilityAcc = new Map<number, number>();
+  abilities.forEach((a, i) => {
+    if (!a || a.modifiers.length === 0) return;
+    const best = new Map<number, number>();
+    for (const t of affordable[i]!) {
+      const acc = new Map<number, number>();
+      contribute(abilityAt(a, t), a.modifiers, t, (j, v) => {
+        if (v > 0 && Number.isFinite(v)) acc.set(j, (acc.get(j) ?? 0) + v);
+      });
+      for (const [j, v] of acc) if (v > (best.get(j) ?? 0)) best.set(j, v);
+    }
+    for (const [j, v] of best) abilityAcc.set(j, (abilityAcc.get(j) ?? 0) + v);
+  });
   const costOf = new Map(pool.map((i) => [i.key, i.cost] as const));
   const slotOf = new Map(pool.map((i) => [i.key, i.slot as ItemSlot] as const));
   const perIngr = ingredients.map(() => ({ byRatio: [] as Entry[], byValue: [] as Entry[] }));
@@ -558,9 +682,15 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     for (const it of pool) for (const c of it.conditions) {
       if (c.kind === 'stacks' && c.ramp !== undefined && conditions[c.id] === undefined) conditions[c.id] = Math.min(hiOf(it, c.ramp.cap, problem.boons, spHi), hiOf(it, c.max, problem.boons, spHi));
     }
+    // M56: an ability's stored ramp the same way, at the largest value over the tiers it can reach
+    abilities.forEach((a, i) => {
+      if (a) for (const c of a.conditions) {
+        if (c.kind !== 'stacks' || c.ramp === undefined || conditions[c.id] !== undefined) continue;
+        conditions[c.id] = Math.max(0, ...affordable[i]!.map((t) => { const v = abilityAt(a, t); return Math.min(hiOf(v, c.ramp!.cap, problem.boons, spHi), hiOf(v, c.max, problem.boons, spHi)); }));
+      }
+    });
   }
 
-  const affordable: Tier[][] = [0, 1, 2, 3].map((i) => [...new Set(problem.tierSets.map((s) => s[i]).filter((t): t is Tier => t !== 'locked' && t !== undefined))].sort());
   const tiersUsed = [...new Set(affordable.flat())].sort();
   const variants: Abilities[] = kind === 'weapon' ? [['locked', 'locked', 'locked', 'locked']] : tiersUsed.map((t) => [t, t, t, t] as Abilities);
   if (variants.length === 0) variants.push(['locked', 'locked', 'locked', 'locked']);
@@ -575,9 +705,12 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     dataset,
     problem,
     hero,
-    dsPlus: { ...dataset, items: dataset.items.map(rowsOnly) },
+    // M56: D⁺ runs with every ability's modifiers removed (the boosters carry them: `abilityVec`)
+    dsPlus: { ...dataset, items: dataset.items.map(rowsOnly), abilities: dataset.abilities.map((a) => (a.modifiers.length === 0 ? a : { ...a, modifiers: [] })) },
     ingredients,
     vec,
+    abilityVec: [...abilityAcc.entries()],
+    spiritCeiling: spHi,
     perIngr,
     rowItems,
     slotDefs: [...slotDefs.values()],
@@ -911,6 +1044,7 @@ export function boundWith(prep: BoundPrep, P: string[], R: string[], cutoff = -I
   const room = roomFor(prep, P, Rset, B, K);
   if (!roomFeasible(room)) return -Infinity;
   const X = prep.ingredients.map(() => 0);
+  for (const [i, v] of prep.abilityVec) X[i]! += v; // M56: what the abilities give, at their best reachable tiers
   for (const k of P) for (const [i, v] of prep.vec.get(k) ?? []) X[i]! += v;
   const member = (k: string): boolean => Rset.has(k);
   prep.perIngr.forEach((g, i) => {
@@ -1851,6 +1985,7 @@ const FW_STEPS = 8;
 export function tangentBound(prep: BoundPrep, rows: LogRow[], P: string[], R: string[], B: number, K: number, ceil?: Float64Array): number {
   const n = prep.ingredients.length;
   const xP = new Float64Array(n);
+  for (const [i, v] of prep.abilityVec) xP[i]! += v; // M56
   for (const k of P) for (const [i, v] of prep.vec.get(k) ?? []) xP[i]! += v;
   const Pset = new Set(P);
   const room0 = roomFor(prep, P, R, B, K);

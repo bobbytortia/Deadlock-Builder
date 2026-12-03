@@ -12,7 +12,7 @@ import type { Ability, ConditionDef, Dataset, DamageProfile, Prop } from '@dbm/s
 
 export const FORMS_HERO = 'hero_inferno';
 
-const prop = (key: string, base: number, spirit = 0): Prop => ({
+export const prop = (key: string, base: number, spirit = 0): Prop => ({
   key, unit: 'flat', label: null, cardType: null, conditional: false,
   value: { base, scales: spirit === 0 ? [] : [{ type: 'spirit', coef: spirit, multiply: false }] },
 });
@@ -198,6 +198,70 @@ export function withWeaponScales(ds: Dataset): Dataset {
     a.props = { ...a.props, Blast: sprop('Blast', 60, [{ type: 'weapon_damage_increase', coef: 0.7 }]), Shot: sprop('Shot', 5, [{ type: 'weapon_power', coef: 50 }]) };
     a.upgrades[1]!.deltas.Shot = { op: 'add', value: 0, scales: [{ type: 'weapon_power', coef: 30, multiply: false }] };
     a.damage = [shot('blast', 'Blast', 'bullet'), shot('shot', 'Shot', 'spirit')];
+  });
+  return out;
+}
+
+/**
+ * Ability pass Stage 3, Task 2 (M56): a copy of the dataset where Infernus's four abilities carry stat modifiers, for the M40
+ * bound tests. Synthetic props, chosen so each kind of modifier, each gate and each combination rule matters:
+ * - Incendiary Projectile (slot 1): self weapon damage % `BuffWeapon` (12, +8 at T2) behind the toggle `buffed` (default on); self
+ *   fire rate % `FireRate` (4 per stack) from T1, behind the stacks condition `stacks` (max 5, default 2).
+ * - Flame Dash (slot 2): enemy spirit resist shred `ShredPct` (8 + 0.05 per spirit power, +4 at T1) behind the toggle `shred_on`
+ *   (default on); a self spirit amp `AmpPct` (10) from T2, which the engine ignores (a self amp does nothing).
+ * - Afterburn (slot 3): ability cooldown % `CdrPct` (12) from T1; flat spirit power `FlatSp` (15, +10 at T3).
+ * - Fire Bomb (slot 4): spirit power % `PctSp` (6) from T3; an enemy additive amp `AmpAdd` (8) from T2 while the target is at or
+ *   below 60% health (context).
+ * Pocket's abilities have no rows to speak of, so Infernus (four spirit rows) is the hero.
+ */
+export const MODS_HERO = 'hero_inferno';
+const modOf = (id: string, stat: string, target: 'self' | 'enemy', ref: Record<string, unknown>, condition: string | null, minTier: number, scope = 'all'): Record<string, unknown> => ({
+  id, stat, target, value: ref, scope, condition, minTier, citation: null, assumptions: [], approximate: false,
+});
+export const MOD_IDS = {
+  buffed: 'ability.ability_incendiary_projectile.buffed',
+  stacks: 'ability.ability_incendiary_projectile.stacks',
+  shredOn: 'ability.ability_flame_dash.shred_on',
+  weak: 'ability.ability_fire_bomb.weak',
+};
+
+export function withAbilityModifiers(ds: Dataset): Dataset {
+  let out = mapAbility(ds, 'ability_incendiary_projectile', (a) => {
+    a.props = { ...a.props, BuffWeapon: prop('BuffWeapon', 12), FireRate: prop('FireRate', 4) };
+    a.upgrades[1]!.deltas.BuffWeapon = { op: 'add', value: 8, scales: [] };
+    a.conditions = [
+      { kind: 'toggle', id: MOD_IDS.buffed, label: 'Buffed', default: true } as ConditionDef,
+      { kind: 'stacks', id: MOD_IDS.stacks, label: 'Stacks', max: { const: 5 }, default: 2 } as ConditionDef,
+    ];
+    a.modifiers = [
+      modOf('buff_weapon', 'weapon_damage_pct', 'self', { prop: 'BuffWeapon' }, MOD_IDS.buffed, 0),
+      modOf('fire_rate', 'fire_rate_pct', 'self', { prop: 'FireRate' }, MOD_IDS.stacks, 1),
+    ] as Ability['modifiers'];
+  });
+  out = mapAbility(out, 'ability_flame_dash', (a) => {
+    a.props = { ...a.props, ShredPct: prop('ShredPct', 8, 0.05), AmpPct: prop('AmpPct', 10) };
+    a.upgrades[0]!.deltas.ShredPct = { op: 'add', value: 4, scales: [] };
+    a.conditions = [{ kind: 'toggle', id: MOD_IDS.shredOn, label: 'Shred on', default: true } as ConditionDef];
+    a.modifiers = [
+      modOf('shred', 'spirit_resist_shred', 'enemy', { prop: 'ShredPct' }, MOD_IDS.shredOn, 0, 'spirit'),
+      modOf('self_amp', 'amp_multiplicative', 'self', { prop: 'AmpPct' }, null, 2),
+    ] as Ability['modifiers'];
+  });
+  out = mapAbility(out, 'ability_afterburn', (a) => {
+    a.props = { ...a.props, CdrPct: prop('CdrPct', 12), FlatSp: prop('FlatSp', 15) };
+    a.upgrades[2]!.deltas.FlatSp = { op: 'add', value: 10, scales: [] };
+    a.modifiers = [
+      modOf('cdr', 'ability_cooldown_pct', 'self', { prop: 'CdrPct' }, null, 1),
+      modOf('flat_sp', 'spirit_power', 'self', { prop: 'FlatSp' }, null, 0),
+    ] as Ability['modifiers'];
+  });
+  out = mapAbility(out, 'ability_fire_bomb', (a) => {
+    a.props = { ...a.props, PctSp: prop('PctSp', 6), AmpAdd: prop('AmpAdd', 8) };
+    a.conditions = [{ kind: 'context', id: MOD_IDS.weak, label: 'Target at or below 60% health', source: 'targetHealthPct', op: 'lte', threshold: { const: 60 } } as ConditionDef];
+    a.modifiers = [
+      modOf('pct_sp', 'spirit_power_pct', 'self', { prop: 'PctSp' }, null, 3),
+      modOf('amp_add', 'amp_additive', 'enemy', { prop: 'AmpAdd' }, MOD_IDS.weak, 2),
+    ] as Ability['modifiers'];
   });
   return out;
 }

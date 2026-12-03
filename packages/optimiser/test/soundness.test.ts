@@ -4,12 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { computeBuild, effectiveHp, fightDamage } from '@dbm/engine';
-import type { DamageProfile, Dataset, MeasureSpec } from '@dbm/schema';
+import type { Ability, DamageProfile, Dataset, MeasureSpec } from '@dbm/schema';
 import { Dataset as DatasetSchema } from '@dbm/schema';
 import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, optimise, pageChainRateCeil, phase2, prepareBound, relevanceContext, relevantStats, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem, Scored } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
-import { CHARGES_HERO, FORMS_HERO, MISSING_HERO, SCALES_HERO, mapAbility, withAbilityForms, withChargedForms, withMissingHealthHit, withoutCharges, withUnstackedCharges, withWeaponScales } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, MISSING_HERO, MODS_HERO, MOD_IDS, SCALES_HERO, mapAbility, prop, withAbilityForms, withChargedForms, withMissingHealthHit, withoutCharges, withAbilityModifiers, withUnstackedCharges, withWeaponScales } from './abilityForms.ts';
 
 const ds = loadDataset();
 const NONE: Scored['abilities'] = ['locked', 'locked', 'locked', 'locked'];
@@ -58,6 +58,7 @@ function tangentOnly(p: Problem, partial: string[], data: Dataset = ds): number 
   const K = p.slots - partial.length;
   const R = compatible(p, partial).filter((k) => p.byKey[k]!.cost <= B);
   const X = new Float64Array(prep.ingredients.length);
+  for (const [i, v] of prep.abilityVec) X[i]! += v; // M56
   for (const k of partial) for (const [i, v] of prep.vec.get(k) ?? []) X[i]! += v;
   prep.perIngr.forEach((g, i) => { X[i]! += lpKnapsack(g.byRatio, g.byValue, (k) => R.includes(k), B, K); });
   const rows = weaponRows(prep, X);
@@ -656,6 +657,235 @@ describe('M54: weapon and melee scales on ability values (the weapon and melee b
     it('a hero heavy melee spirit scaling below 0 when a row reads heavy_melee', () => {
       const d = { ...data, heroes: data.heroes.map((h) => (h.key === SCALES_HERO ? { ...h, spiritScaling: { ...h.spiritScaling, heavyMelee: -0.1 } } : h)) } as Dataset;
       fails(d, 'heavyMelee');
+    });
+  });
+});
+
+describe('M56: ability modifiers (self buffs and enemy debuffs from abilities, valued at the best reachable tier)', () => {
+  const data = withAbilityModifiers(ds);
+  const FIRE_RATE = 'upgrade_rapid_rounds';
+  const POOL = ['upgrade_improved_spirit', MYSTIC_VULN, CDR, HV_MAG, BOUNDLESS, FIRE_RATE];
+  const specs: Array<[string, MeasureSpec]> = [
+    ['weapon', { kind: 'weapon' }],
+    ['combo', { kind: 'combo' }],
+    ['fight 10 s, any', { kind: 'fight', windowSeconds: 10 }],
+    ['fight 20 s, spirit', { kind: 'fight', windowSeconds: 20, damage: 'spirit' }],
+    ['fight 10 s, gun', { kind: 'fight', windowSeconds: 10, damage: 'gun' }],
+  ];
+  const states: Array<[string, Record<string, boolean | number>, number]> = [
+    ['defaults (buff on, 2 stacks, shred on), full health', {}, 100],
+    ['buff off, 5 stacks, shred off, target at 50%', { [MOD_IDS.buffed]: false, [MOD_IDS.stacks]: 5, [MOD_IDS.shredOn]: false }, 50],
+    ['0 stacks, target at 50%', { [MOD_IDS.stacks]: 0 }, 50],
+  ];
+  const at = (conditions: Record<string, boolean | number>, health: number): OptimiseRequest['settings'] => ({
+    ...SETTINGS, conditions, target: { ...SETTINGS.target, currentHealthPct: health, spiritResistPct: 20, bulletResistPct: 10 },
+  });
+  const problemFor = (d: Dataset, spec: MeasureSpec, souls: number, settings: OptimiseRequest['settings'], hero = MODS_HERO): Problem => {
+    const p0 = buildProblem(d, req({ heroKey: hero, souls, measure: spec, settings }));
+    if ('status' in p0) throw new Error(p0.reason);
+    return { ...p0, candidates: p0.candidates.filter((c) => POOL.includes(c.key)) };
+  };
+  /** Every feasible item set's exact value (exhaustive tiers, then minEhp), by sorted item list. */
+  const scores = (d: Dataset, p: Problem): Array<{ items: string[]; v: number }> => {
+    const out: Array<{ items: string[]; v: number }> = [];
+    const lockedKeys = p.locked.map((c) => c.key);
+    for (let mask = 0; mask < 1 << p.candidates.length; mask++) {
+      const items = [...lockedKeys, ...p.candidates.filter((_, i) => (mask >> i) & 1).map((c) => c.key)];
+      if (!isSearchFeasible(p, items)) continue;
+      const { abilities, value } = bestTiers(d, p, items, 'exhaustive');
+      const ehp = effectiveHp(d, toInput(p, items, abilities), p.req.bulletShare).ehp;
+      if (isSearchFeasible(p, items, ehp)) out.push({ items, v: value });
+    }
+    return out;
+  };
+
+  it('the synthetic dataset is valid data, and the modifiers change the numbers (so the checks below test them)', () => {
+    expect(() => DatasetSchema.parse(data)).not.toThrow();
+    const p = problemFor(data, { kind: 'combo' }, 9000, at({}, 100));
+    const input = toInput(p, ['upgrade_improved_spirit'], [3, 3, 3, 3]);
+    const plain = computeBuild(ds, input);
+    const mod = computeBuild(data, input);
+    expect(mod.stats.weapon_damage_pct.value).toBeCloseTo(plain.stats.weapon_damage_pct.value + 20, 9); // 12 + 8 at T2
+    expect(mod.stats.fire_rate_pct.value).toBeCloseTo(plain.stats.fire_rate_pct.value + 8, 9); // 4 per stack × 2 stacks
+    expect(mod.stats.spirit_power.value).toBeGreaterThan(plain.stats.spirit_power.value); // flat 25, then 6% (T3)
+    expect(mod.summary.weaponSustainedDps).toBeGreaterThan(plain.summary.weaponSustainedDps);
+    expect(mod.summary.fullComboDamage).toBeGreaterThan(plain.summary.fullComboDamage);
+    // the stat line names the ability as its source
+    expect(mod.stats.weapon_damage_pct.trace.some((t) => t.sourceKey === 'ability_incendiary_projectile')).toBe(true);
+    // a locked ability gives nothing; below its tier a modifier gives nothing (self amp from T2 is inert in any case)
+    const locked = computeBuild(data, toInput(p, ['upgrade_improved_spirit'], ['locked', 'locked', 'locked', 'locked']));
+    expect(locked.stats.weapon_damage_pct.value).toBeCloseTo(plain.stats.weapon_damage_pct.value - 0, 9);
+    const t0 = computeBuild(data, toInput(p, [], [0, 0, 0, 0]));
+    expect(t0.stats.fire_rate_pct.value).toBe(0); // fire rate is from T1
+    expect(t0.stats.weapon_damage_pct.value).toBe(12);
+  });
+
+  it('the ingredient vector takes the best tier each ability can reach, summed over the abilities (Lane: no tier 3; Early: tier 3)', () => {
+    const sumOf = (prep: ReturnType<typeof prepareBound>, stat: string, kind = 'sum'): number => {
+      const i = prep.ingredients.findIndex((g) => g.kind === kind && g.stat === stat && g.target === (stat.includes('shred') || stat === 'amp_additive' ? 'enemy' : 'self'));
+      return prep.abilityVec.filter(([j]) => j === i).reduce((a, [, v]) => a + v, 0);
+    };
+    const lane = prepareBound(data, problemFor(data, { kind: 'combo' }, 3000, at({}, 50)));
+    const early = prepareBound(data, problemFor(data, { kind: 'combo' }, 9000, at({}, 50)));
+    expect(lane.reasons).toEqual([]);
+    expect(sumOf(lane, 'spirit_power')).toBeCloseTo(15, 9); // the +10 is tier 3 (8 points), Lane has 3
+    expect(sumOf(early, 'spirit_power')).toBeCloseTo(25, 9);
+    expect(sumOf(lane, 'weapon_damage_pct')).toBeCloseTo(20, 9); // 12, +8 at T2 (3 points: 1 + 2)
+    expect(sumOf(lane, 'fire_rate_pct')).toBeCloseTo(8, 9); // 4 × 2 stacks
+    expect(sumOf(lane, 'ability_cooldown_pct')).toBeCloseTo(12, 9);
+    expect(sumOf(lane, 'spirit_power_pct', 'log')).toBe(0); // from tier 3
+    expect(sumOf(early, 'spirit_power_pct', 'log')).toBeCloseTo(Math.log(1.06), 9);
+    expect(sumOf(lane, 'amp_additive')).toBeCloseTo(8, 9); // the target is at 50% (the context is on); T2 costs 1 + 2 = 3 points: Lane reaches it
+  });
+
+  it('the spirit power ceiling includes what the abilities give (flat 25 at tier 3, then 6%), and is at least every real build', { timeout: 300_000 }, () => {
+    const p = problemFor(data, { kind: 'combo' }, 9000, at({}, 100));
+    const empty: Problem = { ...p, candidates: [] };
+    const prep = prepareBound(data, empty);
+    const hero = data.heroes.find((h) => h.key === MODS_HERO)!;
+    expect(prep.spiritCeiling).toBeCloseTo((hero.perBoon.spiritPower * p.boons + 25) * 1.06, 9);
+    // the real maximum over the tier sets, with every spirit item, is below the ceiling of the problem that owns them
+    const full = prepareBound(data, p);
+    let real = 0;
+    for (const abilities of p.tierSets) for (const items of [[], POOL]) real = Math.max(real, computeBuild(data, toInput(p, items.slice(0, 3), abilities)).stats.spirit_power.value);
+    expect(full.spiritCeiling).toBeGreaterThanOrEqual(real);
+    expect(real).toBeGreaterThan(0);
+  });
+
+  for (const [label, spec] of specs) {
+    it(`bound >= brute force, ${label}: Lane and Early, ability toggles, stacks and target health varied`, { timeout: 600_000 }, () => {
+      for (const souls of [3000, 9000]) {
+        for (const [state, conditions, health] of states) {
+          const p = problemFor(data, spec, souls, at(conditions, health));
+          expect(p.candidates.length).toBeGreaterThanOrEqual(4);
+          const prep = prepareBound(data, p);
+          expect(prep.reasons).toEqual([]);
+          const all = scores(data, p);
+          for (const partial of [[], ['upgrade_improved_spirit'], [FIRE_RATE], [CDR, MYSTIC_VULN]]) {
+            if (!partial.every((k) => p.candidates.some((c) => c.key === k))) continue;
+            const truth = all.filter((e) => partial.every((k) => e.items.includes(k))).reduce((a, e) => Math.max(a, e.v), -Infinity);
+            if (truth === -Infinity) continue;
+            const ub = boundWith(prep, partial, compatible(p, partial));
+            expect(Number.isFinite(ub), `${souls} ${state}: a finite bound`).toBe(true);
+            atLeast(ub, truth);
+          }
+        }
+      }
+    });
+  }
+
+  it('the per-node cooldown check includes the cooldown reduction the abilities give (a 100% reduction leaves no finite bound at the node)', () => {
+    const d = mapAbility(data, 'ability_afterburn', (a) => { a.props.CdrPct = { ...a.props.CdrPct!, value: { base: 100, scales: [] } }; });
+    const p = problemFor(d, { kind: 'combo' }, 9000, at({}, 100));
+    const prep = prepareBound(d, p);
+    expect(prep.ok).toBe(true); // the data preconditions hold; it is the node's ceilings that reach 100%
+    expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
+    // with the ordinary 12% the same node has a finite bound
+    const q = problemFor(data, { kind: 'combo' }, 9000, at({}, 100));
+    expect(Number.isFinite(boundWith(prepareBound(data, q), [], compatible(q, [])))).toBe(true);
+  });
+
+  it('the weapon measure and the tangent bound alone: >= brute force with the ability modifiers in', { timeout: 300_000 }, () => {
+    for (const souls of [3000, 9000]) {
+      const p = problemFor(data, { kind: 'weapon' }, souls, at({}, 100));
+      const prep = prepareBound(data, p);
+      const all = scores(data, p);
+      for (const partial of [[], [FIRE_RATE]]) {
+        const truth = all.filter((e) => partial.every((k) => e.items.includes(k))).reduce((a, e) => Math.max(a, e.v), -Infinity);
+        const B = p.req.souls - partial.reduce((a, k) => a + p.byKey[k]!.cost, 0);
+        const K = p.slots - partial.length;
+        const R = compatible(p, partial).filter((k) => p.byKey[k]!.cost <= B);
+        const X = new Float64Array(prep.ingredients.length);
+        for (const [i, v] of prep.abilityVec) X[i]! += v;
+        for (const k of partial) for (const [i, v] of prep.vec.get(k) ?? []) X[i]! += v;
+        prep.perIngr.forEach((g, i) => { X[i]! += lpKnapsack(g.byRatio, g.byValue, (k) => R.includes(k), B, K); });
+        const rows = weaponRows(prep, X);
+        expect(rows).not.toBeNull();
+        atLeast(tangentBound(prep, rows!, partial, R, B, K, X), truth);
+      }
+    }
+  });
+
+  it('phase 2 proves the optimum with ability modifiers in the data (no node is wrongly pruned)', { timeout: 300_000 }, () => {
+    for (const spec of [{ kind: 'weapon' }, { kind: 'combo' }, { kind: 'fight', windowSeconds: 10 }] as MeasureSpec[]) {
+      const p = problemFor(data, spec, 9000, at({}, 100));
+      const truth = scores(data, p).reduce((a, e) => Math.max(a, e.v), -Infinity);
+      const res = phase2(data, p, { items: [], abilities: NONE, value: 0, ehp: 0 }, { deadlineMs: 120_000 });
+      expect(res.proven).toBe(true);
+      expect(res.best.value).toBeCloseTo(truth, 6);
+    }
+  });
+
+  describe('M40.1: one failing case per precondition (the bound is +Infinity, nothing is proven)', () => {
+    const fails = (d: Dataset, needle: string): void => {
+      const p = problemFor(d, { kind: 'combo' }, 9000, at({}, 100));
+      const prep = prepareBound(d, p);
+      expect(prep.ok).toBe(false);
+      expect(prep.reasons.join('\n')).toContain(needle);
+      expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
+    };
+    const withMod = (key: string, mod: Record<string, unknown>): Dataset => mapAbility(data, key, (a) => { a.modifiers = [...a.modifiers, mod as Ability['modifiers'][number]]; });
+    const base = { condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, scope: 'all', target: 'self' };
+    const setProp = (key: string, name: string, value: { base: number; scales: Array<{ type: string; coef: number; multiply: boolean }> }): Dataset =>
+      mapAbility(data, key, (a) => { a.props[name] = { ...a.props[name]!, value: value as never }; });
+
+    it('the dataset itself passes', () => {
+      const prep = prepareBound(data, problemFor(data, { kind: 'combo' }, 9000, at({}, 100)));
+      expect(prep.reasons).toEqual([]);
+    });
+    it('an ability extra cast (M31: a row, not a stat, which D+ would lose with the modifiers)', () => {
+      fails(withMod('ability_afterburn', { ...base, id: 'xc', stat: 'weapon_damage_pct', value: { const: 0 }, extraCast: true }), 'ability_afterburn: an extra cast modifier');
+    });
+    it('a magazine-limited clip modifier (M35)', () => {
+      fails(withMod('ability_afterburn', { ...base, id: 'mag', stat: 'clip_size_flat', value: { const: 4 }, magazineLimited: true }), 'ability_afterburn: a magazine-limited clip modifier');
+    });
+    it('a modifier value that scales with weapon damage, melee, duration, cooldown or charges (not affine in spirit power)', () => {
+      for (const type of ['weapon_damage_increase', 'melee', 'weapon_power', 'duration', 'cooldown', 'max_charges']) {
+        fails(setProp('ability_incendiary_projectile', 'BuffWeapon', { base: 12, scales: [{ type, coef: 0.5, multiply: false }] }), `ability_incendiary_projectile.BuffWeapon: modifier scale ${type}`);
+      }
+    });
+    it('a modifier value that falls with spirit power (also through a negated ref)', () => {
+      fails(setProp('ability_flame_dash', 'ShredPct', { base: 8, scales: [{ type: 'spirit', coef: -0.05, multiply: false }] }), 'ability_flame_dash.ShredPct: a modifier value falls as spirit power rises');
+      const rising = setProp('ability_afterburn', 'CdrPct', { base: 12, scales: [{ type: 'spirit', coef: 0.1, multiply: false }] });
+      fails(mapAbility(rising, 'ability_afterburn', (a) => { a.modifiers = [...a.modifiers, { ...base, id: 'neg', stat: 'spirit_power', value: { prop: 'CdrPct', negate: true } } as Ability['modifiers'][number]]; }), 'ability_afterburn.CdrPct: a modifier value falls as spirit power rises');
+    });
+    it('a product in a modifier value', () => {
+      fails(withMod('ability_afterburn', { ...base, id: 'prod', stat: 'spirit_power', value: { product: [{ const: 2 }, { const: 3 }] } }), 'ability_afterburn: a product (M50) in an ability modifier (prod)');
+    });
+    it('a stack cap that scales (it feeds the spirit power ceiling)', () => {
+      const d = mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.props.MaxStacks = prop('MaxStacks', 5, 0.01);
+        a.conditions = a.conditions.map((c) => (c.kind === 'stacks' ? { ...c, max: { prop: 'MaxStacks' } } : c));
+      });
+      fails(d, 'ability_incendiary_projectile.MaxStacks: stack cap scale spirit');
+    });
+    it('a product in a modifier condition', () => {
+      const d = mapAbility(data, 'ability_incendiary_projectile', (a) => {
+        a.conditions = a.conditions.map((c) => (c.kind === 'stacks' ? { ...c, max: { product: [{ const: 5 }, { const: 1 }] } } : c));
+      });
+      fails(d, 'ability_incendiary_projectile: a product (M50) in an ability condition');
+    });
+    it('a context threshold that reads weapon figures', () => {
+      const d = mapAbility(data, 'ability_fire_bomb', (a) => {
+        a.props.Thr = { ...a.props.PctSp!, key: 'Thr', value: { base: 60, scales: [{ type: 'weapon_power', coef: 1, multiply: false }] } };
+        a.conditions = a.conditions.map((c) => (c.kind === 'context' ? { ...c, threshold: { prop: 'Thr' } } : c));
+      });
+      fails(d, 'ability_fire_bomb.Thr: condition scale weapon_power');
+    });
+    it('a resist-ignore chance that scales with duration', () => {
+      const d = mapAbility(withMod('ability_afterburn', { ...base, id: 'ric', stat: 'bullet_resist_shred', target: 'enemy', value: { const: 0 }, resistIgnoreChance: { prop: 'Chance' } }), 'ability_afterburn', (a) => {
+        a.props.Chance = prop('Chance', 10);
+        a.props.Chance!.value.scales = [{ type: 'duration', coef: 1, multiply: false }];
+      });
+      fails(d, 'ability_afterburn.Chance: modifier scale duration');
+    });
+    it('what is allowed: a penalty (counted as 0), a negative base with a non-negative slope, an inert marker scale', () => {
+      let d = withMod('ability_afterburn', { ...base, id: 'pen', stat: 'weapon_damage_pct', value: { const: -30 } });
+      d = mapAbility(d, 'ability_afterburn', (a) => {
+        a.props.Marker = { ...a.props.CdrPct!, key: 'Marker', value: { base: 3, scales: [{ type: 'healing', coef: 2, multiply: false }, { type: 'spirit', coef: 0.02, multiply: false }, { type: 'power_increase', coef: -0.1, multiply: false }] } };
+        a.modifiers = [...a.modifiers, { ...base, id: 'ok', stat: 'fire_rate_pct', value: { prop: 'Marker' } } as Ability['modifiers'][number]];
+      });
+      expect(prepareBound(d, problemFor(d, { kind: 'combo' }, 9000, at({}, 100))).reasons).toEqual([]);
     });
   });
 });

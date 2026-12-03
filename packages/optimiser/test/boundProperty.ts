@@ -9,7 +9,7 @@
  */
 import { effectiveHp } from '@dbm/engine';
 import type { BuildType, Dataset, MeasureSpec } from '@dbm/schema';
-import { bestTiers, boundWith, buildProblem, compatible, isSearchFeasible, lpKnapsack, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
+import { boundWith, exactScore, buildProblem, compatible, isSearchFeasible, lpKnapsack, prepareBound, tangentBound, toInput, weaponRows } from '../src/index.ts';
 import type { OptimiseRequest, Problem } from '../src/index.ts';
 
 export const TRICKY = [
@@ -95,6 +95,8 @@ export interface PropertyOptions {
   healths?: number[];
   /** M43: the build type of every fight measure (no draw, so older seeds keep their problems); absent: any. */
   damage?: BuildType;
+  /** M56: also draw random states for the hero's ability conditions (a separate random stream, so older seeds keep their problems). */
+  abilityConditions?: boolean;
   log?: (line: string) => void;
 }
 
@@ -115,9 +117,9 @@ function allScores(ds: Dataset, p: Problem): Map<string, number> {
   for (let mask = 0; mask < 1 << n; mask++) {
     const items = [...lockedKeys, ...p.candidates.filter((_, i) => (mask >> i) & 1).map((c) => c.key)];
     if (!isSearchFeasible(p, items)) continue;
-    const { abilities, value } = bestTiers(ds, p, items, 'exhaustive');
-    const ehp = effectiveHp(ds, toInput(p, items, abilities), p.req.bulletShare).ehp;
-    if (!isSearchFeasible(p, items, ehp)) continue;
+    const sc = exactScore(ds, p, items); // phase 2's own: the best tier set whose effective health meets minEhp
+    if (sc === null) continue;
+    const value = sc.value;
     out.set([...items].sort().join(','), value);
   }
   return out;
@@ -177,6 +179,16 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
       }
     }
     for (const c of ds.globalConditions) if (c.kind === 'toggle' && r() < 0.4) settings.conditions[c.id] = r() < 0.5;
+    if (o.abilityConditions) {
+      const r2 = rng(o.seed * 7919 + attempts);
+      for (const a of ds.abilities) {
+        if (a.heroKey !== heroKey) continue;
+        for (const c of a.conditions) {
+          if (c.kind === 'toggle' && r2() < 0.7) settings.conditions[c.id] = r2() < 0.5;
+          else if (c.kind === 'stacks' && r2() < 0.7) settings.conditions[c.id] = Math.floor(r2() * (('const' in c.max ? c.max.const : 5) + 1));
+        }
+      }
+    }
     Object.assign(settings.conditions, o.conditions ?? {});
     const withEhp = r() < 0.15;
     const p0 = buildProblem(ds, { heroKey, souls, measure: spec, minGreen, locks: [], excludes: [], settings });
@@ -214,6 +226,7 @@ export function runBoundProperty(ds: Dataset, o: PropertyOptions): PropertyResul
         const K = p.slots - partial.length;
         const R = compatible(p, partial).filter((k) => p.byKey[k]!.cost <= B);
         const X = new Float64Array(prep.ingredients.length);
+        for (const [i, v] of prep.abilityVec) X[i]! += v; // M56
         for (const k of partial) for (const [i, v] of prep.vec.get(k) ?? []) X[i]! += v;
         prep.perIngr.forEach((g, i) => { X[i]! += lpKnapsack(g.byRatio, g.byValue, (k) => R.includes(k), B, K); });
         const rows = weaponRows(prep, X);

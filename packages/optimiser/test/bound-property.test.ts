@@ -3,7 +3,7 @@ import { dpRoom, lpRoom } from '../src/index.ts';
 import type { Room } from '../src/index.ts';
 import { loadDataset } from './helpers.ts';
 import { rng, runBoundProperty } from './boundProperty.ts';
-import { CHARGES_HERO, FORMS_HERO, SCALES_HERO, withAbilityForms, withChargedForms, withWeaponScales } from './abilityForms.ts';
+import { CHARGES_HERO, FORMS_HERO, MODS_HERO, SCALES_HERO, withAbilityForms, withAbilityModifiers, withChargedForms, withWeaponScales } from './abilityForms.ts';
 
 const ds = loadDataset();
 
@@ -157,6 +157,20 @@ describe('M54: the bound with weapon and melee scales on ability values', () => 
       expect(res.violations).toEqual([]);
       expect(res.problems).toBe(4);
       expect(res.alwaysOwned).toBeGreaterThan(0);
+      expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
+  });
+});
+
+describe('M56: the bound with ability modifiers', () => {
+  it('is at least the brute-force optimum on random problems for a hero whose abilities carry every kind of modifier, each measure and build type', { timeout: 300_000 }, () => {
+    // random souls move the reachable tiers (Lane: tier 2 at most; Early: tier 3), random items spirit power, cooldown and fire rate;
+    // the ability toggles and stack counts are drawn too (a separate random stream)
+    const data = withAbilityModifiers(ds);
+    for (const [seed, damage] of [[20261222, 'any'], [20261223, 'spirit'], [20261224, 'gun']] as const) {
+      const res = runBoundProperty(data, { seed, problems: 7, candidates: 6, partials: 6, soulsMin: 3000, soulsMax: 16000, heroes: [MODS_HERO], damage, measures: ['weapon', 'fight', 'combo', 'fight'], healths: [100, 60, 50, 30], abilityConditions: true });
+      expect(res.violations).toEqual([]);
+      expect(res.problems).toBe(7);
       expect(res.worstRatio).toBeGreaterThanOrEqual(1 - 1e-9);
     }
   });

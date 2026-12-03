@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { computeBuild, fightDamage } from '@dbm/engine';
 import type { Ability, Dataset, MeasureSpec } from '@dbm/schema';
 import { Dataset as DatasetSchema } from '@dbm/schema';
-import { boundWith, buildProblem, compatible, exactScore, isItemRelevant, isSearchFeasible, optimise, phase2, prepareBound, relevanceContext, toInput } from '../src/index.ts';
+import { abilityRows, boundWith, buildProblem, compatible, exactScore, isItemRelevant, isSearchFeasible, optimise, phase2, prepareBound, relevanceContext, toInput } from '../src/index.ts';
 import type { OptimiseRequest, Problem } from '../src/index.ts';
 import { loadDataset, req, SETTINGS } from './helpers.ts';
 import { MODS_HERO, TIMED_IDS, mapAbility, prop, withTimedForms } from './abilityForms.ts';
@@ -70,7 +70,7 @@ describe('M57 / M58: the bound is at least the brute-force optimum', () => {
   ];
   const states: Array<[string, Record<string, boolean | number>, number]> = [
     ['timed toggles on, 2 stacks', {}, 100],
-    ['timed toggles off, 0 stacks', { [TIMED_IDS.win]: false, [TIMED_IDS.stacks]: 0, [TIMED_IDS.sp]: false }, 50],
+    ['timed toggles off, 0 stacks', { [TIMED_IDS.win]: false, [TIMED_IDS.stacks]: 0, [TIMED_IDS.sp]: false, [TIMED_IDS.dash]: false }, 50],
     ['3 stacks, win on, sp off', { [TIMED_IDS.stacks]: 3, [TIMED_IDS.sp]: false }, 60],
   ];
   for (const [label, spec] of specs) {
@@ -166,16 +166,69 @@ describe('M40.1: one failing case per new precondition (the bound is +Infinity, 
 });
 
 describe('relevance and always-on', () => {
-  it('weapon items stay relevant in the combo for a hero with an ability-owned bullet row (and not without one)', () => {
-    const item = ds.items.find((i) => i.key === FIRE_RATE)!;
-    const pooled = (d: Dataset): boolean => isItemRelevant(item, 'combo', relevanceContext(d, 'hero_bebop', [], false));
-    expect(isItemRelevant(item, 'combo', relevanceContext(data, MODS_HERO, [], false))).toBe(true);
-    expect(isItemRelevant(item, 'combo', relevanceContext(data, MODS_HERO, [], false)) || pooled(ds)).toBe(true);
+  const item = ds.items.find((i) => i.key === FIRE_RATE)!;
+  /** The timed-forms data with its ability modifiers removed: only the bullet rows can pull weapon items in. */
+  const rowsOnly: Dataset = { ...data, abilities: data.abilities.map((a) => ({ ...a, modifiers: [] })) };
+  it('a weapon item is relevant to the combo of a hero with an ability-owned bullet row, and not to the same hero without one (heroHasBulletRow)', () => {
+    expect(isItemRelevant(item, 'combo', relevanceContext(ds, MODS_HERO, [], false))).toBe(false);
+    expect(isItemRelevant(item, 'combo', relevanceContext(withModsOnly(rowsOnly), MODS_HERO, [], false))).toBe(false);
+    expect(isItemRelevant(item, 'combo', relevanceContext(rowsOnly, MODS_HERO, [], false))).toBe(true);
   });
   it('always-on only treats a timed condition as any toggle or stacks default: off, so it counts nothing', () => {
     const r = optimise(data, req({ heroKey: MODS_HERO, souls: 3000, measure: { kind: 'weapon' }, alwaysOnOnly: true, timeLimitMs: 60_000 }));
     if (r.status === 'infeasible') throw new Error(r.reason);
     expect(r.proven).toBe(true);
     expect(r.conditionsRelied).toEqual([]);
+  });
+});
+
+describe('review C1: a spirit-scaled chance or cooldown on an ability bullet row fails M40.1 (the engine reads the row at the ability\'s own spirit power)', () => {
+  it('a chance of 5 + 1 × spirit power (Surge of Power through appliesTo would raise it above the build-wide figure): the bound is +Infinity', () => {
+    const d = mapAbility(data, 'ability_incendiary_projectile', (a) => {
+      a.props.SpChance = prop('SpChance', 5, 1);
+      for (const p of a.damage) if (p.id === 'win_proc') (p as unknown as Record<string, unknown>).procChancePct = { prop: 'SpChance' };
+    });
+    const p = problemFor(d, { kind: 'weapon' }, 3200, at({}, 100));
+    const prep = prepareBound(d, p);
+    expect(prep.ok).toBe(false);
+    expect(prep.reasons.join('\n')).toContain('chance or cooldown with a spirit scale');
+    expect(boundWith(prep, [], compatible(p, []))).toBe(Infinity);
+  });
+  it('the same for a proc cooldown that falls with spirit power', () => {
+    const d = mapAbility(data, 'ability_flame_dash', (a) => { a.props.ZapCd = { ...a.props.ZapCd!, value: { base: 0.5, scales: [{ type: 'spirit', coef: -0.001, multiply: false }] } }; });
+    const prep = prepareBound(d, problemFor(d, { kind: 'weapon' }, 9000, at({}, 100)));
+    expect(prep.ok).toBe(false);
+  });
+});
+
+describe('review: a bullet row listed before the ability\'s cast row is not the triggering hit of an item proc (hitRatio castless filter)', () => {
+  it('Mystic Reverb in the pool: the combo bound is at least brute force with a huge bullet row first in slot 1 (no modifiers, so the bound is tight)', { timeout: 300_000 }, () => {
+    const d = mapAbility({ ...data, abilities: data.abilities.map((a) => ({ ...a, modifiers: [] })) }, 'ability_incendiary_projectile', (a) => {
+      for (const p of a.damage) if (p.id === 'win_proc') (p as unknown as { amount: unknown }).amount = { const: 1e6 };
+      a.damage = [...a.damage.filter((p) => p.id === 'win_proc'), ...a.damage.filter((p) => p.id !== 'win_proc')];
+    });
+    const pool = ['upgrade_mystic_reverb'];
+    const p0 = buildProblem(d, req({ heroKey: MODS_HERO, souls: 9000, measure: { kind: 'combo' }, settings: at({}, 100) }));
+    if ('status' in p0) throw new Error(p0.reason);
+    const p: Problem = { ...p0, candidates: p0.candidates.filter((c) => pool.includes(c.key)) };
+    expect(p.candidates.some((c) => c.key === 'upgrade_mystic_reverb')).toBe(true);
+    const prep = prepareBound(d, p);
+    expect(prep.reasons).toEqual([]);
+    const all = scores(d, p);
+    for (const partial of [[], ['upgrade_mystic_reverb']]) {
+      const truth = all.filter((e) => partial.every((k) => e.items.includes(k))).reduce((a, e) => Math.max(a, e.v), -Infinity);
+      if (truth === -Infinity) continue;
+      atLeast(boundWith(prep, partial, compatible(p, partial)), truth);
+    }
+  });
+});
+
+describe('review: the item breakdown\'s ability rows leave out bullet-triggered rows and the rows they fire', () => {
+  it('per-use and per-second sums equal those of the same data without the bullet rows', () => {
+    const p = problemFor(data, { kind: 'combo' }, 9000, at({}, 100));
+    const input = toInput(p, [], [3, 3, 3, 3]);
+    const withRows = abilityRows(data, computeBuild(data, input));
+    const without = abilityRows(withModsOnly(data), computeBuild(withModsOnly(data), input));
+    expect([...withRows.entries()]).toEqual([...without.entries()]);
   });
 });

@@ -236,6 +236,14 @@ export const Dataset = z
         if ('channel' in p && p.channel !== undefined) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: an ability with a timed condition cannot own a channel row (the fight's cast choice, M49, would have to follow its windows; M57)` });
       }
     }
+    // M58: the fight zeroes every row of a channel ability that is not cast (M49), a bullet-triggered row included, which the bound's
+    // item-row envelope would not follow: no bullet-triggered row on an ability that owns a channel row, timed or not
+    for (const a of d.abilities) {
+      const bullet = a.damage.find((p) => p.kind === 'build_up' || (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot')));
+      if (bullet !== undefined && a.damage.some((p) => 'channel' in p && p.channel !== undefined)) {
+        ctx.addIssue({ code: 'custom', message: `${a.key} effect ${bullet.id}: a bullet-triggered row on an ability that owns a channel row (M49 would zero it when the channel is not cast; M58)` });
+      }
+    }
     // M58: an ability's bullet-triggered row has no triggering hit to take a percentage of
     for (const a of d.abilities) {
       for (const p of a.damage) {

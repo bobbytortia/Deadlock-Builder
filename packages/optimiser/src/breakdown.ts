@@ -1,4 +1,4 @@
-import { computeBuild } from '@dbm/engine';
+import { computeBuild, isBulletTriggered } from '@dbm/engine';
 import type { Dataset, StageId } from '@dbm/schema';
 import type { BuyStage } from './buyOrder.ts';
 import { describeItem, fmtNum } from './describe.ts';
@@ -47,7 +47,7 @@ type Row = { name: string; perUse: number | null; perSecond: number | null; cool
 export function breakdown(dataset: Dataset, problem: Problem, final: Scored, order: BuyStage[]): ItemBreakdown[] {
   const itemByKey = new Map(dataset.items.map((i) => [i.key, i] as const));
   const deep = deepComponents(itemByKey);
-  const withRows = abilityRows(computeBuild(dataset, toInput(problem, final.items, final.abilities)));
+  const withRows = abilityRows(dataset, computeBuild(dataset, toInput(problem, final.items, final.abilities)));
   // both sides of `added` use exhaustive tiers, so greedy and exhaustive values never mix
   const withAlt = bestTiers(dataset, problem, final.items, 'exhaustive');
 
@@ -61,7 +61,7 @@ export function breakdown(dataset: Dataset, problem: Problem, final: Scored, ord
     const pct = alt.value !== 0 ? (value / Math.abs(alt.value)) * 100 : 0;
 
     // ability effects: same tiers with and without the item, so only the item's effect shows
-    const woRows = abilityRows(computeBuild(dataset, toInput(problem, without, final.abilities)));
+    const woRows = abilityRows(dataset, computeBuild(dataset, toInput(problem, without, final.abilities)));
     const abilities: AbilityEffect[] = [];
     for (const slot of [1, 2, 3, 4] as const) {
       const a = withRows.get(slot);
@@ -94,10 +94,20 @@ function stageOf(key: string, order: BuyStage[]): StageId {
 }
 
 /** Per ability slot: damage per use and per second (sustained, over the cooldown cycle) summed over its rows, and its own cooldown (the shortest across its rows). */
-function abilityRows(report: ReturnType<typeof computeBuild>): Map<1 | 2 | 3 | 4, Row> {
+export function abilityRows(dataset: Dataset, report: ReturnType<typeof computeBuild>): Map<1 | 2 | 3 | 4, Row> {
   const out = new Map<1 | 2 | 3 | 4, Row>();
+  // M58: an ability's bullet-triggered rows (rates while firing, one hit per use) and the rows they fire are no casts: left out
+  const notCasts = new Set<string>();
+  for (const a of dataset.abilities) {
+    for (const p of a.damage) {
+      if (!isBulletTriggered(p)) continue;
+      notCasts.add(`${a.key}.${p.id}`);
+      if (p.kind === 'build_up') notCasts.add(`${a.key}.${p.onTrigger}`);
+      else if (p.kind === 'on_hit_proc') for (const id of p.onTrigger ?? []) notCasts.add(`${a.key}.${id}`);
+    }
+  }
   for (const s of report.sources) {
-    if (s.origin.kind !== 'ability') continue;
+    if (s.origin.kind !== 'ability' || notCasts.has(s.id)) continue;
     const prev = out.get(s.origin.slot) ?? { name: s.origin.key, perUse: null, perSecond: null, cooldown: null };
     if (s.perUse !== null) prev.perUse = (prev.perUse ?? 0) + s.perUse;
     const ps = s.sustainedPerSecond ?? s.perSecond;

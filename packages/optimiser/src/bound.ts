@@ -375,8 +375,9 @@ function abilityModifierProblems(abilities: Array<Ability | undefined>, hasProdu
 
 /**
  * M58 (M40.1): an ability's bullet-triggered rows take the item-row envelopes (M40.6–M40.8), which read the chance and the proc's
- * cooldown as item values (affine in spirit power and boons, the larger end of the range for a chance, the smaller for a cooldown).
- * So those two refs carry only spirit and power_increase scales at every tier (a cooldown scale would let a cooldown fall below the
+ * cooldown at the D⁺ report's build-wide spirit power, but the engine reads an ability's rows with the ability's own stats (M19: spirit
+ * power given through `appliesTo`, Surge of Power, Extra Charge, Rapid Recharge), which can be higher. So those two refs carry only
+ * power_increase scales at every tier (no spirit scale: they are fixed by the souls) (a cooldown scale would let a cooldown fall below the
  * envelope's, a duration scale a chance rise above it); a magazine-limited proc, a page-chain rate and a %-of-hit amount (an
  * ability row has no triggering hit) are not covered. Every other input is a damage input, whose M40.1 rules already hold for
  * ability rows, and the rows themselves come from the engine's pass.
@@ -394,8 +395,8 @@ function abilityBulletProblems(abilities: Array<Ability | undefined>): string[] 
         for (const ref of refsIn([p.procChancePct, p.cooldown])) {
           for (const { scales } of propAtTiers(a, ref.prop)) {
             for (const sc of scales) {
-              if (sc.coef === 0 || INERT_SCALES.has(sc.type) || sc.type === 'spirit' || sc.type === 'power_increase') continue;
-              bad.push(`${a.key}.${p.id}.${ref.prop}: a bullet row's chance or cooldown with a ${sc.type} scale (M58)`);
+              if (sc.coef === 0 || INERT_SCALES.has(sc.type) || sc.type === 'power_increase') continue; // boons are fixed; spirit power is not (see above)
+              bad.push(`${a.key}.${p.id}.${ref.prop}: a bullet row's chance or cooldown with a ${sc.type} scale (M58)${sc.type === 'spirit' ? ': the engine reads an ability row at the ability\'s own spirit power (appliesTo, M19), which the envelope\'s build-wide figure is not a ceiling for' : ''}`);
             }
           }
         }
@@ -1205,7 +1206,7 @@ export function boundWith(prep: BoundPrep, P: string[], R: string[], cutoff = -I
   // M40.1 (per node): a cooldown pushed to 0 or below at the ceilings would read as "one cast" in the engine, which is not a
   // ceiling for the completions with less cooldown reduction: no finite bound for this node (it is explored, never pruned)
   const sumX = (stat: StatKey): number => prep.ingredients.reduce((a, g, i) => a + (g.kind === 'sum' && g.stat === stat ? X[i]! : 0), 0);
-  if (!cooldownsStayPositive(prep.cdChecks, reports[0]![0]!.stats.spirit_power.value, sumX('ability_cooldown_pct'), sumX('item_cooldown_pct'))) return Infinity;
+  if (!cooldownsStayPositive(prep.cdChecks, reports[0]![0]!.stats.spirit_power.value,  sumX('ability_cooldown_pct'), sumX('item_cooldown_pct'))) return Infinity;
 
   const ev = new Evaluator(prep, reports[0]!);
   const base = ev.base();

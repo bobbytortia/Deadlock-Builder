@@ -931,6 +931,12 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   }
   // M57: outside a fight a bullet row gated by a timed condition counts its per-second figure × the steady share (in a fight the
   // firing seconds inside the windows count instead: `opts.timedShares` given, the row keeps its while-up figure)
+  for (const rid of meta.timedRows.keys()) {
+    const row = byId.get(rid);
+    if (!row) continue;
+    row.assumptions = uniq([...row.assumptions, 'A170']); // the while-up rate over the windows (or × the steady share)
+    row.approximate = true;
+  }
   if (overrides === undefined && meta.timedRows.size > 0) {
     timedInfos ??= buildTimedInfos((o) => abilityCtx.get(o) ?? ctx);
     for (const [rid, cid] of meta.timedRows) {
@@ -953,6 +959,15 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   }
 
   // ── M38 fight roles ──
+  // A row a bullet-triggered row (or an item's proc) fires is counted through its parent: skipped in every state of the parent (a
+  // parent that is off or below its tier must not turn it into a cast)
+  for (const o of [...itemOwners, ...abilityOwners]) {
+    for (const p of o.damage as DamageProfile[]) {
+      if (o.kind === 'ability' && !isBulletTriggered(p)) continue;
+      if (p.kind === 'build_up') meta.roles.set(`${o.key}.${p.onTrigger}`, { kind: 'skip' });
+      else if (p.kind === 'on_hit_proc') for (const nid of p.onTrigger ?? []) meta.roles.set(`${o.key}.${nid}`, { kind: 'skip' });
+    }
+  }
   for (const o of [...itemOwners, ...abilityOwners]) {
     for (const p of o.damage as DamageProfile[]) {
       if (p.minTier > o.state || !isOn(p.condition)) continue;
@@ -1142,8 +1157,11 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
     }
   };
   for (const m of allActive) {
-    if (m.mod.assumptions.length === 0 && !m.mod.approximate) continue;
-    const modTaints = m.mod.approximate || m.mod.assumptions.some((a) => !NON_APPROX.has(a));
+    // M57 (A168): a timed modifier counted at a share below 1 is a time average: it taints the rows its stat reaches
+    const timedAvg = m.share !== undefined && m.share < 1;
+    const modAssumptions = timedAvg ? [...m.mod.assumptions, 'A168'] : m.mod.assumptions;
+    if (modAssumptions.length === 0 && !m.mod.approximate) continue;
+    const modTaints = m.mod.approximate || timedAvg || modAssumptions.some((a) => !NON_APPROX.has(a));
     // M54: weapon %, melee % and heavy melee % reach a row through its own weapon or melee scale whatever the row's damage type
     // (the scale reads the stat total), so for those the scope is not checked when the row's scales match
     const viaScale = SCALE_REACH[m.mod.stat as keyof typeof SCALE_REACH];
@@ -1155,7 +1173,7 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
         const ab = s.origin.kind === 'ability' ? abilityOwners.find((a) => a.key === s.origin.key) : undefined;
         if (!ab || !matchesAbility(m.mod.appliesTo, ab, condValue)) continue;
       }
-      s.assumptions = uniq([...s.assumptions, ...m.mod.assumptions]);
+      s.assumptions = uniq([...s.assumptions, ...modAssumptions]);
       if (aff.taints && modTaints) s.approximate = true;
     }
   }

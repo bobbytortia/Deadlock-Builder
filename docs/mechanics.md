@@ -161,7 +161,7 @@ spirit power and no ability stats, because those depend on which conditions are 
   Scourge) use `gt` / `lte` against the data's range or radius prop.
 
 ## M15. `summary.procDps` (`items`, `build_up`)
-Two sums over item sources, one per time base (final review):
+Two sums over item sources (and, M58, an ability's bullet-triggered rows), one per time base (final review):
 - `procDps` (while firing, the base of `weaponDps`) = Σ `perSecond` (magazine-limited procs count their per-bullet `perSecond`);
 - `procSustainedDps` (over the reload cycle, the base of `weaponSustainedDps`) = Σ `sustainedPerSecond`, a row with no sustained
   figure (a plain A11 proc) carrying its `perSecond`.
@@ -560,12 +560,15 @@ any hero in today's dataset):
 - **timed conditions (M57)** need no precondition of their own: D⁺ drops `lasts` from every ability condition, so a timed condition
   is plainly on there (its share is at most 1, so the boosters' full-value ingredient is at least the engine's value × share,
   for every stat whatever its sign: a penalty is dropped or fails as untimed, since value × share lies between the value and 0).
-  The Dataset check keeps the shapes that would escape that argument out of the data (a timed modifier that moves its own window
-  or carries a resist-ignore chance or an extra cast; a timed condition on anything but a modifier or a bullet-triggered row; a
+  The Dataset check keeps out of the data what the engine cannot weight by a share of time (a timed modifier that moves its own
+  window or carries a resist-ignore chance or an extra cast: engine-side limits, the bound counts them in full either way; a timed condition on anything but a modifier or a bullet-triggered row; a
   channel row on an ability with a timed condition; a timed spirit power buff in a hero whose window or cooldown scales with
   spirit power);
 - **ability-owned bullet-triggered rows (M58)** take the item-row envelopes, which read the chance and the proc's own cooldown as
-  item values: those two refs carry only spirit and power_increase scales at every tier (A16's inert types allowed), and the row
+  the D⁺ report's build-wide spirit power, but the engine reads an ability's rows with the ability's own stats (M19: spirit power given
+  through `appliesTo`, Surge of Power, Extra Charge, Rapid Recharge), which can be higher, so the chance and the cooldown carry
+  only power_increase scales at every tier (no spirit scale: they are fixed by the souls; found by counterexample: a chance of
+  5 + 1 × spirit power, bound 145.94 against truth 241.94), and the row
   is not magazine-limited, not a page-chain rate, and has no %-of-hit amount (an ability row has no triggering hit); any failing
   one gives +∞ with the reason `<ability>.<row>…` (`abilityBulletProblems`). Every other input is a damage input, held to the
   rules above;
@@ -719,10 +722,11 @@ coupling is carried by A, M40.2.5: ability i at tier t reads stats ≥ those of 
 tier of every ability, including j's and i's own, ingredient by ingredient; the rows are non-decreasing in the stats, M40.4, so
 the row read at tier t in D⁺ is ≥ the row of any tier set that gives ability i tier t.) "The stats" include, since M54, the
 weapon and melee figures (L, H, B, weapon %): they come from the node's boosters (items, investment and the ability vector),
-not from any ability prop, so the rule holds. The weapon measure reads no ability rows, only (M56) the stats the abilities
-give, which the boosters carry: its D⁺ pass runs with every ability locked. The bound never reuses an ability row across nodes: every node's engine pass (the tier variants
-with its boosters) builds them again, and the engine's own caches key rows by the resolved stats. An ability row stays
-spirit delivery (M43) whatever its damage type, so in a Spirit build the weapon, melee and heavy melee boosters now raise the
+not from any ability prop, so the rule holds. The weapon measure reads no ability cast rows, only (M56) the stats the abilities
+give, which the boosters carry, and (M58) an ability's bullet-triggered rows: its D⁺ pass runs with every ability locked unless
+the hero has such a row, and then with the tier variants. The bound never reuses an ability row across nodes: every node's engine pass (the tier variants
+with its boosters) builds them again, and the engine's own caches key rows by the resolved stats. An ability cast row stays
+spirit delivery (M43) whatever its damage type (an ability's bullet-triggered row is gun delivery, M58), so in a Spirit build the weapon, melee and heavy melee boosters now raise the
 weighted ability sums, and in a Gun build those rows weigh 0 as before; both are the engine's own weights, so no step changes.
 Item relevance (spec 5.1, `relevance.ts`) keeps weapon and melee items for a hero with such scales in every measure that reads
 ability rows and every build type, so no completion that owns them is dropped before the bound sees it. A sum that
@@ -941,10 +945,10 @@ the damage and the reduction hold only while the target stands in the area. How 
 ## M43. Fight damage by delivery: build type (`fightDamage`, `measure`, `deliveryOf`; spec build-type)
 Best build can score only gun-delivered or only spirit-delivered fight damage. Each row the fight counts (M38, M42) is in one
 class, by how it is delivered, not by its damage type (**A135**):
-- **gun**: the weapon row; every item proc triggered by a bullet or a headshot and every build-up (Tesla Bullets, Toxic Bullets,
-  Mystic Shot, Siphon Bullets), including magazine-limited ones, whatever their damage type. Their nested rows are inside the
+- **gun**: the weapon row; every proc triggered by a bullet or a headshot and every build-up, an item's (Tesla Bullets, Toxic Bullets,
+  Mystic Shot, Siphon Bullets) or (M58) an ability's, including magazine-limited ones, whatever their damage type. Their nested rows are inside the
   parent row (M38) and so in its class.
-- **spirit**: ability rows; item actives, DoTs and pulses; ability-triggered procs (Mystic Reverb, Spirit Burn) and their
+- **spirit**: ability cast rows (not an ability's bullet-triggered rows, which are gun); item actives, DoTs and pulses; ability-triggered procs (Mystic Reverb, Spirit Burn) and their
   nested rows (a nested row takes its parent's class, whatever its own profile); extra casts (M31).
 - Rows the fight excludes (melee, alt fire, melee-triggered procs) are in neither.
 
@@ -1416,12 +1420,14 @@ share of time it is up, so a 6 s buff on a 24 s cooldown counts a quarter of its
 A modifier's value is multiplied by the share (and, for a stacks condition, by the stack count): the trace line reads
 `<ability>: <stat> × <share> of the time up (M57)`. A timed condition that is off contributes nothing, as any toggle. Time-averaging
 is exact for damage that is linear in the stat and an approximation otherwise (two buffs up together multiply, the average does
-not): the rows are `approximate` (proposed A168).
+not): the rows a timed modifier's stat reaches are `approximate` and list **A168**; a timed bullet row lists **A170** (its while-up rate over the
+windows' firing seconds, or × the steady share); **A169**: the steady share ignores charges and refresh-on-hit.
 **How the fight gets cast times and `lasts` before the stats are final.** They depend on the ability's cooldown, duration % and
 charges, and the Dataset check forbids a timed modifier on exactly those stats (`ability_cooldown_pct`, `ability_duration_pct`,
 `ability_charges`, `item_cooldown_pct`) and on spirit power in a hero whose window or cooldown scales with it. So a pre-pass
 resolves the stats with every timed modifier left out (per ability with its own filtered modifiers, M19), reads `lasts`, the
-cooldown and the charges from them exactly, and the main pass then multiplies. The pre-pass runs only for a build that has a timed
+cooldown and the charges from them (exact unless an item's cooldown or duration value scales with spirit power while a timed spirit
+power buff is on, or a weapon-scaled `lasts` meets a timed weapon %; no data has either), and the main pass then multiplies. The pre-pass runs only for a build that has a timed
 modifier switched on (a build with none does no extra work), is cached with the other tier-variant work, and for a timed bullet
 row alone (no timed modifier) the main pass's own stats are the pre-pass. The fight does the same once more: the first
 evaluation's `meta.timed` (lasts, cooldown, charges) gives the windows, and the build is evaluated again with the fight shares

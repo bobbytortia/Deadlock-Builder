@@ -173,3 +173,20 @@ describe('an untouched build is unchanged (no timed condition, no ability bullet
     expect(run(ds).summary.procDps).toBe(0);
   });
 });
+
+describe('a row fired through a bullet row is never a cast, whatever the state of its parent (review C2)', () => {
+  const weaponOnly = (ds: Dataset, o: Partial<BuildInputDraft> = {}) => fightDamage(ds, build('hero_haze', { abilities: dagger, ...o }), 10, 'any');
+  it('a timed build-up switched off: its triggered row adds nothing (switching a buff off cannot add ability damage)', () => {
+    const ds = timedHaze({ cooldown: 8, lasts: 3, damage: [buildUp({ condition: COND }), bite()] });
+    const off = weaponOnly(ds, { conditions: { [COND]: false } });
+    const none = weaponOnly(timedHaze({ cooldown: 8, lasts: 3 }));
+    expect(off.total).toBeCloseTo(none.total, 9);
+    expect(off.bySource[`${KEY}.bite`] ?? 0).toBe(0);
+    expect(weaponOnly(ds).total).toBeGreaterThan(off.total);
+  });
+  it('a proc from tier 1 with a nested row at tier 0: at tier 0 the nested row is not cast', () => {
+    const ds = timedHaze({ cooldown: 8, damage: [proc({ minTier: 1, onTrigger: ['bite'] }), bite()] });
+    expect(weaponOnly(ds).total).toBeCloseTo(weaponOnly(timedHaze({ cooldown: 8 })).total, 9);
+    expect(computeBuild(ds, build('hero_haze', { abilities: dagger })).summary.fullComboDamage).toBe(0);
+  });
+});

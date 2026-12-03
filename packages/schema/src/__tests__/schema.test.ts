@@ -514,6 +514,14 @@ describe('timed conditions (M57, G1)', () => {
     d.abilities[0]!.damage = [{ ...common, id: 'p', kind: 'on_hit_proc', trigger: 'bullet', amount: { const: 0 }, amountPctOfHit: { const: 10 }, procChancePct: null, cooldown: null, extraTargets: null } as never];
     expect(issues(d)).toContainEqual(expect.stringContaining('amountPctOfHit'));
   });
+  it('no bullet-triggered row on an ability that owns a channel row, timed or not (M49 would zero it)', () => {
+    const ch = { ...common, id: 'ch', kind: 'dot', dps: { const: 5 }, duration: { const: 2 }, tickInterval: null, channel: true };
+    const d = makeFixture();
+    d.abilities[0]!.damage = [ch, { ...proc, condition: null }] as never;
+    expect(issues(d)).toContainEqual(expect.stringContaining('owns a channel row'));
+    d.abilities[0]!.damage = [{ ...proc, condition: null }] as never;
+    expect(issues(d)).toEqual([]);
+  });
   it('a timed spirit power buff and a spirit-scaled window or cooldown in one hero would be circular: rejected', () => {
     const sp = mod('spirit_power');
     const ok = timed({ modifiers: [sp] });

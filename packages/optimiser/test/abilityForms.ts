@@ -272,7 +272,7 @@ export function withAbilityModifiers(ds: Dataset): Dataset {
  * - Incendiary Projectile (slot 1): the timed toggle `win` (4 s after a cast, default on) gating a self weapon damage % (15) and a
  *   bullet proc `win_proc` (40% chance, 12 + 0.1 spirit power spirit damage).
  * - Flame Dash (slot 2): an untimed bullet proc `zap` from T1 (30%, 6 + 0.05 spirit power, 0.5 s cooldown) and, from T2, a build-up
- *   `meter` (25% per bullet) that fires the nested instant `bite` (40).
+ *   `meter` (25% per bullet, behind the timed toggle `dash`, 3 s) that fires the nested instant `bite` (40).
  * - Afterburn (slot 3): the timed stacks condition `st` (max 3, default 2, 5 s) gating fire rate (4 per stack, from T1) and an enemy
  *   spirit resist shred (3 per stack).
  * - Fire Bomb (slot 4): the timed toggle `sp` (6 s, default on) gating flat spirit power (10).
@@ -281,6 +281,7 @@ export const TIMED_IDS = {
   win: 'ability.ability_incendiary_projectile.win',
   stacks: 'ability.ability_afterburn.st',
   sp: 'ability.ability_fire_bomb.sp',
+  dash: 'ability.ability_flame_dash.dash',
 };
 export function withTimedForms(ds: Dataset): Dataset {
   const proc = (id: string, o: Record<string, unknown>): DamageProfile => ({
@@ -293,11 +294,12 @@ export function withTimedForms(ds: Dataset): Dataset {
     a.damage = [...a.damage, proc('win_proc', { condition: TIMED_IDS.win, amount: { prop: 'WinProc' }, procChancePct: { const: 40 } })];
   });
   out = mapAbility(out, 'ability_flame_dash', (a) => {
-    a.props = { ...a.props, Zap: prop('Zap', 6, 0.05), ZapCd: prop('ZapCd', 0.5) };
+    a.props = { ...a.props, Zap: prop('Zap', 6, 0.05), ZapCd: prop('ZapCd', 0.5), DashFor: prop('DashFor', 3) };
+    a.conditions = [{ kind: 'toggle', id: TIMED_IDS.dash, label: 'Meter for 3 s after a cast', default: true, lasts: { prop: 'DashFor' } } as ConditionDef];
     a.damage = [
       ...a.damage,
       proc('zap', { minTier: 1, amount: { prop: 'Zap' }, procChancePct: { const: 30 }, cooldown: { prop: 'ZapCd' } }),
-      { ...common, id: 'meter', label: 'meter', damageType: 'spirit', condition: null, minTier: 2, kind: 'build_up', trigger: 'bullet', perHitPct: { const: 25 }, onTrigger: 'bite' } as unknown as DamageProfile,
+      { ...common, id: 'meter', label: 'meter', damageType: 'spirit', condition: TIMED_IDS.dash, minTier: 2, kind: 'build_up', trigger: 'bullet', perHitPct: { const: 25 }, onTrigger: 'bite' } as unknown as DamageProfile,
       { ...common, id: 'bite', label: 'bite', damageType: 'spirit', condition: null, minTier: 2, kind: 'instant', amount: { const: 40 }, hits: { const: 1 } } as unknown as DamageProfile,
     ];
   });

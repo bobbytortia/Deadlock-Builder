@@ -634,9 +634,10 @@ export function computeCore(dataset: Dataset, draft: BuildInputDraft, opts: Core
   const abilityVia = new Set<string>();
   for (const o of abilityOwners) {
     for (const p of o.damage as DamageProfile[]) {
-      if (!isBulletTriggered(p) || p.minTier > o.state || !isOn(p.condition)) continue;
+      if (!isBulletTriggered(p)) continue;
+      // static by profile (as an item's `viaTrigger`): whether the row exists is up to its tier and condition
       abilityBullet.add(`${o.key}.${p.id}`);
-      if (p.condition !== null && timedDefs.has(p.condition)) meta.timedRows.set(`${o.key}.${p.id}`, p.condition);
+      if (p.condition !== null && timedDefs.has(p.condition) && p.minTier <= o.state && isOn(p.condition)) meta.timedRows.set(`${o.key}.${p.id}`, p.condition);
       if (p.kind === 'build_up') abilityVia.add(`${o.key}.${p.onTrigger}`);
       else if (p.kind === 'on_hit_proc') for (const id of p.onTrigger ?? []) abilityVia.add(`${o.key}.${id}`);
     }

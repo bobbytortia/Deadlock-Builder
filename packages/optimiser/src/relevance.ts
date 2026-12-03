@@ -113,6 +113,15 @@ export function heroScalesWithMelee(dataset: Dataset, heroKey: string): boolean 
   return heroHasScale(dataset, heroKey, MELEE_SCALES);
 }
 
+/**
+ * M58: true when one of the hero's abilities owns a bullet- or headshot-triggered proc or a build-up. Its rate reads the weapon's
+ * fire rate and clip in every measure that counts it (weapon, fight) and its hit reads the weapon stats the combo and amps read,
+ * so weapon items stay relevant in every measure (keeping an item is always safe).
+ */
+export function heroHasBulletRow(dataset: Dataset, heroKey: string): boolean {
+  return dataset.abilities.some((a) => a.heroKey === heroKey && a.damage.some((p) => p.kind === 'build_up' || (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot'))));
+}
+
 /** M56: every stat a modifier of one of the hero's abilities gives (any tier, condition and target). */
 export function abilityGivenStats(dataset: Dataset, heroKey: string): Set<StatKey> {
   const out = new Set<StatKey>();
@@ -125,7 +134,7 @@ export function relevanceContext(dataset: Dataset, heroKey: string, items: Reado
   const pct = items.flatMap((i) => i.damage).filter((p) => p.kind === 'on_hit_proc' && (p.amountPctOfHit != null || p.amountPctOf != null));
   const trig = (t: string): boolean => pct.some((p) => p.kind === 'on_hit_proc' && p.trigger === t);
   return {
-    weaponFeedsCombo: heroScalesWithWeapon(dataset, heroKey) || trig('bullet') || trig('headshot'),
+    weaponFeedsCombo: heroScalesWithWeapon(dataset, heroKey) || heroHasBulletRow(dataset, heroKey) || trig('bullet') || trig('headshot'),
     meleeFeedsAbilities: heroScalesWithMelee(dataset, heroKey),
     abilityFeedsProcs: trig('ability_damage'),
     meleeFeedsProcs: trig('melee'),

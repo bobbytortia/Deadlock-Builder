@@ -265,3 +265,54 @@ export function withAbilityModifiers(ds: Dataset): Dataset {
   });
   return out;
 }
+
+/**
+ * Ability pass Stage 3, Task 3 (M57, M58): a copy of the dataset where Infernus's abilities carry timed conditions and
+ * ability-owned bullet-triggered rows, for the M40 bound tests (synthetic props):
+ * - Incendiary Projectile (slot 1): the timed toggle `win` (4 s after a cast, default on) gating a self weapon damage % (15) and a
+ *   bullet proc `win_proc` (40% chance, 12 + 0.1 spirit power spirit damage).
+ * - Flame Dash (slot 2): an untimed bullet proc `zap` from T1 (30%, 6 + 0.05 spirit power, 0.5 s cooldown) and, from T2, a build-up
+ *   `meter` (25% per bullet) that fires the nested instant `bite` (40).
+ * - Afterburn (slot 3): the timed stacks condition `st` (max 3, default 2, 5 s) gating fire rate (4 per stack, from T1) and an enemy
+ *   spirit resist shred (3 per stack).
+ * - Fire Bomb (slot 4): the timed toggle `sp` (6 s, default on) gating flat spirit power (10).
+ */
+export const TIMED_IDS = {
+  win: 'ability.ability_incendiary_projectile.win',
+  stacks: 'ability.ability_afterburn.st',
+  sp: 'ability.ability_fire_bomb.sp',
+};
+export function withTimedForms(ds: Dataset): Dataset {
+  const proc = (id: string, o: Record<string, unknown>): DamageProfile => ({
+    ...common, id, label: id, damageType: 'spirit', condition: null, kind: 'on_hit_proc', trigger: 'bullet', cooldown: null, extraTargets: null, ...o,
+  }) as unknown as DamageProfile;
+  let out = mapAbility(ds, 'ability_incendiary_projectile', (a) => {
+    a.props = { ...a.props, Lasts: prop('Lasts', 4), WinBuff: prop('WinBuff', 15), WinProc: prop('WinProc', 12, 0.1) };
+    a.conditions = [{ kind: 'toggle', id: TIMED_IDS.win, label: 'Buff for 4 s after a cast', default: true, lasts: { prop: 'Lasts' } } as ConditionDef];
+    a.modifiers = [modOf('win_buff', 'weapon_damage_pct', 'self', { prop: 'WinBuff' }, TIMED_IDS.win, 0)] as Ability['modifiers'];
+    a.damage = [...a.damage, proc('win_proc', { condition: TIMED_IDS.win, amount: { prop: 'WinProc' }, procChancePct: { const: 40 } })];
+  });
+  out = mapAbility(out, 'ability_flame_dash', (a) => {
+    a.props = { ...a.props, Zap: prop('Zap', 6, 0.05), ZapCd: prop('ZapCd', 0.5) };
+    a.damage = [
+      ...a.damage,
+      proc('zap', { minTier: 1, amount: { prop: 'Zap' }, procChancePct: { const: 30 }, cooldown: { prop: 'ZapCd' } }),
+      { ...common, id: 'meter', label: 'meter', damageType: 'spirit', condition: null, minTier: 2, kind: 'build_up', trigger: 'bullet', perHitPct: { const: 25 }, onTrigger: 'bite' } as unknown as DamageProfile,
+      { ...common, id: 'bite', label: 'bite', damageType: 'spirit', condition: null, minTier: 2, kind: 'instant', amount: { const: 40 }, hits: { const: 1 } } as unknown as DamageProfile,
+    ];
+  });
+  out = mapAbility(out, 'ability_afterburn', (a) => {
+    a.props = { ...a.props, Lasts5: prop('Lasts5', 5), FrPer: prop('FrPer', 4), ShredPer: prop('ShredPer', 3) };
+    a.conditions = [{ kind: 'stacks', id: TIMED_IDS.stacks, label: 'Stacks for 5 s', max: { const: 3 }, default: 2, lasts: { prop: 'Lasts5' } } as ConditionDef];
+    a.modifiers = [
+      modOf('fr', 'fire_rate_pct', 'self', { prop: 'FrPer' }, TIMED_IDS.stacks, 1),
+      modOf('shred', 'spirit_resist_shred', 'enemy', { prop: 'ShredPer' }, TIMED_IDS.stacks, 0, 'spirit'),
+    ] as Ability['modifiers'];
+  });
+  out = mapAbility(out, 'ability_fire_bomb', (a) => {
+    a.props = { ...a.props, Lasts6: prop('Lasts6', 6), TimedSp: prop('TimedSp', 10) };
+    a.conditions = [{ kind: 'toggle', id: TIMED_IDS.sp, label: 'Spirit power for 6 s', default: true, lasts: { prop: 'Lasts6' } } as ConditionDef];
+    a.modifiers = [modOf('tsp', 'spirit_power', 'self', { prop: 'TimedSp' }, TIMED_IDS.sp, 0)] as Ability['modifiers'];
+  });
+  return out;
+}

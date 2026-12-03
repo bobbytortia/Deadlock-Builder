@@ -38,5 +38,5 @@ export { conditionThreshold } from './resolve/index.ts';
 export type { ValueOwner } from './resolve/index.ts';
 
 /** M43 (A135): a fight row's delivery class and its weight under a build type (shared by the measure and the optimiser's bound). */
-export { deliveryOf, deliveryWeight } from './delivery.ts';
+export { deliveryOf, deliveryWeight, isBulletTriggered } from './delivery.ts';
 export type { Delivery } from './delivery.ts';

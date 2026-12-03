@@ -11,7 +11,7 @@
  * ingredients too (M56): per ability and ingredient the best reachable tier, summed over the abilities, added at every node; D⁺
  * strips them from the abilities so the boosters carry them once.
  */
-import { abilityCastTimes, applyUpgradeDelta, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp } from '@dbm/engine';
+import { abilityCastTimes, applyUpgradeDelta, computeTierVariants, deliveryOf, deliveryWeight, effectiveHp, isBulletTriggered } from '@dbm/engine';
 import type { BuildInput, BuildInputDraft, BuildReport, ConditionDef, DamageProfile, DamageSourceResult, Dataset, MeasureSpec, Modifier, ScaledValue, StatKey, ValueRef } from '@dbm/schema';
 import type { Problem } from './types.ts';
 
@@ -57,6 +57,8 @@ interface Entry {
 
 interface RowItemInfo {
   item: Item;
+  /** M58: an ability's bullet-triggered rows at one tier (the view's `damage` holds only those); weighted as ability rows. */
+  origin?: 'ability';
   /** Profiles by id in the original data (before the D⁺ transform). */
   orig: Map<string, DamageProfile>;
 }
@@ -102,6 +104,10 @@ export interface BoundPrep {
   clipLow: number;
   /** Every cooldown-like value the measure can read (M40.1, checked per node in `cooldownsStayPositive`). */
   cdChecks: CdCheck[];
+  /** M58: some ability owns a bullet-triggered row (the weapon measure then reads ability tiers; the tangent bound is skipped). */
+  abilityBullet: boolean;
+  /** M58: ids (`<ability>.<profile>`) of the abilities' bullet-triggered rows and of the rows they fire: not casts, in every measure. */
+  castless: ReadonlySet<string>;
 }
 
 /**
@@ -367,6 +373,38 @@ function abilityModifierProblems(abilities: Array<Ability | undefined>, hasProdu
   return bad;
 }
 
+/**
+ * M58 (M40.1): an ability's bullet-triggered rows take the item-row envelopes (M40.6–M40.8), which read the chance and the proc's
+ * cooldown as item values (affine in spirit power and boons, the larger end of the range for a chance, the smaller for a cooldown).
+ * So those two refs carry only spirit and power_increase scales at every tier (a cooldown scale would let a cooldown fall below the
+ * envelope's, a duration scale a chance rise above it); a magazine-limited proc, a page-chain rate and a %-of-hit amount (an
+ * ability row has no triggering hit) are not covered. Every other input is a damage input, whose M40.1 rules already hold for
+ * ability rows, and the rows themselves come from the engine's pass.
+ */
+function abilityBulletProblems(abilities: Array<Ability | undefined>): string[] {
+  const bad: string[] = [];
+  for (const a of abilities) {
+    if (!a) continue;
+    for (const p of a.damage as DamageProfile[]) {
+      if (!isBulletTriggered(p)) continue;
+      if (p.kind === 'on_hit_proc') {
+        if (p.magazineLimited === true) bad.push(`${a.key}.${p.id}: a magazine-limited bullet row (M35) is not covered on an ability (M58)`);
+        if (p.rateModel === 'page_chain') bad.push(`${a.key}.${p.id}: a page-chain rate (M23) is not covered on an ability's bullet row (M58)`);
+        if (p.amountPctOfHit != null) bad.push(`${a.key}.${p.id}: an ability's bullet row has no triggering hit to take a percentage of (M58)`);
+        for (const ref of refsIn([p.procChancePct, p.cooldown])) {
+          for (const { scales } of propAtTiers(a, ref.prop)) {
+            for (const sc of scales) {
+              if (sc.coef === 0 || INERT_SCALES.has(sc.type) || sc.type === 'spirit' || sc.type === 'power_increase') continue;
+              bad.push(`${a.key}.${p.id}.${ref.prop}: a bullet row's chance or cooldown with a ${sc.type} scale (M58)`);
+            }
+          }
+        }
+      }
+    }
+  }
+  return bad;
+}
+
 function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ability | undefined>, items: Item[], boons: number): string[] {
   const bad: string[] = [];
   const ss = hero.spiritScaling;
@@ -468,6 +506,7 @@ function checkPreconditions(hero: Dataset['heroes'][number], abilities: Array<Ab
   // M56 (M40.1): an ability's modifiers become ingredients at the best reachable tier; the preconditions below make each one an
   // item-like ingredient (a value affine in spirit power and boons, a condition fixed by the settings, no row)
   bad.push(...abilityModifierProblems(abilities, hasProduct));
+  bad.push(...abilityBulletProblems(abilities)); // M58
   for (const it of items) {
     for (const m of it.modifiers) if (hasProduct(m)) bad.push(`${it.key}: a product (M50) in an item modifier (${m.id})`);
     for (const c of it.conditions) if (hasProduct(c)) bad.push(`${it.key}: a product (M50) in an item condition (${c.id})`);
@@ -502,6 +541,20 @@ function rowsOnly(item: Item): Item {
     return p;
   });
   return { ...item, cost: 0 as Item['cost'], modifiers: item.modifiers.filter((m) => m.extraCast === true), damage };
+}
+
+/** D⁺ for an ability (M56, M57): no modifiers (the boosters carry them) and no `lasts` (a timed condition is plainly on). */
+function stripAbility(a: Ability): Ability {
+  const timed = a.conditions.some((c) => (c.kind === 'toggle' || c.kind === 'stacks') && c.lasts !== undefined);
+  if (a.modifiers.length === 0 && !timed) return a;
+  return {
+    ...a,
+    modifiers: [],
+    conditions: a.conditions.map((c) => {
+      if ((c.kind === 'toggle' || c.kind === 'stacks') && c.lasts !== undefined) { const { lasts: _l, ...rest } = c; return rest as ConditionDef; }
+      return c;
+    }),
+  };
 }
 
 // ───────────────────────── preparation (once per problem) ─────────────────────────
@@ -706,7 +759,20 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
   }
 
   const tiersUsed = [...new Set(affordable.flat())].sort();
-  const variants: Abilities[] = kind === 'weapon' ? [['locked', 'locked', 'locked', 'locked']] : tiersUsed.map((t) => [t, t, t, t] as Abilities);
+  // M58: ids of the abilities' bullet-triggered rows and of the rows they fire (not casts), whatever the tier or condition
+  const castless = new Set<string>();
+  for (const a of abilities) {
+    if (!a) continue;
+    for (const p of a.damage as DamageProfile[]) {
+      if (!isBulletTriggered(p)) continue;
+      castless.add(`${a.key}.${p.id}`);
+      if (p.kind === 'build_up') castless.add(`${a.key}.${p.onTrigger}`);
+      else if (p.kind === 'on_hit_proc') for (const id of p.onTrigger ?? []) castless.add(`${a.key}.${id}`);
+    }
+  }
+  const abilityBullet = abilities.some((a) => a !== undefined && (a.damage as DamageProfile[]).some(isBulletTriggered));
+  // the weapon measure reads no ability rows, except (M58) an ability's bullet rows, which need the ability tiers
+  const variants: Abilities[] = kind === 'weapon' && !abilityBullet ? [['locked', 'locked', 'locked', 'locked']] : tiersUsed.map((t) => [t, t, t, t] as Abilities);
   if (variants.length === 0) variants.push(['locked', 'locked', 'locked', 'locked']);
 
   const w = hero.weapon;
@@ -721,7 +787,8 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     problem,
     hero,
     // M56: D⁺ runs with every ability's modifiers removed (the boosters carry them: `abilityVec`)
-    dsPlus: { ...dataset, items: dataset.items.map(rowsOnly), abilities: dataset.abilities.map((a) => (a.modifiers.length === 0 ? a : { ...a, modifiers: [] })) },
+    // M57: a timed condition is plainly on in D⁺ (`lasts` dropped: the share is ≤ 1, and the windows only remove damage)
+    dsPlus: { ...dataset, items: dataset.items.map(rowsOnly), abilities: dataset.abilities.map(stripAbility) },
     ingredients,
     vec,
     abilityVec: [...abilityAcc.entries()],
@@ -739,6 +806,8 @@ export function prepareBound(dataset: Dataset, problem: Problem): BoundPrep {
     rpsLow,
     clipLow,
     cdChecks: cooldownChecks(abilities, pool, problem.boons),
+    abilityBullet,
+    castless,
   };
 }
 
@@ -1009,6 +1078,8 @@ interface AbilityView {
   fight: Array<Map<Tier, number>>;
   maxHit: Array<Map<Tier, number>>;
   casts: Array<Map<Tier, number>>;
+  /** M58: per ability and tier, the weapon-measure envelope of its bullet-triggered rows (M40.6). */
+  weaponRows: Array<Map<Tier, number>>;
   slot: Array<number | null>;
 }
 
@@ -1216,6 +1287,7 @@ class Evaluator {
       fight: Array.from({ length: n }, () => new Map()),
       maxHit: Array.from({ length: n }, () => new Map()),
       casts: Array.from({ length: n }, () => new Map()),
+      weaponRows: Array.from({ length: n }, () => new Map()),
       slot: prep.abilities.map((a) => a?.slot ?? null),
     };
     prep.variants.forEach((v, vi) => {
@@ -1231,6 +1303,7 @@ class Evaluator {
         let cd: number | null = null;
         let charges: DamageSourceResult['charges'];
         for (const r of rows) {
+          if (prep.castless.has(r.id)) continue; // M58: a bullet-triggered row (or one it fires) is no cast: counted below
           charges ??= r.charges;
           pu += Math.max(0, r.perUse ?? 0);
           // M43: each ability row at its build-type weight, so the tier maximisation runs on the weighted sums
@@ -1239,15 +1312,37 @@ class Evaluator {
           if (r.perHit.afterAmps > mh) mh = r.perHit.afterAmps;
           if (cd === null && r.cooldownSeconds !== null) cd = r.cooldownSeconds;
         }
+        // M58: the ability's bullet-triggered rows at this tier, by the item-row envelopes (this variant's report only)
+        let bw = 0;
+        let bc = 0;
+        let bf = 0;
+        if (prep.abilityBullet) {
+          const info = this.bulletInfo(a, t);
+          if (info) {
+            bw = this.weaponItem(info, rep);
+            bc = this.comboItem(info, [rep]);
+            bf = this.fightItem(info, [rep]);
+          }
+        }
         view.perUse[i]!.set(t, pu);
+        view.weaponRows[i]!.set(t, bw);
         // M53: the combo casts an ability once per charge; the count at the node's bonus-charge ceiling is ≥ every completion's
-        view.combo[i]!.set(t, pu * wholeCharges(charges?.count));
-        view.fight[i]!.set(t, f);
+        view.combo[i]!.set(t, pu * wholeCharges(charges?.count) + bc);
+        view.fight[i]!.set(t, f + bf);
         view.maxHit[i]!.set(t, mh);
         view.casts[i]!.set(t, this.T > 0 ? castTimes({ cooldownSeconds: cd, charges }, this.T).length : 0);
       });
     });
     return view;
+  }
+
+  /** M58: an ability's bullet-triggered profiles at tier `t` as an owner the item envelopes can read; null when it has none. */
+  private bulletInfo(a: Ability, t: Tier): RowItemInfo | null {
+    const damage = (a.damage as DamageProfile[]).filter((p) => isBulletTriggered(p) && p.minTier <= t);
+    if (damage.length === 0) return null;
+    // no modifiers (D⁺ has none, and an extra cast is fenced by M40.1), only the profiles that count
+    const item = { ...abilityAt(a, t), modifiers: [], damage } as unknown as Item;
+    return { item, orig: new Map((a.damage as DamageProfile[]).map((p) => [p.id, p] as const)), origin: 'ability' };
   }
 
   /** M40.5: exact max over the valid tier sets of a sum that separates by ability. */
@@ -1280,7 +1375,8 @@ class Evaluator {
   base(): number {
     const kind = this.prep.problem.req.measure.kind;
     const w = this.weapon;
-    if (kind === 'weapon') return w?.sustainedPerSecond ?? 0; // M40.6: M4 is monotone in every ingredient
+    // M40.6: M4 is monotone in every ingredient; M58: plus the abilities' bullet rows at their best tier set
+    if (kind === 'weapon') return (w?.sustainedPerSecond ?? 0) + this.bestTierSum(this.ab.weaponRows);
     if (kind === 'combo') return this.bestTierSum(this.ab.combo);
     const pellets = this.prep.hero.weapon.hitOnceAcrossAllBullets ? 1 : this.prep.hero.weapon.bulletsPerShot;
     const weaponFight = this.weight('weapon', null) > 0 ? (w?.perHit.final ?? 0) * pellets * this.aMax : 0; // M40.7, M43
@@ -1353,7 +1449,7 @@ class Evaluator {
   private hitRatio(item: Item, rep: BuildReport, vi: number): number {
     const slot = this.slotWanted(item);
     void vi;
-    const first = rep.sources.find((x) => x.origin.kind === 'ability' && x.perHit.afterAmps > 0 && (slot === null || x.origin.slot === slot));
+    const first = rep.sources.find((x) => x.origin.kind === 'ability' && !this.prep.castless.has(x.id) && x.perHit.afterAmps > 0 && (slot === null || x.origin.slot === slot));
     const maxHit = Math.max(0, ...this.ab.maxHit.flatMap((m, i) => (slot === null || this.ab.slot[i] === slot ? [...m.values()] : [])));
     if (maxHit <= 0) return 0;
     if (!first || !(first.perHit.afterAmps > 0)) return NaN;
@@ -1371,7 +1467,7 @@ class Evaluator {
   }
 
   private rowsOf(rep: BuildReport, key: string): Map<string, DamageSourceResult> {
-    return new Map(rep.sources.filter((s) => s.origin.kind === 'item' && s.origin.key === key).map((s) => [s.id, s] as const));
+    return new Map(rep.sources.filter((s) => (s.origin.kind === 'item' || s.origin.kind === 'ability') && s.origin.key === key).map((s) => [s.id, s] as const));
   }
 
   private nestedUse(info: RowItemInfo, rows: Map<string, DamageSourceResult>, p: Proc): number {
@@ -1493,7 +1589,7 @@ class Evaluator {
       if (!row) continue;
       const orig = info.orig.get(p.id) ?? p;
       // M43: the row's build-type weight; its nested rows (onTrigger) follow it (they are counted through it, `via`)
-      if (this.weight('item', p) === 0) continue;
+      if (this.weight(info.origin ?? 'item', p) === 0) continue;
       if (p.kind === 'on_hit_proc') {
         if (p.trigger === 'melee') continue; // no fight model
         if (p.trigger === 'bullet' || p.trigger === 'headshot') {
@@ -1640,6 +1736,7 @@ export function weaponRows(prep: BoundPrep, fixed: Float64Array): LogRow[] | nul
   const iCb = sumOf('crit_bonus_scale_pct');
   const iSp = sumOf('spirit_power');
   const iDur = sumOf('ability_duration_pct');
+  if (prep.abilityBullet) return null; // M58: an ability's bullet rows are in the separable bound only (no tangent model for them)
   if (sumOf('flat_weapon_damage').length > 0) return null; // M3's flat part is not in this model (no item has it today)
   const spend = (slot: ItemSlot): number => find((g) => g.kind === 'spend' && g.slot === slot)[0] ?? -1;
   const hullW = concaveHull(dataset.investment.weapon);

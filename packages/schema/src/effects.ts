@@ -72,13 +72,20 @@ export const ConditionDef = z.discriminatedUnion('kind', [
      * counts as on only for the seconds the target stays in it (`combat.groundStaySeconds` after each cast of its owner).
      */
     zone: z.literal(true).optional(),
-  }),
+    /**
+     * M57 (G1): the effect lasts this many seconds after each cast of the condition's ability, and counts weighted by the share
+     * of time it is up. Ability conditions only (the Dataset check); not together with `zone`.
+     */
+    lasts: ValueRef.optional(),
+  }).refine((c) => !(c.zone === true && c.lasts !== undefined), { message: 'a toggle cannot be both a zone and timed (zone and lasts)' }),
   z.object({
     kind: z.literal('stacks'),
     id: z.string().regex(/^(item|ability|global)\.[a-z0-9_.]+$/),
     label: z.string().min(1),
     max: ValueRef,
     default: z.number().int().nonnegative(),
+    /** M57 (G1): as on a toggle: the stacks last this many seconds after each cast of the ability; counted weighted by the share of time up. */
+    lasts: ValueRef.optional(),
     /**
      * How the stacks build while you fight. Stored only: the engine does not use it yet.
      * Exactly one of `perSecond` and `secondsToMax`.

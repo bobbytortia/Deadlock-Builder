@@ -449,3 +449,80 @@ describe('ground effects (M42)', () => {
     expect(ConditionDef.safeParse({ ...toggle, zone: false }).success).toBe(false);
   });
 });
+
+describe('timed conditions (M57, G1)', () => {
+  const ID = 'ability.ability_sleep_dagger.window';
+  const common = { condition: null, minTier: 0, citation: null, assumptions: [], approximate: false, label: 'x', damageType: 'spirit', falloff: false, canCrit: false, critBonusPct: null, additiveAmpsApply: true };
+  const proc = { ...common, id: 'proc', kind: 'on_hit_proc', trigger: 'bullet', amount: { const: 5 }, procChancePct: null, cooldown: null, extraTargets: null, condition: ID };
+  const mod = (stat: string, extra: Record<string, unknown> = {}) => ({ id: 'm', stat, target: 'self', value: { const: 5 }, scope: 'all', condition: ID, minTier: 0, citation: null, assumptions: [], approximate: false, ...extra });
+  /** The fixture's Sleep Dagger with a timed toggle (lasts 4 s) and the given effects gated by it; `Lasts` is a prop. */
+  const timed = (o: { modifiers?: unknown[]; damage?: unknown[]; cond?: Record<string, unknown> } = {}) => {
+    const d = makeFixture();
+    const a = d.abilities[0]!;
+    a.props = { ...a.props, Lasts: { key: 'Lasts', value: { base: 4, scales: [] }, unit: 'seconds', label: null, cardType: null, conditional: false } };
+    a.conditions = [...a.conditions, { kind: 'toggle', id: ID, label: 'Buff for 4 s after a cast', default: true, lasts: { prop: 'Lasts' }, ...(o.cond ?? {}) } as never];
+    a.modifiers = [...a.modifiers, ...((o.modifiers ?? []) as never[])];
+    a.damage = [...a.damage, ...((o.damage ?? []) as never[])];
+    return d;
+  };
+  it('a toggle and a stacks condition accept lasts (a value ref); a toggle cannot also be a zone', () => {
+    const t = { kind: 'toggle', id: 'ability.x.w', label: 'w', default: true, lasts: { prop: 'Lasts' } };
+    expect(ConditionDef.parse(t)).toMatchObject({ lasts: { prop: 'Lasts' } });
+    expect(ConditionDef.parse({ kind: 'stacks', id: 'ability.x.s', label: 's', max: { const: 3 }, default: 1, lasts: { const: 5 } })).toMatchObject({ lasts: { const: 5 } });
+    expect(ConditionDef.safeParse({ ...t, zone: true }).success).toBe(false);
+    expect('lasts' in ConditionDef.parse({ kind: 'context', id: 'ability.x.c', label: 'c', source: 'distance', op: 'lt', threshold: { const: 5 }, lasts: { const: 5 } })).toBe(false); // a context condition is never timed (the key is dropped)
+  });
+  it('accepts a timed toggle that gates a modifier, a bullet proc and a build-up', () => {
+    const bu = { ...common, id: 'meter', kind: 'build_up', perHitPct: { const: 10 }, trigger: 'bullet', onTrigger: 'trig', condition: ID };
+    const trig = { ...common, id: 'trig', kind: 'instant', amount: { const: 5 }, hits: { const: 1 } };
+    expect(issues(timed({ modifiers: [mod('weapon_damage_pct')], damage: [proc, bu, trig] }))).toEqual([]);
+    expect(issues(timed({ damage: [{ ...proc, trigger: 'headshot' }] }))).toEqual([]);
+  });
+  it('lasts is for ability conditions only (an item or a global condition is rejected), and its prop must exist', () => {
+    const d = makeFixture();
+    d.items[1]!.conditions = [{ ...d.items[1]!.conditions[0]!, lasts: { const: 5 } } as never];
+    d.globalConditions = [{ kind: 'toggle', id: 'global.target_parried', label: 'p', default: false, lasts: { const: 5 } }];
+    const msgs = issues(d).join('\n');
+    expect(msgs).toMatch(/item\.upgrade_pristine_emblem\.target_above_threshold: lasts is for ability conditions only/);
+    expect(msgs).toMatch(/global\.target_parried: lasts is for ability conditions only/);
+    const e = timed({ cond: { lasts: { prop: 'NoSuchProp' } } });
+    expect(issues(e)).toContainEqual(expect.stringContaining('unknown prop NoSuchProp'));
+  });
+  it('a modifier gated by a timed condition may not move the windows (cooldown, duration, charges, item cooldown), nor be an extra cast or a resist-ignore chance', () => {
+    for (const stat of ['ability_cooldown_pct', 'ability_duration_pct', 'ability_charges', 'item_cooldown_pct']) {
+      expect(issues(timed({ modifiers: [mod(stat)] })), stat).toContainEqual(expect.stringContaining(`gives ${stat}`));
+    }
+    expect(issues(timed({ modifiers: [mod('weapon_damage_pct', { extraCast: true })] }))).toContainEqual(expect.stringContaining('extra cast'));
+    expect(issues(timed({ modifiers: [mod('weapon_damage_pct', { resistIgnoreChance: { const: 5 } })] }))).toContainEqual(expect.stringContaining('resist-ignore chance'));
+    // the same stats behind an untimed condition are fine
+    const d = timed();
+    d.abilities[0]!.modifiers = [{ ...mod('ability_cooldown_pct'), condition: 'ability.ability_sleep_dagger.target_hit' } as never];
+    expect(issues(d)).toEqual([]);
+  });
+  it('a timed condition gates modifiers and bullet-triggered rows only (no instant, no multiplier, no ability-damage proc)', () => {
+    const inst = { ...common, id: 'i', kind: 'instant', amount: { const: 5 }, hits: { const: 1 }, condition: ID };
+    expect(issues(timed({ damage: [inst] }))).toContainEqual(expect.stringContaining('may gate modifiers and bullet-triggered rows only'));
+    expect(issues(timed({ damage: [{ ...proc, trigger: 'ability_damage' }] }))).toContainEqual(expect.stringContaining('may gate modifiers and bullet-triggered rows only'));
+    expect(issues(timed({ damage: [{ ...inst, condition: null, multipliers: [{ pct: { const: 10 }, condition: ID, minTier: 0 }] }] }))).toContainEqual(expect.stringContaining('timed condition'));
+  });
+  it('an ability with a timed condition has no channel row (the fight\'s cast choice cannot follow its windows)', () => {
+    const ch = { ...common, id: 'ch', kind: 'dot', dps: { const: 5 }, duration: { const: 2 }, tickInterval: null, channel: true };
+    expect(issues(timed({ damage: [ch] }))).toContainEqual(expect.stringContaining('channel'));
+  });
+  it('an ability\'s bullet-triggered row has no triggering hit: amountPctOfHit is rejected (M58)', () => {
+    const d = makeFixture();
+    d.abilities[0]!.damage = [{ ...common, id: 'p', kind: 'on_hit_proc', trigger: 'bullet', amount: { const: 0 }, amountPctOfHit: { const: 10 }, procChancePct: null, cooldown: null, extraTargets: null } as never];
+    expect(issues(d)).toContainEqual(expect.stringContaining('amountPctOfHit'));
+  });
+  it('a timed spirit power buff and a spirit-scaled window or cooldown in one hero would be circular: rejected', () => {
+    const sp = mod('spirit_power');
+    const ok = timed({ modifiers: [sp] });
+    expect(issues(ok)).toEqual([]);
+    const scaled = timed({ modifiers: [sp] });
+    scaled.abilities[0]!.props.Lasts = { ...scaled.abilities[0]!.props.Lasts!, value: { base: 4, scales: [{ type: 'spirit', coef: 0.03, multiply: false }] } };
+    expect(issues(scaled)).toContainEqual(expect.stringContaining('circular'));
+    const cd = timed({ modifiers: [sp] });
+    cd.abilities[0]!.props.AbilityCooldown = { ...cd.abilities[0]!.props.AbilityCooldown!, value: { base: 30, scales: [{ type: 'spirit', coef: -0.01, multiply: false }] } };
+    expect(issues(cd)).toContainEqual(expect.stringContaining('circular'));
+  });
+});

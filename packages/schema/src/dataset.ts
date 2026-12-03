@@ -196,6 +196,65 @@ export const Dataset = z
         }
       }
     }
+    // M57 (G1): timed conditions (`lasts`). Ability conditions only; the effects they gate are limited to what the engine can weight by
+    // a share of time (modifier values, bullet-triggered rows), and may not move the windows they depend on.
+    const noLasts = (id: string, c: unknown): void => {
+      if (c !== null && typeof c === 'object' && 'lasts' in c && (c as { lasts?: unknown }).lasts !== undefined) {
+        ctx.addIssue({ code: 'custom', message: `${id}: lasts is for ability conditions only (M57)` });
+      }
+    };
+    for (const c of d.globalConditions) noLasts(c.id, c);
+    for (const i of d.items) for (const c of i.conditions) noLasts(c.id, c);
+    const WINDOW_STATS = new Set(['ability_cooldown_pct', 'ability_duration_pct', 'ability_charges', 'item_cooldown_pct']);
+    const spiritScaled = (a: Dataset['abilities'][number], key: string): boolean =>
+      (a.props[key]?.value.scales ?? []).some((s) => s.type === 'spirit' && s.coef !== 0) ||
+      a.upgrades.some((u) => (u.deltas[key]?.scales ?? []).some((s) => s.type === 'spirit' && s.coef !== 0));
+    const refProps = (v: unknown): string[] =>
+      v === null || typeof v !== 'object' ? [] : Array.isArray(v) ? v.flatMap(refProps) : 'prop' in v && typeof (v as { prop: unknown }).prop === 'string' ? [(v as { prop: string }).prop] : Object.values(v).flatMap(refProps);
+    const timedOf = new Map<string, Set<string>>(); // ability key -> its timed condition ids
+    for (const a of d.abilities) {
+      const timed = a.conditions.flatMap((c) => ((c.kind === 'toggle' || c.kind === 'stacks') && c.lasts !== undefined ? [c] : []));
+      timedOf.set(a.key, new Set(timed.map((c) => c.id)));
+      if (timed.length === 0) continue;
+      const keys = new Set([...Object.keys(a.props), ...a.upgrades.flatMap((u) => Object.keys(u.deltas))]);
+      checkRefs(a.key, keys, timed.map((c) => ({ id: c.id, lasts: c.lasts })));
+      const ids = new Set(timed.map((c) => c.id));
+      for (const m of a.modifiers) {
+        if (m.condition === null || !ids.has(m.condition)) continue;
+        if (WINDOW_STATS.has(m.stat)) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${m.id}: a modifier gated by timed condition ${m.condition} gives ${m.stat}, which would move its own window (M57)` });
+        if (m.extraCast === true) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${m.id}: a modifier gated by timed condition ${m.condition} is an extra cast (M57)` });
+        if (m.resistIgnoreChance !== undefined) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${m.id}: a modifier gated by timed condition ${m.condition} carries a resist-ignore chance, which a share of time does not weight (M57)` });
+      }
+      for (const p of a.damage) {
+        const bullet = p.kind === 'build_up' || (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot'));
+        if (p.condition !== null && ids.has(p.condition) && !bullet) {
+          ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: timed condition ${p.condition} may gate modifiers and bullet-triggered rows only (M57)` });
+        }
+        for (const m of p.multipliers ?? []) {
+          if (m.condition !== null && ids.has(m.condition)) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: multiplier condition ${m.condition} is a timed condition; a timed condition may gate modifiers and bullet-triggered rows only (M57)` });
+        }
+        if ('channel' in p && p.channel !== undefined) ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: an ability with a timed condition cannot own a channel row (the fight's cast choice, M49, would have to follow its windows; M57)` });
+      }
+    }
+    // M58: an ability's bullet-triggered row has no triggering hit to take a percentage of
+    for (const a of d.abilities) {
+      for (const p of a.damage) {
+        if (p.kind === 'on_hit_proc' && (p.trigger === 'bullet' || p.trigger === 'headshot') && p.amountPctOfHit != null && p.multipliers === undefined) {
+          ctx.addIssue({ code: 'custom', message: `${a.key} effect ${p.id}: amountPctOfHit is not supported on an ability's bullet-triggered row (M58)` });
+        }
+      }
+    }
+    // M57: a timed buff that gives spirit power moves spirit power, which moves a window or cooldown that scales with it: circular
+    for (const h of d.heroes) {
+      const own = d.abilities.filter((a) => h.abilityKeys.includes(a.key));
+      const timedSp = own.flatMap((a) => a.modifiers.filter((m) => m.condition !== null && timedOf.get(a.key)?.has(m.condition) === true && (m.stat === 'spirit_power' || m.stat === 'spirit_power_pct')).map((m) => `${a.key}.${m.id}`));
+      if (timedSp.length === 0) continue;
+      const scaled = own.flatMap((a) => {
+        const lastsProps = a.conditions.flatMap((c) => ((c.kind === 'toggle' || c.kind === 'stacks') && c.lasts !== undefined ? refProps(c.lasts) : []));
+        return [...new Set([...lastsProps, 'AbilityCooldown', 'AbilityCooldownBetweenCharge'])].filter((k) => spiritScaled(a, k)).map((k) => `${a.key}.${k}`);
+      });
+      if (scaled.length > 0) ctx.addIssue({ code: 'custom', message: `hero ${h.key}: a timed spirit power buff (${timedSp.join(', ')}) and a window or cooldown that scales with spirit power (${scaled.join(', ')}) are circular (M57)` });
+    }
     // M50–M52 forms are for ability rows only: the optimiser bound's item preconditions (M40.1) assume affine item values
     const hasProduct = (v: unknown): boolean =>
       v !== null && typeof v === 'object' && (Array.isArray(v) ? v.some(hasProduct) : 'product' in v || Object.values(v).some(hasProduct));
